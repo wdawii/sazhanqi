@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.29 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.30 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,13 +445,29 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.29: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.30: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
 #battle .badge{right:16px;top:12px}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
+
+/* v8.30: tactical battle core (speed order, move + one action) */
+#battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
+#battle.tactics .taccmd{display:flex}
+#battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
+#battle .taccmd button{font:700 13px/1.4 "Microsoft YaHei";min-width:64px;padding:9px 15px;border-radius:4px;border:1px solid #5c5852;
+  color:#2538f0;background:linear-gradient(#e0dcd4,#b6b2aa 45%,#8d8981);cursor:pointer;text-shadow:0 1px 0 #fff8,0 -1px 0 #0003;
+  box-shadow:inset 0 1px 0 #fff8,0 3px 10px #000b}
+#battle .taccmd button:hover:not(:disabled){border-color:#ffe37b;color:#1220c4;box-shadow:0 0 14px #ffe37b66,inset 0 1px 0 #fff8}
+#battle .taccmd button:active:not(:disabled){transform:translateY(1px)}
+#battle .taccmd button:disabled{opacity:.4;cursor:not-allowed}
+#battle .tacorder{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:9;max-width:calc(100vw - 380px);
+  padding:4px 12px;border:1px solid #6e5c3f;border-radius:3px;background:rgba(16,13,9,.78);color:#ccb68b;
+  font:12px/1.5 "Microsoft YaHei",sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#battle.tactics .tacorder{display:block}
+#battle .tacorder .cur{color:#ffe08a;font-weight:700}
 
 </style>
 </head>
@@ -506,7 +522,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.29</h3>
+    <h3>系统 · 石器时代 2.5 v8.30</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -536,6 +552,12 @@ a{color:#c9a25a}
     <button data-a="item">道具</button>
     <button data-a="flee">逃跑</button>
   </div>
+  <div class="taccmd" id="tacCmd">
+    <button data-t="attack">攻击</button>
+    <button data-t="defend">防御</button>
+    <button data-t="wait">待机</button>
+  </div>
+  <div class="tacorder" id="tacOrder"></div>
   <div class="targetbar" id="bTargetBar"><span id="bTargetText">请选择目标：点击一个敌人</span><button id="bTargetCancel">取消</button></div>
   <div class="petcmd" id="bPet">
     <div class="pc-head"><span>宠物指令</span><span id="bPetName">宠物</span><span id="bPetHp"></span></div>
@@ -1793,7 +1815,8 @@ async function startBattle(data) {
   B.floats = [];
   B.hits = [];
   B.slashes = [];
-  B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false;
+  B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false; B.tac = null;
+  document.getElementById('battle').classList.remove('tactics');
   delete P.downAt; if (P.react) P.react = null;
   (P.pets || []).forEach(p => { delete p.downAt; if (p.react) p.react = null; });
   document.getElementById('battle').classList.remove('petphase');
@@ -1835,9 +1858,8 @@ async function startBattle(data) {
       B.petScale = Math.min(1, 100 / set.idle.im.height, 100 / set.idle.im.width);
     }
   }
-  B.phase = 'command';
   setBusy(false);
-  updateHint();
+  tacticsBegin();
   S.last = performance.now();
 }
 
@@ -1880,10 +1902,12 @@ async function hitEnemy(attacker, target, label, mult) {
   AU.sfx('sap_02');
   if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
   await sleep(560);
-  const dmg = damageOf(attacker, target, mult);
+  let dmg = damageOf(attacker, target, mult);
+  if (target.defending) dmg = Math.max(1, Math.round(dmg * 0.70));
+  const tname = target === P ? '你' : target.name;
   target.hp -= dmg;
   addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '-' + dmg);
-  blog(label + ' 对 ' + target.name + ' 造成 ' + dmg + ' 点伤害');
+  blog(label + ' 对 ' + tname + ' 造成 ' + dmg + ' 点伤害');
   shake(target);
   AU.sfx('sad_01');
   B.hits.push({ x: target.ax || S.vw * 0.65, y: (target.ay || S.vh * 0.45) - 30, t: performance.now() });
@@ -1893,7 +1917,7 @@ async function hitEnemy(attacker, target, label, mult) {
   if (target.hp <= 0) {
     target.hp = 0; target.dead = true;
     setDown(target);
-    blog(target.name + ' 倒下了');
+    blog(tname + ' 倒下了');
   } else setReact(target, 'hurt', 380);
   await sleep(230);
 }
@@ -2192,6 +2216,8 @@ function endBattle() {
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
   B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false;
+  B.tac = null;
+  document.getElementById('battle').classList.remove('tactics');
   updateHudState();
   saveGame();
   S.encCooldown = 3;
@@ -2321,6 +2347,328 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
+// ===== v8.30: tactical battle core =====
+// Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
+// Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
+const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const TAC_MOV = 4;
+
+function tacIsAlly(u) { return u === P || !!(P.pets[0] && u === P.pets[0]); }
+function tacName(u) { return u === P ? '你' : (u.name || '单位'); }
+function tacMaxHp(u) { return u.max_hp || u.maxhp || 1; }
+function tacUnitAlive(u) {
+  if (!u) return false;
+  if (u === P) return P.hp > 0;
+  if (P.pets[0] && u === P.pets[0]) return u.hp > 0;
+  return !u.dead;
+}
+function tacUnits() {
+  const out = [];
+  if (P.hp > 0) out.push(P);
+  const pet = P.pets[0];
+  if (pet && pet.hp > 0) out.push(pet);
+  for (const e of B.enemies) if (!e.dead) out.push(e);
+  return out;
+}
+function tacKey(e, s) { return e + ',' + s; }
+function tacSameSide(a, b) { return tacIsAlly(a) === tacIsAlly(b); }
+function tacOcc(e, s, exclude) {
+  for (const u of tacUnits()) {
+    if (u === exclude) continue;
+    if (u.ge === e && u.gs === s) return u;
+  }
+  return null;
+}
+function tacReachable(u) {
+  const max = Math.max(0, u.mov == null ? TAC_MOV : u.mov);
+  const dist = new Map([[tacKey(u.ge, u.gs), 0]]);
+  const q = [{ e: u.ge, s: u.gs }];
+  for (let qi = 0; qi < q.length; qi++) {
+    const c = q[qi], d = dist.get(tacKey(c.e, c.s));
+    if (d >= max) continue;
+    for (const [de, ds] of TAC_DIRS) {
+      const ne = c.e + de, ns = c.s + ds;
+      if (ne < -BATTLE_BOARD_R || ne > BATTLE_BOARD_R || ns < -BATTLE_BOARD_R || ns > BATTLE_BOARD_R) continue;
+      const k = tacKey(ne, ns);
+      if (dist.has(k)) continue;
+      const occ = tacOcc(ne, ns, u);
+      if (occ && !tacSameSide(u, occ)) continue; // enemies block; allies may be crossed, not stopped on
+      dist.set(k, d + 1);
+      q.push({ e: ne, s: ns });
+    }
+  }
+  const out = [];
+  for (const [k, d] of dist) {
+    if (d <= 0 || d > max) continue;
+    const parts = k.split(',');
+    const e = Number(parts[0]), ss = Number(parts[1]);
+    if (tacOcc(e, ss, u)) continue; // cannot stop on any unit
+    out.push({ e: e, s: ss, cost: d });
+  }
+  out.sort((a, b) => a.cost - b.cost || a.s - b.s || a.e - b.e);
+  return out;
+}
+function tacAttackTargets(u) {
+  return B.enemies.filter(e => !e.dead && Math.abs(e.ge - u.ge) + Math.abs(e.gs - u.gs) === 1);
+}
+function tacCheckEnd() {
+  const t = B.tac;
+  if (!t || t.phase === 'over') return false;
+  if (!aliveEnemies().length) { t.phase = 'over'; updateTacUI(); victory(); return true; }
+  if (!tacUnits().some(tacIsAlly)) { t.phase = 'over'; updateTacUI(); defeat(); return true; }
+  return false;
+}
+function tacDiamond(cx, cy) {
+  const rx = HALF_W * BATTLE_GRID_SCALE * 0.88;
+  const ry = HALF_H * BATTLE_GRID_SCALE * 0.88;
+  ctx.beginPath();
+  ctx.moveTo(cx - rx, cy); ctx.lineTo(cx, cy - ry); ctx.lineTo(cx + rx, cy); ctx.lineTo(cx, cy + ry);
+  ctx.closePath();
+}
+function drawTacticsOverlay() {
+  const t = B.tac; if (!t) return;
+  ctx.save();
+  ctx.lineWidth = 1.5;
+  if (t.phase === 'move' && t.moveCells && t.moveCells.length) {
+    ctx.fillStyle = 'rgba(80,165,255,0.17)';
+    ctx.strokeStyle = 'rgba(125,205,255,0.55)';
+    for (const c of t.moveCells) {
+      const p = battleGridAnchor(c.e, c.s);
+      tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (t.phase === 'target' && t.targets) {
+    ctx.fillStyle = 'rgba(255,70,55,0.20)';
+    ctx.strokeStyle = 'rgba(255,150,100,0.8)';
+    for (const e of t.targets) {
+      if (!tacUnitAlive(e)) continue;
+      const p = battleGridAnchor(e.ge, e.gs);
+      tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (t.unit && tacUnitAlive(t.unit) && t.phase !== 'over') {
+    const p = battleGridAnchor(t.unit.ge, t.unit.gs);
+    ctx.strokeStyle = 'rgba(255,220,120,0.9)';
+    ctx.lineWidth = 2.5;
+    tacDiamond(p.x, p.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function updateTacUI() {
+  const t = B.tac;
+  const el = document.getElementById('tacOrder');
+  if (!el) return;
+  if (!B.active || !t) { el.textContent = ''; return; }
+  const seq = [];
+  if (t.unit && tacUnitAlive(t.unit)) seq.push(t.unit);
+  for (let i = t.at; i < t.order.length && seq.length < 7; i++) {
+    const u = t.order[i];
+    if (tacUnitAlive(u)) seq.push(u);
+  }
+  let html = '第' + t.round + '轮 · ';
+  if (!seq.length) html += '—';
+  seq.forEach((u, i) => {
+    if (i) html += ' → ';
+    const lab = (tacIsAlly(u) ? '我·' : '敌·') + tacName(u) + ' ' + (u.agility || 0);
+    html += '<span' + (i === 0 ? ' class="cur"' : '') + '>' + lab.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+  });
+  el.innerHTML = html;
+  const attackBtn = document.querySelector('#tacCmd button[data-t="attack"]');
+  if (attackBtn) attackBtn.textContent = t.phase === 'target' ? '取消' : '攻击';
+  const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
+  document.querySelectorAll('#tacCmd button').forEach(b => {
+    b.disabled = !canAct || (t.phase === 'target' && b.dataset.t !== 'attack');
+  });
+  let msg = '';
+  if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
+  else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
+  else if (t.phase === 'target' && t.unit) msg = '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回';
+  else if (t.phase === 'busy' && t.unit) msg = (tacIsAlly(t.unit) ? '' : '敌方行动：') + tacName(t.unit) + '…';
+  else if (t.phase === 'over') msg = '战斗结束';
+  else msg = '第' + t.round + '轮';
+  setHint(msg);
+}
+function tacticsStartRound() {
+  const t = B.tac; if (!t) return;
+  const units = tacUnits();
+  units.forEach((u, i) => { u._tid = i; });
+  t.order = units.slice().sort((a, b) =>
+    ((b.agility || 0) - (a.agility || 0)) ||
+    ((tacIsAlly(a) ? 0 : 1) - (tacIsAlly(b) ? 0 : 1)) ||
+    ((a._tid || 0) - (b._tid || 0)));
+  t.round++;
+  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = [];
+  updateTacUI();
+}
+async function tacticsNextTurn() {
+  while (true) {
+    const t = B.tac;
+    if (!t || !B.active || t.phase === 'over') return;
+    if (t.at >= t.order.length) {
+      tacticsStartRound();
+      if (!B.tac || !B.tac.order.length) return;
+      continue;
+    }
+    const u = t.order[t.at++];
+    if (!tacUnitAlive(u)) continue;
+    t.unit = u; t.moved = false; t.targets = []; t.moveCells = [];
+    if (u.defending) u.defending = false; // defend lasts until the start of its next own turn
+    if (u.react) u.react = null;
+    if (tacIsAlly(u)) {
+      t.phase = 'move';
+      t.moveCells = tacReachable(u);
+      updateTacUI();
+      return;
+    }
+    t.phase = 'busy';
+    updateTacUI();
+    await sleep(350);
+    if (B.tac !== t || !B.active) return;
+    await tacEnemyAct(u);
+    if (B.tac !== t || !B.active || t.phase === 'over') return;
+    await sleep(220);
+  }
+}
+function tacCancelTarget() {
+  const t = B.tac; if (!t || t.phase !== 'target') return;
+  t.phase = t.moved ? 'action' : 'move';
+  t.targets = [];
+  updateTacUI();
+}
+function tacFinishAction() {
+  const t = B.tac; if (!t) return;
+  sleep(300).then(() => {
+    if (B.tac !== t || !B.active) return;
+    if (t.phase === 'over' || tacCheckEnd()) return;
+    tacticsNextTurn();
+  });
+}
+function tacPlayerCommand(kind) {
+  const t = B.tac;
+  if (!t || !B.active || t.phase === 'over' || t.phase === 'busy') return;
+  const u = t.unit;
+  if (!u || !tacIsAlly(u)) return;
+  if (kind === 'attack') {
+    if (t.phase === 'target') { tacCancelTarget(); return; }
+    if (t.phase !== 'move' && t.phase !== 'action') return;
+    const targets = tacAttackTargets(u);
+    if (!targets.length) { setHint('没有相邻的敌人：先点蓝色格移动靠近（射程 1）'); return; }
+    t.targets = targets;
+    t.phase = 'target';
+    updateTacUI();
+    return;
+  }
+  if (kind === 'defend' || kind === 'wait') {
+    if (t.phase !== 'move' && t.phase !== 'action') return;
+    t.phase = 'busy'; t.moveCells = []; t.targets = [];
+    if (kind === 'defend') { u.defending = true; setReact(u, 'guard', null); blog(tacName(u) + ' 摆出防御姿态'); }
+    else blog(tacName(u) + ' 待机');
+    updateTacUI();
+    tacFinishAction();
+  }
+}
+function tacCellClick(e, s) {
+  const t = B.tac;
+  if (!t || !B.active || t.phase === 'over' || t.phase === 'busy') return;
+  const u = t.unit;
+  if (!u || !tacIsAlly(u)) return;
+  if (t.phase === 'move') {
+    const c = (t.moveCells || []).find(x => x.e === e && x.s === s);
+    if (c) {
+      u.ge = e; u.gs = s;
+      t.moved = true; t.phase = 'action'; t.moveCells = [];
+      updateTacUI();
+      return;
+    }
+    if (e !== u.ge || s !== u.gs) setHint('该格不在移动范围内：点蓝色格移动，或直接选择右上角行动');
+    return;
+  }
+  if (t.phase === 'target') {
+    const tgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
+    if (tgt && Math.abs(tgt.ge - u.ge) + Math.abs(tgt.gs - u.gs) === 1) { tacPerformAttack(tgt); return; }
+    setHint('射程 1：只能攻击与 ' + tacName(u) + ' 上下左右相邻的敌人');
+  }
+}
+async function tacPerformAttack(target) {
+  const t = B.tac;
+  if (!t || !B.active) return;
+  const u = t.unit;
+  if (!u || !tacIsAlly(u) || !target || target.dead) return;
+  if (Math.abs(target.ge - u.ge) + Math.abs(target.gs - u.gs) !== 1) return;
+  t.phase = 'busy'; t.targets = []; t.moveCells = [];
+  updateTacUI();
+  await hitEnemy(u, target, tacName(u), 1);
+  if (B.tac !== t || !B.active) return;
+  if (tacCheckEnd()) return;
+  await sleep(250);
+  await tacticsNextTurn();
+}
+async function tacEnemyAct(u) {
+  const t = B.tac;
+  if (!t || !B.active) return;
+  const targets = tacUnits().filter(tacIsAlly);
+  if (!targets.length) return;
+  const distTo = a => Math.abs(a.ge - u.ge) + Math.abs(a.gs - u.gs);
+  targets.sort((a, b) => distTo(a) - distTo(b) || (a.hp / tacMaxHp(a)) - (b.hp / tacMaxHp(b)) || ((a._tid || 0) - (b._tid || 0)));
+  const target = targets[0];
+  let adjacent = distTo(target) === 1;
+  if (!adjacent) {
+    const cells = tacReachable(u);
+    let best = null;
+    for (const c of cells) {
+      if (Math.abs(c.e - target.ge) + Math.abs(c.s - target.gs) !== 1) continue;
+      if (!best || c.cost < best.cost) best = c;
+    }
+    if (best) {
+      u.ge = best.e; u.gs = best.s; t.moved = true; t.moveCells = [];
+      updateTacUI();
+      await sleep(320);
+      if (B.tac !== t || !B.active) return;
+      adjacent = distTo(target) === 1;
+    } else {
+      let step = null, bd = Infinity;
+      for (const c of cells) {
+        let d = Infinity;
+        for (const a of targets) d = Math.min(d, Math.abs(c.e - a.ge) + Math.abs(c.s - a.gs));
+        if (d < bd || (d === bd && step && c.cost > step.cost)) { bd = d; step = c; }
+      }
+      if (step) {
+        u.ge = step.e; u.gs = step.s; t.moved = true; t.moveCells = [];
+        updateTacUI();
+        await sleep(320);
+        if (B.tac !== t || !B.active) return;
+        adjacent = false;
+      }
+    }
+  }
+  if (adjacent) {
+    await hitEnemy(u, target, tacName(u), 1);
+    if (B.tac !== t || !B.active || t.phase === 'over') return;
+    tacCheckEnd();
+  }
+}
+function tacticsBegin() {
+  const es = battleEnemySlots(B.enemies.length);
+  B.enemies.forEach((e, i) => {
+    const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
+    e.ge = pos.e; e.gs = pos.s; e.mov = TAC_MOV; e.defending = false; e.atkAnim = null; e.shakeUntil = 0;
+    delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
+  });
+  P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = TAC_MOV;
+  P.defending = false; P.atkAnim = null; P.shakeUntil = 0; delete P.dead;
+  const pet = P.pets[0];
+  if (pet) {
+    pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = TAC_MOV;
+    pet.defending = false; pet.atkAnim = null; pet.shakeUntil = 0; delete pet.dead;
+  }
+  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [] };
+  document.getElementById('battle').classList.add('tactics');
+  B.phase = 'tactics';
+  blog('战棋模式：按速度排队行动，每轮可移动 ' + TAC_MOV + ' 格并行动 1 次');
+  tacticsStartRound();
+  tacticsNextTurn();
+}
+
 function drawBattle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#0c0b08';
@@ -2336,6 +2684,7 @@ function drawBattle() {
       1280 * scale, 959 * scale);
   }
   if (BATTLE_SHOW_GRID) drawBattleGroundGrid();
+  if (B.tac) drawTacticsOverlay();
 
   const units = [];
   ctx.textAlign = 'center';
@@ -2344,9 +2693,10 @@ function drawBattle() {
     if (e.captured) return;
     if (e.dead && !e.downAt) return;
     const gi = enemySlots[i] || enemySlots[enemySlots.length - 1];
-    const ga = battleGridAnchor(gi.e, gi.s);
+    const gx = e.ge != null ? e.ge : gi.e, gy = e.gs != null ? e.gs : gi.s;
+    const ga = battleGridAnchor(gx, gy);
     const ax = ga.x, ay = ga.y;
-    e.gridPos = gi;
+    e.gridPos = { e: gx, s: gy };
     e.ax = ax; e.ay = ay; e.pos = { x: ax, y: ay };
     const pose = unitPose(e), sh = shakeOff(e);
     const fr = pose.fr || e.spriteInfo;
@@ -2363,9 +2713,11 @@ function drawBattle() {
   });
 
   const myPersonSlot = OUR_PARTY_SLOTS.people[0];
-  const ppa = battleGridAnchor(myPersonSlot.e, myPersonSlot.s);
+  const pge = P.ge != null ? P.ge : myPersonSlot.e, pgs = P.gs != null ? P.gs : myPersonSlot.s;
+  const ppa = battleGridAnchor(pge, pgs);
   const px = ppa.x, py = ppa.y;
-  P.gridPos = myPersonSlot;
+  P.gridPos = { e: pge, s: pgs };
+  P.ax = px; P.ay = py;
   P.pos = { x: px, y: py };
   P.set = B.playerSet;
   const pose = unitPose(P);
@@ -2381,9 +2733,11 @@ function drawBattle() {
   const pet = P.pets[0];
   if (pet && (pet.hp > 0 || pet.downAt)) {
     const myPetSlot = OUR_PARTY_SLOTS.pets[0];
-    const pa = battleGridAnchor(myPetSlot.e, myPetSlot.s);
+    const tge = pet.ge != null ? pet.ge : myPetSlot.e, tgs = pet.gs != null ? pet.gs : myPetSlot.s;
+    const pa = battleGridAnchor(tge, tgs);
     const ax = pa.x, ay = pa.y;
-    pet.gridPos = myPetSlot;
+    pet.gridPos = { e: tge, s: tgs };
+    pet.ax = ax; pet.ay = ay;
     pet.pos = { x: ax, y: ay };
     const sc = B.petScale || 1;
     pet.set = B.petSet;
@@ -2421,7 +2775,7 @@ function drawBattle() {
       ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
       ctx.fillStyle = '#d3745c';
       ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max_hp)), h);
-      if (!e.dead && u.i === B.target) {
+      if (!B.tac && !e.dead && u.i === B.target) {
         ctx.fillStyle = '#e7b856';
         ctx.beginPath();
         ctx.moveTo(u.cx - 6, u.dy - 22); ctx.lineTo(u.cx + 6, u.dy - 22); ctx.lineTo(u.cx, u.dy - 14);
@@ -2498,7 +2852,7 @@ function drawBattle() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#9c8d72';
   ctx.font = '11px "Microsoft YaHei",sans-serif';
-  ctx.fillText(BATTLE_SHOW_GRID ? '坐标：字母 = e · 数字 = s　｜　点击敌人可切换目标' : '点击敌人可切换目标', 16, 24);
+  ctx.fillText(B.tac ? '战棋模式 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : (BATTLE_SHOW_GRID ? '坐标：字母 = e · 数字 = s　｜　点击敌人可切换目标' : '点击敌人可切换目标'), 16, 24);
 }
 
 async function beginEncounter() {
@@ -2515,12 +2869,16 @@ document.getElementById('bPet').addEventListener('click', ev => {
   if (t && t.dataset && t.dataset.p) { if (!t.disabled) choosePetAction(t.dataset.p); return; }
   if (t && t.id === 'bPetCancel') cancelPetPhase();
 });
-window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && B.active) { if (B.phase === 'pet') cancelPetPhase(); else if (B.phase === 'target') cancelTargetPhase(); } });
+window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && B.active) { if (B.tac) tacCancelTarget(); else if (B.phase === 'pet') cancelPetPhase(); else if (B.phase === 'target') cancelTargetPhase(); } });
 document.getElementById('bCmd').addEventListener('click', ev => {
   const a = ev.target && ev.target.dataset ? ev.target.dataset.a : null;
   if (!a) return;
   if (a === 'skill') openSkills();
   else battleCommand(a);
+});
+document.getElementById('tacCmd').addEventListener('click', ev => {
+  const t = ev.target && ev.target.dataset ? ev.target.dataset.t : null;
+  if (t) tacPlayerCommand(t);
 });
 document.getElementById('encTest').addEventListener('click', beginEncounter);
 document.getElementById('goIsland').addEventListener('click', () => {
@@ -2579,6 +2937,13 @@ window.addEventListener('beforeunload', saveGame);
 cv.addEventListener('click', ev => {
   if (B.active) {
     const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
+    if (B.tac) {
+      const tx = x - S.vw * 0.5, ty = y - S.vh * BATTLE_GRID_CY;
+      const tsx = HALF_W * BATTLE_GRID_SCALE, tsy = HALF_H * BATTLE_GRID_SCALE;
+      const ce = Math.round((tx / tsx - ty / tsy) / 2), cs = Math.round((tx / tsx + ty / tsy) / 2);
+      tacCellClick(ce, cs);
+      return;
+    }
     B.enemies.forEach((e, i) => {
       if (e.dead) return;
       const ax = e.ax || 0, ay = e.ay || 0;

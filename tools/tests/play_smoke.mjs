@@ -133,44 +133,81 @@ if (!vm.runInContext('B.active', context)) {
   console.log('FAIL: battle did not start');
   process.exit(1);
 }
-// Battle art loads in the background; wait for the command phase.
-for (let i = 0; i < 80; i++) {
-  if (vm.runInContext("B.phase === 'command' || !B.active", context)) break;
+// Battle art loads in the background; wait until tactical state exists.
+for (let i = 0; i < 300; i++) {
+  if (vm.runInContext("!!B.tac || !B.active", context)) break;
   await new Promise(r => setTimeout(r, 100));
 }
-console.log('battle', vm.runInContext("JSON.stringify({enemies:B.enemies.map(e=>[e.name,e.level,e.hp]),phase:B.phase})", context));
+if (!vm.runInContext("!!B.tac", context)) { console.log('FAIL: tactics did not start'); process.exit(1); }
+console.log('battle', vm.runInContext("JSON.stringify({enemies:B.enemies.map(e=>[e.name,e.level,e.hp]),phase:B.phase,tac:!!B.tac,round:B.tac.round})", context));
 console.log('sprites', vm.runInContext("JSON.stringify({player:!!B.playerSprite,pet:!!B.petSprite,enemies:B.enemies.map(e=>!!e.sprite),petAnim:P.pets[0]&&P.pets[0].anim,enemyAnims:B.enemies.map(e=>e.anim)})", context));
 console.log('sets', vm.runInContext("JSON.stringify({player:B.playerSet&&[B.playerSet.attack.length,B.playerSet.walk.length],pet:B.petSet&&[B.petSet.attack.length,B.petSet.walk.length],enemies:B.enemies.map(e=>e.set&&[e.set.attack.length,e.set.walk.length]),hits:B.enemies.map(e=>e.set&&e.set.hit)})", context));
 console.log('idle', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.idleFrames.length,B.petSet.idleMs],player:B.playerSet&&[B.playerSet.idleFrames.length,B.playerSet.idleMs],enemies:B.enemies.map(e=>e.set&&[e.set.idleFrames.length,e.set.idleMs])})", context));
 console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.hurt&&B.petSet.hurt.length,B.petSet.down&&B.petSet.down.length,B.petSet.fail&&B.petSet.fail.length,B.petSet.guard&&B.petSet.guard.length], player:B.playerSet&&[B.playerSet.hurt&&B.playerSet.hurt.length,B.playerSet.down&&B.playerSet.down.length], enemy:B.enemies.map(e=>e.set&&[e.set.hurt&&e.set.hurt.length,e.set.down&&e.set.down.length])})", context));
 rafCb(Date.now());
-console.log('heal before', vm.runInContext("(function(){ P.hp = P.maxhp - 30; P.mp = P.maxmp; window.__healSkill = {name:'治愈的精灵 Lv1',description:'耐久力回复 80 (自己)',power:80,mp:10,code:'MAGIC_Recovery'}; return JSON.stringify({hp:P.hp,mp:P.mp,maxhp:P.maxhp}); })()", context));
-vm.runInContext("battleCommand('skill', window.__healSkill)", context);
-console.log('heal phase', vm.runInContext('B.phase', context));
-if (vm.runInContext("B.phase === 'pet'", context)) { try { await vm.runInContext("(async()=>{ await choosePetAction('standby'); await finishPetCommand('standby', null); })()", context); } catch(e) { console.log('ERR heal', e.stack); } }
-console.log('heal result', vm.runInContext('JSON.stringify({hp:P.hp,mp:P.mp,maxhp:P.maxhp,phase:B.phase,log:B.log.slice(-4)})', context));
-vm.runInContext("battleCommand('attack')", context);
-console.log('phase after battleCommand', vm.runInContext("B.phase", context));
-if (vm.runInContext("B.phase === 'target'", context)) vm.runInContext("confirmPlayerTarget(0)", context);
-if (vm.runInContext("B.phase === 'pet'", context)) { try { await vm.runInContext("(async()=>{ await choosePetAction('attack'); await finishPetCommand('attack', 0); })()", context); } catch(e) { console.log('ERR petseq', e.stack); } } console.log('afterpet', vm.runInContext('B.phase + ":" + (!!B.pendingPlayer)', context));
-{
-  const busy = [];
-  for (let i = 0; i < 10; i++) {
-    rafCb(Date.now() + i * 50);
-    busy.push(vm.runInContext("[Math.round(B.idlePhase), P.pets[0].atkAnim ? 1 : 0]", context));
-  }
-  console.log('busy', JSON.stringify(busy));
-}
-rafCb(Date.now());
-console.log('draw calls in battle:', drawCalls);
+console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
+console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));
 
-for (let i = 0; i < 12; i++) {
-  if (!vm.runInContext('B.active', context)) break;
-  try { await vm.runInContext("(async()=>{ if (B.phase === 'command') await battleCommand('attack'); if (B.phase === 'target') confirmPlayerTarget(0); if (B.phase === 'pet') { await choosePetAction('attack'); await finishPetCommand('attack', 0); } })()", context); } catch(e) { console.log('ERR loop', e.stack); }
-  await new Promise(r => setTimeout(r, 1000));
+// speed up only the battle's internal sleeps for this smoke test
+vm.runInContext("globalThis.__realSleep = sleep; sleep = ms => new Promise(r => setTimeout(r, Math.min(ms, 15)));", context);
+async function waitTacAlly(maxMs = 60000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    if (!vm.runInContext('B.active', context)) return null;
+    const raw = vm.runInContext("B.tac && B.tac.unit && tacIsAlly(B.tac.unit) && (B.tac.phase === 'move' || B.tac.phase === 'action') ? JSON.stringify({phase:B.tac.phase,name:tacName(B.tac.unit),defending:!!B.tac.unit.defending}) : ''", context);
+    if (raw) return JSON.parse(raw);
+    await new Promise(r => setTimeout(r, 80));
+  }
+  return null;
 }
-const after = vm.runInContext('JSON.stringify({active:B.active,phase:B.phase,level:P.level,gold:P.gold,hp:P.hp,pets:P.pets.length})', context);
-console.log('after battle', after);
+
+// First ally turn: use 防御 and verify the guard reaction is the HD guard frame.
+let defendedName = null;
+let guardExpired = false;
+const firstTurn = await waitTacAlly(60000);
+if (firstTurn) {
+  if (firstTurn.phase === 'move') {
+    const r = JSON.parse(vm.runInContext("(function(){ const u = B.tac.unit; tacPlayerCommand('defend'); return JSON.stringify({name:tacName(u),def:u.defending,react:u.react&&u.react.key,guard:!!(u.set&&u.set.guard&&unitPose(u).fr===u.set.guard[0]),phase:B.tac.phase}); })()", context));
+    console.log('tactics defend ->', JSON.stringify(r));
+    defendedName = r.name;
+    await new Promise(r => setTimeout(r, 500));
+  } else console.log('first ally turn started in action phase', firstTurn);
+} else console.log('no ally turn at defence test (battle ended?)');
+
+// Greedy player driver: move toward the nearest enemy, attack if adjacent, otherwise wait.
+let tacticsRounds = 0, tacticsMoves = 0, tacticsAttacks = 0, tacticsWaits = 0;
+const deadline = Date.now() + 120000;
+while (Date.now() < deadline && vm.runInContext('B.active', context)) {
+  const raw = vm.runInContext("B.tac && B.tac.unit && tacIsAlly(B.tac.unit) && (B.tac.phase === 'move' || B.tac.phase === 'action') ? JSON.stringify({phase:B.tac.phase,name:tacName(B.tac.unit),defending:!!B.tac.unit.defending}) : ''", context);
+  if (!raw) { await new Promise(r => setTimeout(r, 40)); continue; }
+  const st = JSON.parse(raw);
+  if (st.name === defendedName && !guardExpired && st.defending === false) {
+    guardExpired = true;
+    console.log('tactics guard expired at next own turn:', st.name);
+  }
+  if (st.phase === 'move') {
+    const r = JSON.parse(vm.runInContext("(function(){ const t=B.tac,u=t.unit; let best=null,bd=1e9; for(const c of t.moveCells){ let d=1e9; for(const e of B.enemies){ if(e.dead) continue; d=Math.min(d,Math.abs(e.ge-c.e)+Math.abs(e.gs-c.s)); } if(d<bd||(d===bd&&(!best||c.cost<best.cost))){bd=d;best=c;} } const from=[u.ge,u.gs]; if(best) tacCellClick(best.e,best.s); return JSON.stringify({name:tacName(u),from,best:best&&[best.e,best.s,best.cost],after:[u.ge,u.gs],phase:t.phase,remaining:t.moveCells.length}); })()", context));
+    if (r.best) { tacticsMoves++; console.log('tactics move ->', JSON.stringify(r)); }
+  }
+  const ph = vm.runInContext("B.tac ? B.tac.phase : ''", context);
+  if (ph === 'action' || ph === 'move') {
+    const n = Number(vm.runInContext("tacAttackTargets(B.tac.unit).length", context));
+    if (n > 0) {
+      const r = vm.runInContext("(function(){ const tg=tacAttackTargets(B.tac.unit); tacPlayerCommand('attack'); const g=B.tac.targets[0]||tg[0]; tacCellClick(g.ge,g.gs); return JSON.stringify({name:tacName(B.tac.unit),target:g.name}); })()", context);
+      tacticsAttacks++; console.log('tactics attack ->', r);
+    } else {
+      const r = await vm.runInContext("(async()=>{ const nm=tacName(B.tac.unit); tacPlayerCommand('wait'); return nm; })()", context);
+      tacticsWaits++; console.log('tactics wait ->', r);
+    }
+  }
+  await new Promise(r => setTimeout(r, 250));
+  tacticsRounds++;
+}
+console.log('tactics actions', JSON.stringify({attacks:tacticsAttacks, moves:tacticsMoves, waits:tacticsWaits, polls:tacticsRounds, guardExpired}));
+if (vm.runInContext('B.active', context)) { console.log('FAIL: tactical battle did not finish'); process.exit(1); }
+console.log('after battle', vm.runInContext('JSON.stringify({active:B.active,phase:B.phase,level:P.level,gold:P.gold,hp:P.hp,pets:P.pets.length})', context));
+if (tacticsAttacks < 1) { console.log('FAIL: tactical driver made no attacks'); process.exit(1); }
+vm.runInContext("sleep = globalThis.__realSleep;", context);
 
 // pathfinding: find a nearby reachable cell, then walk toward it
 const pathLen = vm.runInContext(`(function(){
