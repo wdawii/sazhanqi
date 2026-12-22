@@ -3,6 +3,18 @@
 用原客户端的美术资源 + 社区服务端的数据表，重做一个 Windows / macOS 可玩的单机版。
 画面保持原版 256 色索引色 + 调色板，UI 现代化；不重绘、不 AI 超分。
 
+## GitHub 仓库 / 多机协作
+
+本目录已初始化为 Git 仓库（`main` 分支）。首个提交包含 `tools/`、`docs/`、`assets-build/`、根目录启动脚本，共 853 个文件（约 19 MB）。
+
+以下目录/文件按 `.gitignore` **不入库**：
+
+- `stoneage2.5/` — 原版 2.5 客户端数据（约 1.29 GB，版权归权利人）
+- `research/` — 参考仓库、`sa25-server` 数据表、研究素材与截图
+- `dist/`、`rea-main.zip`、`_probe/`、`.tools/`、`.ark_key.txt`
+
+在新机器克隆后：把旧的 `stoneage2.5/` 和 `research/sa25-server/` 放到相同位置，或设置环境变量 `SA_CLIENT_ROOT`、`SA_SERVER_DATA` 指向它们（见 `tools/assetforge/config.py`）。`.ark_key.txt` 是本地 Seedream 密钥；`research/opensa-web` 等参考项目请从原机器单独复制或在原仓库克隆。不要提交 `.ark_key.txt`。
+
 ## 目录
 
 | 路径 | 内容 |
