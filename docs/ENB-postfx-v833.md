@@ -1,0 +1,52 @@
+# v8.33 · 原版素材回归 + ENB 风格屏幕后处理
+
+## 1. Seedream HD 出图方案停用
+
+- `tools/assetforge/playpage.py` 新增 `const USE_HD_OVERRIDES = false;`
+- `applyHdOverride()` 直接返回 0，**不再加载 `/api/play/hd/` 的 Seedream 重绘帧**
+- 原因：生成帧存在细微偏移，逐帧切换时会造成落地/站立抖动
+- `docs/assets/hd/`、`docs/assets/hd/overrides.json` 与 `research/hd2d_actions/` **没有删除**，只作归档；运行时只使用原版 2.5 素材
+- `research/opensa-hd-pack/` 的 opensa 8.0 HD 包（8.59 GB，已校验）也只存放，未使用、未解压
+
+## 2. ENB 风格光影：可行，已做第一版（v8.33）
+
+ENB 本质上是**屏幕空间后处理**：场景照常画完之后，对最终像素做一次着色器处理。我们不需要修改任何贴图，就能加这些效果。
+
+### 已实现（WebGL2 后处理）
+
+每帧 `draw()`/`drawBattle()` 把画面画完后，`applyENB()` 做：
+
+1. 把当前 canvas 作为纹理上传
+2. 全屏 fragment shader 做 **bright-pass bloom**（两圈各 8 个采样，高亮区域产生柔光）
+3. 轻量 **色彩分级**：饱和度 1.07、对比度 1.025、高光偏暖 / 暗部偏冷
+4. 高光 soft shoulder，避免 bloom 后过曝
+5. 轻微 vignette（画面四周 0.88→1.0）
+6. 结果用 `drawImage` 写回原 `#game` canvas
+
+### 操作
+
+- **系统菜单 → 「光影：开 / 关」**
+- 设置保存在 `localStorage['sa_enb']`（未写过时默认开）
+- WebGL2 不可用/编译失败时自动跳过（保持纯原图），不会阻塞游戏
+- 只影响游戏 canvas；DOM UI 不套滤镜
+
+### 调整过的参数
+
+第一版 bloom/对比度太重，浅色战斗背景会发白。已调成现在这版：
+bloom 阈值 0.68、强度 0.20、对比度 1.025、grain 无、vignette 0.88–1.0。
+
+### 截图（Chrome 实测）
+
+- [12 ENB 开 · 世界](battle/tactics-v830/12-enb-on-world.png)
+- [13 ENB 关 · 同一位置](battle/tactics-v830/13-enb-off-world.png)
+- [14 ENB 开 · 战斗](battle/tactics-v830/14-enb-on-battle.png)
+- [15 上/下(左右) 对比拼图](battle/tactics-v830/15-enb-on-off-side-by-side.png)
+
+实测 on/off 世界区域 RGB 平均差约 6–7/255；菜单按钮可正常切换并改变画面。冒烟测试仍通过。
+
+## 3. 局限 / 后续
+
+- 这是**全屏屏幕空间**后处理，没有深度/法线缓冲，不是 Skyrim ENB 的完整 SSAO/ray tracing/景深
+- 当前不读地图光照或光源：不能真正让火把照亮地面；以后可加“屏幕空间遮蔽/局部光源 sprite + 叠加层”
+- 目前只做了 bloom + grade + vignette；后续可加可选的屏幕空间 AO、昼夜色温曲线、过场/战斗不同调色档
+- 参数都在 `ENB_FS` 的 GLSL 中（`search: "ENB_FS"`）

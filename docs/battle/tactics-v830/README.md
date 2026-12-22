@@ -1,5 +1,7 @@
 # v8.30–v8.32 · 战棋最小内核（13×13）
 
+> **v8.33 更新**：`USE_HD_OVERRIDES=false`，Seedream 重绘帧已停用，运行时全部回到原版 2.5 素材。下文与 01–11 截图里的“HD 覆盖/HD 姿态”只作历史记录；新光影见 [ENB-postfx-v833.md](../../ENB-postfx-v833.md)。
+
 依据 `research/opensa-tactics-2026-12-22/.../02-战棋规则设计稿-v0.1.md` 的 MVP 第一段，并按本次选择：
 
 - 棋盘**继续用现有 13×13**（`e,s ∈ [-6,6]`，`BATTLE_BOARD_R=6`）

@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.32 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.33 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.32: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.33: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.32: tactical battle core (speed order, move + one action) */
+/* v8.33: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -522,7 +522,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.32</h3>
+    <h3>系统 · 石器时代 2.5 v8.33</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -530,6 +530,7 @@ a{color:#c9a25a}
       <button id="goIsland">前往大岛</button>
       <button id="encTest" hidden>遇敌</button>
       <button id="muteBtn" title="声音开关">♪ 声音开关</button>
+      <button id="enbBtn" title="屏幕后处理光影（不改素材，可开关）">光影：开</button>
     </div>
     <span id="zoomBox">缩放 <button id="zoomOut">−</button><span id="zoomLabel">1.5×</span><button id="zoomIn">＋</button></span>
     <button id="sysClose" class="close">关闭</button>
@@ -631,6 +632,131 @@ function zoomStep(direction) {
   setZoom(next);
 }
 resize();
+
+// ===== v8.33: ENB-style screen-space post-processing (does not modify any sprite) =====
+// bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
+const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null };
+try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
+
+const ENB_VS = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+const ENB_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uRes;
+in vec2 vUv;
+out vec4 outColor;
+float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+void main() {
+  vec2 uv = vUv;
+  vec3 c = texture(uTex, uv).rgb;
+  vec2 px = 1.0 / uRes;
+  vec3 b = vec3(0.0);
+  float wsum = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398163;
+    vec2 d = vec2(cos(a), sin(a));
+    vec3 s1 = texture(uTex, uv + d * 7.0 * px).rgb;
+    vec3 s2 = texture(uTex, uv + d * 18.0 * px).rgb;
+    float l1 = max(max(s1.r, s1.g), s1.b);
+    float l2 = max(max(s2.r, s2.g), s2.b);
+    b += s1 * smoothstep(0.68, 1.0, l1) * 0.5;
+    b += s2 * smoothstep(0.68, 1.0, l2) * 0.3;
+    wsum += 1.0;
+  }
+  b /= wsum;
+  float lum = luma(c);
+  c = mix(vec3(lum), c, 1.07);
+  c = (c - 0.5) * 1.025 + 0.5;
+  c += vec3(0.012, 0.006, -0.002) * smoothstep(0.50, 1.0, lum);
+  c += vec3(-0.004, 0.000, 0.008) * (1.0 - smoothstep(0.0, 0.55, lum));
+  c += b * 0.20;
+  c = c / (1.0 + max(c - 0.90, 0.0) * 0.8);
+  vec2 q = uv - 0.5;
+  q.x *= uRes.x / uRes.y;
+  float vig = 1.0 - smoothstep(0.35, 0.85, length(q));
+  c *= mix(0.88, 1.0, vig);
+  outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+
+function enbInit() {
+  if (ENB.tried) return ENB.ready;
+  ENB.tried = true;
+  try {
+    const gc = document.createElement('canvas');
+    const gl = gc.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+    if (!gl || typeof gl.createShader !== 'function') return false;
+    const mk = (typ, src) => {
+      const sh = gl.createShader(typ);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader compile failed');
+      return sh;
+    };
+    const vs = mk(gl.VERTEX_SHADER, ENB_VS);
+    const fs = mk(gl.FRAGMENT_SHADER, ENB_FS);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'program link failed');
+    gl.useProgram(prog);
+    gl.bindVertexArray(gl.createVertexArray());
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
+    ENB.gl = gl; ENB.canvas = gc; ENB.prog = prog; ENB.tex = tex;
+    ENB.uRes = gl.getUniformLocation(prog, 'uRes');
+    ENB.ready = true;
+  } catch (e) {
+    if (window.console) console.warn('ENB disabled:', e && e.message ? e.message : e);
+    ENB.ready = false;
+  }
+  return ENB.ready;
+}
+function applyENB() {
+  if (!ENB.enabled) return;
+  if (!enbInit()) return;
+  const gl = ENB.gl, gc = ENB.canvas;
+  if (gc.width !== cv.width || gc.height !== cv.height) {
+    gc.width = cv.width; gc.height = cv.height;
+  }
+  gl.viewport(0, 0, gc.width, gc.height);
+  gl.useProgram(ENB.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, ENB.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.uniform2f(ENB.uRes, gc.width, gc.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.drawImage(gc, 0, 0);
+  ctx.restore();
+}
+function toggleENB() {
+  ENB.enabled = !ENB.enabled;
+  try { localStorage.setItem('sa_enb', ENB.enabled ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('enbBtn');
+  if (b) b.textContent = ENB.enabled ? '光影：开' : '光影：关';
+  if (ENB.enabled) enbInit();
+}
+try { const eb = document.getElementById('enbBtn'); if (eb) eb.textContent = ENB.enabled ? '光影：开' : '光影：关'; } catch (e) {}
 
 function fail(msg) {
   document.getElementById('loadTxt').textContent = msg;
@@ -1390,7 +1516,11 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
+// v8.33: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
+const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
+  if (!USE_HD_OVERRIDES) return 0;
   if (!frames || !frames.length) return 0;
   let n = 0;
   for (let i = 0; i < frames.length; i++) {
@@ -2436,7 +2566,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.32: tactical battle core =====
+// ===== v8.33: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3071,6 +3201,7 @@ document.getElementById('itemsBtn').addEventListener('click', () => openMenu('it
 document.getElementById('petsBtn').addEventListener('click', () => openMenu('pets'));
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
+document.getElementById('enbBtn').addEventListener('click', toggleENB);
 document.getElementById('travelBtn').addEventListener('click', () => openTowns());
 document.getElementById('sysBtn').addEventListener('click', () => document.getElementById('sysMenu').classList.toggle('on'));
 cv.addEventListener('click', ev => {
@@ -3867,6 +3998,7 @@ function tick(now) {
   S.dt = dt;
   if (B.active) {
     try { drawBattle(); } catch (e) { drawError(e); }
+    try { applyENB(); } catch (e) { if (window.console) console.warn('ENB frame:', e); }
     requestAnimationFrame(tick);
     return;
   }
@@ -3897,6 +4029,7 @@ function tick(now) {
       else continuePath();
     }
     draw();
+    try { applyENB(); } catch (e) { if (window.console) console.warn('ENB frame:', e); }
   }
   requestAnimationFrame(tick);
 }
