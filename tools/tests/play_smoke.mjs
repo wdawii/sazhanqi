@@ -167,6 +167,9 @@ let guardExpired = false;
 const firstTurn = await waitTacAlly(60000);
 if (firstTurn) {
   if (firstTurn.phase === 'move') {
+    const gh = JSON.parse(await vm.runInContext("(async()=>{ const u=B.tac.unit; const oldhp=u.hp; u.defending=true; setReact(u,'guard',null); await hitEnemy(B.enemies[0],u,'测试',1); const out={def:u.defending,react:u.react&&u.react.key,guard:!!(u.set&&u.set.guard&&unitPose(u).fr===u.set.guard[0]),hp:u.hp,oldhp}; u.defending=false; if(u.react)u.react=null; u.hp=oldhp; if(B.enemies[0].atkAnim)B.enemies[0].atkAnim=null; return JSON.stringify(out); })()", context));
+    console.log('tactics guarded hit ->', JSON.stringify(gh));
+    if (gh.react !== 'guard' || !gh.guard) { console.log('FAIL: guarded hit replaced guard pose'); process.exit(1); }
     const r = JSON.parse(vm.runInContext("(function(){ const u = B.tac.unit; tacPlayerCommand('defend'); return JSON.stringify({name:tacName(u),def:u.defending,react:u.react&&u.react.key,guard:!!(u.set&&u.set.guard&&unitPose(u).fr===u.set.guard[0]),phase:B.tac.phase}); })()", context));
     console.log('tactics defend ->', JSON.stringify(r));
     defendedName = r.name;
@@ -186,14 +189,15 @@ while (Date.now() < deadline && vm.runInContext('B.active', context)) {
     console.log('tactics guard expired at next own turn:', st.name);
   }
   if (st.phase === 'move') {
-    const r = JSON.parse(vm.runInContext("(function(){ const t=B.tac,u=t.unit; let best=null,bd=1e9; for(const c of t.moveCells){ let d=1e9; for(const e of B.enemies){ if(e.dead) continue; d=Math.min(d,Math.abs(e.ge-c.e)+Math.abs(e.gs-c.s)); } if(d<bd||(d===bd&&(!best||c.cost<best.cost))){bd=d;best=c;} } const from=[u.ge,u.gs]; if(best) tacCellClick(best.e,best.s); return JSON.stringify({name:tacName(u),from,best:best&&[best.e,best.s,best.cost],after:[u.ge,u.gs],phase:t.phase,remaining:t.moveCells.length}); })()", context));
+    const r = JSON.parse(vm.runInContext("(function(){ const t=B.tac,u=t.unit; let best=null,bd=1e9; for(const c of t.moveCells){ let d=1e9; for(const e of B.enemies){ if(e.dead) continue; d=Math.min(d,Math.abs(e.ge-c.e)+Math.abs(e.gs-c.s)); } if(d<bd||(d===bd&&(!best||c.cost<best.cost))){bd=d;best=c;} } const from=[u.ge,u.gs]; if(best) tacCellClick(best.e,best.s); return JSON.stringify({name:tacName(u),from,best:best&&[best.e,best.s,best.cost],after:[u.ge,u.gs],phase:t.phase,walk:!!u.walk,remaining:t.moveCells.length}); })()", context));
     if (r.best) { tacticsMoves++; console.log('tactics move ->', JSON.stringify(r)); }
   }
   const ph = vm.runInContext("B.tac ? B.tac.phase : ''", context);
   if (ph === 'action' || ph === 'move') {
     const n = Number(vm.runInContext("tacAttackTargets(B.tac.unit).length", context));
     if (n > 0) {
-      const r = vm.runInContext("(function(){ const tg=tacAttackTargets(B.tac.unit); tacPlayerCommand('attack'); const g=B.tac.targets[0]||tg[0]; tacCellClick(g.ge,g.gs); return JSON.stringify({name:tacName(B.tac.unit),target:g.name}); })()", context);
+      const r = vm.runInContext("(function(){ const tg=tacAttackTargets(B.tac.unit); tacPlayerCommand('attack'); const g=B.tac.targets[0]||tg[0]; tacCellClick(g.ge,g.gs); const au=B.tac.unit; return JSON.stringify({name:tacName(au),target:g.name,strike:!!(au.atkAnim&&au.atkAnim.strike)}); })()", context);
+      const ai=JSON.parse(r); if(!ai.strike){console.log('FAIL: attack did not use in-place strike animation');process.exit(1);}
       tacticsAttacks++; console.log('tactics attack ->', r);
     } else {
       const r = await vm.runInContext("(async()=>{ const nm=tacName(B.tac.unit); tacPlayerCommand('wait'); return nm; })()", context);

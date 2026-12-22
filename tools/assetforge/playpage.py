@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.30 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.31 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.30: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.31: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.30: tactical battle core (speed order, move + one action) */
+/* v8.31: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -522,7 +522,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.30</h3>
+    <h3>系统 · 石器时代 2.5 v8.31</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1763,6 +1763,13 @@ function unitPose(u) {
     }
     return { fr: null, dx: 0, dy: 0 };
   }
+  if (u.walk) {
+    const wfa = u.set.walk;
+    if (wfa && wfa.length) {
+      const wi = Math.floor((performance.now() - u.walk.start) / 60) % wfa.length;
+      return { fr: wfa[(wi + wfa.length) % wfa.length], dx: 0, dy: 0 };
+    }
+  }
   const rx = u.react;
   if (rx) {
     if (rx.until != null && performance.now() >= rx.until) u.react = null;
@@ -1783,6 +1790,12 @@ function unitPose(u) {
   if (!a) return { fr: idleFrame(u.set, B.idlePhase), dx: 0, dy: 0 };
   a.elapsed = (a.elapsed || 0) + (S.dt || 16.7);
   const t = a.elapsed;
+  if (a.strike) {
+    const sa = u.set.attack || [];
+    const stotal = a.total || 560;
+    if (!sa.length || t >= stotal) { u.atkAnim = null; return { fr: idleFrame(u.set, B.idlePhase), dx: 0, dy: 0 }; }
+    return { fr: sa[Math.min(sa.length - 1, Math.floor(t / stotal * sa.length))], dx: 0, dy: 0 };
+  }
   const walk = u.set.walk, atk = u.set.attack, hit = u.set.hit || 0;
   if (t < ATK_RUN) {
     const k = t / ATK_RUN;
@@ -1900,7 +1913,10 @@ function shakeOff(o) {
 async function hitEnemy(attacker, target, label, mult) {
   if (!target || target.dead) return;
   AU.sfx('sap_02');
-  if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
+  if (B.tac) {
+    // Tactical melee is already adjacent: play the attack clip in place instead of running up and back.
+    if (attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
+  } else if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
   await sleep(560);
   let dmg = damageOf(attacker, target, mult);
   if (target.defending) dmg = Math.max(1, Math.round(dmg * 0.70));
@@ -1918,6 +1934,8 @@ async function hitEnemy(attacker, target, label, mult) {
     target.hp = 0; target.dead = true;
     setDown(target);
     blog(tname + ' 倒下了');
+  } else if (target.defending && target.set && target.set.guard && target.set.guard.length) {
+    setReact(target, 'guard', null);
   } else setReact(target, 'hurt', 380);
   await sleep(230);
 }
@@ -2265,6 +2283,14 @@ function battleGridAnchor(e, s) {
   return { x: S.vw * 0.5 + (e + s) * HALF_W * BATTLE_GRID_SCALE,
            y: S.vh * BATTLE_GRID_CY + (s - e) * HALF_H * BATTLE_GRID_SCALE };
 }
+function battleUnitAnchor(u) {
+  const w = u && u.walk;
+  if (!w) return battleGridAnchor(u.ge, u.gs);
+  let t = (performance.now() - w.start) / Math.max(1, w.dur);
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const a = battleGridAnchor(w.fx, w.fy), b = battleGridAnchor(w.tx, w.ty);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
 function drawBattleGroundGrid() {
   const cx = S.vw * 0.5, cy = S.vh * BATTLE_GRID_CY;
   const sx = HALF_W * BATTLE_GRID_SCALE, sy = HALF_H * BATTLE_GRID_SCALE;
@@ -2347,7 +2373,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.30: tactical battle core =====
+// ===== v8.31: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2379,9 +2405,11 @@ function tacOcc(e, s, exclude) {
   }
   return null;
 }
-function tacReachable(u) {
+function tacReachInfo(u) {
   const max = Math.max(0, u.mov == null ? TAC_MOV : u.mov);
-  const dist = new Map([[tacKey(u.ge, u.gs), 0]]);
+  const start = tacKey(u.ge, u.gs);
+  const dist = new Map([[start, 0]]);
+  const prev = new Map();
   const q = [{ e: u.ge, s: u.gs }];
   for (let qi = 0; qi < q.length; qi++) {
     const c = q[qi], d = dist.get(tacKey(c.e, c.s));
@@ -2394,11 +2422,16 @@ function tacReachable(u) {
       const occ = tacOcc(ne, ns, u);
       if (occ && !tacSameSide(u, occ)) continue; // enemies block; allies may be crossed, not stopped on
       dist.set(k, d + 1);
+      prev.set(k, tacKey(c.e, c.s));
       q.push({ e: ne, s: ns });
     }
   }
+  return { dist: dist, prev: prev };
+}
+function tacReachable(u) {
+  const info = tacReachInfo(u), max = Math.max(0, u.mov == null ? TAC_MOV : u.mov);
   const out = [];
-  for (const [k, d] of dist) {
+  for (const [k, d] of info.dist) {
     if (d <= 0 || d > max) continue;
     const parts = k.split(',');
     const e = Number(parts[0]), ss = Number(parts[1]);
@@ -2407,6 +2440,34 @@ function tacReachable(u) {
   }
   out.sort((a, b) => a.cost - b.cost || a.s - b.s || a.e - b.e);
   return out;
+}
+function tacPathTo(u, e, s) {
+  const info = tacReachInfo(u);
+  const from = tacKey(u.ge, u.gs), to = tacKey(e, s);
+  if (!info.dist.has(to) || info.dist.get(to) <= 0) return null;
+  if (tacOcc(e, s, u)) return null;
+  const out = [];
+  let cur = to, guard = 0;
+  while (cur !== from && guard++ < 500) {
+    const p = cur.split(',');
+    out.push({ e: Number(p[0]), s: Number(p[1]) });
+    cur = info.prev.get(cur);
+    if (!cur) return null;
+  }
+  if (cur !== from) return null;
+  out.reverse();
+  return out;
+}
+async function tacWalkPath(u, steps) {
+  if (!steps || !steps.length) return;
+  for (const p of steps) {
+    const fx = u.ge, fy = u.gs;
+    u.walk = { fx: fx, fy: fy, tx: p.e, ty: p.s, start: performance.now(), dur: 115 };
+    if (B.tac) updateTacUI();
+    await sleep(115);
+    u.ge = p.e; u.gs = p.s; u.walk = null;
+  }
+  u.walk = null;
 }
 function tacAttackTargets(u) {
   return B.enemies.filter(e => !e.dead && Math.abs(e.ge - u.ge) + Math.abs(e.gs - u.gs) === 1);
@@ -2447,7 +2508,7 @@ function drawTacticsOverlay() {
     }
   }
   if (t.unit && tacUnitAlive(t.unit) && t.phase !== 'over') {
-    const p = battleGridAnchor(t.unit.ge, t.unit.gs);
+    const p = battleUnitAnchor(t.unit);
     ctx.strokeStyle = 'rgba(255,220,120,0.9)';
     ctx.lineWidth = 2.5;
     tacDiamond(p.x, p.y); ctx.stroke();
@@ -2483,7 +2544,7 @@ function updateTacUI() {
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
   else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
   else if (t.phase === 'target' && t.unit) msg = '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回';
-  else if (t.phase === 'busy' && t.unit) msg = (tacIsAlly(t.unit) ? '' : '敌方行动：') + tacName(t.unit) + '…';
+  else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
   else msg = '第' + t.round + '轮';
   setHint(msg);
@@ -2575,9 +2636,19 @@ function tacCellClick(e, s) {
   if (t.phase === 'move') {
     const c = (t.moveCells || []).find(x => x.e === e && x.s === s);
     if (c) {
-      u.ge = e; u.gs = s;
-      t.moved = true; t.phase = 'action'; t.moveCells = [];
+      t.phase = 'busy'; t.moveCells = [];
       updateTacUI();
+      (async () => {
+        const path = tacPathTo(u, e, s);
+        if (!path || !path.length) {
+          if (B.tac === t) { t.phase = 'move'; t.moveCells = tacReachable(u); updateTacUI(); }
+          return;
+        }
+        await tacWalkPath(u, path);
+        if (B.tac !== t || !B.active) return;
+        t.moved = true; t.phase = 'action'; t.moveCells = [];
+        updateTacUI();
+      })();
       return;
     }
     if (e !== u.ge || s !== u.gs) setHint('该格不在移动范围内：点蓝色格移动，或直接选择右上角行动');
@@ -2620,10 +2691,12 @@ async function tacEnemyAct(u) {
       if (!best || c.cost < best.cost) best = c;
     }
     if (best) {
-      u.ge = best.e; u.gs = best.s; t.moved = true; t.moveCells = [];
+      const path = tacPathTo(u, best.e, best.s) || [{ e: best.e, s: best.s }];
+      t.moved = true; t.moveCells = [];
       updateTacUI();
-      await sleep(320);
+      await tacWalkPath(u, path);
       if (B.tac !== t || !B.active) return;
+      await sleep(160);
       adjacent = distTo(target) === 1;
     } else {
       let step = null, bd = Infinity;
@@ -2633,10 +2706,12 @@ async function tacEnemyAct(u) {
         if (d < bd || (d === bd && step && c.cost > step.cost)) { bd = d; step = c; }
       }
       if (step) {
-        u.ge = step.e; u.gs = step.s; t.moved = true; t.moveCells = [];
+        const path = tacPathTo(u, step.e, step.s) || [{ e: step.e, s: step.s }];
+        t.moved = true; t.moveCells = [];
         updateTacUI();
-        await sleep(320);
+        await tacWalkPath(u, path);
         if (B.tac !== t || !B.active) return;
+        await sleep(160);
         adjacent = false;
       }
     }
@@ -2651,15 +2726,15 @@ function tacticsBegin() {
   const es = battleEnemySlots(B.enemies.length);
   B.enemies.forEach((e, i) => {
     const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
-    e.ge = pos.e; e.gs = pos.s; e.mov = TAC_MOV; e.defending = false; e.atkAnim = null; e.shakeUntil = 0;
+    e.ge = pos.e; e.gs = pos.s; e.mov = TAC_MOV; e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
     delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
   });
   P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = TAC_MOV;
-  P.defending = false; P.atkAnim = null; P.shakeUntil = 0; delete P.dead;
+  P.defending = false; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
   const pet = P.pets[0];
   if (pet) {
     pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = TAC_MOV;
-    pet.defending = false; pet.atkAnim = null; pet.shakeUntil = 0; delete pet.dead;
+    pet.defending = false; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
   }
   B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [] };
   document.getElementById('battle').classList.add('tactics');
@@ -2694,7 +2769,7 @@ function drawBattle() {
     if (e.dead && !e.downAt) return;
     const gi = enemySlots[i] || enemySlots[enemySlots.length - 1];
     const gx = e.ge != null ? e.ge : gi.e, gy = e.gs != null ? e.gs : gi.s;
-    const ga = battleGridAnchor(gx, gy);
+    const ga = battleUnitAnchor(e);
     const ax = ga.x, ay = ga.y;
     e.gridPos = { e: gx, s: gy };
     e.ax = ax; e.ay = ay; e.pos = { x: ax, y: ay };
@@ -2714,7 +2789,7 @@ function drawBattle() {
 
   const myPersonSlot = OUR_PARTY_SLOTS.people[0];
   const pge = P.ge != null ? P.ge : myPersonSlot.e, pgs = P.gs != null ? P.gs : myPersonSlot.s;
-  const ppa = battleGridAnchor(pge, pgs);
+  const ppa = battleUnitAnchor(P);
   const px = ppa.x, py = ppa.y;
   P.gridPos = { e: pge, s: pgs };
   P.ax = px; P.ay = py;
@@ -2734,7 +2809,7 @@ function drawBattle() {
   if (pet && (pet.hp > 0 || pet.downAt)) {
     const myPetSlot = OUR_PARTY_SLOTS.pets[0];
     const tge = pet.ge != null ? pet.ge : myPetSlot.e, tgs = pet.gs != null ? pet.gs : myPetSlot.s;
-    const pa = battleGridAnchor(tge, tgs);
+    const pa = battleUnitAnchor(pet);
     const ax = pa.x, ay = pa.y;
     pet.gridPos = { e: tge, s: tgs };
     pet.ax = ax; pet.ay = ay;
