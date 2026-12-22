@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>石器时代 2.5 · 单机怀旧版</title>
+<style>
+:root{
+  --ink:#24160c; --ink2:#4b2e18; --paper:#f4dda7; --paper2:#ddb16c;
+  --edge:#7b4a26; --leaf:#2d6b45; --leaf2:#72ad50; --gold:#ffd25f;
+  --red:#b54231; --blue:#4e9eb5; --shadow:#130c07;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;
+}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;overflow:hidden;background:#152311}
+canvas{display:block}
+#world{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.screen{position:absolute;inset:0;overflow:hidden}
+.stone-panel{
+  background:
+    linear-gradient(180deg,rgba(255,249,216,.72),rgba(255,255,255,0) 26%),
+    linear-gradient(180deg,#f7e3b1,#e4be78);
+  border:3px solid var(--ink);
+  border-radius:10px;
+  box-shadow:
+    inset 0 0 0 2px #fff1c5,
+    inset 0 -7px 0 rgba(113,65,25,.16),
+    0 9px 0 rgba(22,11,5,.32),
+    0 14px 28px rgba(0,0,0,.3);
+}
+.btn{
+  appearance:none;border:2px solid var(--ink);border-radius:7px;
+  background:linear-gradient(#f8e6b9,#d7a95e);color:var(--ink);
+  font:700 14px/1 "Microsoft YaHei","SimHei",sans-serif;
+  padding:11px 16px;cursor:pointer;
+  box-shadow:0 4px 0 #6d4324,inset 0 1px 0 #fff4cb;
+  transition:transform .08s,box-shadow .08s,filter .15s;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4324,inset 0 1px 0 #fff4cb}
+.btn.primary{
+  background:linear-gradient(#83c45d,#3e8349);color:#fff9d9;
+  text-shadow:0 2px 0 #24552f;box-shadow:0 4px 0 #21482a,inset 0 1px 0 #c7e99a;
+}
+.btn.danger{background:linear-gradient(#e27b5e,#a93c2e);color:#fff7e5;text-shadow:0 2px 0 #69251b}
+.btn.ghost{background:linear-gradient(#fff3ce,#e4c98f)}
+.btn:disabled{opacity:.45;filter:grayscale(.5);cursor:not-allowed;transform:none}
+
+/* ---------- 登录 ---------- */
+#loginScreen{display:grid;place-items:center}
+#loginBg{position:absolute;inset:0;width:100%;height:100%}
+#loginScreen:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 44%,transparent 20%,rgba(8,14,7,.28) 78%,rgba(5,9,4,.64) 100%);
+}
+.login-wrap{
+  position:relative;z-index:2;width:min(92vw,820px);display:flex;flex-direction:column;
+  align-items:center;gap:18px;padding:18px;transform:translateY(-2vh);
+}
+.brand{text-align:center;position:relative}
+.brand .eyebrow{
+  margin:0 0 4px;color:#e7cd83;font-size:11px;letter-spacing:.34em;font-weight:800;
+  text-shadow:0 2px 3px #000
+}
+.brand h1{
+  margin:0;font-family:"SimHei","Microsoft YaHei",sans-serif;
+  font-size:clamp(48px,9vw,92px);line-height:.92;letter-spacing:.06em;
+  color:#f7df9b;
+  text-shadow:
+    0 2px 0 #93613a,0 5px 0 #4d2d1d,0 9px 0 #21140c,
+    0 13px 26px rgba(0,0,0,.4);
+}
+.brand h1 span{color:#8fca58;font-size:.55em;letter-spacing:.03em}
+.brand .subtitle{
+  display:inline-block;margin:16px 0 0;padding:5px 20px;color:#392515;
+  background:#efd08f;border:2px solid #3b2615;border-radius:999px;
+  font-size:13px;font-weight:800;letter-spacing:.18em;
+  box-shadow:0 4px 0 rgba(0,0,0,.3);
+}
+.login-card{width:min(390px,88vw);padding:22px 22px 18px;position:relative}
+.login-card h2{margin:0 0 6px;font-size:20px;letter-spacing:.1em}
+.login-card .small{margin:0 0 16px;color:#6a4a2a;font-size:12px;line-height:1.6}
+.field{display:block;margin:11px 0}
+.field span{display:block;margin-bottom:6px;font-size:12px;font-weight:800;color:#664226}
+.field input{
+  width:100%;background:#fff6d8;border:2px solid #4f311b;border-radius:6px;
+  padding:10px 12px;font:700 15px/1.2 "Microsoft YaHei",sans-serif;color:#2a190d;
+  outline:none;box-shadow:inset 0 2px 5px rgba(87,48,18,.16);
+}
+.field input:focus{border-color:#2d7b49;box-shadow:0 0 0 3px rgba(80,160,87,.22),inset 0 2px 5px rgba(87,48,18,.12)}
+.login-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:12px;font-weight:700;color:#9b3227}
+.msg.ok{color:#286f3b}
+.disclaimer{
+  margin:0;color:#e6d3a4;text-align:center;font-size:11px;line-height:1.7;
+  text-shadow:0 2px 4px #000
+}
+.leaf-deco{position:absolute;width:100px;height:18px;background:#6e9e45;opacity:.8;border-radius:100% 0 100% 0;filter:drop-shadow(0 3px 0 #31512a)}
+.leaf-deco.l{left:-130px;top:28px;transform:rotate(-28deg)}
+.leaf-deco.r{right:-130px;top:40px;transform:rotate(28deg) scaleX(-1)}
+
+/* ---------- 创建角色 ---------- */
+#creatorScreen{
+  display:grid;place-items:center;padding:18px;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,221,130,.2),transparent 45%),
+    linear-gradient(180deg,#315636,#172a20);
+}
+.creator-box{
+  width:min(940px,96vw);max-height:94vh;overflow:auto;padding:22px;
+  display:grid;gap:18px;
+}
+.creator-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.creator-head h2{margin:0;font-size:clamp(20px,3vw,30px);letter-spacing:.08em}
+.creator-head p{margin:4px 0 0;color:#6c4829;font-size:12px}
+.create-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px}
+.create-column{
+  border:2px solid #6b431f;border-radius:8px;padding:14px;
+  background:rgba(255,245,205,.46);box-shadow:inset 0 0 0 2px rgba(255,255,255,.32)
+}
+.create-column h3{margin:0 0 10px;font-size:14px;letter-spacing:.08em}
+.preview-wrap{display:flex;justify-content:center;align-items:flex-end;height:188px;margin:4px 0 12px}
+#charPreview{width:170px;height:188px}
+.swatch-group{margin:11px 0}
+.swatch-label{font-size:12px;font-weight:800;color:#5a3b21;margin-bottom:6px}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{
+  width:29px;height:29px;border:2px solid #492d18;border-radius:50%;
+  background:var(--c);cursor:pointer;box-shadow:0 3px 0 rgba(55,30,13,.35);
+}
+.swatch.active{outline:3px solid #47854e;outline-offset:2px}
+.starter-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.starter-card{
+  position:relative;appearance:none;border:2px solid #5d3a1d;border-radius:8px;
+  background:linear-gradient(#fff2c8,#e4be7c);padding:8px 6px 9px;cursor:pointer;
+  color:#2a180c;box-shadow:0 4px 0 rgba(83,47,21,.35);text-align:center;
+}
+.starter-card.active{outline:3px solid #468b51;outline-offset:1px;background:linear-gradient(#e9ffd2,#c5d990)}
+.starter-card canvas{width:100%;height:82px}
+.starter-card b{display:block;font-size:13px}
+.starter-card small{display:block;margin-top:2px;color:#745231;font-size:10px}
+.element-pill{display:inline-block;padding:2px 7px;border-radius:999px;border:1px solid #4a2c16;font-size:10px;font-weight:800}
+.el-土{background:#c4a263}.el-水{background:#84c7d8}.el-火{background:#e58b63}.el-风{background:#a7d18a}
+.creator-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.creator-msg{color:#9b3227;font-size:12px;font-weight:800;min-height:17px}
+
+/* ---------- HUD ---------- */
+#worldHud{position:absolute;inset:0;pointer-events:none;z-index:5}
+#worldHud .clickable{pointer-events:auto}
+.hud-profile{
+  position:absolute;left:14px;top:14px;width:258px;padding:8px;
+  display:grid;grid-template-columns:56px 1fr;gap:9px;pointer-events:auto;
+}
+.hud-profile canvas{
+  width:56px;height:56px;border:2px solid #4f301a;border-radius:7px;
+  background:linear-gradient(#bdd593,#7fa85f);
+}
+.hud-name-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hud-name{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-level{font-size:11px;font-weight:900;color:#70401e}
+.bar{height:9px;background:#4c2d19;border:1px solid #24150c;border-radius:5px;overflow:hidden;margin-top:5px}
+.bar>i{display:block;height:100%;width:100%;transition:width .25s;background:linear-gradient(#8fe269,#3f994b)}
+.bar.mp>i{background:linear-gradient(#83dcf1,#3b83c7)}
+.bar.exp{height:6px}
+.bar.exp>i{background:linear-gradient(#ffe681,#d89931)}
+.bar-text{font-size:10px;font-weight:800;color:#4c2f19;margin-top:2px;display:flex;justify-content:space-between}
+.pet-mini{
+  position:absolute;left:14px;top:104px;width:200px;padding:7px 9px;
+  display:grid;grid-template-columns:46px 1fr;gap:8px;pointer-events:auto;
+}
+.pet-mini canvas{width:46px;height:46px;border:2px solid #51331b;border-radius:6px;background:linear-gradient(#d8e9a2,#8db665)}
+.pet-mini .pet-title{display:flex;justify-content:space-between;font-size:11px;font-weight:900}
+.gold-tag{
+  position:absolute;left:14px;top:170px;padding:5px 12px;border:2px solid #2b1a0e;
+  border-radius:999px;background:#f4d57d;font-size:12px;font-weight:900;
+  box-shadow:0 3px 0 rgba(0,0,0,.28);pointer-events:auto;
+}
+.hud-right{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:auto}
+.minimap-frame{
+  width:190px;padding:6px;border:3px solid #2a190d;border-radius:9px;
+  background:#e9cc88;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 0 0 2px #faedbd;
+}
+#minimap{width:178px;height:116px;border:1px solid #4b301c;background:#315534;image-rendering:pixelated}
+.map-name{text-align:center;font-size:11px;font-weight:900;margin-top:3px;letter-spacing:.08em}
+.quest-tracker{
+  width:238px;padding:9px 11px;border:2px solid #2a190d;border-radius:8px;
+  background:rgba(248,225,167,.94);box-shadow:0 4px 0 rgba(0,0,0,.28)
+}
+.quest-tracker b{font-size:12px}
+.quest-tracker p{margin:4px 0 0;font-size:11px;line-height:1.45;color:#654326}
+.quest-progress{height:6px;background:#684326;border-radius:4px;overflow:hidden;margin-top:6px}
+.quest-progress i{display:block;height:100%;background:#6fb457;width:0}
+#chatLog{position:absolute;left:14px;bottom:72px;width:min(430px,62vw);display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.chat-line{
+  align-self:flex-start;max-width:100%;padding:3px 9px;border-radius:4px;
+  background:rgba(30,20,12,.62);color:#ffefc2;font-size:11px;line-height:1.4;
+  text-shadow:0 1px 1px #000;transition:opacity .5s;animation:lineIn .25s ease-out
+}
+@keyframes lineIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hud-bottom{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  display:flex;gap:7px;flex-wrap:wrap;justify-content:center;pointer-events:auto;
+}
+.hud-bottom .btn{padding:9px 12px;font-size:12px;white-space:nowrap}
+.hud-bottom kbd{font-size:9px;opacity:.55;margin-left:3px}
+.hint-bar{
+  position:absolute;left:50%;bottom:52px;transform:translateX(-50%);
+  color:#f2dfac;font-size:11px;text-shadow:0 2px 3px #000;opacity:.82;white-space:nowrap;
+}
+#toastLayer{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{
+  max-width:min(84vw,560px);padding:8px 17px;border:2px solid #2a190d;border-radius:999px;
+  background:#f8e4aa;color:#2a190d;font-size:12px;font-weight:800;
+  box-shadow:0 4px 0 rgba(0,0,0,.28);animation:toastIn .25s ease-out,toastOut .35s 2.3s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
+
+/* ---------- 弹窗 ---------- */
+#modalLayer{
+  position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:18px;
+  background:rgba(11,16,9,.48);backdrop-filter:blur(2px);
+}
+.modal{
+  width:min(720px,94vw);max-height:88vh;overflow:auto;padding:0;
+  animation:modalIn .18s ease-out;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:13px 16px;background:linear-gradient(#f9e8b8,#e8c684);
+  border-bottom:2px solid #5c3b20;
+}
+.modal-head h2{margin:0;font-size:18px;letter-spacing:.07em}
+.modal-close{
+  width:32px;height:32px;padding:0;font-size:20px;line-height:1;border-radius:50%;
+  background:#e5c184;border:2px solid #3e2715;cursor:pointer;color:#3b2414;
+}
+.modal-body{padding:16px;background:rgba(255,246,215,.76)}
+.modal-body p{line-height:1.75;font-size:13px}
+.dialog-row{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:start}
+.npc-art{
+  width:112px;height:118px;border:2px solid #5b391e;border-radius:8px;
+  background:linear-gradient(#c9df9a,#8eb56a)
+}
+.dialog-copy p{margin:0 0 12px;color:#3e2815;font-size:13px;line-height:1.7}
+.dialog-options{display:flex;flex-wrap:wrap;gap:8px}
+.story-block p{margin:0 0 11px}
+.story-tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#476f3f;color:#f6e7b3;font-size:10px;font-weight:900;letter-spacing:.1em}
+.shop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:900}
+.shop-grid,.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.shop-item,.item-card{
+  display:grid;grid-template-columns:42px 1fr auto;gap:9px;align-items:center;
+  border:2px solid #65401f;border-radius:8px;padding:9px;background:#fff1c7;
+}
+.item-icon{
+  width:42px;height:42px;display:grid;place-items:center;border:2px solid #4d2e17;border-radius:8px;
+  background:#d8b56c;font-weight:900;color:#3c2512;font-size:16px;
+}
+.shop-item b,.item-card b{font-size:12px;display:block}
+.shop-item small,.item-card small{font-size:10px;line-height:1.4;color:#74522e;display:block;margin-top:2px}
+.price{color:#8c3b23;font-size:11px;font-weight:900;white-space:nowrap}
+.pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pet-card{
+  position:relative;border:2px solid #5a371c;border-radius:9px;background:#fff0c3;padding:9px;
+  display:grid;grid-template-columns:92px 1fr;gap:7px;align-items:center;
+}
+.pet-card.active{outline:3px solid #4d9659;outline-offset:1px}
+.pet-card canvas{width:92px;height:86px;border:1px solid #6d4826;border-radius:6px;background:linear-gradient(#e8f4bd,#aaca79)}
+.pet-card .pet-name{font-weight:900;font-size:13px}
+.pet-card .pet-meta{font-size:10px;color:#66472a;margin:2px 0 5px}
+.pet-card .mini-btn{
+  border:2px solid #382314;border-radius:5px;background:#e7c77f;padding:5px 8px;
+  font:800 10px/1 "Microsoft YaHei";cursor:pointer;margin:2px 2px 0 0
+}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.stat-cell{border:2px solid #674120;border-radius:7px;background:#fff0c3;padding:8px;text-align:center}
+.stat-cell b{display:block;font-size:16px;color:#483019}
+.stat-cell small{font-size:10px;color:#7a5732}
+.task-card{border:2px solid #684221;border-radius:8px;background:#fff0c3;padding:12px}
+.task-card h3{margin:0 0 5px;font-size:15px}
+.task-card p{margin:4px 0;color:#654427;font-size:12px}
+.task-reward{font-size:11px;font-weight:800;color:#8a471f}
+.empty-note{text-align:center;color:#785631;padding:28px;font-size:13px}
+
+/* ---------- 战斗 ---------- */
+#battleScreen{z-index:40;background:#1b2b1c;overflow:hidden}
+#battleCanvas{position:absolute;inset:0;width:100%;height:100%}
+.battle-info{
+  position:absolute;z-index:2;width:min(34vw,330px);padding:10px 12px;
+  border:2px solid #24150c;border-radius:9px;background:rgba(248,225,167,.94);
+  box-shadow:0 5px 0 rgba(0,0,0,.3)
+}
+#enemyInfo{right:4%;top:5%}
+#petInfo{left:4%;bottom:27%}
+.battle-info .title-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.battle-info .title-row b{font-size:14px}
+.battle-info .title-row span{font-size:11px;color:#6a492b;font-weight:800}
+.battle-info .bar{height:10px;margin-top:7px}
+.battle-info .bar-text{margin-top:3px}
+.battle-turn{
+  position:absolute;left:50%;top:5%;transform:translateX(-50%);z-index:2;
+  padding:5px 15px;border:2px solid #24150c;border-radius:999px;
+  background:rgba(248,225,167,.92);font-size:11px;font-weight:900;letter-spacing:.08em
+}
+#battleLog{
+  position:absolute;z-index:2;left:50%;bottom:103px;transform:translateX(-50%);
+  width:min(700px,88vw);height:74px;overflow:hidden;padding:7px 12px;
+  border:2px solid #24150c;border-radius:8px;background:rgba(25,17,10,.78);
+  color:#ffeab9;font-size:11px;line-height:1.45;
+}
+.log-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-line.good{color:#a9ef87}.log-line.bad{color:#ff9a83}.log-line.muted{color:#cdbb91}
+#battleActions{
+  position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);
+  display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:min(780px,94vw)
+}
+.battle-btn{
+  appearance:none;min-width:103px;padding:11px 12px;border:2px solid #24150c;border-radius:8px;
+  background:linear-gradient(#fbebbe,#dfba70);color:#2b190d;font:800 12px/1.15 "Microsoft YaHei";
+  cursor:pointer;box-shadow:0 4px 0 #5f3a1e,inset 0 1px 0 #fff6ce
+}
+.battle-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5f3a1e}
+.battle-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.battle-btn small{display:block;font-size:9px;color:#75542e;margin-top:3px}
+.battle-btn.attack{background:linear-gradient(#f3a06f,#cc5b42);color:#fff8df;text-shadow:0 1px 0 #6f271d}
+.battle-btn.capture{background:linear-gradient(#92d58c,#4b995c);color:#fffbe3}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:760px){
+  .leaf-deco{display:none}
+  .create-grid{grid-template-columns:1fr}
+  .preview-wrap{height:150px}
+  #charPreview{height:150px}
+  .hud-profile{width:204px;grid-template-columns:48px 1fr;padding:6px}
+  .hud-profile canvas{width:48px;height:48px}
+  .pet-mini{top:94px;width:174px;grid-template-columns:38px 1fr}
+  .pet-mini canvas{width:38px;height:38px}
+  .gold-tag{top:151px;font-size:11px}
+  .minimap-frame{width:142px}
+  #minimap{width:130px;height:85px}
+  .quest-tracker{width:184px;padding:7px 8px}
+  .quest-tracker p{font-size:10px}
+  #chatLog{bottom:63px;width:75vw}
+  .hud-bottom{gap:4px;bottom:8px;width:96vw}
+  .hud-bottom .btn{padding:8px 9px;font-size:11px}
+  .hint-bar{display:none}
+  .battle-info{width:46vw;padding:8px}
+  #enemyInfo{right:2%;top:3%}
+  #petInfo{left:2%;bottom:25%}
+  .battle-info .title-row b{font-size:12px}
+  .battle-info .bar{height:8px}
+  #battleLog{bottom:132px;height:66px;font-size:10px}
+  #battleActions{bottom:10px;gap:5px}
+  .battle-btn{min-width:82px;padding:9px 7px;font-size:10px}
+  .pet-grid,.shop-grid,.item-grid{grid-template-columns:1fr}
+  .dialog-row{grid-template-columns:78px 1fr}
+  .npc-art{width:78px;height:88px}
+  .hud-right{right:8px;top:8px}
+  .hud-profile{left:8px;top:8px}
+  .pet-mini{left:8px}
+  .gold-tag{left:8px}
+  #chatLog{left:8px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="world"></canvas>
+
+  <!-- 登录 -->
+  <section id="loginScreen" class="screen">
+    <canvas id="loginBg"></canvas>
+    <div class="login-wrap">
+      <div class="brand">
+        <div class="leaf-deco l"></div><div class="leaf-deco r"></div>
+        <p class="eyebrow">ORIGINAL SINGLE-PLAYER ADVENTURE</p>
+        <h1>石器时代<span>2.5</span></h1>
+        <p class="subtitle">单机怀旧版 · 石境启程</p>
+      </div>
+      <form id="loginForm" class="stone-panel login-card" autocomplete="off">
+        <h2>进入部落</h2>
+        <p class="small">本地单机冒险。账号与存档保存在当前浏览器中，不会上传到网络。</p>
+        <label class="field">
+          <span>部落账号</span>
+          <input id="loginUser" maxlength="16" placeholder="2-16 个字符" autocomplete="username">
+        </label>
+        <label class="field">
+          <span>通行口令</span>
+          <input id="loginPass" type="password" maxlength="20" placeholder="至少 4 个字符" autocomplete="current-password">
+        </label>
+        <p id="loginMsg" class="msg"></p>
+        <div class="login-actions">
+          <button id="loginBtn" type="submit" class="btn primary">进入尼斯大陆</button>
+          <button id="registerBtn" type="button" class="btn ghost">注册新账号</button>
+        </div>
+      </form>
+      <p class="disclaimer">非官方同人单机演示 · 原创 Canvas 像素风素材<br>建议使用 Chrome / Edge / Firefox 桌面浏览器游玩</p>
+    </div>
+  </section>
+
+  <!-- 创建角色 -->
+  <section id="creatorScreen" class="screen" hidden>
+    <div class="stone-panel creator-box">
+      <div class="creator-head">
+        <div>
+          <h2>创建你的部落勇士</h2>
+          <p>选择外观与初始伙伴，踏上尼斯大陆的旅程。</p>
+        </div>
+        <button id="backToLogin" class="btn ghost" type="button">返回登录</button>
+      </div>
+      <div class="create-grid">
+        <div class="create-column">
+          <h3>勇士档案</h3>
+          <label class="field">
+            <span>角色名</span>
+            <input id="creatorName" maxlength="8" placeholder="2-8 个汉字或字母">
+          </label>
+          <div class="preview-wrap"><canvas id="charPreview" width="170" height="188"></canvas></div>
+          <div class="swatch-group">
+            <div class="swatch-label">发色</div>
+            <div class="swatch-row" id="hairRow">
+              <button type="button" class="swatch" data-kind="hair" data-value="#4b2f1c" style="--c:#4b2f1c"></button>
+              <button type="button" class="swatch" data-kind="hair" data-value="#8b5a2b" style="--c:#8b5a2b"></button>
+              <button type="button" class="swatch" data-kind="hair" data-value="#c58b42" style="--c:#c58b42"></button>
+              <button type="button" class="swatch" data-kind="hair" data-value="#708a5a" style="--c:#708a5a"></button>
+            </div>
+          </div>
+          <div class="swatch-group">
+            <div class="swatch-label">肤色</div>
+            <div class="swatch-row" id="skinRow">
+              <button type="button" class="swatch" data-kind="skin" data-value="#f2c593" style="--c:#f2c593"></button>
+              <button type="button" class="swatch" data-kind="skin" data-value="#d99b66" style="--c:#d99b66"></button>
+              <button type="button" class="swatch" data-kind="skin" data-value="#a96843" style="--c:#a96843"></button>
+            </div>
+          </div>
+          <div class="swatch-group">
+            <div class="swatch-label">衣装</div>
+            <div class="swatch-row" id="outfitRow">
+              <button type="button" class="swatch" data-kind="outfit" data-value="#346c4a" style="--c:#346c4a"></button>
+              <button type="button" class="swatch" data-kind="outfit" data-value="#8b4c32" style="--c:#8b4c32"></button>
+              <button type="button" class="swatch" data-kind="outfit" data-value="#426f8d" style="--c:#426f8d"></button>
+              <button type="button" class="swatch" data-kind="outfit" data-value="#7c6332" style="--c:#7c6332"></button>
+            </div>
+          </div>
+        </div>
+        <div class="create-column">
+          <h3>选择初始宠物</h3>
+          <div id="starterList" class="starter-list"></div>
+          <p style="font-size:11px;color:#69482b;line-height:1.7;margin:14px 0 0">
+            提示：宠物拥有地、水、火、风四种属性，属性克制会造成更多伤害。野生宠物可以在战斗中捕捉。
+          </p>
+        </div>
+      </div>
+      <div class="creator-bottom">
+        <p id="creatorMsg" class="creator-msg"></p>
+        <button id="createBtn" type="button" class="btn primary">建立角色，进入世界</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 世界 HUD -->
+  <div id="worldHud" hidden>
+    <div class="stone-panel hud-profile clickable">
+      <canvas id="avatarMini" width="56" height="56"></canvas>
+      <div>
+        <div class="hud-name-row"><span id="hudName" class="hud-name">勇士</span><span id="hudLevel" class="hud-level">Lv.1</span></div>
+        <div class="bar"><i id="hudHpBar"></i></div>
+        <div class="bar-text"><span>HP</span><span id="hudHpText">100/100</span></div>
+        <div class="bar mp"><i id="hudMpBar"></i></div>
+        <div class="bar-text"><span>MP</span><span id="hudMpText">60/60</span></div>
+        <div class="bar exp"><i id="hudExpBar"></i></div>
+      </div>
+    </div>
+    <div class="stone-panel pet-mini clickable">
+      <canvas id="petMiniArt" width="46" height="46"></canvas>
+      <div>
+        <div class="pet-title"><span id="petName">乌力</span><span id="petLv">Lv.1</span></div>
+        <div class="bar"><i id="petHpBar"></i></div>
+        <div class="bar-text"><span id="petHpText">72/72</span><span>出战宠物</span></div>
+        <div class="bar mp"><i id="petMpBar"></i></div>
+      </div>
+    </div>
+    <div class="gold-tag clickable">金币 <span id="hudGold">120</span></div>
+
+    <div class="hud-right">
+      <div class="minimap-frame clickable">
+        <canvas id="minimap" width="178" height="116"></canvas>
+        <div id="mapName" class="map-name">萨姆吉尔村</div>
+      </div>
+      <div id="questTracker" class="quest-tracker clickable"></div>
+    </div>
+
+    <div id="chatLog"></div>
+    <div id="toastLayer"></div>
+    <div class="hint-bar">点击地面移动 · 点击村民交谈 · W/A/S/D 行走 · E 交谈 · 1-4 打开面板</div>
+    <div class="hud-bottom">
+      <button class="btn clickable" data-panel="character">角色<kbd>1</kbd></button>
+      <button class="btn clickable" data-panel="pets">宠物<kbd>2</kbd></button>
+      <button class="btn clickable" data-panel="bag">背包<kbd>3</kbd></button>
+      <button class="btn clickable" data-panel="quests">任务<kbd>4</kbd></button>
+      <button class="btn clickable" data-panel="help">帮助</button>
+      <button id="soundBtn" class="btn clickable">音效：开</button>
+      <button id="logoutBtn" class="btn clickable">登出</button>
+    </div>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="modalLayer" hidden>
+    <div class="stone-panel modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">提示</h2>
+        <button id="modalClose" class="modal-close" type="button">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 战斗 -->
+  <section id="battleScreen" class="screen" hidden>
+    <canvas id="battleCanvas"></canvas>
+    <div id="enemyInfo" class="battle-info">
+      <div class="title-row"><b id="enemyName">野生宠物</b><span id="enemyLv">Lv.1</span></div>
+      <div class="bar"><i id="enemyHpBar"></i></div>
+      <div class="bar-text"><span id="enemyElem">土</span><span id="enemyHpText">0/0</span></div>
+    </div>
+    <div id="petInfo" class="battle-info">
+      <div class="title-row"><b id="petBattleName">乌力</b><span id="petBattleLv">Lv.1</span></div>
+      <div class="bar"><i id="petBattleHpBar"></i></div>
+      <div class="bar-text"><span>HP</span><span id="petBattleHpText">0/0</span></div>
+      <div class="bar mp"><i id="petBattleMpBar"></i></div>
+      <div class="bar-text"><span>MP</span><span id="petBattleMpText">0/0</span></div>
+    </div>
+    <div id="battleTurn" class="battle-turn">第 1 回合</div>
+    <div id="battleLog"></div>
+    <div id="battleActions"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   基础工具
+============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = v => String(v).replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const TILE_W = 64, TILE_H = 32;
+
+const worldCanvas = $('#world');
+const wctx = worldCanvas.getContext('2d');
+const loginCanvas = $('#loginBg');
+const lctx = loginCanvas.getContext('2d');
+const battleCanvas = $('#battleCanvas');
+const bctx = battleCanvas.getContext('2d');
+
+let view = { w: innerWidth, h: innerHeight };
+let state = null;
+let map = null;
+let currentAccount = '';
+let cam = { x: 0, y: 0 };
+let playerVisual = { x: 12, y: 10 };
+let movePath = [];
+let moveAnim = null;
+let pendingInteract = null;
+let encounterSteps = 0;
+let hoverTile = null;
+let hoverNpc = null;
+let battle = null;
+let lastFrame = performance.now();
+let minimapClock = 0;
+let petSeq = 1;
+
+const creation = {
+  starter: 'wuli',
+  hair: '#4b2f1c',
+  skin: '#f2c593',
+  outfit: '#346c4a'
+};
+
+/* ============================================================
+   音效
+============================================================ */
+let audioCtx = null;
+let soundOn = true;
+function audio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function beep(freq = 440, dur = .08, type = 'square', vol = .025, delay = 0){
+  if(!soundOn) return;
+  const ac = audio();
+  if(!ac) return;
+  try{
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    const t = ac.currentTime + delay;
+    g.gain.setValueAtTime(Math.max(.0001, vol), t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }catch(e){}
+}
+function sfx(kind){
+  switch(kind){
+    case 'click': beep(620, .05, 'square', .018); break;
+    case 'open': beep(430, .06, 'triangle', .025); beep(650, .07, 'triangle', .02, .05); break;
+    case 'coin': beep(880, .06, 'square', .022); beep(1180, .08, 'square', .018, .06); break;
+    case 'encounter': beep(150, .16, 'sawtooth', .035); beep(110, .25, 'sawtooth', .03, .14); break;
+    case 'hit': beep(85, .12, 'square', .045); break;
+    case 'heal': beep(660, .1, 'sine', .03); beep(880, .12, 'sine', .025, .08); break;
+    case 'capture': beep(520, .08, 'square', .025); beep(760, .1, 'square', .025, .08); beep(1080, .16, 'square', .025, .16); break;
+    case 'good': beep(780, .09, 'triangle', .03); beep(1040, .13, 'triangle', .025, .1); break;
+    case 'bad': beep(190, .15, 'sawtooth', .03); beep(120, .2, 'sawtooth', .025, .12); break;
+    case 'portal': beep(300, .12, 'sine', .03); beep(500, .16, 'sine', .025, .1); beep(780, .2, 'sine', .02, .22); break;
+  }
+}
+
+/* ============================================================
+   本地存储 / 账号
+============================================================ */
+const ACCOUNT_KEY = 'stoneage25_accounts_v1';
+function getAccounts(){
+  try{ return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || '{}'); }
+  catch(e){ return {}; }
+}
+function saveAccounts(accounts){
+  try{ localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts)); }
+  catch(e){}
+}
+function hashPass(str){
+  let h = 2166136261;
+  for(let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+function saveKey(account){ return 'stoneage25_save_' + account; }
+function saveGame(){
+  if(!state || !currentAccount) return;
+  try{
+    state.savedAt = Date.now();
+    localStorage.setItem(saveKey(currentAccount), JSON.stringify(state));
+  }catch(e){}
+}
+
+/* ============================================================
+   宠物 / 物品 / 属性数据
+============================================================ */
+const ELEMENT_STRONG = { 水:'火', 火:'风', 风:'土', 土:'水' };
+
+const PET_DEFS = {
+  wuli: {
+    name:'乌力', element:'土', shape:'round', seed:1,
+    primary:'#a97843', secondary:'#e7c68d', accent:'#604022',
+    desc:'厚实的土属性宠物，擅长防守与稳定输出。',
+    base:{hp:76,mp:24,atk:15,def:14,spd:8},
+    growth:{hp:12,mp:3,atk:2.5,def:2.6,spd:1.0},
+    skill:{name:'落石击',mp:5,power:1.45,element:'土'}
+  },
+  weiwei: {
+    name:'威威', element:'水', shape:'bird', seed:2,
+    primary:'#62b6c8', secondary:'#d9f2e6', accent:'#2d6d7a',
+    desc:'灵巧的水属性宠物，速度较快，能使用水泡弹。',
+    base:{hp:64,mp:32,atk:14,def:9,spd:13},
+    growth:{hp:10,mp:4,atk:2.3,def:1.7,spd:1.7},
+    skill:{name:'水泡弹',mp:5,power:1.42,element:'水'}
+  },
+  buke: {
+    name:'布克', element:'火', shape:'long', seed:3,
+    primary:'#d46c48', secondary:'#f1b37b', accent:'#7e3127',
+    desc:'脾气火爆的火属性宠物，攻击成长优秀。',
+    base:{hp:68,mp:30,atk:18,def:10,spd:10},
+    growth:{hp:10,mp:3,atk:3.1,def:1.8,spd:1.3},
+    skill:{name:'火球术',mp:6,power:1.55,element:'火'}
+  },
+  jiali: {
+    name:'加比', element:'风', shape:'round', seed:4,
+    primary:'#d2b260', secondary:'#f3dfa2', accent:'#6c4f23',
+    desc:'森林里常见的小家伙，耳朵很灵。',
+    base:{hp:58,mp:20,atk:13,def:9,spd:14},
+    growth:{hp:9,mp:2,atk:2.0,def:1.6,spd:1.8},
+    skill:{name:'旋风爪',mp:4,power:1.35,element:'风'}
+  },
+  keroro: {
+    name:'克克洛斯', element:'风', shape:'bird', seed:5,
+    primary:'#79b95f', secondary:'#dff0ae', accent:'#365d2b',
+    desc:'喜欢在树梢间跳跃的绿色鸟类宠物。',
+    base:{hp:62,mp:24,atk:14,def:8,spd:15},
+    growth:{hp:9,mp:3,atk:2.1,def:1.5,spd:1.9},
+    skill:{name:'飞叶快刀',mp:5,power:1.4,element:'风'}
+  },
+  kalu: {
+    name:'卡拉龟', element:'水', shape:'shell', seed:6,
+    primary:'#65966a', secondary:'#bfdc90', accent:'#36532f',
+    desc:'背着坚硬甲壳的水属性宠物，十分耐打。',
+    base:{hp:88,mp:18,atk:12,def:18,spd:5},
+    growth:{hp:14,mp:2,atk:1.8,def:3.1,spd:.7},
+    skill:{name:'甲壳冲撞',mp:4,power:1.3,element:'水'}
+  }
+};
+
+const STARTERS = ['wuli', 'weiwei', 'buke'];
+const WILD_POOL = ['jiali', 'keroro', 'kalu', 'wuli', 'buke', 'weiwei'];
+
+const ITEMS = {
+  herb:  { name:'疗伤草', icon:'草', price:18, desc:'恢复出战宠物 35 点 HP。' },
+  meat:  { name:'烤肉',   icon:'肉', price:28, desc:'恢复 20 点 HP，并让宠物更亲近你。' },
+  rope:  { name:'捕兽绳', icon:'绳', price:22, desc:'战斗捕捉宠物时消耗。' },
+  elixir:{ name:'元气汤', icon:'汤', price:36, desc:'恢复出战宠物 18 点 MP。' }
+};
+
+function petNext(level){ return Math.floor(26 + level * level * 7); }
+function petStats(defId, level){
+  const d = PET_DEFS[defId];
+  return {
+    maxHp: Math.round(d.base.hp + d.growth.hp * (level - 1)),
+    maxMp: Math.round(d.base.mp + d.growth.mp * (level - 1)),
+    attack: Math.round(d.base.atk + d.growth.atk * (level - 1)),
+    defense: Math.round(d.base.def + d.growth.def * (level - 1)),
+    speed: Math.round(d.base.spd + d.growth.spd * (level - 1))
+  };
+}
+function makePet(defId, level = 1){
+  const st = petStats(defId, level);
+  return {
+    id: 'pet_' + Date.now() + '_' + (petSeq++),
+    defId, name: PET_DEFS[defId].name, level,
+    exp: 0, nextExp: petNext(level),
+    hp: st.maxHp, maxHp: st.maxHp,
+    mp: st.maxMp, maxMp: st.maxMp,
+    attack: st.attack, defense: st.defense, speed: st.speed,
+    affection: 50
+  };
+}
+function recalcPet(pet, full = false){
+  const d = PET_DEFS[pet.defId] || PET_DEFS.wuli;
+  pet.defId = d === PET_DEFS[pet.defId] ? pet.defId : 'wuli';
+  const st = petStats(pet.defId, pet.level || 1);
+  pet.maxHp = st.maxHp; pet.maxMp = st.maxMp;
+  pet.attack = st.attack; pet.defense = st.defense; pet.speed = st.speed;
+  pet.nextExp = petNext(pet.level || 1);
+  if(full){
+    pet.hp = pet.maxHp; pet.mp = pet.maxMp;
+  }else{
+    pet.hp = clamp(Number(pet.hp) || 0, 0, pet.maxHp);
+    pet.mp = clamp(Number(pet.mp) || 0, 0, pet.maxMp);
+  }
+}
+function getActivePet(){
+  if(!state || !state.pets || !state.pets.length) return null;
+  return state.pets.find(p => p.id === state.activePetId) || state.pets[0];
+}
+function gainPetExp(pet, amount){
+  pet.exp += amount;
+  let levels = 0;
+  while(pet.exp >= pet.nextExp && pet.level < 50 && levels < 10){
+    pet.exp -= pet.nextExp;
+    pet.level++;
+    recalcPet(pet, true);
+    levels++;
+  }
+  return levels;
+}
+function gainPlayerExp(amount){
+  state.player.exp += amount;
+  let levels = 0;
+  while(state.player.exp >= state.player.nextExp && state.player.level < 50){
+    state.player.exp -= state.player.nextExp;
+    state.player.level++;
+    state.player.nextExp = Math.floor(60 + state.player.level * 38);
+    state.player.maxHp += 10;
+    state.player.maxMp += 6;
+    state.player.hp = state.player.maxHp;
+    state.player.mp = state.player.maxMp;
+    levels++;
+  }
+  return levels;
+}
+
+/* ============================================================
+   地图
+============================================================ */
+function seeded(seed){
+  return function(){
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+function makeBlankTiles(w, h){
+  return Array.from({length:h}, (_, y) =>
+    Array.from({length:w}, (_, x) => ({ type:'grass', v:(x * 17 + y * 31) % 11 }))
+  );
+}
+function addProp(m, type, x, y, extra = {}){
+  m.props.push(Object.assign({ type, x, y }, extra));
+}
+function finalizeMap(m){
+  m.blocked = new Set();
+  for(let y = 0; y < m.h; y++){
+    for(let x = 0; x < m.w; x++){
+      if(m.tiles[y][x].type === 'water') m.blocked.add(x + ',' + y);
+    }
+  }
+  for(const p of m.props){
+    if(p.solid === false) continue;
+    const bw = p.blockW || 1;
+    const bh = p.blockH || 1;
+    for(let yy = 0; yy < bh; yy++){
+      for(let xx = 0; xx < bw; xx++) m.blocked.add((p.x + xx) + ',' + (p.y + yy));
+    }
+  }
+  for(const n of m.npcs || []) m.blocked.add(n.x + ',' + n.y);
+  return m;
+}
+
+function buildVillage(){
+  const w = 24, h = 18;
+  const tiles = makeBlankTiles(w, h);
+  const m = {
+    id:'village', name:'萨姆吉尔村', w, h, tiles,
+    props:[], npcs:[], spawn:{x:12,y:10},
+    entry:{x:19,y:14}
+  };
+
+  for(let x = 2; x <= 21; x++) tiles[9][x].type = 'path';
+  for(let y = 2; y <= 15; y++) tiles[y][12].type = 'path';
+  for(let x = 12; x <= 20; x++) tiles[14][x].type = 'path';
+  for(let y = 2; y <= 5; y++){
+    for(let x = 18; x <= 21; x++) tiles[y][x].type = 'water';
+  }
+  tiles[14][20].type = 'path';
+  tiles[14][20].portal = 'wild';
+
+  addProp(m, 'house', 3, 3, { blockW:3, blockH:2, roof:'#b6533e', wall:'#e8cf9a', label:'长老屋', depth:2 });
+  addProp(m, 'house', 15, 3, { blockW:3, blockH:2, roof:'#537f76', wall:'#e2d09a', label:'杂货铺', depth:2 });
+  addProp(m, 'house', 3, 13, { blockW:3, blockH:2, roof:'#8a6a3d', wall:'#ead8a5', label:'宠物屋', depth:2 });
+  addProp(m, 'arch', 20, 14, { solid:false });
+  addProp(m, 'sign', 10, 10, { text:'东 → 森林', solid:true });
+  addProp(m, 'barrel', 17, 7, { solid:true });
+  addProp(m, 'bush', 18, 8, { solid:false });
+  addProp(m, 'flowers', 7, 5, { solid:false });
+  addProp(m, 'flowers', 14, 11, { solid:false });
+  addProp(m, 'flowers', 9, 15, { solid:false });
+  addProp(m, 'rock', 21, 10, { solid:true });
+
+  const treeSpots = [
+    [2,2],[5,2],[8,2],[10,2],[13,2],[14,2],[17,2],[21,2],[22,2],
+    [2,5],[2,6],[4,7],[8,7],[10,6],[14,6],[17,11],[21,7],[22,7],
+    [2,10],[3,11],[8,11],[10,11],[15,11],[17,12],[22,10],[22,11],
+    [2,15],[8,15],[10,15],[15,15],[17,16],[19,16],[21,16],[22,15],
+    [2,16],[5,16],[8,16],[11,16],[14,16],[17,1],[20,1],[22,1]
+  ];
+  for(const [x,y] of treeSpots) addProp(m, 'tree', x, y, { blockW:1, blockH:1, variant:(x + y) % 4 });
+
+  m.npcs = [
+    { role:'elder', name:'长老·阿鲁', x:7, y:6, app:{hair:'#c4a46b',outfit:'#6b4f76',skin:'#dba77a'} },
+    { role:'merchant', name:'商人·卡卡', x:16, y:6, app:{hair:'#7b4823',outfit:'#9a5a32',skin:'#e6b482'} },
+    { role:'healer', name:'兽医·莉莉', x:7, y:13, app:{hair:'#a66c56',outfit:'#4c8463',skin:'#f0c292'} },
+    { role:'guide', name:'向导·小石', x:18, y:12, app:{hair:'#5c3b24',outfit:'#3f6b88',skin:'#dca373'} },
+    { role:'child', name:'顽童·豆豆', x:9, y:12, app:{hair:'#4b2f1c',outfit:'#d0a14c',skin:'#f0c08f'} }
+  ];
+
+  return finalizeMap(m);
+}
+
+function buildWild(){
+  const w = 30, h = 22;
+  const tiles = makeBlankTiles(w, h);
+  const m = {
+    id:'wild', name:'迷雾森林', w, h, tiles,
+    props:[], npcs:[], spawn:{x:4,y:10}, entry:{x:4,y:10}
+  };
+
+  for(let x = 2; x <= 9; x++) tiles[10][x].type = 'path';
+  for(let x = 20; x <= 24; x++){
+    for(let y = 4; y <= 8; y++) tiles[y][x].type = 'water';
+  }
+  tiles[10][2].type = 'path';
+  tiles[10][2].portal = 'village';
+
+  addProp(m, 'arch', 2, 10, { solid:false });
+  addProp(m, 'sign', 7, 9, { text:'← 回村', solid:true });
+  addProp(m, 'log', 13, 12, { solid:true });
+  addProp(m, 'rock', 8, 16, { solid:true });
+  addProp(m, 'rock', 24, 13, { solid:true });
+  addProp(m, 'flowers', 12, 6, { solid:false });
+  addProp(m, 'flowers', 16, 14, { solid:false });
+  addProp(m, 'flowers', 7, 15, { solid:false });
+
+  const rnd = seeded(9527);
+  const taken = new Set();
+  for(let i = 0; i < 62; i++){
+    let x, y, tries = 0;
+    do{
+      x = randInt(1, w - 2);
+      y = randInt(1, h - 2);
+      tries++;
+    }while(tries < 80 && (
+      taken.has(x + ',' + y) ||
+      (x < 11 && y >= 8 && y <= 12) ||
+      (x >= 18 && x <= 25 && y >= 3 && y <= 9) ||
+      (x === 4 && y === 10) ||
+      (x === 2 && y === 10)
+    ));
+    if(tries >= 80) continue;
+    taken.add(x + ',' + y);
+    addProp(m, 'tree', x, y, { blockW:1, blockH:1, variant:Math.floor(rnd() * 4) });
+  }
+
+  for(let x = 1; x < w - 1; x += 2){
+    addProp(m, 'tree', x, 1, { blockW:1, blockH:1, variant:(x + 1) % 4 });
+    addProp(m, 'tree', x, h - 2, { blockW:1, blockH:1, variant:(x + 3) % 4 });
+  }
+  for(let y = 3; y < h - 2; y += 2){
+    addProp(m, 'tree', 1, y, { blockW:1, blockH:1, variant:(y + 1) % 4 });
+    addProp(m, 'tree', w - 2, y, { blockW:1, blockH:1, variant:(y + 2) % 4 });
+  }
+
+  return finalizeMap(m);
+}
+
+const MAPS = { village: buildVillage(), wild: buildWild() };
+
+function tileAt(x, y){
+  if(!map || x < 0 || y < 0 || x >= map.w || y >= map.h) return null;
+  return map.tiles[y][x];
+}
+function isWalkable(x, y){
+  if(!map || x < 1 || y < 1 || x >= map.w - 1 || y >= map.h - 1) return false;
+  if(map.blocked.has(x + ',' + y)) return false;
+  const t = map.tiles[y][x];
+  return t && t.type !== 'water';
+}
+function iso(x, y){
+  return { x:(x - y) * TILE_W / 2, y:(x + y) * TILE_H / 2 };
+}
+function screenOf(x, y){
+  return {
+    x: iso(x, y).x - cam.x + view.w / 2,
+    y: iso(x, y).y - cam.y + view.h / 2
+  };
+}
+function findPath(sx, sy, tx, ty){
+  if(!isWalkable(tx, ty)) return null;
+  if(sx === tx && sy === ty) return [];
+  const q = [{x:sx, y:sy}];
+  let head = 0;
+  const seen = new Set([sx + ',' + sy]);
+  const prev = new Map();
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  let found = false;
+  while(head < q.length && seen.size < 900){
+    const cur = q[head++];
+    for(const [dx,dy] of dirs){
+      const nx = cur.x + dx, ny = cur.y + dy;
+      const k = nx + ',' + ny;
+      if(seen.has(k) || !isWalkable(nx, ny)) continue;
+      seen.add(k);
+      prev.set(k, cur);
+      if(nx === tx && ny === ty){ found = true; head = q.length; break; }
+      q.push({x:nx, y:ny});
+    }
+    if(found) break;
+  }
+  if(!found) return null;
+  const path = [];
+  let cur = {x:tx, y:ty};
+  while(cur.x !== sx || cur.y !== sy){
+    path.push(cur);
+    cur = prev.get(cur.x + ',' + cur.y);
+    if(!cur) return null;
+  }
+  path.reverse();
+  return path;
+}
+function nearestWalkable(x, y){
+  let best = null, bd = Infinity;
+  for(let r = 0; r <= 4; r++){
+    for(let yy = y - r; yy <= y + r; yy++){
+      for(let xx = x - r; xx <= x + r; xx++){
+        if(!isWalkable(xx, yy)) continue;
+        const d = Math.abs(xx - state.player.x) + Math.abs(yy - state.player.y);
+        if(d < bd){ bd = d; best = {x:xx, y:yy}; }
+      }
+    }
+    if(best) return best;
+  }
+  return null;
+}
+
+/* ============================================================
+   Canvas 绘制
+============================================================ */
+function drawDiamond(g, x, y, fill, stroke = null){
+  g.beginPath();
+  g.moveTo(x, y - TILE_H / 2);
+  g.lineTo(x + TILE_W / 2, y);
+  g.lineTo(x, y + TILE_H / 2);
+  g.lineTo(x - TILE_W / 2, y);
+  g.closePath();
+  if(fill){ g.fillStyle = fill; g.fill(); }
+  if(stroke){ g.strokeStyle = stroke; g.stroke(); }
+}
+
+function drawTree(g, x, y, variant = 0){
+  const palettes = [
+    ['#366e3d','#4b8b4e','#69a75c'],
+    ['#3b7439','#57944a','#81b85f'],
+    ['#2f663c','#4d8b4f','#70a95a'],
+    ['#40783b','#599a4c','#78ae5b']
+  ];
+  const pal = palettes[variant % palettes.length];
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.2)';
+  g.beginPath(); g.ellipse(x, y + 2, 26, 8, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#69452a';
+  g.fillRect(x - 6, y - 36, 12, 36);
+  g.fillStyle = '#8c6037';
+  g.fillRect(x - 4, y - 34, 4, 27);
+  g.fillStyle = pal[0];
+  g.beginPath(); g.ellipse(x, y - 58, 30, 24, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = pal[1];
+  g.beginPath(); g.ellipse(x - 16, y - 60, 20, 18, -.3, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(x + 18, y - 57, 19, 17, .3, 0, Math.PI * 2); g.fill();
+  g.fillStyle = pal[2];
+  g.fillRect(x - 19, y - 72, 12, 5);
+  g.fillRect(x + 4, y - 79, 14, 6);
+  g.fillRect(x - 2, y - 51, 10, 5);
+  g.fillStyle = 'rgba(255,255,190,.18)';
+  g.fillRect(x - 22, y - 69, 7, 3);
+  g.restore();
+}
+
+function drawHouse(g, x, y, p){
+  const wall = p.wall || '#e7cf9b';
+  const roof = p.roof || '#b6533e';
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.22)';
+  g.beginPath(); g.ellipse(x, y + 24, 68, 18, 0, 0, Math.PI * 2); g.fill();
+
+  g.strokeStyle = '#3b2514';
+  g.lineWidth = 3;
+  g.fillStyle = wall;
+  g.beginPath();
+  g.moveTo(x - 62, y - 45);
+  g.lineTo(x + 62, y - 45);
+  g.lineTo(x + 62, y + 18);
+  g.lineTo(x, y + 38);
+  g.lineTo(x - 62, y + 18);
+  g.closePath();
+  g.fill(); g.stroke();
+
+  g.fillStyle = roof;
+  g.beginPath();
+  g.moveTo(x - 74, y - 44);
+  g.lineTo(x - 18, y - 83);
+  g.lineTo(x, y - 95);
+  g.lineTo(x + 74, y - 44);
+  g.lineTo(x, y - 26);
+  g.closePath();
+  g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(65,27,19,.52)';
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x - 18, y - 83); g.lineTo(x, y - 26); g.lineTo(x + 18, y - 83); g.stroke();
+  g.beginPath(); g.moveTo(x - 50, y - 54); g.lineTo(x + 50, y - 54); g.stroke();
+
+  g.fillStyle = '#5a351c';
+  g.fillRect(x - 13, y - 12, 26, 38);
+  g.fillStyle = '#d7b46c';
+  g.fillRect(x + 2, y - 1, 4, 4);
+  g.fillStyle = '#88b7c1';
+  g.fillRect(x - 48, y - 27, 18, 17);
+  g.fillRect(x + 30, y - 27, 18, 17);
+  g.strokeStyle = '#4d2d18';
+  g.lineWidth = 2;
+  g.strokeRect(x - 48, y - 27, 18, 17);
+  g.strokeRect(x + 30, y - 27, 18, 17);
+
+  if(p.label){
+    g.fillStyle = 'rgba(45,27,14,.85)';
+    g.fillRect(x - 35, y + 24, 70, 18);
+    g.strokeStyle = '#2b180d'; g.lineWidth = 2; g.strokeRect(x - 35, y + 24, 70, 18);
+    g.fillStyle = '#f6dfa6';
+    g.font = 'bold 10px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(p.label, x, y + 33);
+  }
+  g.restore();
+}
+
+function drawArch(g, x, y){
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.22)';
+  g.beginPath(); g.ellipse(x, y + 4, 46, 13, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#a78c66';
+  g.strokeStyle = '#3b2b1b'; g.lineWidth = 3;
+  g.fillRect(x - 42, y - 64, 17, 67); g.strokeRect(x - 42, y - 64, 17, 67);
+  g.fillRect(x + 25, y - 64, 17, 67); g.strokeRect(x + 25, y - 64, 17, 67);
+  g.beginPath();
+  g.moveTo(x - 48, y - 60);
+  g.quadraticCurveTo(x, y - 113, x + 48, y - 60);
+  g.lineTo(x + 38, y - 50);
+  g.quadraticCurveTo(x, y - 93, x - 38, y - 50);
+  g.closePath();
+  g.fillStyle = '#b79b72'; g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,212,91,.33)';
+  g.beginPath(); g.ellipse(x, y - 44, 27, 42, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawSmallProp(g, p, x, y){
+  g.save();
+  if(p.type === 'sign'){
+    g.fillStyle = 'rgba(0,0,0,.2)';
+    g.beginPath(); g.ellipse(x, y + 2, 20, 6, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7b4d27';
+    g.fillRect(x - 4, y - 36, 8, 38);
+    g.fillStyle = '#c99551';
+    g.strokeStyle = '#3c2513'; g.lineWidth = 2;
+    g.fillRect(x - 27, y - 51, 54, 23); g.strokeRect(x - 27, y - 51, 54, 23);
+    g.fillStyle = '#4c2b15'; g.font = 'bold 9px "Microsoft YaHei"'; g.textAlign = 'center';
+    g.fillText(p.text || '', x, y - 36);
+  }else if(p.type === 'rock'){
+    g.fillStyle = 'rgba(0,0,0,.2)';
+    g.beginPath(); g.ellipse(x, y + 2, 20, 6, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#77745f'; g.strokeStyle = '#393629'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x - 18, y); g.lineTo(x - 10, y - 24); g.lineTo(x + 8, y - 28); g.lineTo(x + 20, y - 5); g.lineTo(x + 12, y + 5); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#a09d82'; g.fillRect(x - 7, y - 20, 8, 5);
+  }else if(p.type === 'barrel'){
+    g.fillStyle = '#7a4e2a'; g.strokeStyle = '#3b2412'; g.lineWidth = 2;
+    g.fillRect(x - 13, y - 28, 26, 30); g.strokeRect(x - 13, y - 28, 26, 30);
+    g.fillStyle = '#c19451'; g.fillRect(x - 14, y - 20, 28, 4); g.fillRect(x - 14, y - 8, 28, 4);
+  }else if(p.type === 'log'){
+    g.fillStyle = '#704929'; g.strokeStyle = '#352012'; g.lineWidth = 2;
+    g.fillRect(x - 25, y - 17, 50, 18); g.strokeRect(x - 25, y - 17, 50, 18);
+    g.fillStyle = '#a17443'; g.beginPath(); g.ellipse(x + 25, y - 8, 7, 9, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  }else if(p.type === 'bush'){
+    g.fillStyle = '#3f7a3d';
+    g.beginPath(); g.ellipse(x, y - 10, 22, 14, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#66a247';
+    g.beginPath(); g.ellipse(x - 10, y - 15, 12, 10, 0, 0, Math.PI * 2); g.fill();
+  }else if(p.type === 'flowers'){
+    const colors = ['#f0d25c','#ef8870','#d8a7e4','#fff1bd'];
+    for(let i = 0; i < 5; i++){
+      g.fillStyle = '#4b8c4b';
+      g.fillRect(x - 14 + i * 7, y - 7 - (i % 2) * 4, 2, 8);
+      g.fillStyle = colors[i % colors.length];
+      g.fillRect(x - 16 + i * 7, y - 11 - (i % 2) * 4, 5, 5);
+    }
+  }
+  g.restore();
+}
+
+function drawProp(p){
+  const s = screenOf(p.x, p.y);
+  if(s.x < -180 || s.x > view.w + 180 || s.y < -180 || s.y > view.h + 200) return;
+  if(p.type === 'house') drawHouse(wctx, s.x, s.y, p);
+  else if(p.type === 'tree') drawTree(wctx, s.x, s.y, p.variant || 0);
+  else if(p.type === 'arch') drawArch(wctx, s.x, s.y);
+  else drawSmallProp(wctx, p, s.x, s.y);
+}
+
+function drawCharSprite(g, x, y, scale, app, now, flip = false){
+  app = app || { hair:'#4b2f1c', outfit:'#346c4a', skin:'#f2c593' };
+  g.save();
+  g.translate(x, y);
+  g.fillStyle = 'rgba(0,0,0,.23)';
+  g.beginPath(); g.ellipse(0, 0, 14 * scale, 5 * scale, 0, 0, Math.PI * 2); g.fill();
+  g.scale(flip ? -scale : scale, scale);
+  const bob = Math.sin(now * .004) * 1.4;
+  g.translate(0, bob);
+  const outline = '#2b190d';
+  const R = (rx, ry, rw, rh, color) => { g.fillStyle = color; g.fillRect(rx, ry, rw, rh); };
+  const S = (rx, ry, rw, rh) => { g.strokeStyle = outline; g.lineWidth = 2; g.strokeRect(rx, ry, rw, rh); };
+
+  R(-11, -10, 8, 10, '#5b3a22');
+  R(3, -10, 8, 10, '#5b3a22');
+  R(-12, -3, 10, 4, '#332014');
+  R(2, -3, 10, 4, '#332014');
+
+  R(-11, -34, 22, 25, app.outfit);
+  S(-12, -35, 24, 27);
+  R(-11, -21, 22, 3, '#6b3b1f');
+  R(-2, -21, 5, 3, '#e2b84e');
+  R(-17, -32, 5, 18, app.outfit);
+  R(12, -32, 5, 18, app.outfit);
+  R(-18, -17, 6, 5, app.skin);
+  R(12, -17, 6, 5, app.skin);
+  R(-10, -33, 20, 4, '#cb5b43');
+
+  R(-10, -52, 20, 19, app.skin);
+  S(-11, -53, 22, 21);
+  R(-12, -55, 24, 7, app.hair);
+  R(-12, -49, 6, 14, app.hair);
+  R(6, -49, 6, 14, app.hair);
+  R(3, -45, 2, 3, '#2b1a10');
+  R(-6, -45, 2, 3, '#2b1a10');
+  R(-2, -38, 5, 1, '#935f49');
+  g.restore();
+}
+
+function drawPetSprite(g, x, y, scale, defId, flip, now, alpha = 1){
+  const d = PET_DEFS[defId] || PET_DEFS.wuli;
+  g.save();
+  g.globalAlpha = alpha;
+  g.translate(x, y);
+  g.fillStyle = 'rgba(0,0,0,.25)';
+  g.beginPath(); g.ellipse(0, 0, 22 * scale, 7 * scale, 0, 0, Math.PI * 2); g.fill();
+  g.scale(flip ? -scale : scale, scale);
+  g.translate(0, Math.sin(now * .004 + d.seed) * 2);
+  const R = (rx, ry, rw, rh, color) => { g.fillStyle = color; g.fillRect(rx, ry, rw, rh); };
+  const B = (rx, ry, rw, rh, color) => {
+    g.fillStyle = color; g.fillRect(rx, ry, rw, rh);
+    g.strokeStyle = '#29170c'; g.lineWidth = 2; g.strokeRect(rx, ry, rw, rh);
+  };
+
+  if(d.shape === 'round'){
+    R(15, -28, 13, 9, d.primary);
+    R(25, -35, 7, 14, d.accent);
+    R(-18, -66, 7, 10, d.primary);
+    R(11, -66, 7, 10, d.primary);
+  }else if(d.shape === 'bird'){
+    R(-19, -35, 15, 10, d.accent);
+    R(4, -35, 17, 9, d.accent);
+    R(-2, -66, 8, 8, d.accent);
+  }else if(d.shape === 'long'){
+    R(18, -27, 22, 9, d.primary);
+    R(37, -33, 7, 13, d.accent);
+    for(let i = 0; i < 3; i++) R(-1 + i * 8, -56 + i * 7, 5, 5, d.secondary);
+  }else if(d.shape === 'shell'){
+    R(-18, -35, 36, 28, d.accent);
+    R(-12, -41, 25, 15, d.secondary);
+  }
+
+  R(-14, -10, 8, 11, d.accent);
+  R(7, -10, 8, 11, d.accent);
+  B(-18, -39, 36, 30, d.primary);
+  R(-10, -28, 20, 14, d.secondary);
+  B(-15, -63, 30, 27, d.primary);
+
+  if(d.shape === 'bird'){
+    R(15, -45, 13, 8, '#e2a33f');
+    R(-5, -68, 8, 7, d.secondary);
+  }else if(d.shape === 'long'){
+    B(10, -56, 18, 14, d.primary);
+    R(25, -49, 7, 4, d.secondary);
+  }else if(d.shape === 'shell'){
+    R(-11, -55, 22, 9, d.secondary);
+    R(-14, -46, 28, 4, d.accent);
+  }else{
+    R(-19, -65, 7, 9, d.accent);
+    R(12, -65, 7, 9, d.accent);
+    R(-2, -70, 4, 8, d.secondary);
+  }
+
+  R(-8, -52, 5, 6, '#fff8df');
+  R(-7, -51, 2, 3, '#28170c');
+  R(4, -52, 5, 6, '#fff8df');
+  R(5, -51, 2, 3, '#28170c');
+  R(-1, -40, 7, 2, '#3b2112');
+  R(-3, -36, 3, 2, '#fff1c5');
+  g.restore();
+}
+
+function drawNameTag(g, text, x, y, color = '#fff1c5'){
+  g.save();
+  g.font = 'bold 12px "Microsoft YaHei",sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineWidth = 3;
+  g.strokeStyle = 'rgba(26,14,7,.84)';
+  g.strokeText(text, x, y);
+  g.fillStyle = color;
+  g.fillText(text, x, y);
+  g.restore();
+}
+
+function renderWorld(now){
+  if(!state || !map) return;
+  const bg = wctx.createLinearGradient(0, 0, 0, view.h);
+  bg.addColorStop(0, '#8eb7a1');
+  bg.addColorStop(.55, '#4f794c');
+  bg.addColorStop(1, '#263e25');
+  wctx.fillStyle = bg;
+  wctx.fillRect(0, 0, view.w, view.h);
+
+  const drawables = [];
+
+  for(const p of map.props){
+    let depth = p.x + p.y + (p.depth || 0);
+    if(p.type === 'house') depth += 2;
+    drawables.push({ depth, draw:() => drawProp(p) });
+  }
+
+  for(const n of map.npcs){
+    drawables.push({
+      depth: n.x + n.y + .25,
+      draw:() => {
+        const s = screenOf(n.x, n.y);
+        if(s.x < -100 || s.x > view.w + 100 || s.y < -100 || s.y > view.h + 100) return;
+        drawCharSprite(wctx, s.x, s.y, 1.18, n.app, now, false);
+        drawNameTag(wctx, n.name, s.x, s.y - 78, '#ffe6a8');
+        const questReady = n.role === 'elder' && (state.quest.stage === 0 || (state.quest.stage === 1 && state.quest.kills >= 3));
+        if(questReady){
+          wctx.fillStyle = '#f6d354';
+          wctx.strokeStyle = '#2b190d';
+          wctx.lineWidth = 2;
+          wctx.beginPath(); wctx.arc(s.x + 29, s.y - 74, 9, 0, Math.PI * 2); wctx.fill(); wctx.stroke();
+          wctx.fillStyle = '#37210e';
+          wctx.font = 'bold 12px "Microsoft YaHei"';
+          wctx.textAlign = 'center'; wctx.textBaseline = 'middle';
+          wctx.fillText('!', s.x + 29, s.y - 73);
+        }
+      }
+    });
+  }
+
+  drawables.push({
+    depth: playerVisual.x + playerVisual.y + .45,
+    draw:() => {
+      const s = screenOf(playerVisual.x, playerVisual.y);
+      drawCharSprite(wctx, s.x, s.y, 1.22, state.player.appearance, now, false);
+      drawNameTag(wctx, state.player.name, s.x, s.y - 80, '#fff6c9');
+    }
+  });
+
+  const startY = Math.max(0, Math.floor(0));
+  const endY = Math.min(map.h - 1, map.h);
+  for(let y = 0; y < map.h; y++){
+    for(let x = 0; x < map.w; x++){
+      const t = map.tiles[y][x];
+      const s = screenOf(x, y);
+      if(s.x < -80 || s.x > view.w + 80 || s.y < -60 || s.y > view.h + 60) continue;
+      drawGroundTile(t, x, y, s.x, s.y, now);
+    }
+  }
+
+  drawables.sort((a, b) => a.depth - b.depth);
+  for(const d of drawables) d.draw();
+
+  if(hoverTile && isWalkable(hoverTile.x, hoverTile.y)){
+    const s = screenOf(hoverTile.x, hoverTile.y);
+    drawDiamond(wctx, s.x, s.y, 'rgba(255,228,114,.16)', 'rgba(255,240,178,.6)');
+  }
+
+  for(let i = 0; i < 18; i++){
+    const speed = 6 + (i % 3) * 4;
+    const x = (i * 173 + now * .012 * speed) % (view.w + 80) - 40;
+    const y = (i * 97 + Math.sin(now * .0012 + i * 2.1) * 37 + now * .006 * (i % 4)) % (view.h + 80) - 40;
+    wctx.fillStyle = i % 3 === 0 ? 'rgba(255,230,130,.6)' : 'rgba(215,241,170,.3)';
+    wctx.fillRect(x, y, 2, 2);
+  }
+}
+
+function drawGroundTile(t, x, y, sx, sy, now){
+  const grass = ['#6fa94b','#74ad4f','#69a246'];
+  const path = ['#c4a064','#cbab70','#be9a5e'];
+  let color;
+  if(t.type === 'water'){
+    color = Math.sin(now * .002 + x * .7 + y * .4) > 0 ? '#65b7c3' : '#4f9fb1';
+  }else if(t.type === 'path'){
+    color = path[t.v % path.length];
+  }else{
+    color = grass[t.v % grass.length];
+  }
+  drawDiamond(wctx, sx, sy, color, 'rgba(48,74,35,.07)');
+
+  if(t.type === 'grass'){
+    const h = (x * 13 + y * 7) % 17;
+    if(h === 2 || h === 8){
+      wctx.fillStyle = 'rgba(48,105,44,.55)';
+      wctx.fillRect(sx - 12, sy + 3, 2, 5);
+      wctx.fillRect(sx - 8, sy + 1, 2, 7);
+      wctx.fillRect(sx - 5, sy + 4, 2, 4);
+    }
+    if(h === 5){
+      wctx.fillStyle = '#f2cf5b';
+      wctx.fillRect(sx + 8, sy - 2, 3, 3);
+      wctx.fillStyle = '#f6f0be';
+      wctx.fillRect(sx + 9, sy - 1, 1, 1);
+    }
+  }else if(t.type === 'water'){
+    wctx.fillStyle = 'rgba(226,255,255,.3)';
+    wctx.fillRect(sx - 14, sy - 2, 17, 2);
+    wctx.fillRect(sx + 6, sy + 5, 10, 1);
+  }else if(t.type === 'path'){
+    wctx.fillStyle = 'rgba(255,235,185,.22)';
+    wctx.fillRect(sx - 12, sy - 2, 4, 2);
+    wctx.fillRect(sx + 8, sy + 5, 6, 2);
+  }
+
+  if(t.portal){
+    const pulse = .5 + .5 * Math.sin(now * .004);
+    wctx.save();
+    wctx.strokeStyle = `rgba(255,224,107,${.55 + pulse * .3})`;
+    wctx.lineWidth = 3;
+    wctx.beginPath();
+    wctx.ellipse(sx, sy, 22 + pulse * 3, 10 + pulse * 2, 0, 0, Math.PI * 2);
+    wctx.stroke();
+    wctx.fillStyle = `rgba(255,239,165,${.13 + pulse * .1})`;
+    wctx.beginPath(); wctx.ellipse(sx, sy, 17, 7, 0, 0, Math.PI * 2); wctx.fill();
+    wctx.restore();
+  }
+}
+
+/* ============================================================
+   登录背景 / 小地图
+============================================================ */
+function drawLoginBg(now){
+  const g = lctx;
+  const w = loginCanvas.width, h = loginCanvas.height;
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#152d2e');
+  bg.addColorStop(.48, '#294b37');
+  bg.addColorStop(1, '#101b12');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+
+  const moonX = w * .77, moonY = h * .2;
+  g.fillStyle = 'rgba(249,234,180,.08)';
+  g.beginPath(); g.arc(moonX, moonY, 86, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(250,239,192,.82)';
+  g.beginPath(); g.arc(moonX, moonY, 50, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(201,190,144,.4)';
+  g.beginPath(); g.arc(moonX - 14, moonY - 10, 10, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(moonX + 16, moonY + 13, 7, 0, Math.PI * 2); g.fill();
+
+  for(let i = 0; i < 70; i++){
+    const x = (i * 173 + 31) % w;
+    const y = (i * 97 + 17) % (h * .68);
+    const a = .18 + .35 * (.5 + .5 * Math.sin(now * .0012 + i));
+    g.fillStyle = `rgba(237,246,181,${a})`;
+    g.fillRect(x, y, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+  }
+
+  g.fillStyle = '#1b3628';
+  g.beginPath();
+  g.moveTo(0, h * .68);
+  g.quadraticCurveTo(w * .18, h * .48, w * .38, h * .65);
+  g.quadraticCurveTo(w * .56, h * .43, w * .75, h * .62);
+  g.quadraticCurveTo(w * .9, h * .49, w, h * .6);
+  g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+
+  g.fillStyle = '#10261b';
+  g.beginPath();
+  g.moveTo(0, h * .79);
+  g.quadraticCurveTo(w * .22, h * .65, w * .43, h * .8);
+  g.quadraticCurveTo(w * .64, h * .62, w * .86, h * .78);
+  g.quadraticCurveTo(w * .94, h * .72, w, h * .78);
+  g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+
+  for(let i = 0; i < 28; i++){
+    const x = (i * 193 + 23) % w;
+    const base = h * .76 + (i % 5) * 3;
+    const treeH = 45 + (i * 37) % 85;
+    g.fillStyle = i % 2 ? '#173522' : '#1b3a25';
+    g.beginPath();
+    g.moveTo(x - 28, base);
+    g.lineTo(x, base - treeH);
+    g.lineTo(x + 28, base);
+    g.closePath(); g.fill();
+    g.fillStyle = '#3e2818';
+    g.fillRect(x - 3, base - 9, 6, 13);
+  }
+
+  for(let i = 0; i < 22; i++){
+    const x = (i * 157 + now * .018 * (1 + i % 3)) % (w + 50) - 25;
+    const y = h * .28 + (i * 71) % (h * .52) + Math.sin(now * .001 + i) * 18;
+    const a = .25 + .55 * (.5 + .5 * Math.sin(now * .002 + i * 2));
+    g.fillStyle = `rgba(255,224,107,${a})`;
+    g.fillRect(x, y, 2, 2);
+    g.fillStyle = `rgba(255,238,165,${a * .18})`;
+    g.fillRect(x - 3, y - 3, 8, 8);
+  }
+
+  g.fillStyle = 'rgba(4,10,6,.24)';
+  g.fillRect(0, 0, w, h);
+}
+
+function drawMinimap(){
+  if(!state || !map) return;
+  const c = $('#minimap');
+  const g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = '#243f2c'; g.fillRect(0, 0, w, h);
+  const sx = (w - 8) / map.w;
+  const sy = (h - 8) / map.h;
+  const ox = 4, oy = 4;
+  for(let y = 0; y < map.h; y++){
+    for(let x = 0; x < map.w; x++){
+      const t = map.tiles[y][x];
+      if(t.type === 'water') g.fillStyle = '#4d9caf';
+      else if(t.type === 'path') g.fillStyle = '#bea065';
+      else g.fillStyle = '#4e7e45';
+      if(t.portal) g.fillStyle = '#e5c454';
+      g.fillRect(ox + x * sx, oy + y * sy, Math.ceil(sx), Math.ceil(sy));
+    }
+  }
+  for(const n of map.npcs){
+    g.fillStyle = '#f5d665';
+    g.fillRect(ox + n.x * sx - 1, oy + n.y * sy - 1, 4, 4);
+  }
+  const px = ox + state.player.x * sx;
+  const py = oy + state.player.y * sy;
+  g.fillStyle = '#fff7d6';
+  g.strokeStyle = '#26150c';
+  g.lineWidth = 2;
+  g.beginPath(); g.arc(px, py, 4, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = '#77d16c';
+  g.fillRect(px - 1, py - 1, 2, 2);
+}
+
+/* ============================================================
+   HUD / 面板
+============================================================ */
+function setBar(el, value, max){
+  if(el) el.style.width = clamp((value / Math.max(1, max)) * 100, 0, 100) + '%';
+}
+function syncHud(){
+  if(!state) return;
+  const p = state.player;
+  const pet = getActivePet();
+
+  $('#hudName').textContent = p.name;
+  $('#hudLevel').textContent = 'Lv.' + p.level;
+  setBar($('#hudHpBar'), p.hp, p.maxHp);
+  setBar($('#hudMpBar'), p.mp, p.maxMp);
+  setBar($('#hudExpBar'), p.exp, p.nextExp);
+  $('#hudHpText').textContent = `${Math.round(p.hp)}/${p.maxHp}`;
+  $('#hudMpText').textContent = `${Math.round(p.mp)}/${p.maxMp}`;
+  $('#hudGold').textContent = p.gold;
+  $('#mapName').textContent = map ? map.name : '未知之地';
+
+  if(pet){
+    $('#petName').textContent = pet.name;
+    $('#petLv').textContent = 'Lv.' + pet.level;
+    setBar($('#petHpBar'), pet.hp, pet.maxHp);
+    setBar($('#petMpBar'), pet.mp, pet.maxMp);
+    $('#petHpText').textContent = `${Math.max(0, Math.round(pet.hp))}/${pet.maxHp}`;
+  }
+
+  const av = $('#avatarMini');
+  if(av){
+    const g = av.getContext('2d');
+    g.clearRect(0, 0, av.width, av.height);
+    drawCharSprite(g, av.width / 2, av.height - 3, 1.12, p.appearance, performance.now(), false);
+  }
+  const pa = $('#petMiniArt');
+  if(pa && pet){
+    const g = pa.getContext('2d');
+    g.clearRect(0, 0, pa.width, pa.height);
+    drawPetSprite(g, pa.width / 2, pa.height - 5, .82, pet.defId, false, performance.now(), 1);
+  }
+
+  renderQuestTracker();
+  drawMinimap();
+}
+
+function renderQuestTracker(){
+  if(!state) return;
+  const q = state.quest;
+  const el = $('#questTracker');
+  if(!el) return;
+  if(q.stage === 0){
+    el.innerHTML = '<b>主线 · 森林的骚动</b><p>去长老屋旁找长老·阿鲁谈谈。</p>';
+  }else if(q.stage === 1){
+    const k = Math.min(q.kills, 3);
+    el.innerHTML = `<b>主线 · 森林的骚动</b><p>击败野生宠物 <strong>${k}/3</strong></p>
+      <div class="quest-progress"><i style="width:${k / 3 * 100}%"></i></div>`;
+  }else{
+    el.innerHTML = '<b>主线 · 森林的骚动</b><p>任务完成。长老认可了你的勇气。</p><div class="quest-progress"><i style="width:100%"></i></div>';
+  }
+}
+
+function logWorld(text, type = ''){
+  if(!state) return;
+  const log = $('#chatLog');
+  if(!log) return;
+  const d = document.createElement('div');
+  d.className = 'chat-line ' + type;
+  d.textContent = text;
+  log.appendChild(d);
+  while(log.children.length > 4) log.firstChild.remove();
+  setTimeout(() => {
+    d.style.opacity = '0';
+    setTimeout(() => d.remove(), 550);
+  }, 6500);
+}
+function toast(text){
+  const layer = $('#toastLayer');
+  if(!layer) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function openModal(title, body){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = body;
+  $('#modalLayer').hidden = false;
+  movePath = [];
+  sfx('open');
+}
+function closeModal(){
+  $('#modalLayer').hidden = true;
+}
+
+function openCharacterPanel(){
+  if(!state) return;
+  const p = state.player;
+  const pet = getActivePet();
+  const d = pet ? PET_DEFS[pet.defId] : null;
+  openModal('角色档案', `
+    <div class="dialog-row">
+      <canvas id="paperChar" width="112" height="118" style="width:112px;height:118px;border:2px solid #5b391e;border-radius:8px;background:linear-gradient(#c9df9a,#8eb56a)"></canvas>
+      <div>
+        <p style="margin-top:0"><b>${esc(p.name)}</b> · Lv.${p.level}<br>
+        <span style="font-size:11px;color:#6c4a2c">来自萨姆吉尔村的驯兽学徒</span></p>
+        <div class="stat-grid">
+          <div class="stat-cell"><b>${p.maxHp}</b><small>生命上限</small></div>
+          <div class="stat-cell"><b>${p.maxMp}</b><small>精神上限</small></div>
+          <div class="stat-cell"><b>${p.gold}</b><small>金币</small></div>
+          <div class="stat-cell"><b>${p.exp}/${p.nextExp}</b><small>升级经验</small></div>
+          <div class="stat-cell"><b>${state.pets.length}/8</b><small>宠物数量</small></div>
+          <div class="stat-cell"><b>${state.quest.kills}/3</b><small>任务进度</small></div>
+        </div>
+      </div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12px;color:#6a482a">当前出战：${pet ? esc(pet.name) + ' · ' + esc(d.element) + '属性' : '无'}</p>
+  `);
+  setTimeout(() => {
+    const c = $('#paperChar');
+    if(c) drawCharSprite(c.getContext('2d'), c.width / 2, c.height - 4, 1.65, p.appearance, performance.now(), false);
+  }, 0);
+}
+
+function openPetsPanel(){
+  if(!state) return;
+  if(!state.pets.length){
+    openModal('我的宠物', '<div class="empty-note">还没有宠物。</div>');
+    return;
+  }
+  const cards = state.pets.map(pet => {
+    const d = PET_DEFS[pet.defId];
+    const active = pet.id === state.activePetId;
+    return `<article class="pet-card ${active ? 'active' : ''}">
+      <canvas class="pet-art" width="92" height="86" data-def="${pet.defId}"></canvas>
+      <div>
+        <div class="pet-name">${esc(pet.name)} ${active ? '<span style="font-size:9px;color:#347a42">出战</span>' : ''}</div>
+        <div class="pet-meta">Lv.${pet.level} · ${d.element}属性<br>HP ${Math.round(pet.hp)}/${pet.maxHp} · MP ${pet.mp}/${pet.maxMp}<br>攻 ${pet.attack} / 防 ${pet.defense} / 速 ${pet.speed}</div>
+        <button class="mini-btn" data-action="setActive" data-id="${pet.id}" ${active ? 'disabled' : ''}>设为出战</button>
+        <button class="mini-btn" data-action="renamePet" data-id="${pet.id}">改名</button>
+      </div>
+    </article>`;
+  }).join('');
+  openModal('我的宠物', `<div class="pet-grid">${cards}</div>`);
+  setTimeout(() => {
+    $$('.pet-art', $('#modalBody')).forEach(c => {
+      drawPetSprite(c.getContext('2d'), c.width / 2, c.height - 5, 1.3, c.dataset.def, false, performance.now(), 1);
+    });
+  }, 0);
+}
+
+function openBagPanel(){
+  if(!state) return;
+  const rows = Object.entries(ITEMS).map(([id, item]) => `
+    <div class="item-card">
+      <div class="item-icon">${item.icon}</div>
+      <div><b>${item.name} ×${state.inv[id] || 0}</b><small>${item.desc}</small></div>
+      <button class="mini-btn" data-action="useItem" data-item="${id}" ${id === 'rope' || !(state.inv[id] > 0) ? 'disabled' : ''}>${id === 'rope' ? '战斗用' : '使用'}</button>
+    </div>
+  `).join('');
+  openModal('背包', `<div class="item-grid">${rows}</div>`);
+}
+
+function openQuestPanel(){
+  if(!state) return;
+  const q = state.quest;
+  const text = q.stage === 0
+    ? '去村庄里找长老·阿鲁，听听他的请求。'
+    : q.stage === 1
+      ? `前往迷雾森林，击败野生宠物。当前进度：${Math.min(q.kills, 3)}/3。`
+      : '你已经完成了长老的委托。继续探索森林，捕捉更多宠物吧。';
+  openModal('任务', `
+    <article class="task-card">
+      <h3>主线 · 森林的骚动</h3>
+      <p>${esc(text)}</p>
+      <p class="task-reward">奖励：200 金币、疗伤草 ×3、100 经验</p>
+    </article>
+    <p style="font-size:12px;color:#6d4b2c;margin-bottom:0">提示：战斗胜利、捕捉宠物、升级宠物都会自动保存在当前浏览器中。</p>
+  `);
+}
+
+function openHelp(){
+  openModal('旅途指南', `
+    <div class="story-block">
+      <p><b>移动：</b>点击地面自动寻路，或使用 W/A/S/D 一格一格行走。</p>
+      <p><b>交谈：</b>靠近村民后点击角色，或按 E 与最近的村民交谈。</p>
+      <p><b>战斗：</b>在迷雾森林中行走会遇到野生宠物。攻击、施放技能、使用道具或抛出捕兽绳。</p>
+      <p><b>属性：</b>水克火、火克风、风克土、土克水。克制属性会造成更高伤害。</p>
+      <p><b>捕捉：</b>敌人 HP 越低越容易捕捉。宠物栏最多容纳 8 只宠物。</p>
+      <p><b>存档：</b>本作是单机演示，账号和进度保存在浏览器 localStorage 中。清除浏览器数据会删除存档。</p>
+    </div>
+    <div class="dialog-options"><button class="btn primary" data-action="close">知道了</button></div>
+  `);
+}
+
+function openNpc(npc){
+  if(!npc || !map) return;
+  movePath = []; pendingInteract = null;
+  const title = npc.name;
+  let text = '';
+  let options = '';
+  if(npc.role === 'elder'){
+    if(state.quest.stage === 0){
+      text = '村外的迷雾森林最近很不安宁，野兽总是靠近村庄。年轻的勇士，你愿意去击败 3 只野生宠物，让它们知道这里不是可以撒野的地方吗？';
+      options = `<button class="btn primary" data-action="questAccept">接受委托</button>
+        <button class="btn ghost" data-action="close">我再想想</button>`;
+    }else if(state.quest.stage === 1 && state.quest.kills < 3){
+      text = `森林里的骚动还没有平息。你已经击败了 ${state.quest.kills}/3 只野生宠物，再坚持一下。`;
+      options = `<button class="btn ghost" data-action="close">继续冒险</button>`;
+    }else if(state.quest.stage === 1 && state.quest.kills >= 3){
+      text = '做得很好！我在你身上看到了远古驯兽师的气质。这些金币和草药拿去，真正的冒险才刚开始。';
+      options = `<button class="btn primary" data-action="questComplete">领取奖励</button>`;
+    }else{
+      text = '尼斯大陆很大，迷雾森林之外还有更多秘密。照顾好你的宠物，也照顾好自己。';
+      options = `<button class="btn ghost" data-action="close">告辞</button>`;
+    }
+  }else if(npc.role === 'merchant'){
+    text = '嘿，年轻的驯兽师！疗伤草、烤肉、捕兽绳，出门在外总得带点东西。看看有没有你需要的？';
+    options = `<button class="btn primary" data-action="shop">打开杂货铺</button>
+      <button class="btn ghost" data-action="close">只是路过</button>`;
+  }else if(npc.role === 'healer'){
+    text = '宠物们也会累坏的。把它们交给我吧，我会让它们恢复精神。放心，第一次治疗不收金币。';
+    options = `<button class="btn primary" data-action="heal">治疗全部宠物</button>
+      <button class="btn ghost" data-action="close">谢谢</button>`;
+  }else if(npc.role === 'guide'){
+    text = '穿过村东的木石拱门就是迷雾森林。那里有野生宠物出没，也可能遇到稀有的伙伴。准备好再出发吧。';
+    options = `<button class="btn primary" data-action="toWild">前往迷雾森林</button>
+      <button class="btn ghost" data-action="close">看看再说</button>`;
+  }else{
+    text = '听说森林里的乌力会跳奇怪的舞！等我长大了，也要抓一只自己的宠物。';
+    options = `<button class="btn ghost" data-action="close">摸摸头</button>`;
+  }
+  openModal(title, `
+    <div class="dialog-row">
+      <canvas class="npc-art" data-role="${npc.role}" width="112" height="118"></canvas>
+      <div class="dialog-copy">
+        <p>${esc(text)}</p>
+        <div class="dialog-options">${options}</div>
+      </div>
+    </div>
+  `);
+  setTimeout(() => {
+    const c = $('.npc-art', $('#modalBody'));
+    if(c) drawCharSprite(c.getContext('2d'), c.width / 2, c.height - 4, 1.65, npc.app, performance.now(), false);
+  }, 0);
+}
+
+function openShop(){
+  if(!state) return;
+  const rows = Object.entries(ITEMS).map(([id, item]) => `
+    <div class="shop-item">
+      <div class="item-icon">${item.icon}</div>
+      <div><b>${item.name} ×${state.inv[id] || 0}</b><small>${item.desc}</small></div>
+      <div style="text-align:right">
+        <div class="price">${item.price} 金币</div>
+        <button class="mini-btn" data-action="buy" data-item="${id}">购买</button>
+      </div>
+    </div>
+  `).join('');
+  openModal('卡卡的杂货铺', `<div class="shop-head"><span>今日货品</span><span>你的金币：${state.player.gold}</span></div><div class="shop-grid">${rows}</div>`);
+}
+
+/* ============================================================
+   玩家动作 / 世界交互
+============================================================ */
+function tryStep(dx, dy){
+  if(!state || battle || !$('#modalLayer').hidden) return;
+  if(moveAnim || movePath.length) return;
+  const nx = state.player.x + dx;
+  const ny = state.player.y + dy;
+  if(!isWalkable(nx, ny)) return;
+  movePath = [{x:nx, y:ny}];
+  pendingInteract = null;
+  beginNextStep();
+}
+function beginNextStep(){
+  if(moveAnim || !movePath.length) return;
+  const next = movePath.shift();
+  if(!isWalkable(next.x, next.y)){ movePath = []; return; }
+  moveAnim = {
+    fx: state.player.x, fy: state.player.y,
+    tx: next.x, ty: next.y, t: 0
+  };
+}
+function updateWorld(dt, now){
+  if(!state || battle) return;
+  if(!$('#modalLayer').hidden) return;
+
+  if(moveAnim){
+    moveAnim.t += dt * 4.8;
+    if(moveAnim.t >= 1){
+      const fromX = moveAnim.fx, fromY = moveAnim.fy;
+      state.player.x = moveAnim.tx;
+      state.player.y = moveAnim.ty;
+      playerVisual.x = moveAnim.tx;
+      playerVisual.y = moveAnim.ty;
+      moveAnim = null;
+      onTileArrived(fromX, fromY);
+    }else{
+      const p = moveAnim.t;
+      const e = p * p * (3 - 2 * p);
+      playerVisual.x = moveAnim.fx + (moveAnim.tx - moveAnim.fx) * e;
+      playerVisual.y = moveAnim.fy + (moveAnim.ty - moveAnim.fy) * e;
+    }
+  }else if(movePath.length){
+    beginNextStep();
+  }else{
+    playerVisual.x = state.player.x;
+    playerVisual.y = state.player.y;
+  }
+
+  const target = iso(playerVisual.x, playerVisual.y);
+  cam.x += (target.x - cam.x) * Math.min(1, dt * 8);
+  cam.y += (target.y - cam.y) * Math.min(1, dt * 8);
+
+  minimapClock += dt;
+  if(minimapClock > .25){
+    minimapClock = 0;
+    drawMinimap();
+  }
+}
+function onTileArrived(fromX, fromY){
+  const t = tileAt(state.player.x, state.player.y);
+  if(!t) return;
+  if(t.portal){
+    const dest = t.portal;
+    transitionMap(dest);
+    return;
+  }
+  if(state.player.map === 'wild'){
+    encounterSteps++;
+    const chance = Math.min(.5, .08 + encounterSteps * .035);
+    if(encounterSteps >= 4 && Math.random() < chance){
+      encounterSteps = 0;
+      beginWildEncounter();
+      return;
+    }
+  }
+  if(!movePath.length && pendingInteract){
+    const npc = map.npcs.find(n => n.role === pendingInteract);
+    pendingInteract = null;
+    if(npc) setTimeout(() => openNpc(npc), 100);
+  }
+}
+function transitionMap(id){
+  if(!MAPS[id]) return;
+  map = MAPS[id];
+  state.player.map = id;
+  const sp = id === 'wild' ? map.entry : {x:19, y:14};
+  state.player.x = sp.x;
+  state.player.y = sp.y;
+  playerVisual = {x:sp.x, y:sp.y};
+  cam = iso(sp.x, sp.y);
+  movePath = []; moveAnim = null; pendingInteract = null; encounterSteps = 0;
+  syncHud(); saveGame(); sfx('portal');
+  toast('已抵达：' + map.name);
+  logWorld('进入 ' + map.name + '。');
+  worldCanvas.classList.remove('map-flash');
+  void worldCanvas.offsetWidth;
+  worldCanvas.classList.add('map-flash');
+}
+
+function interactNpc(npc){
+  if(!npc || !state) return;
+  const dist = Math.abs(npc.x - state.player.x) + Math.abs(npc.y - state.player.y);
+  if(dist <= 2){
+    openNpc(npc);
+    return;
+  }
+  let bestPath = null;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for(const [dx,dy] of dirs){
+    const tx = npc.x + dx, ty = npc.y + dy;
+    if(!isWalkable(tx, ty)) continue;
+    const p = findPath(state.player.x, state.player.y, tx, ty);
+    if(p && (!bestPath || p.length < bestPath.length)) bestPath = p;
+  }
+  if(bestPath && bestPath.length){
+    movePath = bestPath;
+    pendingInteract = npc.role;
+    beginNextStep();
+  }else{
+    toast('过不去，换个位置试试。');
+  }
+}
+
+function pickNpcAt(px, py){
+  let best = null, bd = 46 * 46;
+  for(const n of map.npcs){
+    const s = screenOf(n.x, n.y);
+    const dx = px - s.x;
+    const dy = py - (s.y - 38);
+    const d = dx * dx + dy * dy;
+    if(d < bd){ bd = d; best = n; }
+  }
+  return best;
+}
+function screenToTile(px, py){
+  const rx = px - view.w / 2 + cam.x;
+  const ry = py - view.h / 2 + cam.y;
+  const gx = Math.round((rx / (TILE_W / 2) + ry / (TILE_H / 2)) / 2);
+  const gy = Math.round((ry / (TILE_H / 2) - rx / (TILE_W / 2)) / 2);
+  return {x:gx, y:gy};
+}
+
+worldCanvas.addEventListener('pointerdown', e => {
+  if(!state || battle || !$('#modalLayer').hidden) return;
+  if(!$('#loginScreen').hidden || !$('#creatorScreen').hidden) return;
+  e.preventDefault();
+  ensureAudioForGesture();
+  const rect = worldCanvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (view.w / rect.width);
+  const py = (e.clientY - rect.top) * (view.h / rect.height);
+
+  const npc = pickNpcAt(px, py);
+  if(npc){ interactNpc(npc); return; }
+
+  const tile = screenToTile(px, py);
+  let target = isWalkable(tile.x, tile.y) ? tile : nearestWalkable(tile.x, tile.y);
+  if(!target){ toast('那里走不过去。'); return; }
+  const path = findPath(state.player.x, state.player.y, target.x, target.y);
+  if(path && path.length){
+    movePath = path;
+    pendingInteract = null;
+    beginNextStep();
+  }else if(path && !path.length){
+    // 已经在目标格
+  }else{
+    toast('找不到通往那里的路。');
+  }
+});
+worldCanvas.addEventListener('pointermove', e => {
+  if(!state || battle || !$('#modalLayer').hidden) return;
+  const rect = worldCanvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (view.w / rect.width);
+  const py = (e.clientY - rect.top) * (view.h / rect.height);
+  const t = screenToTile(px, py);
+  hoverTile = t;
+  hoverNpc = pickNpcAt(px, py);
+  worldCanvas.style.cursor = hoverNpc ? 'pointer' : (isWalkable(t.x, t.y) ? 'crosshair' : 'default');
+});
+worldCanvas.addEventListener('pointerleave', () => {
+  hoverTile = null; hoverNpc = null;
+  worldCanvas.style.cursor = 'default';
+});
+
+function ensureAudioForGesture(){ audio(); }
+
+/* ============================================================
+   弹窗行为
+============================================================ */
+document.addEventListener('click', e => {
+  const panelBtn = e.target.closest('[data-panel]');
+  if(panelBtn){
+    sfx('click');
+    const name = panelBtn.dataset.panel;
+    if(name === 'character') openCharacterPanel();
+    else if(name === 'pets') openPetsPanel();
+    else if(name === 'bag') openBagPanel();
+    else if(name === 'quests') openQuestPanel();
+    else if(name === 'help') openHelp();
+    return;
+  }
+  const btn = e.target.closest('[data-action]');
+  if(btn){ handleAction(btn.dataset.action, btn); }
+});
+
+function handleAction(action, el){
+  if(!state) return;
+  if(action === 'close'){ closeModal(); sfx('click'); return; }
+
+  if(action === 'questAccept'){
+    state.quest.stage = 1;
+    state.quest.kills = 0;
+    syncHud(); saveGame(); sfx('good');
+    toast('接受任务：森林的骚动');
+    openNpc(map.npcs.find(n => n.role === 'elder'));
+    return;
+  }
+  if(action === 'questComplete'){
+    if(state.quest.stage === 1 && state.quest.kills >= 3){
+      state.quest.stage = 2;
+      state.player.gold += 200;
+      state.inv.herb = (state.inv.herb || 0) + 3;
+      gainPlayerExp(100);
+      syncHud(); saveGame(); sfx('good');
+      toast('任务完成！获得 200 金币、疗伤草 ×3、100 经验');
+      logWorld('任务完成：森林的骚动。');
+      openNpc(map.npcs.find(n => n.role === 'elder'));
+    }
+    return;
+  }
+  if(action === 'shop'){ sfx('click'); openShop(); return; }
+  if(action === 'buy'){
+    const id = el.dataset.item;
+    const item = ITEMS[id];
+    if(!item) return;
+    if(state.player.gold < item.price){ toast('金币不够。'); sfx('bad'); return; }
+    state.player.gold -= item.price;
+    state.inv[id] = (state.inv[id] || 0) + 1;
+    syncHud(); saveGame(); sfx('coin');
+    logWorld('购买了 ' + item.name + '。');
+    openShop();
+    return;
+  }
+  if(action === 'heal'){
+    state.pets.forEach(p => { p.hp = p.maxHp; p.mp = p.maxMp; });
+    state.player.hp = state.player.maxHp;
+    state.player.mp = state.player.maxMp;
+    syncHud(); saveGame(); sfx('heal');
+    toast('所有宠物已经恢复精神。');
+    openNpc(map.npcs.find(n => n.role === 'healer'));
+    return;
+  }
+  if(action === 'toWild'){
+    closeModal();
+    transitionMap('wild');
+    return;
+  }
+  if(action === 'setActive'){
+    const pet = state.pets.find(p => p.id === el.dataset.id);
+    if(pet){
+      state.activePetId = pet.id;
+      syncHud(); saveGame(); sfx('good');
+      openPetsPanel();
+    }
+    return;
+  }
+  if(action === 'renamePet'){
+    const pet = state.pets.find(p => p.id === el.dataset.id);
+    if(pet){
+      const name = prompt('给宠物取个新名字（2-8 个字符）：', pet.name);
+      if(name && name.trim().length >= 2){
+        pet.name = name.trim().slice(0, 8);
+        syncHud(); saveGame();
+        openPetsPanel();
+      }
+    }
+    return;
+  }
+  if(action === 'useItem'){
+    useItemOutside(el.dataset.item);
+    return;
+  }
+  if(action === 'logout'){
+    doLogout();
+    return;
+  }
+}
+
+function useItemOutside(id){
+  if(!state) return;
+  const pet = getActivePet();
+  if(!pet){ toast('没有出战宠物。'); return; }
+  if(!(state.inv[id] > 0)){ toast('数量不足。'); return; }
+  let used = false;
+  if(id === 'herb'){
+    if(pet.hp >= pet.maxHp){ toast('宠物体力已满。'); return; }
+    pet.hp = Math.min(pet.maxHp, pet.hp + 35); used = true;
+    toast('使用了疗伤草。'); sfx('heal');
+  }else if(id === 'meat'){
+    if(pet.hp >= pet.maxHp){ toast('宠物体力已满。'); return; }
+    pet.hp = Math.min(pet.maxHp, pet.hp + 20);
+    pet.affection = Math.min(100, (pet.affection || 50) + 1);
+    used = true;
+    toast('宠物开心地吃完了烤肉。'); sfx('heal');
+  }else if(id === 'elixir'){
+    if(pet.mp >= pet.maxMp){ toast('宠物精神已满。'); return; }
+    pet.mp = Math.min(pet.maxMp, pet.mp + 18); used = true;
+    toast('使用了元气汤。'); sfx('heal');
+  }
+  if(!used) return;
+  state.inv[id] -= 1;
+  syncHud(); saveGame(); openBagPanel();
+}
+
+$('#modalClose').addEventListener('click', () => { sfx('click'); closeModal(); });
+$('#modalLayer').addEventListener('pointerdown', e => {
+  if(e.target === $('#modalLayer')) closeModal();
+});
+$('#soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('#soundBtn').textContent = '音效：' + (soundOn ? '开' : '关');
+  if(soundOn) sfx('click');
+});
+$('#logoutBtn').addEventListener('click', () => {
+  openModal('离开游戏', `
+    <p>进度已自动保存在浏览器中。确定要返回登录界面吗？</p>
+    <div class="dialog-options">
+      <button class="btn danger" data-action="logout">保存并登出</button>
+      <button class="btn ghost" data-action="close">继续游戏</button>
+    </div>
+  `);
+});
+
+function doLogout(){
+  saveGame();
+  closeModal();
+  state = null;
+  map = null;
+  battle = null;
+  currentAccount = '';
+  movePath = []; moveAnim = null; pendingInteract = null;
+  $('#worldHud').hidden = true;
+  $('#battleScreen').hidden = true;
+  $('#loginScreen').hidden = false;
+  $('#loginPass').value = '';
+  $('#loginMsg').textContent = '已保存并返回登录界面。';
+  $('#loginMsg').className = 'msg ok';
+}
+
+/* ============================================================
+   登录 / 创建角色
+============================================================ */
+function setLoginMsg(text, ok = false){
+  const el = $('#loginMsg');
+  el.textContent = text;
+  el.className = 'msg' + (ok ? ' ok' : '');
+}
+function validateAccountInput(user, pass){
+  if(user.length < 2 || user.length > 16){ setLoginMsg('账号需要 2-16 个字符。'); return false; }
+  if(pass.length < 4 || pass.length > 20){ setLoginMsg('口令至少需要 4 个字符。'); return false; }
+  return true;
+}
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  ensureAudioForGesture();
+  const user = $('#loginUser').value.trim().toLowerCase();
+  const pass = $('#loginPass').value;
+  if(!validateAccountInput(user, pass)) return;
+  const accounts = getAccounts();
+  if(!accounts[user]){ setLoginMsg('账号不存在，请先点击“注册新账号”。'); sfx('bad'); return; }
+  if(accounts[user].pass !== hashPass(pass)){ setLoginMsg('口令不正确。'); sfx('bad'); return; }
+  currentAccount = user;
+  let raw = null;
+  try{ raw = localStorage.getItem(saveKey(user)); }catch(e){}
+  if(raw){
+    try{
+      state = normalizeState(JSON.parse(raw));
+      showGame();
+      sfx('good');
+      return;
+    }catch(e){
+      setLoginMsg('存档读取失败，将创建新角色。');
+    }
+  }
+  showCreator();
+});
+$('#registerBtn').addEventListener('click', () => {
+  ensureAudioForGesture();
+  const user = $('#loginUser').value.trim().toLowerCase();
+  const pass = $('#loginPass').value;
+  if(!validateAccountInput(user, pass)) return;
+  const accounts = getAccounts();
+  if(accounts[user]){ setLoginMsg('该账号已经存在，请直接登录。'); sfx('bad'); return; }
+  accounts[user] = { pass:hashPass(pass), createdAt:Date.now() };
+  saveAccounts(accounts);
+  currentAccount = user;
+  setLoginMsg('账号创建成功，正在进入角色创建……', true);
+  sfx('good');
+  setTimeout(showCreator, 250);
+});
+$('#backToLogin').addEventListener('click', () => {
+  $('#creatorScreen').hidden = true;
+  $('#loginScreen').hidden = false;
+});
+$('#creatorScreen').addEventListener('click', e => {
+  const sw = e.target.closest('.swatch');
+  if(sw){
+    creation[sw.dataset.kind] = sw.dataset.value;
+    refreshCreator();
+    sfx('click');
+    return;
+  }
+  const card = e.target.closest('.starter-card');
+  if(card){
+    creation.starter = card.dataset.starter;
+    refreshCreator();
+    sfx('click');
+  }
+});
+$('#createBtn').addEventListener('click', () => {
+  const name = $('#creatorName').value.trim();
+  if(!/^[\u4e00-\u9fa5A-Za-z0-9]{2,8}$/.test(name)){
+    $('#creatorMsg').textContent = '角色名需要 2-8 个汉字、字母或数字。';
+    return;
+  }
+  $('#creatorMsg').textContent = '';
+  const pet = makePet(creation.starter, 1);
+  state = {
+    version: 1,
+    account: currentAccount,
+    createdAt: Date.now(),
+    savedAt: Date.now(),
+    player: {
+      name,
+      level: 1,
+      exp: 0,
+      nextExp: 60,
+      hp: 100, maxHp: 100,
+      mp: 60, maxMp: 60,
+      gold: 120,
+      map: 'village',
+      x: 12, y: 10,
+      appearance: {
+        hair: creation.hair,
+        skin: creation.skin,
+        outfit: creation.outfit
+      }
+    },
+    pets: [pet],
+    activePetId: pet.id,
+    inv: { herb:5, meat:2, rope:4, elixir:1 },
+    quest: { stage:0, kills:0 },
+    flags: { introSeen:false }
+  };
+  saveGame();
+  sfx('good');
+  showGame();
+  setTimeout(showIntro, 450);
+});
+function showCreator(){
+  $('#loginScreen').hidden = true;
+  $('#creatorScreen').hidden = false;
+  $('#modalLayer').hidden = true;
+  $('#worldHud').hidden = true;
+  $('#creatorMsg').textContent = '';
+  $('#creatorName').value = '';
+  const list = $('#starterList');
+  list.innerHTML = STARTERS.map(id => {
+    const d = PET_DEFS[id];
+    return `<button type="button" class="starter-card ${creation.starter === id ? 'active' : ''}" data-starter="${id}">
+      <canvas class="starter-art" width="120" height="82" data-def="${id}"></canvas>
+      <b>${d.name}</b>
+      <small><span class="element-pill el-${d.element}">${d.element}</span></small>
+    </button>`;
+  }).join('');
+  refreshCreator();
+  $$('.starter-art').forEach(c => {
+    drawPetSprite(c.getContext('2d'), c.width / 2, c.height - 3, 1.18, c.dataset.def, false, performance.now(), 1);
+  });
+}
+function refreshCreator(){
+  $$('.swatch').forEach(b => {
+    b.classList.toggle('active', creation[b.dataset.kind] === b.dataset.value);
+  });
+  $$('.starter-card').forEach(b => {
+    b.classList.toggle('active', creation.starter === b.dataset.starter);
+  });
+  const c = $('#charPreview');
+  if(c){
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = 'rgba(71,105,55,.2)';
+    g.beginPath(); g.ellipse(c.width / 2, c.height - 18, 58, 16, 0, 0, Math.PI * 2); g.fill();
+    drawCharSprite(g, c.width / 2, c.height - 16, 2.05, creation, performance.now(), false);
+  }
+}
+
+function normalizeState(s){
+  s.player = Object.assign({
+    name:'勇士', level:1, exp:0, nextExp:60,
+    hp:100, maxHp:100, mp:60, maxMp:60,
+    gold:120, map:'village', x:12, y:10,
+    appearance:{hair:'#4b2f1c',skin:'#f2c593',outfit:'#346c4a'}
+  }, s.player || {});
+  s.inv = Object.assign({ herb:5, meat:2, rope:4, elixir:1 }, s.inv || {});
+  s.quest = Object.assign({ stage:0, kills:0 }, s.quest || {});
+  s.flags = Object.assign({ introSeen:true }, s.flags || {});
+  s.pets = Array.isArray(s.pets) ? s.pets : [];
+  s.pets.forEach(p => {
+    if(!PET_DEFS[p.defId]) p.defId = 'wuli';
+    p.level = clamp(Number(p.level) || 1, 1, 50);
+    recalcPet(p, false);
+    p.name = p.name || PET_DEFS[p.defId].name;
+    p.affection = p.affection || 50;
+  });
+  if(!s.pets.length){
+    const p = makePet('wuli', 1);
+    s.pets.push(p);
+    s.activePetId = p.id;
+  }
+  if(!s.pets.some(p => p.id === s.activePetId)) s.activePetId = s.pets[0].id;
+  if(!MAPS[s.player.map]) s.player.map = 'village';
+  s.player.level = clamp(Number(s.player.level) || 1, 1, 50);
+  s.player.nextExp = Number(s.player.nextExp) || Math.floor(60 + s.player.level * 38);
+  s.player.gold = Math.max(0, Number(s.player.gold) || 0);
+  return s;
+}
+
+function showGame(){
+  if(!state) return;
+  state = normalizeState(state);
+  map = MAPS[state.player.map] || MAPS.village;
+  if(!isWalkable(state.player.x, state.player.y)){
+    state.player.x = map.spawn.x;
+    state.player.y = map.spawn.y;
+  }
+  playerVisual = { x:state.player.x, y:state.player.y };
+  cam = iso(playerVisual.x, playerVisual.y);
+  movePath = []; moveAnim = null; pendingInteract = null; encounterSteps = 0;
+  $('#loginScreen').hidden = true;
+  $('#creatorScreen').hidden = true;
+  $('#modalLayer').hidden = true;
+  $('#battleScreen').hidden = true;
+  $('#worldHud').hidden = false;
+  syncHud();
+  drawMinimap();
+  logWorld('欢迎来到尼斯大陆，' + state.player.name + '。');
+  if(!state.flags.introSeen){
+    state.flags.introSeen = true;
+    saveGame();
+    setTimeout(showIntro, 650);
+  }
+}
+
+function showIntro(){
+  openModal('石境启程', `
+    <div class="story-block">
+      <p><span class="story-tag">序章</span></p>
+      <p>很久以前，人类与宠物在尼斯大陆上共同生活。村庄外的迷雾森林最近变得躁动，野兽开始靠近萨姆吉尔村。</p>
+      <p>你带着刚刚结识的伙伴，来到村中央。长老阿鲁正站在长老屋旁，似乎在等待一位愿意出发的年轻人。</p>
+      <p style="font-size:12px;color:#6a482a">点击地面移动，靠近村民后点击对话。先从长老开始吧。</p>
+      <div class="dialog-options">
+        <button class="btn primary" data-action="close">踏上旅途</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   战斗
+============================================================ */
+function startBattle(defId, level){
+  const pet = getActivePet();
+  if(!pet) return;
+  if(pet.hp <= 0){
+    const alive = state.pets.find(p => p.hp > 0);
+    if(!alive){ toast('所有宠物都倒下了，先去宠物屋治疗吧。'); return; }
+    state.activePetId = alive.id;
+  }
+  const active = getActivePet();
+  const enemy = makePet(defId, Math.max(1, level));
+  battle = {
+    enemy, pet: active,
+    turn: 1, busy: false, outcome: null,
+    log: [], floats: [], anim: null,
+    shakeUntil: 0
+  };
+  movePath = []; moveAnim = null; pendingInteract = null;
+  playerVisual = { x:state.player.x, y:state.player.y };
+  $('#battleScreen').hidden = false;
+  $('#worldHud').hidden = true;
+  $('#modalLayer').hidden = true;
+  $('#battleLog').innerHTML = '';
+  addBattleLog(('野生的 ' + enemy.name + ' 出现了！'), 'bad');
+  addBattleLog('选择行动。可以攻击、使用技能、捕捉或逃跑。', 'muted');
+  updateBattleHud();
+  setBattleActions();
+  sfx('encounter');
+}
+function beginWildEncounter(){
+  const pet = getActivePet();
+  if(!pet || battle) return;
+  const defId = pick(WILD_POOL);
+  const level = Math.max(1, pet.level + randInt(-1, 1));
+  startBattle(defId, level);
+}
+function updateBattleHud(){
+  if(!battle) return;
+  const { enemy, pet } = battle;
+  $('#enemyName').textContent = enemy.name;
+  $('#enemyLv').textContent = 'Lv.' + enemy.level;
+  $('#enemyElem').textContent = PET_DEFS[enemy.defId].element + '属性';
+  setBar($('#enemyHpBar'), enemy.hp, enemy.maxHp);
+  $('#enemyHpText').textContent = `${Math.max(0, Math.round(enemy.hp))}/${enemy.maxHp}`;
+  $('#petBattleName').textContent = pet.name;
+  $('#petBattleLv').textContent = 'Lv.' + pet.level;
+  setBar($('#petBattleHpBar'), pet.hp, pet.maxHp);
+  setBar($('#petBattleMpBar'), pet.mp, pet.maxMp);
+  $('#petBattleHpText').textContent = `${Math.max(0, Math.round(pet.hp))}/${pet.maxHp}`;
+  $('#petBattleMpText').textContent = `${pet.mp}/${pet.maxMp}`;
+  $('#battleTurn').textContent = battle.outcome
+    ? ({win:'战斗胜利',capture:'捕捉成功',defeat:'战斗失败',flee:'成功脱离'}[battle.outcome] || '战斗结束')
+    : '第 ' + battle.turn + ' 回合';
+}
+function addBattleLog(text, type = ''){
+  if(!battle) return;
+  battle.log.push({ text, type });
+  if(battle.log.length > 5) battle.log.shift();
+  const el = $('#battleLog');
+  if(el){
+    el.innerHTML = battle.log.map(l => `<div class="log-line ${l.type}">${esc(l.text)}</div>`).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+}
+function setBattleActions(mode = 'main'){
+  if(!battle) return;
+  const el = $('#battleActions');
+  if(!el) return;
+  if(battle.outcome){
+    const label = ({win:'继续冒险',capture:'收下宠物',defeat:'返回村庄',flee:'返回野外'})[battle.outcome] || '继续';
+    el.innerHTML = `<button class="battle-btn attack" data-baction="leave">${label}</button>`;
+    return;
+  }
+  const disabled = battle.busy ? 'disabled' : '';
+  if(mode === 'items'){
+    el.innerHTML = `
+      <button class="battle-btn" data-baction="item" data-item="herb" ${disabled || !(state.inv.herb > 0) ? 'disabled' : ''}>疗伤草 ×${state.inv.herb || 0}</button>
+      <button class="battle-btn" data-baction="item" data-item="meat" ${disabled || !(state.inv.meat > 0) ? 'disabled' : ''}>烤肉 ×${state.inv.meat || 0}</button>
+      <button class="battle-btn" data-baction="item" data-item="elixir" ${disabled || !(state.inv.elixir > 0) ? 'disabled' : ''}>元气汤 ×${state.inv.elixir || 0}</button>
+      <button class="battle-btn" data-baction="back" ${disabled}>返回</button>
+    `;
+    return;
+  }
+  const skill = PET_DEFS[battle.pet.defId].skill;
+  el.innerHTML = `
+    <button class="battle-btn attack" data-baction="attack" ${disabled}>普通攻击</button>
+    <button class="battle-btn" data-baction="skill" ${disabled || battle.pet.mp < skill.mp ? 'disabled' : ''}>${esc(skill.name)}<small>MP ${skill.mp}</small></button>
+    <button class="battle-btn capture" data-baction="capture" ${disabled || !(state.inv.rope > 0) ? 'disabled' : ''}>捕捉<small>绳 ×${state.inv.rope || 0}</small></button>
+    <button class="battle-btn" data-baction="items" ${disabled}>道具</button>
+    <button class="battle-btn" data-baction="flee" ${disabled}>逃跑</button>
+  `;
+}
+$('#battleActions').addEventListener('click', e => {
+  const btn = e.target.closest('[data-baction]');
+  if(!btn || !battle) return;
+  handleBattleAction(btn.dataset.baction, btn);
+});
+function handleBattleAction(action, btn){
+  if(!battle) return;
+  if(action === 'leave'){ leaveBattle(); return; }
+  if(battle.busy || battle.outcome) return;
+  if(action === 'items'){ sfx('click'); setBattleActions('items'); return; }
+  if(action === 'back'){ sfx('click'); setBattleActions('main'); return; }
+  if(action === 'attack'){ beginPetAttack('attack'); return; }
+  if(action === 'skill'){ beginPetAttack('skill'); return; }
+  if(action === 'capture'){ attemptCapture(); return; }
+  if(action === 'item'){ battleUseItem(btn.dataset.item); return; }
+  if(action === 'flee'){ attemptFlee(); return; }
+}
+function calcDamage(attacker, defender, power = 1){
+  const atkEl = PET_DEFS[attacker.defId].element;
+  const defEl = PET_DEFS[defender.defId].element;
+  let mult = 1;
+  if(ELEMENT_STRONG[atkEl] === defEl) mult = 1.25;
+  else if(ELEMENT_STRONG[defEl] === atkEl) mult = .8;
+  let dmg = Math.round(attacker.attack * power * 1.55 - defender.defense * .78 + randInt(-3, 4));
+  dmg = Math.max(1, Math.round(dmg * mult));
+  const crit = Math.random() < .09;
+  if(crit) dmg = Math.round(dmg * 1.6);
+  return { dmg, mult, crit };
+}
+function beginPetAttack(kind){
+  if(!battle || battle.busy || battle.outcome) return;
+  const b = battle;
+  const pet = b.pet;
+  const d = PET_DEFS[pet.defId];
+  const skill = d.skill;
+  if(kind === 'skill' && pet.mp < skill.mp){
+    addBattleLog('精神不足，无法施放技能。', 'muted');
+    return;
+  }
+  b.busy = true;
+  setBattleActions();
+  if(kind === 'skill'){
+    pet.mp -= skill.mp;
+    addBattleLog(`${pet.name} 使用了 ${skill.name}！`, 'good');
+    b.anim = { who:'pet', kind:'skill', start:performance.now() };
+  }else{
+    addBattleLog(`${pet.name} 发起了攻击！`);
+    b.anim = { who:'pet', kind:'attack', start:performance.now() };
+  }
+  sfx('hit');
+  updateBattleHud();
+  setTimeout(() => {
+    if(battle !== b || b.outcome) return;
+    const power = kind === 'skill' ? skill.power : 1;
+    const r = calcDamage(pet, b.enemy, power);
+    b.enemy.hp = Math.max(0, b.enemy.hp - r.dmg);
+    let suffix = '';
+    if(r.mult > 1) suffix = ' 属性克制！';
+    else if(r.mult < 1) suffix = ' 效果不佳……';
+    if(r.crit) suffix += ' 会心一击！';
+    addBattleLog(`对 ${b.enemy.name} 造成 ${r.dmg} 点伤害。${suffix}`, 'good');
+    b.floats.push({ target:'enemy', text:'-' + r.dmg, color:r.crit ? '#ffe78a' : '#fff0c2', born:performance.now() });
+    b.shakeUntil = performance.now() + 220;
+    updateBattleHud();
+    if(b.enemy.hp <= 0){ finishBattle('win'); return; }
+    setTimeout(() => enemyTurn(), 420);
+  }, 390);
+}
+function enemyTurn(){
+  if(!battle || battle.outcome) return;
+  const b = battle;
+  b.busy = true;
+  setBattleActions();
+  addBattleLog(`${b.enemy.name} 扑了上来！`);
+  b.anim = { who:'enemy', kind:'attack', start:performance.now() };
+  sfx('hit');
+  setTimeout(() => {
+    if(battle !== b || b.outcome) return;
+    const r = calcDamage(b.enemy, b.pet, 1);
+    b.pet.hp = Math.max(0, b.pet.hp - r.dmg);
+    let suffix = '';
+    if(r.mult > 1) suffix = ' 属性克制！';
+    else if(r.mult < 1) suffix = ' 效果不佳……';
+    addBattleLog(`${b.pet.name} 受到 ${r.dmg} 点伤害。${suffix}`, 'bad');
+    b.floats.push({ target:'pet', text:'-' + r.dmg, color:'#ff9b83', born:performance.now() });
+    b.shakeUntil = performance.now() + 260;
+    updateBattleHud();
+    if(b.pet.hp <= 0){ finishBattle('defeat'); return; }
+    b.turn++;
+    b.busy = false;
+    updateBattleHud();
+    setBattleActions();
+  }, 520);
+}
+function attemptCapture(){
+  if(!battle || battle.busy || battle.outcome) return;
+  const b = battle;
+  if(!(state.inv.rope > 0)){ addBattleLog('没有捕兽绳了。', 'bad'); return; }
+  if(state.pets.length >= 8){ addBattleLog('宠物栏已满，无法再捕捉。', 'bad'); return; }
+  state.inv.rope--;
+  b.busy = true;
+  setBattleActions();
+  addBattleLog('你抛出了捕兽绳……', 'muted');
+  sfx('click');
+  setTimeout(() => {
+    if(battle !== b || b.outcome) return;
+    const ratio = b.enemy.hp / b.enemy.maxHp;
+    let chance = .12 + (1 - ratio) * .62 + (b.pet.level - b.enemy.level) * .03;
+    chance = clamp(chance, .05, .9);
+    if(Math.random() < chance){
+      const caught = makePet(b.enemy.defId, b.enemy.level);
+      caught.hp = Math.max(1, Math.floor(caught.maxHp * .55));
+      caught.affection = 45;
+      state.pets.push(caught);
+      sfx('capture');
+      addBattleLog(`捕捉成功！${caught.name} 加入了队伍。`, 'good');
+      finishBattle('capture');
+    }else{
+      addBattleLog('捕兽绳松开了，捕捉失败！', 'bad');
+      updateBattleHud();
+      setTimeout(() => enemyTurn(), 360);
+    }
+  }, 620);
+}
+function battleUseItem(itemId){
+  if(!battle || battle.busy || battle.outcome) return;
+  const b = battle;
+  if(!(state.inv[itemId] > 0)){ addBattleLog('道具数量不足。', 'bad'); return; }
+  if(itemId === 'herb'){
+    if(b.pet.hp >= b.pet.maxHp){ addBattleLog('宠物体力已满。', 'muted'); return; }
+    b.pet.hp = Math.min(b.pet.maxHp, b.pet.hp + 35);
+    addBattleLog('使用了疗伤草，恢复 35 点 HP。', 'good');
+  }else if(itemId === 'meat'){
+    if(b.pet.hp >= b.pet.maxHp){ addBattleLog('宠物体力已满。', 'muted'); return; }
+    b.pet.hp = Math.min(b.pet.maxHp, b.pet.hp + 20);
+    b.pet.affection = Math.min(100, (b.pet.affection || 50) + 1);
+    addBattleLog('宠物吃下烤肉，恢复 20 点 HP。', 'good');
+  }else if(itemId === 'elixir'){
+    if(b.pet.mp >= b.pet.maxMp){ addBattleLog('宠物精神已满。', 'muted'); return; }
+    b.pet.mp = Math.min(b.pet.maxMp, b.pet.mp + 18);
+    addBattleLog('使用了元气汤，恢复 18 点 MP。', 'good');
+  }else return;
+  state.inv[itemId]--;
+  sfx('heal');
+  b.busy = true;
+  updateBattleHud();
+  setBattleActions();
+  setTimeout(() => enemyTurn(), 500);
+}
+function attemptFlee(){
+  if(!battle || battle.busy || battle.outcome) return;
+  const b = battle;
+  b.busy = true;
+  setBattleActions();
+  const chance = clamp(.52 + (b.pet.speed - b.enemy.speed) * .018, .25, .86);
+  addBattleLog('你试图带着宠物逃跑……', 'muted');
+  setTimeout(() => {
+    if(battle !== b || b.outcome) return;
+    if(Math.random() < chance){
+      addBattleLog('成功脱离了战斗。', 'muted');
+      finishBattle('flee');
+    }else{
+      addBattleLog('逃跑失败！', 'bad');
+      setTimeout(() => enemyTurn(), 380);
+    }
+  }, 480);
+}
+function finishBattle(kind){
+  if(!battle || battle.outcome) return;
+  const b = battle;
+  b.outcome = kind;
+  b.busy = true;
+
+  if(kind === 'win'){
+    const exp = 16 + b.enemy.level * 8 + randInt(0, 5);
+    const gold = 9 + b.enemy.level * 4 + randInt(0, 7);
+    state.player.gold += gold;
+    const playerLevels = gainPlayerExp(Math.floor(exp * .65));
+    const petLevels = gainPetExp(b.pet, exp);
+    if(state.quest.stage === 1){
+      state.quest.kills++;
+      if(state.quest.kills === 3) addBattleLog('任务进度更新：击败野生宠物 3/3。回去找长老吧。', 'good');
+    }
+    let drop = '';
+    if(Math.random() < .36){
+      state.inv.herb = (state.inv.herb || 0) + 1;
+      drop = '，并拾到疗伤草 ×1';
+    }
+    addBattleLog(`战斗胜利！获得 ${gold} 金币、${exp} 经验${drop}。`, 'good');
+    if(petLevels > 0) addBattleLog(`${b.pet.name} 升到了 Lv.${b.pet.level}！`, 'good');
+    if(playerLevels > 0) addBattleLog(`你升到了 Lv.${state.player.level}！`, 'good');
+    sfx('good');
+    toast('战斗胜利！');
+  }else if(kind === 'capture'){
+    addBattleLog('新的伙伴已经加入宠物栏。', 'good');
+    sfx('capture');
+    toast('捕捉成功！');
+  }else if(kind === 'flee'){
+    addBattleLog('你和宠物安全地回到了森林小路。', 'muted');
+  }else if(kind === 'defeat'){
+    const loss = Math.floor(state.player.gold * .1);
+    state.player.gold = Math.max(0, state.player.gold - loss);
+    state.pets.forEach(p => {
+      p.hp = Math.max(1, Math.floor(p.maxHp * .3));
+      p.mp = Math.max(0, p.mp);
+    });
+    state.player.hp = Math.max(1, Math.floor(state.player.maxHp * .4));
+    addBattleLog(`你眼前一黑……失去了 ${loss} 金币，被路过的村民送回了村庄。`, 'bad');
+    sfx('bad');
+    toast('战斗失败，已返回村庄。');
+  }
+
+  updateBattleHud();
+  setBattleActions();
+  syncHud();
+  saveGame();
+}
+function leaveBattle(){
+  if(!battle) return;
+  const outcome = battle.outcome;
+  const wasDefeat = outcome === 'defeat';
+  $('#battleScreen').hidden = true;
+  battle = null;
+  $('#worldHud').hidden = false;
+  if(wasDefeat){
+    state.player.map = 'village';
+    state.player.x = 12;
+    state.player.y = 10;
+    map = MAPS.village;
+    playerVisual = { x:state.player.x, y:state.player.y };
+    cam = iso(playerVisual.x, playerVisual.y);
+    movePath = []; moveAnim = null; pendingInteract = null;
+    toast('你在村中醒来，去宠物屋治疗伙伴吧。');
+  }
+  syncHud();
+  saveGame();
+}
+function renderBattle(now){
+  if(!battle) return;
+  const w = battleCanvas.width, h = battleCanvas.height;
+  const bg = bctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#638d7f');
+  bg.addColorStop(.48, '#315840');
+  bg.addColorStop(1, '#16271a');
+  bctx.fillStyle = bg; bctx.fillRect(0, 0, w, h);
+
+  bctx.save();
+  if(battle.shakeUntil > now){
+    const s = (battle.shakeUntil - now) / 260;
+    bctx.translate((Math.random() - .5) * 8 * s, (Math.random() - .5) * 6 * s);
+  }
+
+  bctx.fillStyle = 'rgba(244,237,181,.16)';
+  bctx.beginPath(); bctx.arc(w * .72, h * .18, 82, 0, Math.PI * 2); bctx.fill();
+  bctx.fillStyle = 'rgba(255,244,195,.62)';
+  bctx.beginPath(); bctx.arc(w * .72, h * .18, 42, 0, Math.PI * 2); bctx.fill();
+
+  bctx.fillStyle = '#244b34';
+  bctx.beginPath();
+  bctx.moveTo(0, h * .38);
+  for(let x = 0; x <= w; x += 80){
+    const y = h * .34 + Math.sin(x * .011) * 24 + Math.sin(x * .027) * 11;
+    bctx.lineTo(x, y);
+  }
+  bctx.lineTo(w, h); bctx.lineTo(0, h); bctx.closePath(); bctx.fill();
+
+  bctx.fillStyle = '#1b3827';
+  for(let i = 0; i < 18; i++){
+    const x = (i * 139 + 17) % w;
+    const base = h * .48 + (i % 4) * 6;
+    const th = 55 + (i * 43) % 100;
+    bctx.beginPath();
+    bctx.moveTo(x - 44, base);
+    bctx.lineTo(x, base - th);
+    bctx.lineTo(x + 44, base);
+    bctx.closePath(); bctx.fill();
+  }
+
+  bctx.fillStyle = '#6d8f50';
+  bctx.beginPath(); bctx.ellipse(w / 2, h * .68, w * .46, h * .18, 0, 0, Math.PI * 2); bctx.fill();
+  bctx.fillStyle = 'rgba(255,238,179,.1)';
+  bctx.beginPath(); bctx.ellipse(w / 2, h * .69, w * .27, h * .09, 0, 0, Math.PI * 2); bctx.fill();
+
+  let petOff = 0, enemyOff = 0;
+  if(battle.anim){
+    const p = Math.min(1, (now - battle.anim.start) / 390);
+    const lunge = Math.sin(p * Math.PI) * 74;
+    if(battle.anim.who === 'pet') petOff = lunge;
+    else enemyOff = -lunge;
+  }
+
+  const sc = clamp(Math.min(w, h) / 310, 1.15, 2.8);
+  const petX = w * .29 + petOff;
+  const petY = h * .71;
+  const enemyX = w * .71 + enemyOff;
+  const enemyY = h * .64;
+  drawPetSprite(bctx, petX, petY, sc, battle.pet.defId, false, now, 1);
+  drawPetSprite(bctx, enemyX, enemyY, sc * .95, battle.enemy.defId, true, now, 1);
+
+  if(battle.anim && now - battle.anim.start < 220){
+    const targetX = battle.anim.who === 'pet' ? enemyX : petX;
+    const targetY = battle.anim.who === 'pet' ? enemyY - 50 : petY - 55;
+    bctx.fillStyle = battle.anim.who === 'pet' ? 'rgba(255,238,132,.8)' : 'rgba(255,120,90,.8)';
+    bctx.beginPath();
+    bctx.arc(targetX, targetY, 18 + Math.sin(now * .03) * 5, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.fillStyle = 'rgba(255,255,220,.6)';
+    bctx.fillRect(targetX - 24, targetY - 2, 48, 4);
+    bctx.fillRect(targetX - 2, targetY - 24, 4, 48);
+  }
+
+  battle.floats = battle.floats.filter(f => now - f.born < 1200);
+  for(const f of battle.floats){
+    const age = now - f.born;
+    const alpha = 1 - age / 1200;
+    const x = f.target === 'enemy' ? enemyX : petX;
+    const y = (f.target === 'enemy' ? enemyY : petY) - 105 - age * .035;
+    bctx.globalAlpha = alpha;
+    bctx.fillStyle = f.color;
+    bctx.strokeStyle = 'rgba(32,18,9,.85)';
+    bctx.lineWidth = 3;
+    bctx.font = 'bold 18px "Microsoft YaHei",sans-serif';
+    bctx.textAlign = 'center';
+    bctx.strokeText(f.text, x, y);
+    bctx.fillText(f.text, x, y);
+    bctx.globalAlpha = 1;
+  }
+
+  bctx.fillStyle = 'rgba(10,18,11,.18)';
+  bctx.fillRect(0, 0, w, h);
+  bctx.restore();
+}
+
+/* ============================================================
+   键盘 / 主循环
+============================================================ */
+window.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if(!$('#modalLayer').hidden){ closeModal(); return; }
+  }
+  if(!state || battle) return;
+  if(!$('#modalLayer').hidden) return;
+  const k = e.key.toLowerCase();
+  if(k === 'w'){ e.preventDefault(); tryStep(0, -1); }
+  else if(k === 's'){ e.preventDefault(); tryStep(0, 1); }
+  else if(k === 'a'){ e.preventDefault(); tryStep(-1, 0); }
+  else if(k === 'd'){ e.preventDefault(); tryStep(1, 0); }
+  else if(k === 'e'){
+    let best = null, bd = 3;
+    for(const n of map.npcs){
+      const d = Math.abs(n.x - state.player.x) + Math.abs(n.y - state.player.y);
+      if(d < bd){ bd = d; best = n; }
+    }
+    if(best) openNpc(best);
+  }
+  else if(k === '1') openCharacterPanel();
+  else if(k === '2') openPetsPanel();
+  else if(k === '3') openBagPanel();
+  else if(k === '4') openQuestPanel();
+});
+
+function resizeAll(){
+  view.w = innerWidth;
+  view.h = innerHeight;
+  for(const c of [worldCanvas, loginCanvas, battleCanvas]){
+    c.width = view.w;
+    c.height = view.h;
+    c.style.width = '100%';
+    c.style.height = '100%';
+  }
+  wctx.imageSmoothingEnabled = false;
+  lctx.imageSmoothingEnabled = false;
+  bctx.imageSmoothingEnabled = false;
+  if(state && map){
+    cam = iso(playerVisual.x, playerVisual.y);
+    syncHud();
+  }
+}
+window.addEventListener('resize', resizeAll);
+
+function loop(now){
+  const dt = Math.min(.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if(!$('#loginScreen').hidden) drawLoginBg(now);
+  if(state && !$('#worldHud').hidden){
+    updateWorld(dt, now);
+    if(!battle) renderWorld(now);
+  }
+  if(battle) renderBattle(now);
+  requestAnimationFrame(loop);
+}
+
+setInterval(saveGame, 12000);
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) saveGame();
+});
+
+resizeAll();
+renderQuestTracker();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

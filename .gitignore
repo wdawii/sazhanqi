@@ -1,0 +1,17 @@
+# Local-only, large or copyrighted data — copy from the old machine / original release instead.
+/stoneage2.5/
+/research/
+/dist/
+/_probe/
+/rea-main.zip
+
+# Secrets and local tooling
+/.ark_key.txt
+/.tools/
+/.ptc-repl-*
+
+# Python / OS junk
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

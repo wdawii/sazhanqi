@@ -1,0 +1,185 @@
+{
+  "anim": 100373,
+  "name": "巴朵兰恩",
+  "dirs": {
+    "0": "南 S",
+    "1": "西南 SW",
+    "2": "西 W",
+    "3": "西北 NW",
+    "4": "北 N",
+    "5": "东北 NE",
+    "6": "东 E",
+    "7": "东南 SE"
+  },
+  "actions": {
+    "0": {
+      "action": 0,
+      "name": "攻击",
+      "en": "Attack",
+      "note": "原版攻击动作；命中标记帧 7 / 9 / 14",
+      "frames": 17,
+      "time_ms": 2000,
+      "hits": [
+        7,
+        9,
+        14
+      ],
+      "unique_images": 56,
+      "dirs": 8
+    },
+    "1": {
+      "action": 1,
+      "name": "受伤",
+      "en": "Hit",
+      "note": "受击反应，单帧",
+      "frames": 1,
+      "time_ms": 100,
+      "hits": [],
+      "unique_images": 8,
+      "dirs": 8
+    },
+    "2": {
+      "action": 2,
+      "name": "倒地",
+      "en": "Down",
+      "note": "倒地 / 死亡动作",
+      "frames": 9,
+      "time_ms": 1000,
+      "hits": [],
+      "unique_images": 48,
+      "dirs": 8
+    },
+    "3": {
+      "action": 3,
+      "name": "待机",
+      "en": "Idle",
+      "note": "待机动作，原版 66 帧 / 7500ms",
+      "frames": 66,
+      "time_ms": 7500,
+      "hits": [],
+      "unique_images": 48,
+      "dirs": 8
+    },
+    "4": {
+      "action": 4,
+      "name": "行走",
+      "en": "Walk",
+      "note": "行走 / 移动动作",
+      "frames": 6,
+      "time_ms": 1000,
+      "hits": [],
+      "unique_images": 48,
+      "dirs": 8
+    },
+    "9": {
+      "action": 9,
+      "name": "捕捉失败",
+      "en": "Capture fail",
+      "note": "原版捕捉失败显示 Fail! 后播放的懊恼动作",
+      "frames": 13,
+      "time_ms": 1250,
+      "hits": [],
+      "unique_images": 32,
+      "dirs": 8
+    },
+    "10": {
+      "action": 10,
+      "name": "防御",
+      "en": "Guard",
+      "note": "防御 / 戒备姿态，单帧",
+      "frames": 1,
+      "time_ms": 1000,
+      "hits": [],
+      "unique_images": 8,
+      "dirs": 8
+    }
+  },
+  "pages": {
+    "0": [
+      {
+        "file": "action-0-attack.png",
+        "from": 1,
+        "to": 17,
+        "w": 2858,
+        "h": 1308
+      }
+    ],
+    "1": [
+      {
+        "file": "action-1-hit.png",
+        "from": 1,
+        "to": 1,
+        "w": 720,
+        "h": 1116
+      }
+    ],
+    "2": [
+      {
+        "file": "action-2-down.png",
+        "from": 1,
+        "to": 9,
+        "w": 1290,
+        "h": 1084
+      }
+    ],
+    "3": [
+      {
+        "file": "action-3-idle-1.png",
+        "from": 1,
+        "to": 17,
+        "w": 2110,
+        "h": 1052
+      },
+      {
+        "file": "action-3-idle-2.png",
+        "from": 18,
+        "to": 34,
+        "w": 2110,
+        "h": 1052
+      },
+      {
+        "file": "action-3-idle-3.png",
+        "from": 35,
+        "to": 51,
+        "w": 2110,
+        "h": 1052
+      },
+      {
+        "file": "action-3-idle-4.png",
+        "from": 52,
+        "to": 66,
+        "w": 1878,
+        "h": 1052
+      }
+    ],
+    "4": [
+      {
+        "file": "action-4-walk.png",
+        "from": 1,
+        "to": 6,
+        "w": 930,
+        "h": 1068
+      }
+    ],
+    "9": [
+      {
+        "file": "action-9-capture-fail.png",
+        "from": 1,
+        "to": 13,
+        "w": 1646,
+        "h": 1036
+      }
+    ],
+    "10": [
+      {
+        "file": "action-10-guard.png",
+        "from": 1,
+        "to": 1,
+        "w": 720,
+        "h": 812
+      }
+    ]
+  },
+  "frame_entries": 904,
+  "unique_frame_images": 208
+}

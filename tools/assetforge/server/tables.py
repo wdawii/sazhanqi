@@ -1,0 +1,426 @@
+"""Importers for the community server's GBK text tables.
+
+The tables live in `gmsv/data/` of chenmingbiao/stone-age.  They are plain
+comma separated text with a variable number of trailing empty columns, so the
+importers keep the raw field list and expose the columns we have verified.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .. import config
+
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+def decode_text(raw: bytes) -> str:
+    """Decode a table file: UTF-8 if it is valid UTF-8, otherwise GBK."""
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("gbk", errors="replace")
+
+
+def read_rows(path: Path) -> list[list[str]]:
+    """Read a table line by line.
+
+    The community data is mostly GBK but a few rows were later edited as UTF-8,
+    so each line is decoded independently instead of picking one codec for the
+    whole file.
+    """
+    rows: list[list[str]] = []
+    for raw_line in path.read_bytes().splitlines():
+        if not raw_line.strip():
+            continue
+        try:
+            line = raw_line.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            line = raw_line.decode("gbk", errors="replace")
+        if not line.strip():
+            continue
+        rows.append(line.split(","))
+    return rows
+
+
+def _int(value: str, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        try:
+            return int(float(value))
+        except (TypeError, ValueError):
+            return default
+
+
+def _float(value: str, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+@dataclass
+class Monster:
+    id: int
+    name: str
+    level: int
+    growth: float
+    anim_id: int | None
+    hp: int
+    attack: int
+    defence: int
+    agility: int
+    drops: list[str]
+    raw: list[str] = field(repr=False, default_factory=list)
+
+
+@dataclass
+class Item:
+    id: int
+    name: str
+    description: str
+    icon: int | None
+    price: int
+    attack: int
+    defence: int
+    agility: int
+    raw: list[str] = field(repr=False, default_factory=list)
+
+
+@dataclass
+class Skill:
+    id: int
+    name: str
+    description: str
+    code: str
+    power: int
+    level: int
+    raw: list[str] = field(repr=False, default_factory=list)
+
+
+@dataclass
+class Encounter:
+    id: int
+    floor: int
+    x1: int
+    y1: int
+    x2: int
+    y2: int
+    min_level: int
+    max_level: int
+    enemies: list[int]
+    weights: list[int]
+    raw: list[str] = field(repr=False, default_factory=list)
+
+
+@dataclass
+class NpcSpawn:
+    source: str
+    floor: int
+    x: int
+    y: int
+    graphic: int | None
+    name: str
+    enemy_file: str | None
+    raw: dict[str, str] = field(repr=False, default_factory=dict)
+
+
+@dataclass
+class Warp:
+    src_map: int
+    src_x: int
+    src_y: int
+    dst_map: int
+    dst_x: int
+    dst_y: int
+
+
+@dataclass
+class ServerData:
+    monsters: dict[int, Monster]
+    items: dict[int, Item]
+    skills: dict[int, Skill]
+    encounters: list[Encounter]
+    npcs: list[NpcSpawn]
+    warps: list[Warp]
+    race_by_anim: dict[int, str]
+    exp_table: dict[int, int]
+    map_ids: set[int]
+    counts: dict[str, int]
+    missing: list[str]
+
+    def monster_list(self) -> list[Monster]:
+        return [self.monsters[k] for k in sorted(self.monsters)]
+
+    def item_list(self) -> list[Item]:
+        return [self.items[k] for k in sorted(self.items)]
+
+
+def _parse_monsters(rows: list[list[str]]) -> dict[int, Monster]:
+    out: dict[int, Monster] = {}
+    for f in rows:
+        if len(f) < 40:
+            continue
+        mid = _int(f[6], -1)
+        if mid < 0:
+            continue
+        anim = None
+        for col in (36, 37, 38, 39):
+            if col < len(f) and f[col].isdigit() and len(f[col]) == 6 and f[col].startswith("100"):
+                anim = int(f[col])
+                break
+        out[mid] = Monster(
+            id=mid,
+            name=f[0].strip(),
+            level=_int(f[7]),
+            growth=_float(f[8]),
+            anim_id=anim,
+            hp=_int(f[9]),
+            attack=_int(f[10]),
+            defence=_int(f[11]),
+            agility=_int(f[12]),
+            drops=[x.strip() for x in f[1:6] if x.strip()],
+            raw=f,
+        )
+    return out
+
+
+def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
+    out: dict[int, Item] = {}
+    for f in rows:
+        if len(f) < 43:
+            continue
+        iid = _int(f[16], -1)
+        if iid < 0:
+            continue
+        icon = _int(f[17], 0) or None
+        out[iid] = Item(
+            id=iid,
+            name=f[0].strip(),
+            description=(f[2].strip() if len(f) > 2 else ""),
+            icon=icon,
+            price=_int(f[18]),
+            attack=_int(f[37]) if len(f) > 37 else 0,
+            defence=_int(f[39]) if len(f) > 39 else 0,
+            agility=_int(f[41]) if len(f) > 41 else 0,
+            raw=f,
+        )
+    return out
+
+
+def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
+    out: dict[int, Skill] = {}
+    for i, f in enumerate(rows):
+        if len(f) < 5:
+            continue
+        out[i] = Skill(
+            id=i,
+            name=f[0].strip(),
+            description=f[1].strip(),
+            code=f[2].strip(),
+            power=_int(f[3]),
+            level=_int(f[4]),
+            raw=f,
+        )
+    return out
+
+
+def _parse_encounters(rows: list[list[str]]) -> list[Encounter]:
+    out: list[Encounter] = []
+    for f in rows:
+        if len(f) < 12:
+            continue
+        try:
+            eid = _int(f[0], -1)
+            floor = _int(f[1], -1)
+            x1, y1, x2, y2 = (_int(f[i]) for i in range(2, 6))
+            lo, hi = _int(f[8]), _int(f[9])
+        except ValueError:
+            continue
+        if eid < 0 or floor < 0:
+            continue
+        # Enemy ids start at column 10 and run until the weight block: the
+        # retail file pads the gap with empty strings.
+        ids: list[int] = []
+        for value in f[10:]:
+            if value.strip() == "":
+                break
+            ids.append(_int(value, -1))
+        ids = [x for x in ids if x > 0]
+        weights = [_int(x) for x in f[10 + len(ids):] if x.strip() != ""]
+        out.append(
+            Encounter(
+                id=eid,
+                floor=floor,
+                x1=min(x1, x2), y1=min(y1, y2),
+                x2=max(x1, x2), y2=max(y1, y2),
+                min_level=lo,
+                max_level=hi,
+                enemies=ids,
+                weights=weights[: len(ids)],
+                raw=f,
+            )
+        )
+    return out
+
+
+_CREATE_KEY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$")
+
+
+def _parse_npcs(root: Path) -> list[NpcSpawn]:
+    out: list[NpcSpawn] = []
+    if not root.is_dir():
+        return out
+    for path in sorted(root.rglob("*.create")):
+        text = decode_text(path.read_bytes())
+        block: list[str] | None = None
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.upper().startswith("NPCCREATE"):
+                block = []
+                continue
+            if block is None:
+                continue
+            if stripped.startswith("}"):
+                spawn = _npc_from_block(block, path, root)
+                if spawn is not None:
+                    out.append(spawn)
+                block = None
+                continue
+            block.append(line)
+    return out
+
+
+def _npc_from_block(block: list[str], path: Path, root: Path) -> NpcSpawn | None:
+    kv: dict[str, str] = {}
+    for line in block:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        m = _CREATE_KEY.match(stripped)
+        if m:
+            kv[m.group(1).lower()] = m.group(2)
+    if "floorid" not in kv:
+        return None
+    # `borncenter=x,y` for single spawns, `borncorner=x1,y1,x2,y2` for areas.
+    position = kv.get("borncenter") or kv.get("borncorner")
+    if not position:
+        return None
+    centre = [x.strip() for x in position.split(",")]
+    if len(centre) < 2:
+        return None
+    graphic = kv.get("graphicname", "")
+    return NpcSpawn(
+        source=str(path.relative_to(root)),
+        floor=_int(kv.get("floorid", "0")),
+        x=_int(centre[0]),
+        y=_int(centre[1]),
+        graphic=int(graphic) if graphic.isdigit() else None,
+        name=kv.get("name", "").strip(),
+        enemy_file=kv.get("enemy"),
+        raw=kv,
+    )
+
+
+def _parse_warps(path: Path) -> list[Warp]:
+    out: list[Warp] = []
+    if not path.exists():
+        return out
+    text = decode_text(path.read_bytes())
+    for line in text.splitlines():
+        parts = line.strip().split(":")
+        if len(parts) < 4:
+            continue
+        src, dst = parts[2], parts[3]
+        s = src.split(",")
+        d = dst.split(",")
+        if len(s) != 3 or len(d) != 3:
+            continue
+        try:
+            out.append(Warp(_int(s[0]), _int(s[1]), _int(s[2]), _int(d[0]), _int(d[1]), _int(d[2])))
+        except ValueError:
+            continue
+    return out
+
+
+def _parse_exp(path: Path) -> dict[int, int]:
+    table: dict[int, int] = {}
+    if not path.exists():
+        return table
+    for line in decode_text(path.read_bytes()).splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0].lstrip("-").isdigit():
+            table[_int(parts[0])] = _int(parts[1])
+    return table
+
+
+def _parse_races(path: Path) -> dict[int, str]:
+    out: dict[int, str] = {}
+    if not path.exists():
+        return out
+    for line in decode_text(path.read_bytes()).splitlines():
+        parts = line.split("|")
+        if len(parts) >= 3 and parts[2].strip().isdigit():
+            out[int(parts[2].strip())] = parts[1].strip()
+    return out
+
+
+def _parse_mapset_ids(path: Path) -> set[int]:
+    ids: set[int] = set()
+    if not path.exists():
+        return ids
+    for line in decode_text(path.read_bytes()).splitlines():
+        parts = line.split()
+        if parts and parts[0].isdigit():
+            ids.add(int(parts[0]))
+    return ids
+
+
+def load_server_data(root: Path | None = None) -> ServerData:
+    root = root or config.SERVER_DATA
+    missing: list[str] = []
+
+    def rows(name: str) -> list[list[str]]:
+        p = root / name
+        if not p.exists():
+            missing.append(name)
+            return []
+        return read_rows(p)
+
+    monsters = _parse_monsters(rows("enemybase.txt"))
+    items = _parse_items(rows("itemset.txt"))
+    skills = _parse_skills(rows("magic.txt"))
+    encounters = _parse_encounters(rows("encount.txt"))
+    npcs = _parse_npcs(root / "npc")
+    warps = _parse_warps(root / "map" / "mapwarp.txt")
+    race_by_anim = _parse_races(root / "raceman.txt")
+    exp_table = _parse_exp(root / "exp.txt")
+    mapset_ids = _parse_mapset_ids(root / "map" / "mapset.txt")
+
+    if not (root / "map" / "mapwarp.txt").exists():
+        missing.append("map/mapwarp.txt")
+    if not (root / "npc").is_dir():
+        missing.append("npc/")
+
+    return ServerData(
+        monsters=monsters,
+        items=items,
+        skills=skills,
+        encounters=encounters,
+        npcs=npcs,
+        warps=warps,
+        race_by_anim=race_by_anim,
+        exp_table=exp_table,
+        map_ids=mapset_ids,
+        counts={
+            "monsters": len(monsters),
+            "items": len(items),
+            "skills": len(skills),
+            "encounters": len(encounters),
+            "npcs": len(npcs),
+            "warps": len(warps),
+        },
+        missing=missing,
+    )

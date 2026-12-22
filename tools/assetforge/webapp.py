@@ -1,0 +1,1574 @@
+"""Local asset & data browser (stdlib HTTP server, no build step)."""
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import threading
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from PIL import Image
+
+from . import config
+from .formats.client import ClientCatalog, load_map, load_sab, map_ids
+from .playpage import PLAY_HTML
+from .render import (
+    render_action_strip,
+    render_anim_strip,
+    render_map_region,
+    render_map_thumbnail,
+    render_sab_background,
+)
+from .server.tables import decode_text, load_server_data
+
+INDEX_HTML = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>石器时代 2.5 · 资产浏览器</title>
+<style>
+:root{
+  --bg:#12100c; --panel:#1d1913; --panel2:#262019; --line:#3a2f21;
+  --ink:#efe3c8; --dim:#b9a888; --gold:#e7b856; --leaf:#8fbf6a; --red:#d3745c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241d13,#12100c 60%);color:var(--ink);
+  font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:14px;padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.sub{color:var(--dim);font-size:12px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 22px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--dim)}
+.chip b{color:var(--ink)}
+nav{display:flex;gap:4px;padding:0 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font-size:14px;border-bottom:2px solid transparent}
+nav button.on{color:var(--gold);border-bottom-color:var(--gold)}
+main{padding:16px 22px 40px}
+.view{display:none}.view.on{display:block}
+.row{display:flex;gap:16px;align-items:flex-start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.list{width:300px;max-height:calc(100vh - 240px);overflow:auto}
+.list .item{padding:7px 9px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.list .item:hover{background:var(--panel2)}
+.list .item.on{background:#33281a;outline:1px solid #5a4527}
+.list .item small{color:var(--dim)}
+input[type=search],input[type=number],select{background:#0f0d0a;border:1px solid var(--line);color:var(--ink);
+  border-radius:7px;padding:7px 10px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+button.act{background:#2b2318;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer}
+button.act:hover{border-color:var(--gold);color:var(--gold)}
+.stage{flex:1;min-width:0}
+.screen{background:
+   linear-gradient(45deg,#191510 25%,transparent 25%,transparent 75%,#191510 75%),
+   linear-gradient(45deg,#191510 25%,#14110d 25%,#14110d 75%,#191510 75%);
+  background-size:22px 22px;background-position:0 0,11px 11px;
+  border:1px solid var(--line);border-radius:10px;min-height:360px;display:grid;place-items:center;overflow:hidden}
+.screen img{max-width:100%;max-height:70vh;image-rendering:pixelated;display:block}
+.meta{margin-top:8px;color:var(--dim);font-size:12px;line-height:1.7}
+.meta b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer}
+.card:hover{border-color:var(--gold)}
+.card .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .no{color:var(--dim);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2a2319}
+th{color:var(--dim);font-weight:600}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.gap{background:#2a1c16;border:1px solid #5a3126;color:#f0b39f;border-radius:7px;padding:7px 10px;margin:6px 0;font-size:12.5px}
+.ok{color:var(--leaf)}
+.hint{color:var(--dim);font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>石器时代 2.5 · 资产浏览器</h1>
+  <span class="sub">assetforge 0.1 · 原始 256 色素材与服务端数据表</span>
+  <span style="flex:1"></span>
+  <a href="/play" style="color:var(--gold);text-decoration:none;border:1px solid var(--line);
+     border-radius:8px;padding:5px 11px">进入游戏 Demo →</a>
+</header>
+<div class="stats" id="stats"></div>
+<nav>
+  <button data-v="overview" class="on">概览</button>
+  <button data-v="map">地图</button>
+  <button data-v="monster">怪物</button>
+  <button data-v="anim">动画</button>
+  <button data-v="item">道具</button>
+  <button data-v="npc">NPC</button>
+</nav>
+<main>
+  <section class="view on" id="v-overview">
+    <div class="col" id="ovBody">加载中…</div>
+  </section>
+
+  <section class="view" id="v-map">
+    <div class="row">
+      <div class="col list">
+        <div class="bar"><input type="search" id="mapSearch" placeholder="地图号 / 关键字" style="flex:1"></div>
+        <div id="mapList"></div>
+        <div class="bar" style="justify-content:center;margin-top:8px"><button class="act" id="mapMore">加载更多</button></div>
+      </div>
+      <div class="stage">
+        <div class="bar">
+          <span class="hint">拖动平移 · 滚轮缩放</span>
+          <span style="flex:1"></span>
+          <button class="act" id="mapReset">回到中心</button>
+          <select id="mapZoom"><option value="1">1×</option><option value="2" selected>2×</option></select>
+        </div>
+        <div class="screen" id="mapScreen"><span class="hint">从左侧选择一张地图</span></div>
+        <div class="meta" id="mapMeta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-monster">
+    <div class="row">
+      <div class="col list">
+        <div class="bar"><input type="search" id="monSearch" placeholder="名字 / 编号" style="flex:1"></div>
+        <div id="monList"></div>
+        <div class="bar" style="justify-content:center;margin-top:8px"><button class="act" id="monMore">加载更多</button></div>
+      </div>
+      <div class="stage">
+        <div class="bar">
+          <select id="monDir"></select>
+          <select id="monAct"></select>
+          <span class="hint" id="monHint"></span>
+        </div>
+        <div class="screen" id="monScreen"><span class="hint">从左侧选择一只怪物</span></div>
+        <div class="meta" id="monMeta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-anim">
+    <div class="col">
+      <div class="bar">
+        <input type="number" id="animId" value="100000" min="100000" max="130200" style="width:130px">
+        <select id="animDir"></select>
+        <select id="animAct"></select>
+        <button class="act" id="animGo">预览</button>
+        <span class="hint" id="animHint"></span>
+      </div>
+      <div class="screen" id="animScreen"></div>
+      <div class="meta" id="animMeta"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-item">
+    <div class="col">
+      <div class="bar"><input type="search" id="itemSearch" placeholder="道具名 / 编号" style="flex:1;max-width:420px"></div>
+      <div id="itemTable"></div>
+      <div class="bar" style="justify-content:center;margin-top:10px"><button class="act" id="itemMore">加载更多</button></div>
+      <div class="hint" style="margin-top:8px">图标字段尚未与图片表校准，P0 阶段先展示数值。</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-npc">
+    <div class="col">
+      <div class="bar"><input type="search" id="npcSearch" placeholder="NPC 名 / 地图号" style="flex:1;max-width:420px"></div>
+      <div id="npcTable"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const state = {map:null, mon:null, anim:null};
+const API = (p,q={}) => fetch(p + (Object.keys(q).length?'?'+new URLSearchParams(q):'')).then(r=>{
+  if(!r.ok) throw new Error(r.status+' '+r.statusText); return r.json();
+});
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function loadSummary(){
+  const s = await API('/api/summary');
+  const c = s.client, d = s.server;
+  $('#stats').innerHTML = [
+    ['图片', c.images], ['动画', c.animations], ['地图', c.maps],
+    ['怪物', d.monsters], ['道具', d.items], ['技能', d.skills],
+    ['NPC', d.npcs], ['遇敌区域', d.encounters]
+  ].map(([k,v])=>`<span class="chip">${k} <b>${Number(v).toLocaleString()}</b></span>`).join('');
+  const gaps = s.gaps || [];
+  $('#ovBody').innerHTML = `
+    <div class="hint" style="margin-bottom:10px">生成于 ${esc(s.generated_at||'刚刚')} · 调色板 ${esc(s.palette)}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+      ${card('客户端图片', c.images.toLocaleString(), `动画帧唯一 ${c.unique_frames.toLocaleString()} / 动作 ${c.actions.toLocaleString()}`)}
+      ${card('地图', c.maps.toLocaleString(), `地块种类 ${c.tiles.toLocaleString()} / 未解析 ${c.unresolved_tiles}`)}
+      ${card('怪物', d.monsters.toLocaleString(), `有动画 ${d.monsters_with_anim.toLocaleString()}`)}
+      ${card('道具', d.items.toLocaleString(), '名称/数值已导入')}
+      ${card('技能', d.skills.toLocaleString(), 'MAGIC_* 行为已保留')}
+      ${card('NPC', d.npcs.toLocaleString(), '地图/坐标/外观已解析')}
+    </div>
+    <h3 style="color:var(--gold);font-size:14px;margin:18px 0 6px">缺口</h3>
+    ${gaps.length?gaps.map(g=>`<div class="gap">${esc(g)}</div>`).join(''):'<div class="ok">无</div>'}
+    <p class="hint" style="margin-top:14px">这是 P0 的资产/数据校验界面：所有图片均由 real_15.bin 实时解码，地图由 DAT 两层实时合成。</p>`;
+}
+function card(t,a,b){return `<div class="col" style="background:var(--panel2)"><div class="hint">${t}</div>
+  <div style="font-size:22px;color:var(--gold);font-weight:700">${a}</div><div class="hint">${b}</div></div>`;}
+
+/* ---------- map ---------- */
+let mapOffset=0, mapQuery='', mapTotal=0;
+async function loadMaps(reset){
+  if(reset){mapOffset=0; $('#mapList').innerHTML='';}
+  const r = await API('/api/maps',{q:mapQuery, offset:mapOffset, size:40});
+  mapTotal=r.total;
+  $('#mapList').insertAdjacentHTML('beforeend', r.items.map(m=>
+    `<div class="item" data-id="${m.id}"><span>#${m.id}</span><small>${m.width}×${m.height}</small></div>`).join(''));
+  mapOffset += r.items.length;
+  $('#mapMore').style.display = mapOffset>=mapTotal?'none':'';
+}
+$('#mapSearch').oninput = e => {mapQuery=e.target.value.trim(); loadMaps(true);};
+$('#mapMore').onclick = ()=>loadMaps(false);
+$('#mapList').onclick = e => {
+  const it=e.target.closest('.item'); if(!it) return;
+  document.querySelectorAll('#mapList .item').forEach(x=>x.classList.remove('on'));
+  it.classList.add('on'); openMap(+it.dataset.id);
+};
+async function openMap(id){
+  state.map={id, cx:0, cy:0};
+  const info = await API('/api/map/'+id+'/info');
+  state.map.cx = Math.max(0, Math.floor((info.width-32)/2));
+  state.map.cy = Math.max(0, Math.floor((info.height-28)/2));
+  $('#mapMeta').innerHTML = `<b>#${id}</b> · ${info.width}×${info.height} · NPC ${info.npcs} · 传送 ${info.warps}` +
+    (info.npc_names.length?`<br>NPC：${info.npc_names.map(esc).join('、')}`:'');
+  drawMap();
+}
+function drawMap(){
+  if(!state.map) return;
+  const z = +$('#mapZoom').value;
+  const w=32, h=24;
+  const url = `/api/map/${state.map.id}/region.png?cx=${state.map.cx}&cy=${state.map.cy}&w=${w}&h=${h}&z=1`;
+  const img = new Image();
+  img.onload = ()=>{ $('#mapScreen').innerHTML=''; $('#mapScreen').appendChild(img); };
+  img.style.transform = `scale(${z})`;
+  img.style.transformOrigin = 'center';
+  img.style.imageRendering = 'pixelated';
+  img.src = url;
+}
+$('#mapZoom').onchange = drawMap;
+$('#mapReset').onclick = ()=>{ if(state.map) openMap(state.map.id); };
+let drag=null;
+$('#mapScreen').addEventListener('mousedown', e=>{ if(!state.map) return; drag={x:e.clientX,y:e.clientY,cx:state.map.cx,cy:state.map.cy}; });
+window.addEventListener('mouseup', ()=>drag=null);
+window.addEventListener('mousemove', e=>{
+  if(!drag||!state.map) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  const z=+$('#mapZoom').value;
+  state.map.cx = drag.cx - Math.round((dx/z/64) + (dy/z/48));
+  state.map.cy = drag.cy + Math.round((dy/z/48) - (dx/z/64));
+  clearTimeout(drag.t); drag.t=setTimeout(drawMap, 80);
+});
+$('#mapScreen').addEventListener('wheel', e=>{ e.preventDefault();
+  const sel=$('#mapZoom'); sel.value = e.deltaY>0 ? '1':'2'; drawMap(); }, {passive:false});
+
+/* ---------- monsters ---------- */
+let monOffset=0, monQuery='', monTotal=0, monCache=[];
+async function loadMons(reset){
+  if(reset){monOffset=0; monCache=[]; $('#monList').innerHTML='';}
+  const r=await API('/api/monsters',{q:monQuery, offset:monOffset, size:48});
+  monTotal=r.total; monCache.push(...r.items);
+  $('#monList').insertAdjacentHTML('beforeend', r.items.map(m=>
+    `<div class="item" data-id="${m.id}"><span>${esc(m.name)}</span><small>Lv${m.level}</small></div>`).join(''));
+  monOffset+=r.items.length;
+  $('#monMore').style.display = monOffset>=monTotal?'none':'';
+}
+$('#monSearch').oninput=e=>{monQuery=e.target.value.trim(); loadMons(true);};
+$('#monMore').onclick=()=>loadMons(false);
+$('#monList').onclick=e=>{
+  const it=e.target.closest('.item'); if(!it) return;
+  document.querySelectorAll('#monList .item').forEach(x=>x.classList.remove('on'));
+  it.classList.add('on'); openMon(+it.dataset.id);
+};
+async function openMon(id){
+  const m = await API('/api/monster/'+id);
+  state.mon=m;
+  if(!m.anim){
+    $('#monScreen').innerHTML='<span class="hint">该条目没有可用的动画</span>';
+    $('#monMeta').innerHTML=`<b>${esc(m.name)}</b> #{m.id} · Lv${m.level} · 动画 —`;
+    return;
+  }
+  const acts = await API('/api/anim/'+m.anim+'/actions');
+  fillSelect($('#monDir'), acts.dirs, d=>'方向 '+d);
+  fillSelect($('#monAct'), acts.actions, a=>actionName(a));
+  $('#monMeta').innerHTML = `<b>${esc(m.name)}</b> #{m.id} · Lv${m.level} · 成长 ${m.growth} · 动画 ${m.anim??'—'}
+    <br>HP ${m.hp} / 攻 ${m.attack} / 防 ${m.defence} / 敏 ${m.agility} · 掉落 ${m.drops.map(esc).join('、')||'—'}`;
+  drawMon();
+}
+function actionName(a){
+  return ({0:'走/待机',1:'攻击',2:'防御?',3:'受伤',4:'死亡?',5:'魔法',6:'特殊',7:'坐下',8:'挥手',9:'跑',10:'动作10'})[a] ?? ('动作 '+a);
+}
+function fillSelect(sel, values, label){
+  sel.innerHTML = values.map(v=>`<option value="${v}">${label(v)}</option>`).join('');
+}
+function drawMon(){
+  if(!state.mon || !state.mon.anim) return;
+  const d=+$('#monDir').value, a=+$('#monAct').value;
+  const img=new Image();
+  img.onload=()=>{ $('#monScreen').innerHTML=''; $('#monScreen').appendChild(img); };
+  img.src=`/api/anim/${state.mon.anim}/strip.png?dir=${d}&action=${a}&z=2`;
+}
+$('#monDir').onchange=drawMon; $('#monAct').onchange=drawMon;
+
+/* ---------- anim ---------- */
+async function openAnim(){
+  const id=+$('#animId').value;
+  try{
+    const meta=await API('/api/anim/'+id+'/actions');
+    state.anim=id;
+    fillSelect($('#animDir'), meta.dirs, d=>'方向 '+d);
+    fillSelect($('#animAct'), meta.actions, a=>actionName(a));
+    $('#animHint').textContent=`${meta.actions.length} 个动作`;
+    $('#animMeta').innerHTML=`动画 <b>${id}</b> · 动作 ${meta.actions.length} · 帧合计 ${meta.frames}`;
+    drawAnim();
+  }catch(e){ $('#animHint').textContent='没有这个动画'; }
+}
+function drawAnim(){
+  if(!state.anim) return;
+  const d=+$('#animDir').value, a=+$('#animAct').value;
+  const img=new Image();
+  img.onload=()=>{ $('#animScreen').innerHTML=''; $('#animScreen').appendChild(img); };
+  img.src=`/api/anim/${state.anim}/strip.png?dir=${d}&action=${a}&z=2`;
+}
+$('#animGo').onclick=openAnim; $('#animDir').onchange=drawAnim; $('#animAct').onchange=drawAnim;
+
+/* ---------- items ---------- */
+let itemOffset=0,itemQuery='',itemTotal=0,itemRows=[];
+async function loadItems(reset){
+  if(reset){itemOffset=0;itemRows=[];}
+  const r=await API('/api/items',{q:itemQuery,offset:itemOffset,size:60});
+  itemTotal=r.total; itemRows.push(...r.items); itemOffset+=r.items.length;
+  $('#itemTable').innerHTML=`<table><thead><tr><th>#</th><th>名称</th><th>价格</th><th>攻</th><th>防</th><th>敏</th></tr></thead><tbody>
+    ${itemRows.map(i=>`<tr><td>${i.id}</td><td>${esc(i.name)}</td><td>${i.price}</td>
+      <td>${i.attack}</td><td>${i.defence}</td><td>${i.agility}</td></tr>`).join('')}
+  </tbody></table>`;
+  $('#itemMore').style.display=itemOffset>=itemTotal?'none':'';
+}
+$('#itemSearch').oninput=e=>{itemQuery=e.target.value.trim(); loadItems(true);};
+$('#itemMore').onclick=()=>loadItems(false);
+
+/* ---------- npc ---------- */
+let npcQuery='';
+async function loadNpcs(){
+  const r=await API('/api/npcs',{q:npcQuery,size:300});
+  $('#npcTable').innerHTML=`<table><thead><tr><th>地图</th><th>坐标</th><th>名称</th><th>外观</th><th>脚本</th></tr></thead><tbody>
+    ${r.items.map(n=>`<tr><td>#${n.floor}</td><td>${n.x},${n.y}</td><td>${esc(n.name)}</td><td>${n.graphic??'—'}</td><td class="hint">${esc(n.source)}</td></tr>`).join('')}
+  </tbody></table><div class="hint" style="margin-top:6px">共 ${r.total} 条</div>`;
+}
+$('#npcSearch').oninput=e=>{npcQuery=e.target.value.trim(); loadNpcs();};
+
+/* ---------- nav ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $('#v-'+b.dataset.v).classList.add('on');
+  if(b.dataset.v==='map' && !$('#mapList').children.length) loadMaps(true);
+  if(b.dataset.v==='monster' && !$('#monList').children.length) loadMons(true);
+  if(b.dataset.v==='item' && !$('#itemTable').children.length) loadItems(true);
+  if(b.dataset.v==='npc' && !$('#npcTable').children.length) loadNpcs();
+  if(b.dataset.v==='anim') openAnim();
+});
+
+loadSummary().catch(e=>$('#ovBody').textContent='加载失败：'+e.message);
+loadMaps(true);
+</script>
+</body>
+</html>
+"""
+
+
+class BrowserApp:
+    def __init__(self, palette: str = "Palet_1.sap"):
+        self.cat = ClientCatalog(palette)
+        self.data = load_server_data()
+        self.map_ids = map_ids(config.MAP_DIR)
+        self.valid_maps = self._scan_valid_maps()
+        self.map_set = set(self.valid_maps)
+        self._lock = threading.Lock()
+        self._png: dict[str, bytes] = {}
+        self._maps: dict[int, object] = {}
+        self._atlases: dict[int, dict] = {}
+        self._frames = sum(len(a.frames) for anim in self.cat.sprite.anims.values() for a in anim)
+        self._actions = sum(len(anim) for anim in self.cat.sprite.anims.values())
+        self._unique_frames = len({
+            fid for anim in self.cat.sprite.anims.values() for a in anim for fid in a.frames
+        })
+
+    def _scan_valid_maps(self) -> list[int]:
+        """Maps that can be rendered from this 2.5 client.
+
+        The map folder also contains 8.0 maps whose tile ids fall into the 2.5
+        client's UI/number images (everything turns blue).  Those maps have a
+        huge share of ground tiles with id < 100, so they are filtered out.
+        """
+        import struct
+
+        import numpy as np
+
+        valid: list[int] = []
+        for mid in self.map_ids:
+            path = config.MAP_DIR / f"{mid}.DAT"
+            if not path.exists():
+                path = config.MAP_DIR / f"{mid}.dat"
+            if not path.exists():
+                continue
+            try:
+                raw = path.read_bytes()
+                if len(raw) < 8:
+                    continue
+                w, h = struct.unpack_from("<2i", raw, 0)
+                if w <= 0 or h <= 0:
+                    continue
+                cells = w * h
+                if len(raw) < 8 + cells * 2:
+                    continue
+                ground = np.frombuffer(raw, dtype="<u2", count=cells, offset=8)
+                nz = ground[ground > 0]
+                if nz.size == 0:
+                    continue
+                low_ratio = float((nz < 100).sum()) / nz.size
+                if low_ratio > 0.5:
+                    continue
+                valid.append(mid)
+            except OSError:
+                continue
+        return valid
+
+    # -- data ---------------------------------------------------------
+    def map_data(self, map_id: int):
+        if map_id not in self._maps:
+            self._maps[map_id] = load_map(config.MAP_DIR, map_id)
+        return self._maps[map_id]
+
+    def summary(self) -> dict:
+        audit_path = config.BUILD_ROOT / "audit.json"
+        gaps: list[str] = []
+        generated = None
+        if audit_path.exists():
+            try:
+                report = json.loads(audit_path.read_text(encoding="utf-8"))
+                gaps = report.get("gaps", [])
+                generated = report.get("generated_at")
+            except Exception:  # noqa: BLE001
+                pass
+        monsters_with_anim = sum(1 for m in self.data.monsters.values() if m.anim_id)
+        unresolved = 0
+        tiles = len(self.cat.adrn.by_map_id)
+        if audit_path.exists():
+            try:
+                report = json.loads(audit_path.read_text(encoding="utf-8"))
+                unresolved = report.get("maps", {}).get("unresolved_tile_count", 0)
+                tiles = report.get("maps", {}).get("unique_tiles", tiles)
+            except Exception:  # noqa: BLE001
+                pass
+        return {
+            "palette": self.cat.palette_name,
+            "generated_at": generated,
+            "gaps": gaps,
+            "client": {
+                "images": len(self.cat.adrn),
+                "animations": len(self.cat.sprite),
+                "maps": len(self.valid_maps),
+                "unique_frames": self._unique_frames,
+                "actions": self._actions,
+                "tiles": tiles,
+                "unresolved_tiles": unresolved,
+            },
+            "server": {
+                **self.data.counts,
+                "monsters_with_anim": monsters_with_anim,
+            },
+        }
+
+    def monsters(self, q: str, offset: int, size: int) -> dict:
+        items = list(self.data.monsters.values())
+        if q:
+            ql = q.lower()
+            items = [m for m in items if ql in m.name.lower() or str(m.id) == q]
+        items.sort(key=lambda m: m.id)
+        page = items[offset:offset + size]
+        return {
+            "total": len(items),
+            "items": [
+                {"id": m.id, "name": m.name, "level": m.level, "growth": m.growth, "anim": m.anim_id}
+                for m in page
+            ],
+        }
+
+    def monster(self, monster_id: int) -> dict | None:
+        m = self.data.monsters.get(monster_id)
+        if not m:
+            return None
+        return {
+            "id": m.id, "name": m.name, "level": m.level, "growth": m.growth,
+            "anim": m.anim_id, "hp": m.hp, "attack": m.attack, "defence": m.defence,
+            "agility": m.agility, "drops": m.drops,
+        }
+
+    def items(self, q: str, offset: int, size: int) -> dict:
+        items = list(self.data.items.values())
+        if q:
+            ql = q.lower()
+            items = [i for i in items if ql in i.name.lower() or str(i.id) == q]
+        items.sort(key=lambda i: i.id)
+        page = items[offset:offset + size]
+        return {
+            "total": len(items),
+            "items": [
+                {"id": i.id, "name": i.name, "price": i.price, "attack": i.attack,
+                 "defence": i.defence, "agility": i.agility}
+                for i in page
+            ],
+        }
+
+    def maps(self, q: str, offset: int, size: int) -> dict:
+        ids = self.valid_maps
+        if q:
+            try:
+                target = int(q)
+                ids = [i for i in ids if i == target]
+            except ValueError:
+                ids = []
+        page = ids[offset:offset + size]
+        out = []
+        for mid in page:
+            data = self.map_data(mid)
+            if data is None:
+                continue
+            out.append({"id": mid, "width": data.width, "height": data.height})
+        return {"total": len(ids), "items": out}
+
+    def map_info(self, map_id: int) -> dict | None:
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        npcs = [n for n in self.data.npcs if n.floor == map_id]
+        warps = sum(1 for w in self.data.warps if w.src_map == map_id or w.dst_map == map_id)
+        return {
+            "id": map_id, "width": data.width, "height": data.height,
+            "npcs": len(npcs), "warps": warps,
+            "npc_names": [n.name for n in npcs if n.name][:8],
+        }
+
+    def npcs(self, q: str, size: int) -> dict:
+        items = self.data.npcs
+        if q:
+            items = [n for n in items if q in n.name or str(n.floor) == q]
+        return {
+            "total": len(items),
+            "items": [
+                {"floor": n.floor, "x": n.x, "y": n.y, "name": n.name,
+                 "graphic": n.graphic, "source": n.source}
+                for n in items[:size]
+            ],
+        }
+
+    # -- images -------------------------------------------------------
+    def png_map_region(self, map_id: int, cx: int, cy: int, w: int, h: int, z: int) -> bytes | None:
+        key = f"map:{map_id}:{cx}:{cy}:{w}:{h}:{z}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        img = render_map_region(self.cat, data, cx, cy, w, h, scale=max(1, min(z, 2)))
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def png_anim(self, anim_id: int, direction: int, action: int, z: int):
+        key = f"anim:{anim_id}:{direction}:{action}:{z}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        img = render_anim_strip(self.cat, anim_id, direction, action, scale=max(1, min(z, 4)))
+        if img is None:
+            return None
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def _cache(self, key: str, value: bytes) -> None:
+        # Keep roughly 48 MB of rendered PNGs; drop the oldest entries first.
+        self._png_bytes = getattr(self, "_png_bytes", 0) + len(value)
+        self._png[key] = value
+        while self._png_bytes > 48 * 1024 * 1024 and len(self._png) > 1:
+            old_key = next(iter(self._png))
+            self._png_bytes -= len(self._png.pop(old_key))
+
+
+    # -- play runtime ------------------------------------------------
+    MAP_NAMES = {
+        1000: "萨姆吉尔", 100: "大岛", 1001: "村长家", 1002: "道具店",
+        1003: "宠物店", 1004: "医院", 1005: "武器店", 1006: "村外",
+    }
+
+    def play_towns(self) -> list[dict]:
+        out = []
+        for map_id, name in self.MAP_NAMES.items():
+            if map_id in self.valid_maps:
+                out.append({"id": map_id, "name": name})
+        return out
+
+    def town_spawn(self, map_id: int) -> dict | None:
+        if map_id not in self.valid_maps:
+            return None
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        spawn = self._play_spawn(map_id, data)
+        return {"map": map_id, "e": spawn["e"], "s": spawn["s"]}
+
+    def play_map(self, map_id: int) -> dict | None:
+        if map_id not in self.valid_maps:
+            return None
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        tiles: dict[str, list[int]] = {}
+        for layer in (data.ground, data.objects):
+            for tid in set(layer):
+                if not tid or tid <= 99 or str(tid) in tiles:
+                    continue
+                index = self.cat.adrn.by_map_id.get(tid)
+                if index is None:
+                    continue
+                rec = self.cat.adrn[index]
+                # the client treats hit==0 as blocking (hit==2 walks)
+                solid = 1 if (rec.hit in (0, 2) and rec.hit == 0) else 0
+                tiles[str(tid)] = [rec.ox, rec.oy, rec.w, rec.h, solid, rec.hit]
+        npcs = []
+        for n in self.data.npcs:
+            if n.floor != map_id:
+                continue
+            script = self.play_npc(map_id, n.x, n.y) or {}
+            npcs.append({"e": n.x, "s": n.y, "graphic": n.graphic,
+                         "name": n.name, "kind": script.get("kind", "talk"),
+                         "warp": bool(script.get("warp"))})
+        warps = [
+            {"src_x": w.src_x, "src_y": w.src_y, "dst_map": w.dst_map,
+             "dst_x": w.dst_x, "dst_y": w.dst_y}
+            for w in self.data.warps
+            if w.src_map == map_id and w.dst_map in self.valid_maps
+        ]
+        spawn = self._play_spawn(map_id, data, {(n["e"], n["s"]) for n in npcs})
+        return {
+            "id": map_id,
+            "name": self.MAP_NAMES.get(map_id, f"地图 {map_id}"),
+            "width": data.width,
+            "height": data.height,
+            "tiles": tiles,
+            "npcs": npcs,
+            "warps": warps,
+            "spawn": spawn,
+            "has_encounters": any(z.floor == map_id for z in self.data.encounters),
+        }
+
+    def _play_spawn(self, map_id: int, data, occupied: set[tuple[int, int]] | None = None) -> dict:
+        w, h = data.width, data.height
+        occupied = occupied or set()
+        # Prefer the destination of a warp that leads into this map: that is the
+        # village gate / cave mouth rather than the middle of a pond.
+        for warp in self.data.warps:
+            if warp.dst_map != map_id:
+                continue
+            e, s = warp.dst_x, warp.dst_y
+            if 0 <= e < w and 0 <= s < h and (e, s) not in occupied and self._play_walkable(data, e, s):
+                return {"e": e, "s": s, "dir": 0}
+        cx, cy = w // 2, h // 2
+        for radius in range(0, 40):
+            for ds in range(-radius, radius + 1):
+                for de in range(-radius, radius + 1):
+                    e, s = cx + de, cy + ds
+                    if (e, s) in occupied:
+                        continue
+                    if self._play_walkable(data, e, s):
+                        return {"e": e, "s": s, "dir": 0}
+        return {"e": cx, "s": cy, "dir": 0}
+
+    WATER_OBJECT_IDS = {2}
+    BLOCKED_TILE_IDS = {0, 1, 2, 5, 6, 9, 10}
+    BLOCKED_PROP_IDS = {1, 2, 5, 6, 9, 10}
+
+    def _play_walkable(self, data, e: int, s: int) -> bool:
+        if e < 0 or s < 0 or e >= data.width or s >= data.height:
+            return False
+        i = s * data.width + e
+        if not (data.flags[i] & 0x8000):
+            return False
+        tile = data.ground[i]
+        prop = data.objects[i]
+        if tile in self.BLOCKED_TILE_IDS or prop in self.BLOCKED_PROP_IDS:
+            return False
+        for value in (tile, prop):
+            if value <= 99:
+                continue
+            index = self.cat.adrn.by_map_id.get(value)
+            if index is None:
+                return False
+            rec = self.cat.adrn[index]
+            if rec.hit in (0, 2) and rec.hit == 0:
+                return False
+        return True
+
+    def play_layers_bin(self, map_id: int) -> bytes | None:
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        import struct
+
+        cells = data.cell_count
+        header = struct.pack("<4sHHB3x", b"SAML", data.width, data.height, 3)
+        body = bytearray()
+        for layer in (data.ground, data.objects, data.flags):
+            body += struct.pack(f"<{cells}H", *layer)
+        return header + bytes(body)
+
+    def play_atlas(self, map_id: int) -> dict | None:
+        """Pack every tile of a map into a few 2048² pages (one request per page)."""
+        cached = self._atlases.get(map_id)
+        if cached is not None:
+            return cached["meta"]
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        import numpy as np
+
+        unique: list[int] = []
+        seen: set[int] = set()
+        for layer in (data.ground, data.objects):
+            for tid in layer:
+                if tid and tid not in seen:
+                    seen.add(tid)
+                    unique.append(tid)
+        entries = []
+        for tid in unique:
+            index = self.cat.adrn.by_map_id.get(tid)
+            if index is None:
+                continue
+            rec = self.cat.adrn[index]
+            entries.append((tid, rec.w, rec.h, index, rec.ox, rec.oy,
+                            1 if (rec.hit in (0, 2) and rec.hit == 0) else 0))
+        entries.sort(key=lambda e: -e[2])
+
+        size = 2048
+        pages: list[object] = []
+        mapping: dict[str, list[int]] = {}
+        page = np.zeros((size, size, 4), dtype=np.uint8)
+        x = y = row_h = 0
+        page_no = 0
+        for tid, w, h, index, ox, oy, solid in entries:
+            if w <= 0 or h <= 0:
+                continue
+            if x + w > size:
+                x = 0
+                y += row_h
+                row_h = 0
+            if y + h > size:
+                pages.append(page)
+                page = np.zeros((size, size, 4), dtype=np.uint8)
+                page_no += 1
+                x = y = row_h = 0
+            page[y:y + h, x:x + w] = self.cat.rgba(index)
+            mapping[str(tid)] = [page_no, x, y, w, h, ox, oy, solid]
+            x += w
+            row_h = max(row_h, h)
+        pages.append(page)
+        self._atlases[map_id] = {"pages": pages, "meta": {"pages": len(pages), "tiles": mapping}}
+        if len(self._atlases) > 3:
+            self._atlases.pop(next(iter(self._atlases)))
+        return self._atlases[map_id]["meta"]
+
+    def play_atlas_png(self, map_id: int, page_no: int) -> bytes | None:
+        meta = self.play_atlas(map_id)
+        if meta is None or not 0 <= page_no < meta["pages"]:
+            return None
+        key = f"atlas:{map_id}:{page_no}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        page = self._atlases[map_id]["pages"][page_no]
+        img = Image.fromarray(page, "RGBA")
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def play_tile_png(self, tile_id: int) -> bytes | None:
+        key = f"tile:{tile_id}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        index = self.cat.adrn.by_map_id.get(tile_id)
+        if index is None:
+            return None
+        return self._image_png(index, key)
+
+
+    def _minimap_base(self, map_id: int):
+        """Full-map schematic at one pixel per cell, cached as a PIL image."""
+        cache = getattr(self, "_minimap_bases", None)
+        if cache is None:
+            cache = self._minimap_bases = {}
+        if map_id in cache:
+            return cache[map_id]
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        w, h = data.width, data.height
+        img = Image.new("RGBA", (w, h), (16, 22, 30, 255))
+        px = img.load()
+        colours: dict[int, tuple[int, int, int]] = {}
+        for sy in range(h):
+            row = sy * w
+            for sx in range(w):
+                i = row + sx
+                tile = data.ground[i]
+                if tile <= 99:
+                    colour = (16, 22, 30)
+                else:
+                    colour = colours.get(tile)
+                    if colour is None:
+                        index = self.cat.adrn.by_map_id.get(tile)
+                        if index is None:
+                            colour = (58, 48, 36)
+                        else:
+                            arr = self.cat.rgba(index)
+                            opaque = arr[..., 3] > 0
+                            if opaque.any():
+                                mean = arr[..., :3][opaque].mean(axis=0)
+                                colour = (int(mean[0]), int(mean[1]), int(mean[2]))
+                            else:
+                                colour = (58, 48, 36)
+                        colours[tile] = colour
+                if not (data.flags[i] & 0x8000):
+                    if colour[2] > colour[0] + 12 and colour[2] > colour[1] + 6:
+                        colour = (colour[0] // 2, colour[1] // 2, colour[2] // 2)
+                    else:
+                        colour = (int(colour[0] * 0.45 + 200 * 0.55),
+                                  int(colour[1] * 0.45 + 194 * 0.55),
+                                  int(colour[2] * 0.45 + 184 * 0.55))
+                if colour[0] + colour[1] + colour[2] < 48:
+                    colour = (16, 22, 30)
+                px[sx, sy] = (colour[0], colour[1], colour[2], 255)
+        # Second pass: stamp large objects (buildings, trees, statues) with
+        # their own average colour so the map shows real structure silhouettes.
+        obj_cache: dict[int, tuple[int, int, int]] = {}
+        for sy in range(h):
+            row = sy * w
+            for sx in range(w):
+                i = row + sx
+                oid = data.objects[i]
+                if oid <= 99:
+                    continue
+                index = self.cat.adrn.by_map_id.get(oid)
+                if index is None:
+                    continue
+                rec = self.cat.adrn[index]
+                if rec.w * rec.h < 10000 or rec.hit == 2:
+                    continue
+                colour = obj_cache.get(oid)
+                if colour is None:
+                    arr = self.cat.rgba(index)
+                    opaque = arr[..., 3] > 0
+                    if opaque.any():
+                        mean = arr[..., :3][opaque].mean(axis=0)
+                        colour = (int(mean[0]), int(mean[1]), int(mean[2]))
+                    else:
+                        colour = (120, 110, 95)
+                    obj_cache[oid] = colour
+                ex = max(1, min(6, rec.occ_e or 1))
+                ey = max(1, min(6, rec.occ_s or 1))
+                for dy in range(ey):
+                    ty = sy - dy
+                    if ty < 0:
+                        continue
+                    for dx in range(ex):
+                        tx = sx + dx
+                        if tx >= w:
+                            continue
+                        base = px[tx, ty]
+                        px[tx, ty] = (
+                            int(base[0] * 0.35 + colour[0] * 0.65),
+                            int(base[1] * 0.35 + colour[1] * 0.65),
+                            int(base[2] * 0.35 + colour[2] * 0.65),
+                            255,
+                        )
+        cache[map_id] = img
+        return img
+
+    def _minimap_bbox(self, map_id: int):
+        """Bounding box of visibly non-empty map cells (ignores the black void)."""
+        cache = getattr(self, "_minimap_boxes", None)
+        if cache is None:
+            cache = self._minimap_boxes = {}
+        if map_id in cache:
+            return cache[map_id]
+        base = self._minimap_base(map_id)
+        if base is None:
+            return None
+        w, h = base.size
+        px = base.load()
+        left, top, right, bottom = w, h, -1, -1
+        for sy in range(h):
+            for sx in range(w):
+                r, g, b, a = px[sx, sy]
+                if a > 0 and (r + g + b) > 135:
+                    if sx < left: left = sx
+                    if sx > right: right = sx
+                    if sy < top: top = sy
+                    if sy > bottom: bottom = sy
+        if right < left or bottom < top:
+            box = (0, 0, w, h)
+        else:
+            left = max(0, left - 2); top = max(0, top - 2)
+            right = min(w - 1, right + 2); bottom = min(h - 1, bottom + 2)
+            box = (left, top, right - left + 1, bottom - top + 1)
+        cache[map_id] = box
+        return box
+
+    def play_minimap_png(self, map_id: int, e: int | None = None, s: int | None = None,
+                         radius: int | None = None, size: int = 192,
+                         fit: bool = False) -> bytes | None:
+        """Schematic map. With e/s/radius it returns the local area around a cell."""
+        base = self._minimap_base(map_id)
+        if base is None:
+            return None
+        size = max(48, min(800, int(size)))
+        key = f"minimap:{map_id}:{e}:{s}:{radius}:{size}:{fit}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        w, h = base.size
+        if e is not None and s is not None and radius:
+            half = max(4, min(80, int(radius)))
+            span = half * 2 + 1
+            left = max(0, min(int(e) - half, max(0, w - span)))
+            top = max(0, min(int(s) - half, max(0, h - span)))
+            box = (left, top, min(w, left + span), min(h, top + span))
+            img = base.crop(box).resize((size, size), Image.NEAREST)
+        else:
+            if fit:
+                box = self._minimap_bbox(map_id)
+                if box:
+                    left, top, bw, bh = box
+                    base = base.crop((left, top, left + bw, top + bh))
+            img = base.resize((size, size), Image.NEAREST)
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def play_skills(self, level: int) -> list[dict]:
+        out = []
+        for skill in self.data.skills.values():
+            if skill.level > level:
+                continue
+            out.append({
+                "id": skill.id, "name": skill.name, "description": skill.description,
+                "power": skill.power, "level": skill.level, "code": getattr(skill, "code", ""),
+                "mp": max(3, min(30, skill.power // 8 or 3)),
+            })
+            if len(out) >= 8:
+                break
+        return out
+
+    def play_items(self, ids: list[int]) -> list[dict]:
+        out = []
+        for item_id in ids:
+            item = self.data.items.get(item_id)
+            if item is None:
+                continue
+            out.append({
+                "id": item.id, "name": item.name, "description": item.description,
+                "icon": item.icon, "price": item.price,
+                "attack": item.attack, "defence": item.defence, "agility": item.agility,
+            })
+        return out
+
+    def play_item_png(self, item_id: int) -> bytes | None:
+        """Item icon: items.txt `icon` is a map id resolved through ADRN."""
+        item = self.data.items.get(item_id)
+        if item is None or not item.icon:
+            return None
+        index = self.cat.adrn.by_map_id.get(item.icon)
+        if index is None:
+            return None
+        return self.play_image_png(index)
+
+    def play_image_png(self, index: int) -> bytes | None:
+        key = f"img:{index}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        if not 0 <= index < len(self.cat.adrn):
+            return None
+        return self._image_png(index, key)
+
+    def _image_png(self, index: int, key: str) -> bytes:
+        arr = self.cat.rgba(index)
+        img = Image.fromarray(arr, "RGBA")
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def play_graphic(self, graphic: int) -> dict | None:
+        anim = self.cat.sprite.anims.get(graphic)
+        if anim:
+            act = None
+            for a in anim:
+                if a.direction == 0 and a.action == 0:
+                    act = a
+                    break
+            if act is None and anim:
+                act = anim[0]
+            for fid in act.frames:
+                if fid == 0xFFFFFFFF:
+                    continue
+                rec = self.cat.adrn[fid]
+                return {"image": fid, "ox": rec.ox, "oy": rec.oy}
+            return None
+        if 0 <= graphic < len(self.cat.adrn):
+            rec = self.cat.adrn[graphic]
+            return {"image": graphic, "ox": rec.ox, "oy": rec.oy}
+        return None
+
+    def play_npc(self, map_id: int, e: int, s: int) -> dict | None:
+        """Resolve a clicked NPC into dialogue / shop / warp / save data."""
+        npc = next((n for n in self.data.npcs if n.floor == map_id and n.x == e and n.y == s), None)
+        if npc is None:
+            return None
+        enemy = npc.enemy_file or ""
+        kind = "talk"
+        text = ""
+        shop: list[dict] = []
+        warp = None
+
+        if enemy.startswith("npcgen_warp"):
+            kind = "warp"
+            parts = enemy.split("|")
+            if len(parts) >= 4 and parts[1].isdigit():
+                warp = {"map": int(parts[1]), "x": int(parts[2]), "y": int(parts[3])}
+            text = "要传送到哪里呢？"
+        elif enemy.startswith("npcgen_shop"):
+            kind = "shop"
+        elif enemy.startswith("npcgen_savepoint"):
+            kind = "save"
+        elif enemy.startswith("npcgen_signboard"):
+            kind = "sign"
+
+        script_text = ""
+        if "file:" in enemy:
+            rel = enemy.split("file:", 1)[1].strip().replace("/", os.sep)
+            path = config.SERVER_DATA / "npc" / rel
+            if path.exists():
+                script_text = decode_text(path.read_bytes())
+        if not script_text and "|" in enemy:
+            inline = enemy.split("|", 1)[1].strip()
+            if inline and not inline.startswith("file:"):
+                text = inline.replace("\\n", "\n")
+
+        if script_text:
+            values: dict[str, str] = {}
+            plain: list[str] = []
+            for line in script_text.splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if ":" in line:
+                    key, value = line.split(":", 1)
+                    key = key.strip().lower()
+                    values[key] = value.strip()
+                elif line.startswith("WARP:"):
+                    pass
+                else:
+                    plain.append(line)
+            for key in ("nomalmainmsg", "nomalwindowmsg", "main_msg", "startmsg",
+                        "askbattlemsg1", "freemsg", "buy_main", "nomalmsg"):
+                if values.get(key):
+                    text = values[key]
+                    break
+            if not text and plain:
+                text = "\n".join(plain[:4])
+            item_list = values.get("itemlist", "")
+            if kind == "shop" and item_list:
+                shop = self._shop_items(item_list)
+
+        text = text.replace("\\n", "\n")
+        for token in ("%s", "%4d", "%d"):
+            text = text.replace(token, "")
+        return {
+            "name": npc.name or "？",
+            "kind": kind,
+            "text": text.strip(),
+            "shop": shop,
+            "warp": warp,
+            "graphic": npc.graphic,
+        }
+
+    def _shop_items(self, spec: str) -> list[dict]:
+        import re as _re
+
+        ids: list[int] = []
+        for part in spec.replace(" ", "").split(","):
+            if not part:
+                continue
+            m = _re.fullmatch(r"(\d+)-(\d+)", part)
+            if m:
+                start, end = int(m.group(1)), int(m.group(2))
+                ids.extend(range(start, min(end, start + 40) + 1))
+            elif part.isdigit():
+                ids.append(int(part))
+        out = []
+        for item_id in ids[:24]:
+            item = self.data.items.get(item_id)
+            if item:
+                out.append({"id": item.id, "name": item.name, "price": item.price})
+        return out
+
+    def play_anim(self, anim_id: int, direction: int, action: int) -> dict | None:
+        act = self.cat.sprite.find(anim_id, direction, action)
+        if act is None:
+            return None
+        frames = []
+        offsets = act.offsets or ()
+        for n, fid in enumerate(act.frames):
+            if fid == 0xFFFFFFFF or not 0 <= fid < len(self.cat.adrn):
+                continue
+            if n < len(offsets) and (offsets[n][0] or offsets[n][1]):
+                fx, fy = offsets[n]
+            else:
+                rec = self.cat.adrn[fid]
+                fx, fy = rec.ox, rec.oy
+            frames.append({"image": fid, "ox": fx, "oy": fy})
+        hits = [n for n, sound in enumerate(act.sounds) if sound >= 10000]
+        return {"anim": anim_id, "dir": direction, "action": action,
+                "time": act.time_ms, "frames": frames, "hits": hits}
+
+    # -- battle ------------------------------------------------------
+    def battle_bg_at(self, map_id: int, e: int, s: int) -> bytes | None:
+        """Battle floor: the local terrain cropped to a full rectangular stage.
+
+        The region is drawn much larger than the stage so the isometric
+        diamond always contains the 1280x959 crop; the corners therefore show
+        ground instead of the black diamond tips.
+        """
+        key = f"battlefloor:{map_id}:{e // 4}:{s // 4}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        data = self.map_data(map_id)
+        if data is None:
+            return None
+        w, h = 44, 40
+        cx = max(0, min(e - w // 2, data.width - w))
+        cy = max(0, min(s - h // 2, data.height - h))
+        img = render_map_region(self.cat, data, cx, cy, w, h, scale=1,
+                                background=(12, 11, 8, 0), include_objects=False)
+        iw, ih = img.size
+        left = max(0, (iw - 1280) // 2)
+        top = max(0, (ih - 959) // 2)
+        img = img.crop((left, top, min(iw, left + 1280), min(ih, top + 959)))
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def battle_bg_png(self, index: int) -> bytes | None:
+        key = f"battlebg:{index}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        path = config.DATA / "battleMap" / f"battle{index:02d}.sab"
+        if not path.exists():
+            return None
+        battle_map = load_sab(path)
+        img = render_sab_background(self.cat, battle_map)
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=False, compress_level=3)
+        value = buf.getvalue()
+        self._cache(key, value)
+        return value
+
+    def play_encounter(self, map_id: int, e: int, s: int, player_level: int = 1) -> dict | None:
+        import random
+
+        zones = [
+            z for z in self.data.encounters
+            if z.floor == map_id and z.x1 <= e <= z.x2 and z.y1 <= s <= z.y2
+            and any(x in self.data.monsters and self.data.monsters[x].anim_id for x in z.enemies)
+        ]
+        if not zones:
+            return None
+        # Prefer zones whose level range is closest to the player, so the demo
+        # does not throw a Lv25 monster at a Lv1 character.
+        zones.sort(key=lambda z: abs((z.min_level or 1) - player_level))
+        zone = random.choice(zones[:3])
+        pool = [(x, w) for x, w in zip(zone.enemies, zone.weights or [1] * len(zone.enemies))
+                if x in self.data.monsters and self.data.monsters[x].anim_id]
+        if not pool:
+            return None
+        total = sum(max(1, w) for _x, w in pool)
+        max_count = 2 if player_level <= 2 else 3
+        count = random.randint(1, min(max_count, len(pool)))
+        low = max(1, min(zone.min_level or 1, player_level + 1))
+        high = max(low, min(zone.max_level or player_level + 1, player_level + 1))
+        enemies = []
+        for _ in range(count):
+            roll = random.uniform(0, total)
+            acc = 0
+            picked = pool[0][0]
+            for enemy_id, weight in pool:
+                acc += max(1, weight)
+                if roll <= acc:
+                    picked = enemy_id
+                    break
+            monster = self.data.monsters[picked]
+            level = random.randint(low, high)
+            scale = 0.55 + 0.07 * level
+            hp = max(5, int(monster.hp * scale))
+            enemies.append({
+                "id": monster.id,
+                "name": monster.name,
+                "anim": monster.anim_id,
+                "level": level,
+                "hp": hp,
+                "max_hp": hp,
+                "attack": max(1, int(monster.attack * scale * 0.6)),
+                "defence": max(0, int(monster.defence * scale)),
+                "agility": max(1, int(monster.agility * scale)),
+            })
+        background = 3  # grass battlefield; the map -> battle-map table is still unresolved
+        return {
+            "background": background,
+            "zone": {"id": zone.id, "floor": zone.floor,
+                     "x1": zone.x1, "y1": zone.y1, "x2": zone.x2, "y2": zone.y2,
+                     "level_min": zone.min_level, "level_max": zone.max_level},
+            "enemies": enemies,
+        }
+
+
+class Handler(BaseHTTPRequestHandler):
+    app: BrowserApp
+
+    def log_message(self, fmt, *args):  # keep console quiet
+        pass
+
+    def do_GET(self):  # noqa: N802
+        parsed = urlparse(self.path)
+        path = parsed.path
+        query = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+        try:
+            if path in ("/", "/index.html"):
+                self._send(INDEX_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+            if path in ("/play", "/play/"):
+                self._send(PLAY_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+            m = re.fullmatch(r"/api/play/map/(\d+)", path)
+            if m:
+                payload = self.app.play_map(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/map/(\d+)/atlas\.json", path)
+            if m:
+                payload = self.app.play_atlas(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/map/(\d+)/atlas/(\d+)\.png", path)
+            if m:
+                payload = self.app.play_atlas_png(int(m.group(1)), int(m.group(2)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/map/(\d+)/layers\.bin", path)
+            if m:
+                payload = self.app.play_layers_bin(int(m.group(1)))
+                if payload:
+                    self._send(payload, "application/octet-stream")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/tile/(\d+)\.png", path)
+            if m:
+                payload = self.app.play_tile_png(int(m.group(1)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/hd/([A-Za-z0-9_.-]+\.(?:png|json))", path)
+            if m:
+                from pathlib import Path as _P
+                fp = _P(__file__).resolve().parents[2] / "docs" / "assets" / "hd" / m.group(1)
+                if fp.is_file():
+                    ctype = "image/png" if fp.suffix == ".png" else "application/json"
+                    self._send(fp.read_bytes(), ctype)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/uiart/([A-Za-z0-9_.-]+\.png)", path)
+            if m:
+                from pathlib import Path as _P
+                fp = _P(__file__).resolve().parents[2] / "docs" / "assets" / "ui" / m.group(1)
+                if fp.is_file():
+                    self._send(fp.read_bytes(), "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/audio/(bgm|se)/([A-Za-z0-9_.-]+\.wav)", path)
+            if m:
+                folder, name = m.group(1), m.group(2)
+                audio_path = config.DATA / folder / name
+                if audio_path.is_file():
+                    self._send(audio_path.read_bytes(), "audio/wav")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/minimap/meta/(\d+)\.json", path)
+            if m:
+                box = self.app._minimap_bbox(int(m.group(1)))
+                if box:
+                    left, top, bw, bh = box
+                    self._json({"left": left, "top": top, "w": bw, "h": bh})
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/minimap/(\d+)\.png", path)
+            if m:
+                q = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+                try:
+                    pe = int(q["e"]) if "e" in q else None
+                    ps = int(q["s"]) if "s" in q else None
+                    pr = int(q["r"]) if "r" in q else None
+                    psize = int(q.get("size", 192))
+                    pfit = q.get("fit") == "1"
+                except ValueError:
+                    pe = ps = pr = None
+                    psize = 192
+                    pfit = False
+                payload = self.app.play_minimap_png(int(m.group(1)), pe, ps, pr, psize, pfit)
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/towns", path)
+            if m:
+                self._json({"towns": self.app.play_towns()})
+                return
+            m = re.fullmatch(r"/api/play/townspawn/(\d+)", path)
+            if m:
+                payload = self.app.town_spawn(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/skills", path)
+            if m:
+                q = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+                try:
+                    lv = int(q.get("lv", 1))
+                except ValueError:
+                    lv = 1
+                self._json({"skills": self.app.play_skills(lv)})
+                return
+            m = re.fullmatch(r"/api/play/items", path)
+            if m:
+                raw = parse_qs(parsed.query).get("ids", [""])[0]
+                ids = [int(v) for v in raw.split(",") if v.strip().isdigit()]
+                self._json({"items": self.app.play_items(ids[:40])})
+                return
+            m = re.fullmatch(r"/api/play/item/(\d+)\.png", path)
+            if m:
+                payload = self.app.play_item_png(int(m.group(1)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/image/(\d+)\.png", path)
+            if m:
+                payload = self.app.play_image_png(int(m.group(1)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/npc/(\d+)/(\d+)/(\d+)", path)
+            if m:
+                payload = self.app.play_npc(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/encounter/(\d+)/(\d+)/(\d+)", path)
+            if m:
+                payload = self.app.play_encounter(
+                    int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                    int(query.get("lv", 1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._json({"error": "no encounter"}, status=404)
+                return
+            m = re.fullmatch(r"/api/play/battle/bg/(\d+)/(\d+)/(\d+)\.png", path)
+            if m:
+                payload = self.app.battle_bg_at(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/battle/bg/(\d+)\.png", path)
+            if m:
+                payload = self.app.battle_bg_png(int(m.group(1)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/graphic/(\d+)", path)
+            if m:
+                payload = self.app.play_graphic(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/anim/(\d+)/(\d+)/(\d+)\.json", path)
+            if m:
+                payload = self.app.play_anim(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            if path == "/api/summary":
+                self._json(self.app.summary())
+                return
+            if path == "/api/monsters":
+                self._json(self.app.monsters(query.get("q", ""),
+                                             int(query.get("offset", 0)), min(int(query.get("size", 48)), 200)))
+                return
+            m = re.fullmatch(r"/api/monster/(\d+)", path)
+            if m:
+                payload = self.app.monster(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            if path == "/api/items":
+                self._json(self.app.items(query.get("q", ""),
+                                          int(query.get("offset", 0)), min(int(query.get("size", 60)), 200)))
+                return
+            if path == "/api/maps":
+                self._json(self.app.maps(query.get("q", ""),
+                                         int(query.get("offset", 0)), min(int(query.get("size", 40)), 200)))
+                return
+            if path == "/api/npcs":
+                self._json(self.app.npcs(query.get("q", ""), min(int(query.get("size", 300)), 1000)))
+                return
+            m = re.fullmatch(r"/api/map/(\d+)/info", path)
+            if m:
+                payload = self.app.map_info(int(m.group(1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/map/(\d+)/region\.png", path)
+            if m:
+                data = self.app.png_map_region(
+                    int(m.group(1)), int(query.get("cx", 0)), int(query.get("cy", 0)),
+                    min(int(query.get("w", 40)), 80), min(int(query.get("h", 30)), 60),
+                    int(query.get("z", 1)))
+                if data:
+                    self._send(data, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/anim/(\d+)/actions", path)
+            if m:
+                anim = self.app.cat.sprite.anims.get(int(m.group(1)))
+                if anim is None:
+                    self._not_found()
+                    return
+                dirs = sorted({a.direction for a in anim})
+                actions = sorted({a.action for a in anim})
+                self._json({"anim": int(m.group(1)), "dirs": dirs, "actions": actions,
+                            "frames": sum(len(a.frames) for a in anim)})
+                return
+            m = re.fullmatch(r"/api/anim/(\d+)/strip\.png", path)
+            if m:
+                data = self.app.png_anim(int(m.group(1)), int(query.get("dir", 0)),
+                                         int(query.get("action", 0)), int(query.get("z", 2)))
+                if data:
+                    self._send(data, "image/png")
+                else:
+                    self._not_found()
+                return
+            self._not_found()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as exc:  # noqa: BLE001
+            self._json({"error": str(exc)}, status=500)
+
+    def _send(self, payload: bytes, content_type: str, status: int = 200) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        # HTML/JSON must never be cached while we iterate on the demo; textures
+        # and packed binaries are content-addressed enough to cache.
+        if content_type.startswith("image/"):
+            self.send_header("Cache-Control", "public, max-age=3600")
+        else:
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _json(self, payload, status: int = 200) -> None:
+        self._send(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                   "application/json; charset=utf-8", status)
+
+    def _not_found(self) -> None:
+        self._json({"error": "not found"}, status=404)
+
+
+def serve(port: int = 8777, host: str = "127.0.0.1") -> None:
+    app = BrowserApp()
+    handler = type("BoundHandler", (Handler,), {"app": app})
+    httpd = ThreadingHTTPServer((host, port), handler)
+    print(f"asset browser: http://{host}:{port}/")
+    print("Ctrl+C to stop")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+        app.cat.close()

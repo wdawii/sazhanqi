@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-11-01T23:24:09",
+  "client": {
+    "images": 285290,
+    "map_ids": 10158,
+    "map_id_duplicates": 514,
+    "animations": 975,
+    "actions": 83841,
+    "frames": 535882,
+    "unique_frames": 274207,
+    "bad_frame_refs": 0,
+    "sentinel_frames": 3492,
+    "version_sample": {
+      "1": 501
+    },
+    "palettes": 16,
+    "map_files": 1008
+  },
+  "maps": {
+    "maps": 1008,
+    "missing_map_data": [
+      0,
+      16,
+      256,
+      512,
+      768,
+      2816,
+      5376,
+      6912,
+      9984,
+      10752,
+      20992,
+      29952,
+      59904
+    ],
+    "cells": 8354525,
+    "unique_tiles": 7326,
+    "unresolved_tiles": [
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      1100,
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110,
+      1111,
+      1112,
+      1113,
+      1114,
+      1115,
+      1116,
+      1117,
+      1118,
+      1119,
+      1120,
+      1121,
+      1122,
+      1123,
+      1124,
+      1125,
+      1126,
+      1127,
+      1128,
+      1129,
+      1130,
+      1131,
+      1132,
+      1133,
+      1134,
+      1135,
+      1136,
+      1137,
+      1138,
+      1139,
+      1140
+    ],
+    "unresolved_tile_count": 2119,
+    "maps_with_unresolved": 212,
+    "worst_maps": [
+      [
+        702,
+        710
+      ],
+      [
+        7200,
+        709
+      ],
+      [
+        817,
+        619
+      ],
+      [
+        7030,
+        508
+      ],
+      [
+        7005,
+        256
+      ],
+      [
+        60215,
+        224
+      ],
+      [
+        60216,
+        224
+      ],
+      [
+        8007,
+        180
+      ],
+      [
+        7008,
+        111
+      ],
+      [
+        706,
+        68
+      ]
+    ],
+    "layer_counts": {
+      "cells": 16709050,
+      "non_zero": 6108795
+    }
+  },
+  "server": {
+    "counts": {
+      "monsters": 952,
+      "items": 12622,
+      "skills": 181,
+      "encounters": 665,
+      "npcs": 177,
+      "warps": 2981
+    },
+    "monsters_without_anim": 369,
+    "monsters_bad_anim": 0,
+    "monsters_bad_anim_sample": [],
+    "npcs_bad_graphics": 0,
+    "npcs_bad_graphics_sample": [],
+    "npcs_static_images": 105,
+    "npcs_anim": 42,
+    "npcs_missing_floor": 0,
+    "npcs_missing_floor_sample": [],
+    "encounters_bad_floor": 10,
+    "encounters_bad_enemy": 203,
+    "encounters_bad_enemy_sample": [
+      180,
+      185,
+      188,
+      190,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      215,
+      216,
+      226,
+      227,
+      228,
+      229,
+      230,
+      235,
+      236
+    ],
+    "warps_bad_map": 107,
+    "items_without_icon": 0,
+    "missing_files": []
+  },
+  "verify": {
+    "total": 285290,
+    "decoded": 285290,
+    "failures": 0,
+    "failure_sample": [],
+    "seconds": 150.5,
+    "processes": 1
+  },
+  "seconds": 154.6,
+  "gaps": [
+    "2119 种地图地块在图片表中找不到",
+    "13 张地图缺少 DAT",
+    "10 个遇敌区域的地图号缺失",
+    "203 个遇敌引用了不存在的怪物",
+    "107 条传送指向缺失地图"
+  ]
+}
