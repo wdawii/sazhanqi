@@ -1,4 +1,4 @@
-# v8.33 · 原版素材回归 + ENB 风格屏幕后处理
+# v8.33–v8.34 · 原版素材回归 + ENB 风格屏幕后处理
 
 ## 1. Seedream HD 出图方案停用
 
@@ -44,9 +44,32 @@ bloom 阈值 0.68、强度 0.20、对比度 1.025、grain 无、vignette 0.88–
 
 实测 on/off 世界区域 RGB 平均差约 6–7/255；菜单按钮可正常切换并改变画面。冒烟测试仍通过。
 
-## 3. 局限 / 后续
+## 3. v8.34 昼夜色温曲线（已完成）
+
+在原有 bloom/grade 之后，按本地时间驱动一组 shader uniform：
+
+- `ENB_TOD_KEYS` 10 个时间关键帧（0 / 4.6 / 5.7 / 7.3 / 12 / 16.5 / 18 / 19.3 / 20.5 / 24）
+- 每帧用 smoothstep 在这些关键帧之间插值：`uTint` (RGB)、`uExposure`、`uSat`、`uWarm`、`uNight`
+- 清晨 5.7 暖金、正午中性、18:00 金橙、20:30 后冷蓝夜晚；夜间额外加强冷阴影与 bloom
+- ENB 路径启用时，`drawAmbient()` 的旧平面叠色自动让位（避免双重染色）；光影关闭或 WebGL 不可用时仍走旧 fallback
+- QA：地址栏 `/play?tod=12`、`?tod=6.2`、`?tod=18.2`、`?tod=23` 可临时预览时刻（或 `localStorage.sa_tod`）
+
+Chrome 实测同一场景（世界区域均值）：
+
+| 时刻 | 平均 RGB | 亮度 | R/B |
+|---|---:|---:|---:|
+| 12:00 正午 | 139.7 / 176.3 / 112.3 | 142.8 | 1.24 |
+| 06:12 清晨 | 145.9 / 177.6 / 109.3 | 144.3 | 1.34 |
+| 18:12 黄昏 | 146.2 / 176.2 / 100.7 | 141.0 | 1.45 |
+| 23:00 夜晚 | 114.9 / 148.9 / 123.9 | 129.2 | 0.93 |
+
+截图：[16 正午](battle/tactics-v830/16-tod-12-noon.png) · [17 清晨](battle/tactics-v830/17-tod-062-dawn.png) · [18 黄昏](battle/tactics-v830/18-tod-182-dusk.png) · [19 夜晚](battle/tactics-v830/19-tod-23-night.png) · [20 四宫格对比](battle/tactics-v830/20-tod-curve-quad.png)
+
+![昼夜色温四宫格](battle/tactics-v830/20-tod-curve-quad.png)
+
+## 4. 局限 / 后续
 
 - 这是**全屏屏幕空间**后处理，没有深度/法线缓冲，不是 Skyrim ENB 的完整 SSAO/ray tracing/景深
 - 当前不读地图光照或光源：不能真正让火把照亮地面；以后可加“屏幕空间遮蔽/局部光源 sprite + 叠加层”
-- 目前只做了 bloom + grade + vignette；后续可加可选的屏幕空间 AO、昼夜色温曲线、过场/战斗不同调色档
+- 目前做了 bloom + grade + vignette + 昼夜色温曲线；后续可加可选的屏幕空间 AO、局部光源、过场/战斗不同调色档
 - 参数都在 `ENB_FS` 的 GLSL 中（`search: "ENB_FS"`）

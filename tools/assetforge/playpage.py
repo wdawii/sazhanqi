@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.33 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.34 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.33: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.34: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.33: tactical battle core (speed order, move + one action) */
+/* v8.34: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -522,7 +522,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.33</h3>
+    <h3>系统 · 石器时代 2.5 v8.34</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -633,10 +633,13 @@ function zoomStep(direction) {
 }
 resize();
 
-// ===== v8.33: ENB-style screen-space post-processing (does not modify any sprite) =====
+// ===== v8.34: ENB-style screen-space post-processing (does not modify any sprite) =====
 // bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
-const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null };
+const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null, uTint: null, uExposure: null, uSat: null, uWarm: null, uNight: null, timeOverride: null };
 try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
+// Optional time-of-day preview for QA: ?tod=18.5, or localStorage sa_tod.
+try { const tv = localStorage.getItem('sa_tod'); if (tv != null && isFinite(parseFloat(tv))) ENB.timeOverride = parseFloat(tv); } catch (e) {}
+try { if (typeof location !== 'undefined') { const m = /[?&]tod=([0-9.]+)/.exec(location.search); if (m) ENB.timeOverride = parseFloat(m[1]); } } catch (e) {}
 
 const ENB_VS = `#version 300 es
 in vec2 aPos;
@@ -649,6 +652,11 @@ const ENB_FS = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uRes;
+uniform vec3 uTint;
+uniform float uExposure;
+uniform float uSat;
+uniform float uWarm;
+uniform float uNight;
 in vec2 vUv;
 out vec4 outColor;
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -671,11 +679,15 @@ void main() {
   }
   b /= wsum;
   float lum = luma(c);
-  c = mix(vec3(lum), c, 1.07);
+  c = mix(vec3(lum), c, uSat);
   c = (c - 0.5) * 1.025 + 0.5;
   c += vec3(0.012, 0.006, -0.002) * smoothstep(0.50, 1.0, lum);
   c += vec3(-0.004, 0.000, 0.008) * (1.0 - smoothstep(0.0, 0.55, lum));
-  c += b * 0.20;
+  c *= uTint;
+  c += vec3(-0.020, 0.000, 0.038) * uNight * (1.0 - smoothstep(0.0, 0.55, lum));
+  c += vec3(0.030, 0.014, -0.012) * uWarm * smoothstep(0.35, 0.9, lum);
+  c *= uExposure;
+  c += b * (0.20 + 0.035 * uNight);
   c = c / (1.0 + max(c - 0.90, 0.0) * 0.8);
   vec2 q = uv - 0.5;
   q.x *= uRes.x / uRes.y;
@@ -683,6 +695,35 @@ void main() {
   c *= mix(0.88, 1.0, vig);
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
+
+// v8.34: continuous day/night colour-temperature curve.
+// Each stop: hour, tint RGB (multiplicative), exposure, saturation, warm highlight, night cool-shadow, night factor.
+const ENB_TOD_KEYS = [
+  { h: 0.0,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 },
+  { h: 4.6,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 0.98 },
+  { h: 5.7,  tint: [1.035, 0.995, 0.94], exp: 1.02, sat: 1.04, warm: 0.55, night: 0.20 },
+  { h: 7.3,  tint: [1.015, 1.005, 0.985], exp: 1.00, sat: 1.07, warm: 0.15, night: 0.00 },
+  { h: 12.0, tint: [1.005, 1.008, 1.00], exp: 1.00, sat: 1.07, warm: 0.00, night: 0.00 },
+  { h: 16.5, tint: [1.015, 1.005, 0.985], exp: 1.00, sat: 1.07, warm: 0.10, night: 0.00 },
+  { h: 18.0, tint: [1.055, 1.005, 0.90], exp: 1.00, sat: 1.08, warm: 0.65, night: 0.05 },
+  { h: 19.3, tint: [1.015, 0.935, 0.90], exp: 0.99, sat: 1.05, warm: 0.30, night: 0.35 },
+  { h: 20.5, tint: [0.84, 0.875, 1.06], exp: 0.96, sat: 0.98, warm: 0.00, night: 0.90 },
+  { h: 24.0, tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 }
+];
+function enbTimeGrade(hours) {
+  let h = ((hours % 24) + 24) % 24;
+  let a = ENB_TOD_KEYS[0], b = ENB_TOD_KEYS[ENB_TOD_KEYS.length - 1];
+  for (let i = 0; i < ENB_TOD_KEYS.length - 1; i++) {
+    if (h >= ENB_TOD_KEYS[i].h && h <= ENB_TOD_KEYS[i + 1].h) { a = ENB_TOD_KEYS[i]; b = ENB_TOD_KEYS[i + 1]; break; }
+  }
+  let t = (h - a.h) / Math.max(1e-6, b.h - a.h);
+  t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t);
+  const lerp = (x, y) => x + (y - x) * t;
+  return {
+    tint: [lerp(a.tint[0], b.tint[0]), lerp(a.tint[1], b.tint[1]), lerp(a.tint[2], b.tint[2])],
+    exp: lerp(a.exp, b.exp), sat: lerp(a.sat, b.sat), warm: lerp(a.warm, b.warm), night: lerp(a.night, b.night)
+  };
+}
 
 function enbInit() {
   if (ENB.tried) return ENB.ready;
@@ -720,6 +761,11 @@ function enbInit() {
     gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
     ENB.gl = gl; ENB.canvas = gc; ENB.prog = prog; ENB.tex = tex;
     ENB.uRes = gl.getUniformLocation(prog, 'uRes');
+    ENB.uTint = gl.getUniformLocation(prog, 'uTint');
+    ENB.uExposure = gl.getUniformLocation(prog, 'uExposure');
+    ENB.uSat = gl.getUniformLocation(prog, 'uSat');
+    ENB.uWarm = gl.getUniformLocation(prog, 'uWarm');
+    ENB.uNight = gl.getUniformLocation(prog, 'uNight');
     ENB.ready = true;
   } catch (e) {
     if (window.console) console.warn('ENB disabled:', e && e.message ? e.message : e);
@@ -741,6 +787,13 @@ function applyENB() {
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
   gl.uniform2f(ENB.uRes, gc.width, gc.height);
+  const dh = new Date();
+  const grade = enbTimeGrade(ENB.timeOverride != null ? ENB.timeOverride : (dh.getHours() + dh.getMinutes() / 60));
+  gl.uniform3f(ENB.uTint, grade.tint[0], grade.tint[1], grade.tint[2]);
+  gl.uniform1f(ENB.uExposure, grade.exp);
+  gl.uniform1f(ENB.uSat, grade.sat);
+  gl.uniform1f(ENB.uWarm, grade.warm);
+  gl.uniform1f(ENB.uNight, grade.night);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1516,7 +1569,7 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
-// v8.33: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// v8.34: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
 // Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
 const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
@@ -1714,6 +1767,9 @@ function draw() {
   drawAmbient();
 }
 function drawAmbient() {
+  // v8.34: while the ENB path is active, the shader owns the time-of-day colour temperature.
+  // Keep the old flat tint only as a fallback (lighting off, or WebGL unavailable).
+  if (ENB.enabled && ENB.ready) return;
   const now = new Date();
   const h = now.getHours() + now.getMinutes() / 60;
   let alpha = 0, colour = '22,32,76';
@@ -2566,7 +2622,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.33: tactical battle core =====
+// ===== v8.34: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
