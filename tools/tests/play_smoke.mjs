@@ -147,6 +147,9 @@ console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSe
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
 console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));
+const blockCheckRaw = vm.runInContext("(function(){ const t=B.tac,u=t.unit,pet=P.pets[0]; if(u!==P||!pet||pet.ge!==u.ge||pet.gs!==u.gs-2) return 'skip'; const cells=t.moveCells; return JSON.stringify({throughAllyLine:cells.some(c=>c.e===pet.ge&&c.s===pet.gs-2), cells:cells.length}); })()", context);
+console.log('tactics block check ->', blockCheckRaw);
+if (blockCheckRaw !== 'skip') { const bc = JSON.parse(blockCheckRaw); if (bc.throughAllyLine) { console.log('FAIL: a unit can pass through an allied unit'); process.exit(1); } }
 console.log('tactics dir check', vm.runInContext("JSON.stringify([[1,0],[ -1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([de,ds])=>tacDirBetween({ge:0,gs:0},{ge:de,gs:ds})))", context));
 
 // speed up only the battle's internal sleeps for this smoke test

@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.34 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.35 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.34: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.35: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.34: tactical battle core (speed order, move + one action) */
+/* v8.35: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -470,32 +470,272 @@ a{color:#c9a25a}
 #battle .tacorder .cur{color:#ffe08a;font-weight:700}
 
 </style>
+<style id="ui2dhd-base">
+/* ============================================================
+   UI-2DHD：干净世界画面 + 半透明暮色玻璃面板 + 古金泛光文字
+   游戏画布只保留世界本身；常驻界面只有底部主功能 Dock。
+   ============================================================ */
+:root {
+  --ui2-font:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --ui2-title:"STZhongsong","SimSun","Noto Serif SC",serif;
+  --ui2-text:#f8edd8; --ui2-muted:#d7c8aa; --ui2-faint:#b2a185;
+  --ui2-gold:#f2c66d; --ui2-gold-hi:#ffe4a0; --ui2-gold-line:rgba(250,222,166,.58);
+  --ui2-hp:#79b85a; --ui2-mp:#59a7c1; --ui2-xp:#d5a43e;
+}
+/* 世界探索时隐藏所有常驻 HUD：unit frame、小地图、状态条全部不常驻 */
+#hudLeftWidget, #hudRightWidget, #topbar, #statusLine, #minimap, .hint { display:none !important; }
+
+/* ===== 底部主功能 Dock ===== */
+#actionBar {
+  position:fixed; left:50%; right:auto; bottom:16px; transform:translateX(-50%);
+  width:auto; height:auto; min-width:0; display:flex; align-items:stretch; justify-content:center; gap:3px; padding:4px 8px;
+  background:linear-gradient(180deg,rgba(29,28,35,.66),rgba(9,12,19,.82)), url("/api/play/uiart/bar.png?v=81") center/auto 100% repeat-x;
+  border:1px solid rgba(250,222,166,.38); border-bottom-color:rgba(0,0,0,.82); border-radius:6px;
+  box-shadow:0 15px 44px rgba(0,0,0,.58),0 0 28px rgba(238,180,86,.11),inset 0 1px 0 rgba(255,242,208,.17);
+  backdrop-filter:blur(10px) saturate(1.1); z-index:15; image-rendering:auto;
+}
+#actionBar button.obtn {
+  position:relative; flex:0 0 auto; width:auto; min-width:64px; height:auto; min-height:48px; padding:5px 14px 4px; margin:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border:1px solid transparent; border-radius:4px; background-color:transparent; background-image:none; box-shadow:none;
+  color:#d8c8aa; font-family:var(--ui2-font); font-size:11px; font-weight:700; line-height:1; letter-spacing:.1em; text-shadow:0 1px 0 #000;
+  image-rendering:auto; cursor:pointer; transition:background .15s,border-color .15s,color .15s,transform .08s;
+}
+#actionBar #mapBtn, #actionBar #menuBtn, #actionBar #petsBtn, #actionBar #itemsBtn, #actionBar #sysBtn,
+#actionBar #mapBtn:hover, #actionBar #menuBtn:hover, #actionBar #petsBtn:hover, #actionBar #itemsBtn:hover, #actionBar #sysBtn:hover,
+#actionBar #mapBtn.on, #actionBar #menuBtn.on, #actionBar #petsBtn.on, #actionBar #itemsBtn.on, #actionBar #sysBtn.on { background-image:none !important; }
+#actionBar button.obtn svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(255,210,140,.18)) drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+#actionBar button.obtn span { display:block; }
+#actionBar button.obtn kbd { position:absolute; right:5px; top:3px; font:8px/1 Consolas,monospace; color:rgba(255,238,200,.42); letter-spacing:0; }
+#actionBar button.obtn:hover { color:#fff0cc; background:rgba(255,224,152,.085); border-color:rgba(255,223,160,.28); text-shadow:0 0 11px rgba(255,201,114,.46),0 1px 0 #000; }
+#actionBar button.obtn:hover svg { filter:drop-shadow(0 0 7px rgba(255,205,122,.52)) drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+#actionBar button.obtn:active { transform:translateY(1px); }
+#actionBar button.obtn.on { color:#291808; background:linear-gradient(180deg,#ffe4a2,#d7a144); border-color:#fff0c6; box-shadow:0 0 27px rgba(255,194,90,.4),inset 0 1px 0 #fff6cf; text-shadow:none; }
+#actionBar button.obtn.on svg { filter:none; } #actionBar button.obtn.on kbd { color:rgba(50,31,12,.55); }
+#actionBar .dock-sep { width:1px; margin:8px 4px; background:linear-gradient(180deg,transparent,rgba(255,225,170,.24),transparent); }
+
+/* ===== 通用玻璃窗口（人物 / 背包 / 宠物） ===== */
+#classicMenu {
+  position:fixed; inset:0; z-index:37; display:none; align-items:center; justify-content:center; padding:24px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(5,7,12,.30),rgba(3,5,9,.58)); backdrop-filter:blur(2.5px) saturate(.94); pointer-events:auto;
+}
+#classicMenu.on { display:flex; pointer-events:auto; }
+#cmPanel { position:relative; left:auto; top:auto; transform:none; pointer-events:auto; overflow:visible; image-rendering:auto; font-family:var(--ui2-font); color:var(--ui2-text); line-height:1.45; }
+.ui2-win {
+  --ui2-w:640px; width:var(--ui2-w); max-width:calc(100vw - 32px); max-height:calc(100vh - 48px); display:flex; flex-direction:column; padding:5px;
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,214,140,.15),transparent 38%),radial-gradient(ellipse at 100% 100%,rgba(92,154,186,.10),transparent 44%),linear-gradient(145deg,rgba(69,52,39,.64),rgba(23,24,33,.76) 52%,rgba(12,14,22,.84));
+  border:1px solid var(--ui2-gold-line); border-radius:7px;
+  box-shadow:0 26px 86px rgba(0,0,0,.68),0 0 46px rgba(238,180,86,.17),inset 0 1px 0 rgba(255,246,220,.28),inset 0 0 0 1px rgba(0,0,0,.62);
+  backdrop-filter:blur(6px) saturate(1.08); animation:ui2WinIn .18s ease-out;
+}
+.ui2-win::before, .ui2-win::after { content:""; position:absolute; width:6px; height:6px; border-radius:50%; top:11px; background:radial-gradient(circle at 36% 30%,#fff4cb,#e4b35a 47%,#7f5522 73%,#2b1c0d); box-shadow:0 0 10px rgba(255,202,104,.6),0 1px 2px #000; pointer-events:none; }
+.ui2-win::before { left:11px; } .ui2-win::after { right:11px; }
+.ui2-paper {
+  position:relative; flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; color:var(--ui2-text);
+  background:radial-gradient(ellipse at 18% 0%,rgba(255,221,158,.09),transparent 43%),linear-gradient(160deg,rgba(41,41,53,.60),rgba(15,18,27,.72));
+  border:1px solid rgba(255,232,184,.22); border-radius:4px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.055),inset 0 0 64px rgba(3,5,10,.32);
+  backdrop-filter:blur(11px) saturate(1.12); text-shadow:0 0 10px rgba(255,223,170,.13),0 1px 0 rgba(0,0,0,.75);
+}
+.ui2-paper::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.11; mix-blend-mode:screen; background-image:repeating-linear-gradient(0deg,rgba(255,226,172,.12) 0 1px,transparent 1px 4px); }
+.ui2-head { position:relative; z-index:1; display:flex; align-items:center; gap:10px; padding:12px 16px 10px; border-bottom:1px solid rgba(255,225,170,.2); background:linear-gradient(180deg,rgba(255,225,170,.05),transparent); }
+.ui2-title { display:inline-flex; align-items:center; padding:6px 30px 6px 26px; background:linear-gradient(180deg,rgba(94,69,46,.84),rgba(27,23,25,.92)); color:#ffe4a1; border:1px solid rgba(255,222,156,.62); border-radius:3px; box-shadow:0 0 22px rgba(240,180,84,.20),inset 0 1px 0 rgba(255,247,220,.30),0 2px 0 rgba(0,0,0,.55); font-family:var(--ui2-title); font-weight:700; font-size:17px; letter-spacing:.2em; text-shadow:0 0 14px rgba(255,190,80,.58),0 0 2px rgba(255,228,175,.45),0 1px 1px #000; }
+.ui2-sub { font-size:11px; color:#d9c9aa; opacity:.9; letter-spacing:.04em; text-shadow:0 0 9px rgba(255,221,164,.16),0 1px 0 #000; }
+.ui2-close { margin-left:auto; width:28px; height:28px; border:1px solid rgba(255,223,158,.48); border-radius:3px; background:linear-gradient(180deg,rgba(98,71,46,.78),rgba(30,24,25,.92)); color:#ffe6ae; font-size:17px; line-height:1; box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,244,215,.2),0 0 15px rgba(238,180,86,.10); text-shadow:0 0 10px rgba(255,205,120,.48),0 1px 0 #000; cursor:pointer; }
+.ui2-close:hover { filter:brightness(1.16); border-color:rgba(255,235,185,.8); box-shadow:0 0 20px rgba(246,190,95,.32),inset 0 1px 0 rgba(255,248,225,.3); }
+.ui2-tabs { position:relative; z-index:1; display:flex; gap:4px; padding:8px 16px 0; border-bottom:1px solid rgba(255,225,170,.18); background:rgba(255,225,170,.025); }
+.ui2-tab { border:1px solid transparent; border-bottom:0; background:transparent; color:#c4b395; font-size:12px; padding:7px 15px 8px; border-radius:3px 3px 0 0; letter-spacing:.08em; position:relative; top:1px; cursor:pointer; text-shadow:0 1px 0 #000; }
+.ui2-tab:hover { color:#ffe7b1; background:rgba(255,220,150,.075); text-shadow:0 0 11px rgba(255,201,112,.42); }
+.ui2-tab.on { color:#ffe8ad; border-color:rgba(255,225,165,.5); background:linear-gradient(180deg,rgba(255,216,138,.25),rgba(160,105,35,.15)); font-weight:700; text-shadow:0 0 13px rgba(255,196,96,.66),0 1px 0 #000; box-shadow:0 0 18px rgba(236,176,76,.18),inset 0 1px 0 rgba(255,245,220,.2); }
+.ui2-body { position:relative; z-index:1; flex:1; min-height:0; overflow:auto; padding:16px; scrollbar-color:#bd9354 transparent; scrollbar-width:thin; }
+.ui2-foot { position:relative; z-index:1; display:flex; align-items:center; gap:8px; padding:10px 16px 12px; border-top:1px solid rgba(255,225,170,.18); background:rgba(255,220,150,.03); }
+.ui2-grow { flex:1; } .ui2-foot-note { font-size:11px; color:#bcaa8d; } .ui2-muted { color:#bfae8f; font-size:11px; }
+.ui2-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:6px 16px; border:1px solid rgba(255,222,158,.48); border-radius:3px; background:linear-gradient(180deg,rgba(82,62,44,.78),rgba(26,21,24,.9)); color:#ffe6b1; font-family:var(--ui2-font); font-size:12px; font-weight:700; letter-spacing:.08em; box-shadow:0 2px 0 rgba(0,0,0,.52),inset 0 1px 0 rgba(255,244,215,.18),0 0 17px rgba(236,176,76,.08); text-shadow:0 0 10px rgba(255,201,112,.32),0 1px 1px #000; cursor:pointer; transition:filter .12s,transform .08s; }
+.ui2-btn:hover { filter:brightness(1.12); border-color:rgba(255,232,177,.78); box-shadow:0 0 23px rgba(242,183,88,.24),inset 0 1px 0 rgba(255,247,222,.26); }
+.ui2-btn:active { transform:translateY(1px); }
+.ui2-btn.primary { background:linear-gradient(180deg,#ffe2a0,#d9a445 72%,#a97024); color:#2b1908; border-color:#fff1c5; text-shadow:0 1px 0 rgba(255,249,224,.48); box-shadow:0 0 24px rgba(255,194,90,.34),0 2px 0 #6f4919,inset 0 1px 0 rgba(255,253,235,.8); }
+.ui2-btn.danger { background:linear-gradient(180deg,rgba(181,80,59,.92),rgba(90,36,29,.95)); border-color:rgba(255,164,137,.62); color:#ffe8d7; text-shadow:0 0 10px rgba(255,126,96,.4),0 1px 1px #000; box-shadow:0 0 18px rgba(202,74,52,.21),inset 0 1px 0 rgba(255,222,202,.18); }
+.ui2-btn.ghost { background:rgba(255,235,190,.035); color:#e3d3b3; border-color:rgba(255,225,170,.25); box-shadow:none; text-shadow:0 0 8px rgba(255,221,165,.16),0 1px 0 #000; }
+.ui2-btn:disabled { opacity:.36; filter:grayscale(.35); box-shadow:none; cursor:default; }
+.ui2-chip { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid rgba(255,225,170,.28); border-radius:2px; background:rgba(255,230,180,.065); color:#e0d1b2; font-size:10px; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.62); }
+.ui2-chip.gold { color:#ffe19c; background:rgba(235,175,75,.16); border-color:rgba(255,217,140,.5); text-shadow:0 0 9px rgba(255,191,82,.38); }
+.ui2-chip.green { color:#bce7a3; background:rgba(95,155,80,.16); border-color:rgba(152,207,132,.42); text-shadow:0 0 9px rgba(124,204,102,.32); }
+.ui2-sheet { background:rgba(7,9,15,.2); border:1px solid rgba(255,225,170,.16); border-radius:3px; box-shadow:inset 0 0 24px rgba(0,0,0,.18); overflow:hidden; }
+.ui2-sheet-title { padding:7px 10px; font-family:var(--ui2-title); font-size:13px; font-weight:700; letter-spacing:.12em; color:#ffe1a1; background:linear-gradient(90deg,rgba(255,210,130,.13),rgba(255,210,130,0)); border-bottom:1px solid rgba(255,225,170,.18); text-shadow:0 0 11px rgba(255,191,82,.38),0 1px 0 #000; }
+.ui2-stat { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 10px; border-bottom:1px dashed rgba(255,225,170,.13); font-size:12px; } .ui2-stat:last-child { border-bottom:0; }
+.ui2-stat .k { color:#d3c4a6; } .ui2-stat .v { color:#fff1d3; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 0 9px rgba(255,221,154,.2),0 1px 0 #000; }
+.ui2-empty { padding:24px; text-align:center; color:#cbb998; font-size:12px; }
+@keyframes ui2WinIn { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:none; } }
+
+/* 人物面板 */
+.ui2-hero { display:grid; grid-template-columns:138px 1fr; gap:16px; align-items:stretch; }
+.ui2-portrait { position:relative; min-height:150px; display:grid; place-items:center; background:radial-gradient(circle at 50% 70%,rgba(108,132,80,.9),rgba(23,31,30,.94) 72%); border:1px solid rgba(255,222,158,.38); border-radius:3px; overflow:hidden; box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 0 26px rgba(255,202,112,.10); }
+.ui2-portrait img { width:96px; height:108px; object-fit:cover; object-position:center top; image-rendering:pixelated; filter:drop-shadow(0 5px 2px rgba(0,0,0,.35)); }
+.ui2-hero-main { min-width:0; }
+.ui2-name-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:1px 0 2px; }
+.ui2-name { font-family:var(--ui2-title); font-size:24px; font-weight:700; letter-spacing:.08em; color:#fff0d0; text-shadow:0 0 17px rgba(255,199,104,.4),0 0 3px rgba(255,230,180,.32),0 2px 1px #000; }
+.ui2-subline { font-size:12px; color:#d4c4a5; margin-bottom:12px; }
+.ui2-bars { display:grid; gap:8px; }
+.ui2-bar-row { display:grid; grid-template-columns:44px 1fr 72px; gap:8px; align-items:center; font-size:11px; color:#d3c4a6; }
+.ui2-bar-row .k { color:#cfc0a2; } .ui2-bar-row .v { text-align:right; font-weight:700; color:#fff0d2; font-variant-numeric:tabular-nums; text-shadow:0 0 8px rgba(255,218,150,.18),0 1px 0 #000; }
+.ui2-bar { height:10px; border:1px solid rgba(255,225,170,.24); border-radius:2px; background:#070a10; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 10px rgba(255,210,130,.04); }
+.ui2-bar > i { display:block; height:100%; box-shadow:inset 0 1px 0 rgba(255,255,255,.28); }
+.ui2-bar.hp > i { background:linear-gradient(180deg,#9ad079,#5e9b42); } .ui2-bar.mp > i { background:linear-gradient(180deg,#7bc9df,#3f86a2); } .ui2-bar.xp > i { background:linear-gradient(180deg,#edc76c,#bd8b31); }
+.ui2-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+
+/* 背包 */
+.ui2-bag { display:grid; grid-template-columns:1fr 222px; gap:14px; min-height:380px; }
+.ui2-bag-main { min-width:0; } .ui2-bag-top { display:flex; gap:8px; margin-bottom:10px; }
+.ui2-equip { flex:1; display:flex; align-items:center; gap:7px; min-width:0; padding:6px 9px; background:rgba(7,9,15,.22); border:1px solid rgba(255,225,170,.16); border-radius:3px; }
+.ui2-equip-icon { width:32px; height:32px; display:grid; place-items:center; background:rgba(255,230,180,.05); border:1px solid rgba(255,225,170,.2); border-radius:3px; flex:none; } .ui2-equip-icon img { width:28px; height:28px; object-fit:contain; image-rendering:pixelated; }
+.ui2-equip-name { font-size:12px; color:#fff0d1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 0 9px rgba(255,205,120,.24),0 1px 0 #000; }
+.ui2-gold { flex:none; min-width:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 10px; background:rgba(7,9,15,.22); border:1px solid rgba(255,225,170,.16); border-radius:3px; } .ui2-gold b { color:#ffe09b; font-size:15px; text-shadow:0 0 10px rgba(255,190,82,.38),0 1px 0 #000; }
+.ui2-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; align-content:start; }
+.ui2-slot { position:relative; aspect-ratio:1; display:grid; place-items:center; border:1px solid rgba(255,225,170,.18); border-radius:3px; background:linear-gradient(145deg,rgba(255,230,180,.07),rgba(7,10,16,.25)); box-shadow:inset 0 1px 5px rgba(0,0,0,.3); transition:.12s; }
+.ui2-slot.empty { border-color:rgba(255,225,170,.075); background:rgba(255,255,255,.016); box-shadow:inset 0 1px 4px rgba(0,0,0,.22); }
+button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(255,226,168,.68); background:rgba(255,215,140,.1); box-shadow:0 0 19px rgba(240,180,84,.2),inset 0 0 12px rgba(255,220,150,.08); transform:translateY(-1px); }
+.ui2-slot.sel { border-color:#ffda8c; background:rgba(255,220,150,.125); box-shadow:0 0 0 1px rgba(255,226,168,.5),0 0 23px rgba(245,181,82,.36),inset 0 0 16px rgba(255,210,132,.12); }
+.ui2-slot img { width:38px; height:38px; object-fit:contain; image-rendering:pixelated; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.ui2-qty { position:absolute; right:4px; bottom:3px; min-width:16px; text-align:center; padding:0 3px; border-radius:2px; background:rgba(7,10,15,.86); color:#ffe8b0; border:1px solid rgba(255,221,155,.22); font-size:9px; line-height:15px; font-variant-numeric:tabular-nums; text-shadow:none; }
+.ui2-bag-note { margin-top:10px; font-size:10px; color:#bcaa8e; }
+.ui2-detail { display:flex; flex-direction:column; padding:12px; background:rgba(7,9,15,.22); border:1px solid rgba(255,225,170,.16); border-radius:3px; box-shadow:inset 0 0 24px rgba(0,0,0,.2); min-height:100%; }
+.ui2-detail-head { display:flex; align-items:center; gap:10px; } .ui2-detail-icon { width:54px; height:54px; flex:none; display:grid; place-items:center; background:rgba(255,230,180,.06); border:1px solid rgba(255,225,170,.24); border-radius:3px; } .ui2-detail-icon img { width:46px; height:46px; object-fit:contain; image-rendering:pixelated; }
+.ui2-detail-name { font-family:var(--ui2-title); font-size:17px; font-weight:700; color:#fff0d1; line-height:1.3; text-shadow:0 0 15px rgba(255,198,105,.37),0 1px 0 #000; }
+.ui2-detail-tags { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; } .ui2-detail-desc { font-size:11px; line-height:1.75; color:#d3c4a6; margin:12px 0; white-space:pre-wrap; }
+.ui2-detail-stats { margin-bottom:10px; } .ui2-detail-actions { display:flex; gap:6px; flex-wrap:wrap; padding-top:10px; border-top:1px dashed rgba(255,225,170,.17); }
+
+/* 宠物 */
+.ui2-pet-list { display:flex; flex-direction:column; gap:6px; }
+.ui2-pet-row { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:11px; padding:8px 10px; background:rgba(255,230,180,.035); border:1px solid rgba(255,225,170,.14); border-radius:3px; cursor:pointer; transition:.12s; }
+.ui2-pet-row:hover { background:rgba(255,220,150,.08); border-color:rgba(255,225,170,.32); }
+.ui2-pet-row.active { border-color:rgba(255,223,158,.62); background:linear-gradient(180deg,rgba(255,216,138,.16),rgba(160,105,35,.08)); box-shadow:0 0 19px rgba(240,181,86,.18),inset 0 0 0 1px rgba(255,238,190,.12); }
+.ui2-pet-state { border:1px solid rgba(255,225,170,.3); border-radius:3px; background:rgba(7,10,15,.26); color:#d7c8aa; font:700 11px/1.3 var(--ui2-font); padding:5px 10px; cursor:pointer; letter-spacing:.06em; }
+.ui2-pet-row.active .ui2-pet-state { color:#ffe39a; border-color:rgba(255,223,158,.6); background:rgba(235,175,75,.14); text-shadow:0 0 9px rgba(255,190,82,.4); }
+.ui2-pet-name { font-size:14px; font-weight:700; color:#fff0d0; text-shadow:0 0 10px rgba(255,200,112,.26),0 1px 0 #000; }
+.ui2-pet-meta { display:flex; gap:12px; flex-wrap:wrap; margin-top:3px; font-size:11px; color:#cdbd9f; font-variant-numeric:tabular-nums; }
+.ui2-arrow { color:#ffd587; font-size:18px; text-shadow:0 0 9px rgba(255,190,80,.46); }
+.ui2-pager { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; color:#d0c0a2; font-size:11px; } .ui2-pager .ui2-btn { min-height:24px; padding:2px 11px; }
+.ui2-pet-detail { display:grid; grid-template-columns:190px 1fr; gap:17px; align-items:stretch; }
+.ui2-pet-stage { min-height:220px; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 78%,rgba(123,147,78,.95),rgba(76,99,52,.94) 42%,rgba(40,54,31,.95) 100%); border:1px solid rgba(255,222,158,.34); border-radius:3px; overflow:hidden; box-shadow:inset 0 0 34px rgba(0,0,0,.4),0 0 26px rgba(255,199,106,.1); }
+.ui2-pet-stage img { max-width:100%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(0 5px 2px rgba(0,0,0,.4)); }
+.ui2-pet-detail-main { min-width:0; }
+.ui2-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; margin-top:10px; } .ui2-stat-grid .ui2-stat { padding:6px 8px; border-bottom:1px dashed rgba(255,225,170,.12); }
+
+/* ===== 其它面板统一成暮色玻璃 ===== */
+#bigmap, #skillPanel, #townPanel, #sysMenu, #npcDialog { background:radial-gradient(ellipse at 50% 45%,rgba(5,7,12,.32),rgba(3,5,9,.60)); backdrop-filter:blur(2.5px) saturate(.94); }
+.bmcard, .skcard, #sysMenu .syscard, .dlg {
+  color:var(--ui2-text); font-family:var(--ui2-font);
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,214,140,.15),transparent 38%),linear-gradient(145deg,rgba(69,52,39,.66),rgba(16,19,28,.84));
+  border:1px solid var(--ui2-gold-line); border-radius:6px;
+  box-shadow:0 26px 86px rgba(0,0,0,.68),0 0 46px rgba(238,180,86,.17),inset 0 1px 0 rgba(255,246,220,.25);
+  backdrop-filter:blur(14px) saturate(1.1); text-shadow:0 0 10px rgba(255,223,170,.13),0 1px 0 rgba(0,0,0,.75);
+}
+.bmhead #bmTitle, .skcard h3, .dlg h3 { color:#ffe4a1; font-family:var(--ui2-title); letter-spacing:.14em; text-shadow:0 0 14px rgba(255,190,80,.55),0 1px 1px #000; }
+#bmCanvas { border:1px solid rgba(255,222,158,.32); border-radius:3px; box-shadow:inset 0 0 28px rgba(0,0,0,.55),0 0 24px rgba(255,199,106,.08); background:#0b1016; }
+.bmfoot { color:#cbb998; }
+.bmhead #bmClose, .skcard .close, .skcard button {
+  background:linear-gradient(180deg,rgba(82,62,44,.78),rgba(26,21,24,.9)); border-color:rgba(255,222,158,.44); color:#ffe6b1;
+  box-shadow:0 2px 0 rgba(0,0,0,.52),inset 0 1px 0 rgba(255,244,215,.18),0 0 17px rgba(236,176,76,.08); text-shadow:0 0 10px rgba(255,201,112,.3),0 1px 1px #000;
+}
+.bmhead #bmClose:hover, .skcard .close:hover, .skcard button:hover:not(:disabled) { filter:brightness(1.12); border-color:rgba(255,232,177,.78); color:#fff2d0; box-shadow:0 0 23px rgba(242,183,88,.24),inset 0 1px 0 rgba(255,247,222,.26); }
+.skcard button:disabled { opacity:.38; filter:grayscale(.35); }
+#skillPanel .skcard { width:min(460px,92vw); background:radial-gradient(ellipse at 12% 0%,rgba(255,214,140,.15),transparent 38%),linear-gradient(145deg,rgba(69,52,39,.68),rgba(16,19,28,.86)); border:1px solid var(--ui2-gold-line); border-radius:6px; color:var(--ui2-text); box-shadow:0 26px 86px rgba(0,0,0,.68),0 0 46px rgba(238,180,86,.17),inset 0 1px 0 rgba(255,246,220,.25); }
+#skillPanel .skcard h3 { background:linear-gradient(180deg,rgba(94,69,46,.84),rgba(27,23,25,.92)); border:1px solid rgba(255,222,156,.58); border-radius:3px; color:#ffe4a1; text-align:center; text-shadow:0 0 14px rgba(255,190,80,.55),0 1px 1px #000; }
+#skillPanel .skcard h3 small { color:#e3cda6; text-shadow:0 1px 0 #000; }
+#skillPanel .skcard button { background:linear-gradient(180deg,rgba(82,62,44,.72),rgba(20,19,25,.9)); border:1px solid rgba(255,222,158,.34); border-radius:3px; color:#f6e6c8; text-shadow:0 0 8px rgba(255,220,160,.12),0 1px 0 #000; }
+#skillPanel .skcard button b { color:#ffe19c; text-shadow:0 0 9px rgba(255,190,82,.34); } #skillPanel .skcard button small { color:#cdbd9f; } #skillPanel .skcard .mp { color:#93d7ea; } #skillPanel .skcard .mp.poor { color:#ef8f78; } #skillPanel .skcard .close { color:#ffe6b1; }
+#townPanel .skcard { width:min(460px,92vw); background:radial-gradient(ellipse at 12% 0%,rgba(255,214,140,.15),transparent 38%),linear-gradient(145deg,rgba(69,52,39,.68),rgba(16,19,28,.86)); border:1px solid var(--ui2-gold-line); border-radius:6px; }
+#townPanel .skcard button { color:#f6e6c8; }
+#sysMenu .syscard { width:min(440px,92vw); }
+#sysMenu .sysgrid button { margin:0; justify-content:center; text-align:center; }
+#sysMenu #zoomBox { color:#d9c9aa; }
+.dlg { width:min(620px,92vw); padding:20px 22px 18px; }
+.dlg h3 { font-size:17px; margin-bottom:10px; } .dlg .body { color:#f6ead2; line-height:1.8; font-size:13px; text-shadow:0 0 10px rgba(255,223,170,.13),0 1px 0 #000; }
+.dlg .shop button { background:rgba(255,230,180,.045); border:1px solid rgba(255,225,170,.16); color:#f2e3c6; text-shadow:0 1px 0 #000; } .dlg .shop button:hover { border-color:rgba(255,225,165,.58); background:rgba(255,215,135,.12); color:#fff2cf; box-shadow:0 0 18px rgba(240,180,84,.16); }
+.dlg .actions button { background:linear-gradient(180deg,rgba(82,62,44,.78),rgba(26,21,24,.9)); border-color:rgba(255,222,158,.48); color:#ffe6b1; text-shadow:0 0 10px rgba(255,201,112,.3),0 1px 0 #000; } .dlg .actions button:hover { border-color:rgba(255,232,177,.78); box-shadow:0 0 20px rgba(242,183,88,.22); } .dlg .actions button.ghost { background:transparent; color:#d3c3a4; border-color:rgba(255,225,170,.24); }
+</style>
+<style id="ui2dhd-battle">
+/* ===== 战斗界面：只保留回合/行动顺序与指令，不再显示 unit frame ===== */
+#battle .badge { display:none !important; }
+#battle .hint2 { color:#ffe8b8; font:700 12px/1.55 var(--ui2-font); text-shadow:0 0 11px rgba(255,191,82,.38),0 1px 2px #000; max-width:360px; }
+#battle #bCmd, #battle #tacCmd { padding:6px; gap:6px; background:linear-gradient(180deg,rgba(39,35,43,.68),rgba(11,14,21,.82)); border:1px solid rgba(250,221,164,.36); border-radius:6px; box-shadow:0 12px 34px rgba(0,0,0,.48),0 0 28px rgba(238,180,86,.09),inset 0 1px 0 rgba(255,244,216,.12); backdrop-filter:blur(11px) saturate(1.12); }
+#battle #tacCmd { right:16px; top:76px; display:none; } #battle.tactics #tacCmd { display:flex; }
+#battle .cmd button, #battle .taccmd button {
+  border:1px solid rgba(255,223,158,.46); border-radius:4px; padding:9px 16px;
+  background:linear-gradient(180deg,rgba(84,64,47,.82),rgba(20,17,21,.94)); color:#ffe7b4;
+  font:700 13px/1.4 var(--ui2-font); letter-spacing:.06em; text-shadow:0 0 10px rgba(255,202,114,.3),0 1px 0 #000;
+  box-shadow:0 2px 0 rgba(0,0,0,.56),inset 0 1px 0 rgba(255,244,215,.16),0 0 18px rgba(236,176,76,.07); transition:.12s;
+}
+#battle .cmd button:hover, #battle .taccmd button:hover:not(:disabled) { filter:brightness(1.13); border-color:rgba(255,232,177,.78); color:#fff2d0; box-shadow:0 0 23px rgba(242,183,88,.24),inset 0 1px 0 rgba(255,247,222,.26); text-shadow:0 0 13px rgba(255,205,118,.5),0 1px 0 #000; }
+#battle .cmd button[data-a="attack"], #battle .taccmd button[data-t="attack"] { background:linear-gradient(180deg,#ffe2a0,#d9a445 72%,#a86f24); color:#291708; border-color:#fff1c5; text-shadow:0 1px 0 rgba(255,249,224,.45); box-shadow:0 0 24px rgba(255,194,90,.33),0 2px 0 #6f4919,inset 0 1px 0 rgba(255,253,235,.8); }
+#battle .cmd button[data-a="flee"] { color:#dcb89a; } #battle .cmd button:disabled, #battle .taccmd button:disabled { opacity:.38; filter:grayscale(.35); box-shadow:none; }
+#battle .petcmd, #battle .targetbar { border:1px solid rgba(250,221,164,.4); border-radius:6px; background:linear-gradient(180deg,rgba(39,35,43,.70),rgba(11,14,21,.84)); box-shadow:0 14px 38px rgba(0,0,0,.52),0 0 28px rgba(238,180,86,.1),inset 0 1px 0 rgba(255,244,216,.12); color:#f6e6c8; backdrop-filter:blur(12px) saturate(1.1); }
+#battle .petcmd .pc-head { color:#ffe4a1; text-shadow:0 0 11px rgba(255,190,80,.42),0 1px 0 #000; } #battle .petcmd .pc-head #bPetName { color:#fff2d2; } #battle .petcmd .pc-head #bPetHp { color:#b8e2a3; text-shadow:0 0 8px rgba(130,210,100,.3); }
+#battle .petcmd .pc-sub { color:#d3c4a6; } #battle .petcmd .pc-btns button { background:linear-gradient(180deg,rgba(84,64,47,.82),rgba(20,17,21,.94)); border-color:rgba(255,223,158,.46); color:#ffe7b4; text-shadow:0 0 10px rgba(255,202,114,.3),0 1px 0 #000; box-shadow:0 2px 0 rgba(0,0,0,.56),inset 0 1px 0 rgba(255,244,215,.16); }
+#battle .petcmd .pc-btns button:hover { filter:brightness(1.14); border-color:rgba(255,232,177,.78); } #battle .petcmd .pc-btns button.armed { background:linear-gradient(180deg,#ffe2a0,#d9a445); color:#291708; border-color:#fff1c5; box-shadow:0 0 22px rgba(255,194,90,.36); text-shadow:none; }
+#battle .petcmd .pc-cancel, #battle .targetbar button { background:rgba(255,235,190,.045); border-color:rgba(255,225,170,.3); color:#e5d5b6; text-shadow:0 0 8px rgba(255,221,165,.15),0 1px 0 #000; } #battle .petcmd .pc-cancel:hover, #battle .targetbar button:hover { color:#fff2d0; border-color:rgba(255,232,177,.72); box-shadow:0 0 18px rgba(242,183,88,.2); }
+#battle .tacorder { background:rgba(11,14,21,.72); border:1px solid rgba(255,223,158,.3); border-radius:4px; color:#d8c8a9; box-shadow:0 8px 24px rgba(0,0,0,.36),0 0 20px rgba(238,180,86,.07); backdrop-filter:blur(11px); text-shadow:0 1px 0 #000; } #battle .tacorder .cur { color:#ffe4a1; text-shadow:0 0 10px rgba(255,190,80,.42); }
+
+/* ===== 加载层 / Toast ===== */
+#loading { background:radial-gradient(ellipse at center,rgba(8,10,16,.93),rgba(4,6,10,.98)); }
+#loading .box { width:360px; padding:20px 24px; background:radial-gradient(ellipse at 12% 0%,rgba(255,214,140,.12),transparent 42%),linear-gradient(145deg,rgba(48,39,37,.82),rgba(13,16,24,.92)); border:1px solid var(--ui2-gold-line); border-radius:6px; box-shadow:0 20px 64px rgba(0,0,0,.62),0 0 38px rgba(238,180,86,.13); backdrop-filter:blur(12px); }
+#loading .title { color:#ffe1a1 !important; font-family:var(--ui2-title); letter-spacing:.2em; text-shadow:0 0 13px rgba(255,190,80,.5),0 1px 1px #000; }
+#loading .bar { background:#070a10; border-color:rgba(255,225,170,.28); border-radius:2px; } #loading .fill { background:linear-gradient(90deg,#b47d2b,#ffe19a); box-shadow:0 0 13px rgba(255,190,82,.5); } #loading .txt { color:#d2c2a4; }
+#ui2-toasts { position:fixed; left:50%; top:26px; transform:translateX(-50%); z-index:96; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; }
+.ui2-toast { padding:7px 19px; background:linear-gradient(180deg,rgba(43,38,42,.94),rgba(13,16,23,.96)); border:1px solid rgba(255,223,158,.56); border-radius:3px; color:#ffe8b4; font:600 12px/1.5 var(--ui2-font); letter-spacing:.05em; text-shadow:0 0 11px rgba(255,195,92,.38),0 1px 0 #000; box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 24px rgba(238,180,86,.15); backdrop-filter:blur(11px); animation:ui2Toast 2.7s ease forwards; }
+@keyframes ui2Toast { 0% { opacity:0; transform:translateY(-6px); } 10%,80% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-4px); } }
+
+/* ===== 响应式 ===== */
+@media (max-width: 820px) {
+  #actionBar { padding:3px 6px; bottom:10px; } #actionBar button.obtn { min-width:52px; padding:4px 10px 3px; font-size:10px; } #actionBar button.obtn kbd { display:none; }
+  .ui2-hero { grid-template-columns:110px 1fr; } .ui2-cols, .ui2-bag, .ui2-pet-detail { grid-template-columns:1fr; }
+  .ui2-pet-stage { min-height:160px; } .ui2-stat-grid { grid-template-columns:1fr; } .ui2-bag { min-height:0; }
+}
+@media (max-width: 560px) {
+  #actionBar button.obtn { min-width:44px; padding:4px 7px 3px; } #actionBar button.obtn span { display:none; }
+}
+</style>
+<style id="ui2dhd-fixes">
+.ui2-win { position:relative; }
+#sysMenu .syscard button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; margin:0; padding:7px 14px;
+  background:linear-gradient(180deg,rgba(82,62,44,.78),rgba(26,21,24,.9)); border:1px solid rgba(255,222,158,.44); border-radius:3px;
+  color:#ffe6b1; font:700 12px/1.4 var(--ui2-font); letter-spacing:.06em; box-shadow:0 2px 0 rgba(0,0,0,.52),inset 0 1px 0 rgba(255,244,215,.18),0 0 17px rgba(236,176,76,.08);
+  text-shadow:0 0 10px rgba(255,201,112,.3),0 1px 1px #000; cursor:pointer;
+}
+#sysMenu .syscard button:hover { filter:brightness(1.12); border-color:rgba(255,232,177,.78); color:#fff2d0; box-shadow:0 0 23px rgba(242,183,88,.24),inset 0 1px 0 rgba(255,247,222,.26); }
+#sysMenu .syscard #muteBtn { width:auto; height:auto; border-radius:3px; }
+#sysMenu .syscard #zoomBox button { width:26px; height:26px; padding:0; min-height:0; }
+#sysMenu .syscard #zoomBox { margin-left:0; padding:8px 2px 4px; color:#e1d0b1; font-size:12px; }
+#townPanel .skcard button, #skillPanel .skcard button { width:100%; display:flex; justify-content:space-between; text-align:left; padding:8px 11px; }
+#townPanel .skcard button:hover { color:#fff2d0; }
+</style>
+<style id="ui2dhd-final-polish">
+.ui2-stat .split { display:inline-flex; align-items:center; gap:3px; }
+.ui2-stat .split .sl { color:#c9a365; opacity:.8; }
+.ui2-stat .split .mx { color:#d8c8a9; }
+#actionBar button.obtn:focus-visible, .ui2-btn:focus-visible, .ui2-tab:focus-visible, .ui2-close:focus-visible { outline:2px solid #ffe4a0; outline-offset:2px; box-shadow:0 0 18px rgba(255,200,100,.45); }
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ui2-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-4.6 2.9-6.8 6.5-6.8s6 2.2 6.5 6.8"/></symbol>
+  <symbol id="ui2-i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 12.5h5"/></symbol>
+  <symbol id="ui2-i-paw" viewBox="0 0 24 24"><circle cx="6.3" cy="12.5" r="1.8"/><circle cx="17.7" cy="12.5" r="1.8"/><circle cx="9.3" cy="8.2" r="1.9"/><circle cx="14.7" cy="8.2" r="1.9"/><path d="M12 12.4c-2.1 0-5 2.2-5 4.7 0 1.3 1 2.2 2.3 2.2.9 0 1.8-.5 2.7-.5s1.8.5 2.7.5c1.3 0 2.3-.9 2.3-2.2 0-2.5-2.9-4.7-5-4.7Z"/></symbol>
+  <symbol id="ui2-i-map" viewBox="0 0 24 24"><path d="M3.5 6.3l5.5-2 6 2 5.5-2v13.4l-5.5 2-6-2-5.5 2V6.3Z"/><path d="M9 4.3v13.4M15 6.3v13.4"/></symbol>
+  <symbol id="ui2-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></symbol>
+</svg>
 <canvas id="game"></canvas>
-<div id="hudLeftWidget"><img src="/api/play/uiart/widget-left.png?v=80" alt="">
-  <button class="uiHot" data-ui="sys" style="left:3px;top:3px;width:28px;height:28px" title="游戏设定"></button>
-  <button class="uiHot" data-ui="none" style="left:36px;top:3px;width:28px;height:28px" title="交换名片"></button>
-  <button class="uiHot" data-ui="none" style="left:69px;top:3px;width:28px;height:28px" title="加入队伍"></button>
-  <button class="uiHot" data-ui="none" style="left:102px;top:3px;width:28px;height:28px" title="交易"></button>
-  <button class="uiHot" data-ui="none" style="left:135px;top:3px;width:28px;height:28px" title="家族"></button>
-</div>
-<div id="hudRightWidget"><img src="/api/play/uiart/widget-right.png?v=80" alt="">
-  <button class="uiHot" data-ui="battle" style="left:4px;top:4px;width:28px;height:28px" title="加入战斗"></button>
-  <button class="uiHot" data-ui="none" style="left:35px;top:4px;width:28px;height:28px" title="决斗"></button>
-  <button class="uiHot" data-ui="help" style="left:66px;top:4px;width:28px;height:28px" title="帮助"></button>
-  <button class="uiHot" data-ui="none" style="left:106px;top:42px;width:56px;height:18px" title="动作"></button>
-</div>
 <div id="topbar" hidden><span id="hudMap"></span><span id="hudPos"></span></div>
 <div id="statusLine"><span id="hudState">载入中…</span></div>
-<div id="actionBar">
-  <button class="obtn" id="mapBtn" title="地图 (M)"></button>
-  <button class="obtn" id="menuBtn" title="状态"></button>
-  <button class="obtn" id="petsBtn" title="宠物"></button>
-  <button class="obtn" id="itemsBtn" title="道具"></button>
-  <button class="obtn" id="mailBtn" title="邮件"></button>
-  <button class="obtn" id="albumBtn" title="相簿"></button>
-  <button class="obtn" id="sysBtn" title="系统"></button>
+<div id="actionBar" aria-label="主功能栏">
+  <button class="obtn dock-btn" id="menuBtn" title="人物 (E)"><svg viewBox="0 0 24 24"><use href="#ui2-i-user"/></svg><span>人物</span><kbd>E</kbd></button>
+  <button class="obtn dock-btn" id="itemsBtn" title="背包 (I)"><svg viewBox="0 0 24 24"><use href="#ui2-i-bag"/></svg><span>背包</span><kbd>I</kbd></button>
+  <button class="obtn dock-btn" id="petsBtn" title="宠物 (P)"><svg viewBox="0 0 24 24"><use href="#ui2-i-paw"/></svg><span>宠物</span><kbd>P</kbd></button>
+  <span class="dock-sep"></span>
+  <button class="obtn dock-btn" id="mapBtn" title="地图 (M)"><svg viewBox="0 0 24 24"><use href="#ui2-i-map"/></svg><span>地图</span><kbd>M</kbd></button>
+  <span class="dock-sep"></span>
+  <button class="obtn dock-btn" id="sysBtn" title="系统 (Esc)"><svg viewBox="0 0 24 24"><use href="#ui2-i-gear"/></svg><span>系统</span><kbd>Esc</kbd></button>
 </div>
 <div id="minimap">
   <div class="mmt" id="mmTitle">地图</div>
@@ -522,7 +762,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.34</h3>
+    <h3>系统 · 石器时代 2.5 v8.35</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -579,6 +819,7 @@ a{color:#c9a25a}
   <div class="shop" id="dlgShop"></div>
   <div class="actions" id="dlgActions"></div>
 </div></div>
+<div id="ui2-toasts" aria-live="polite"></div>
 <div id="loading"><div class="box">
   <div class="title" style="color:#e7b856;font-size:15px">载入原版素材</div>
   <div class="bar"><div class="fill" id="fill"></div></div>
@@ -633,7 +874,7 @@ function zoomStep(direction) {
 }
 resize();
 
-// ===== v8.34: ENB-style screen-space post-processing (does not modify any sprite) =====
+// ===== v8.35: ENB-style screen-space post-processing (does not modify any sprite) =====
 // bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
 const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null, uTint: null, uExposure: null, uSat: null, uWarm: null, uNight: null, timeOverride: null };
 try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
@@ -696,7 +937,7 @@ void main() {
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
-// v8.34: continuous day/night colour-temperature curve.
+// v8.35: continuous day/night colour-temperature curve.
 // Each stop: hour, tint RGB (multiplicative), exposure, saturation, warm highlight, night cool-shadow, night factor.
 const ENB_TOD_KEYS = [
   { h: 0.0,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 },
@@ -1569,7 +1810,7 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
-// v8.34: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// v8.35: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
 // Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
 const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
@@ -1767,7 +2008,7 @@ function draw() {
   drawAmbient();
 }
 function drawAmbient() {
-  // v8.34: while the ENB path is active, the shader owns the time-of-day colour temperature.
+  // v8.35: while the ENB path is active, the shader owns the time-of-day colour temperature.
   // Keep the old flat tint only as a fallback (lighting off, or WebGL unavailable).
   if (ENB.enabled && ENB.ready) return;
   const now = new Date();
@@ -2495,7 +2736,7 @@ function endBattle() {
 // e / s are battle-local tile coordinates; every unit's anchor is a grid point.
 // Symmetric 13x13 diamond board: centres are e,s in [-6..6] (expanded two rings).
 const BATTLE_BOARD_R = 6;
-const BATTLE_SHOW_GRID = false;   // hide grid lines, board tint, cell coordinates and legend; formation still uses the grid
+const BATTLE_SHOW_GRID = true;    // v8.35: show grid lines inside the playable 13x13 board only; no coordinates
 // Formation rules (original SA battle layout).
 // Two rows per side: enemy front = row 3 (s=-4), enemy back = row 1 (s=-6);
 // our front = row 11 (s=4), our back = row 13 (s=6).
@@ -2526,7 +2767,7 @@ function battlePartySlots(peopleCount, petCount, hostile) {
 }
 // Our current party: one pet in front (G11), the person behind (G13).
 const OUR_PARTY_SLOTS = battlePartySlots(1, 1, false);
-const BATTLE_GRID_SCALE = 0.97;
+const BATTLE_GRID_SCALE = 1.18; // v8.35: 0.97 -> 1.18, larger cells / spacing to reduce sprite overlap
 const BATTLE_GRID_CY = 0.5;
 function battleGridAnchor(e, s) {
   return { x: S.vw * 0.5 + (e + s) * HALF_W * BATTLE_GRID_SCALE,
@@ -2544,9 +2785,9 @@ function drawBattleGroundGrid() {
   const cx = S.vw * 0.5, cy = S.vh * BATTLE_GRID_CY;
   const sx = HALF_W * BATTLE_GRID_SCALE, sy = HALF_H * BATTLE_GRID_SCALE;
   const range = Math.ceil(Math.max(S.vw / sx, S.vh / sy)) + 8;
-
-  // 13x13 board: subtle checker tint inside the diamond so both camps read clearly.
   const R = BATTLE_BOARD_R;
+
+  // subtle checker tint inside the diamond so both camps read clearly.
   ctx.save();
   for (let e = -R; e <= R; e++) for (let s = -R; s <= R; s++) {
     const a = battleGridAnchor(e - 0.5, s - 0.5), b = battleGridAnchor(e + 0.5, s - 0.5);
@@ -2557,42 +2798,46 @@ function drawBattleGroundGrid() {
   }
   ctx.restore();
 
+  const boundary = () => {
+    const bc = [battleGridAnchor(-R - 0.5, -R - 0.5), battleGridAnchor(R + 0.5, -R - 0.5),
+      battleGridAnchor(R + 0.5, R + 0.5), battleGridAnchor(-R - 0.5, R + 0.5)];
+    ctx.beginPath(); ctx.moveTo(bc[0].x, bc[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(bc[i].x, bc[i].y);
+    ctx.closePath();
+  };
   const path = () => {
     ctx.beginPath();
     for (let k = -range; k <= range; k++) {
-      // Draw boundaries at half-integer e/s so the integer anchor of each unit
-      // (battleGridAnchor(e,s)) ends up in the CENTER of a diamond cell.
       const q = k + 0.5;
-      // e = q line (s varies): same x/y projection as the world's tileAnchor(e,s)
       ctx.moveTo(cx + (q - range) * sx, cy + (-range - q) * sy);
       ctx.lineTo(cx + (q + range) * sx, cy + (range - q) * sy);
-      // s = q line (e varies)
       ctx.moveTo(cx + (-range + q) * sx, cy + (q + range) * sy);
       ctx.lineTo(cx + (range + q) * sx, cy + (q - range) * sy);
     }
     ctx.stroke();
   };
+
+  // v8.35: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
+  ctx.save();
+  boundary();
+  ctx.clip();
   ctx.save();
   ctx.translate(0, 0.8); ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(16,22,14,.16)'; path();
+  ctx.strokeStyle = 'rgba(16,22,14,.20)'; path();
   ctx.restore();
   ctx.save();
   ctx.lineWidth = 0.65; ctx.lineJoin = 'round';
   const g = ctx.createLinearGradient(0, 0, 0, S.vh);
-  g.addColorStop(0, 'rgba(255,244,214,.035)');
-  g.addColorStop(0.45, 'rgba(255,244,214,.095)');
-  g.addColorStop(1, 'rgba(255,244,214,.18)');
+  g.addColorStop(0, 'rgba(255,244,214,.06)');
+  g.addColorStop(0.45, 'rgba(255,244,214,.14)');
+  g.addColorStop(1, 'rgba(255,244,214,.24)');
   ctx.strokeStyle = g; path();
   ctx.restore();
+  ctx.restore();
 
-  // Board boundary: diamond around e,s in [-R-0.5, R+0.5].
+  // Board boundary diamond.
   ctx.save();
-  ctx.beginPath();
-  const bc = [battleGridAnchor(-R - 0.5, -R - 0.5), battleGridAnchor(R + 0.5, -R - 0.5),
-    battleGridAnchor(R + 0.5, R + 0.5), battleGridAnchor(-R - 0.5, R + 0.5)];
-  ctx.moveTo(bc[0].x, bc[0].y);
-  for (let i = 1; i < 4; i++) ctx.lineTo(bc[i].x, bc[i].y);
-  ctx.closePath();
+  boundary();
   ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(10,16,11,.32)'; ctx.stroke();
   ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,236,180,.62)'; ctx.stroke();
   ctx.restore();
@@ -2622,7 +2867,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.34: tactical battle core =====
+// ===== v8.35: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2697,8 +2942,7 @@ function tacReachInfo(u) {
       if (ne < -BATTLE_BOARD_R || ne > BATTLE_BOARD_R || ns < -BATTLE_BOARD_R || ns > BATTLE_BOARD_R) continue;
       const k = tacKey(ne, ns);
       if (dist.has(k)) continue;
-      const occ = tacOcc(ne, ns, u);
-      if (occ && !tacSameSide(u, occ)) continue; // enemies block; allies may be crossed, not stopped on
+      if (tacOcc(ne, ns, u)) continue; // v8.35: every unit blocks movement; no passing through allies or enemies
       dist.set(k, d + 1);
       prev.set(k, tacKey(c.e, c.s));
       q.push({ e: ne, s: ns });
@@ -3166,7 +3410,7 @@ function drawBattle() {
     }
   }
 
-  if (BATTLE_SHOW_GRID) drawBattleCellNumbers();
+  // v8.35: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
@@ -3210,7 +3454,7 @@ function drawBattle() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#9c8d72';
   ctx.font = '11px "Microsoft YaHei",sans-serif';
-  ctx.fillText(B.tac ? '战棋模式 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : (BATTLE_SHOW_GRID ? '坐标：字母 = e · 数字 = s　｜　点击敌人可切换目标' : '点击敌人可切换目标'), 16, 24);
+  ctx.fillText(B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标', 16, 24);
 }
 
 async function beginEncounter() {
@@ -3259,7 +3503,7 @@ document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
 document.getElementById('travelBtn').addEventListener('click', () => openTowns());
-document.getElementById('sysBtn').addEventListener('click', () => document.getElementById('sysMenu').classList.toggle('on'));
+document.getElementById('sysBtn').addEventListener('click', () => setSysOpen(!document.getElementById('sysMenu').classList.contains('on')));
 cv.addEventListener('click', ev => {
   if (document.getElementById('classicMenu').classList.contains('on')) {
     ev.preventDefault(); ev.stopImmediatePropagation(); closeMenu();
@@ -3268,19 +3512,17 @@ cv.addEventListener('click', ev => {
 document.querySelectorAll('.uiHot').forEach(b => b.addEventListener('click', () => {
   const a = b.dataset.ui;
   const el = document.getElementById('hudState');
-  if (a === 'sys') document.getElementById('sysMenu').classList.add('on');
+  if (a === 'sys') setSysOpen(true);
   else if (a === 'battle') { beginEncounter(); setTimeout(() => { if (!B.active) { el.textContent = '此处没有可遭遇的怪物'; setTimeout(updateHudState, 1200); } }, 500); }
   else if (a === 'help') { el.textContent = '帮助：WASD / 方向键移动 · E 状态面板 · M 小地图 · +/- 缩放 · 地图按钮开大地图'; setTimeout(updateHudState, 2800); }
   else { el.textContent = (b.title || '该功能') + ' 暂未开放'; setTimeout(updateHudState, 1400); }
 }));
 
-document.getElementById('sysClose').addEventListener('click', () => document.getElementById('sysMenu').classList.remove('on'));
+document.getElementById('sysClose').addEventListener('click', () => setSysOpen(false));
 for (const id of ['saveBtn','healBtn','travelBtn','goIsland','encTest']) {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('click', () => document.getElementById('sysMenu').classList.remove('on'));
+  if (el) el.addEventListener('click', () => setSysOpen(false));
 }
-document.getElementById('mailBtn').addEventListener('click', () => { document.getElementById('hudState').textContent = '邮件功能暂未开放'; setTimeout(updateHudState, 1400); });
-document.getElementById('albumBtn').addEventListener('click', () => { document.getElementById('hudState').textContent = '相簿功能暂未开放'; setTimeout(updateHudState, 1400); });
 
 document.getElementById('townClose').addEventListener('click', () => closeTowns());
 document.getElementById('mclose').addEventListener('click', closeMenu);
@@ -3615,10 +3857,12 @@ function openBigMap() {
   el.classList.add('on');
   bmImg = null;
   loadBigMap();
+  ui2SyncDock();
 }
 function closeBigMap() {
   const el = document.getElementById('bigmap');
   if (el) el.classList.remove('on');
+  ui2SyncDock();
 }
 function loadBigMap() {
   const key = S.mapId + ':' + BM_SIZE;
@@ -3686,6 +3930,7 @@ function openMenu(tab) {
   M.tab = tab || 'char';
   CM.sel = null; CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0;
   document.getElementById('classicMenu').classList.add('on');
+  ui2SyncDock();
   renderMenu();
 }
 function closeMenu() {
@@ -3693,6 +3938,7 @@ function closeMenu() {
   if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
   document.getElementById('classicMenu').classList.remove('on');
   document.getElementById('menu').classList.remove('on');
+  ui2SyncDock();
 }
 {
   const cm = document.getElementById('classicMenu');
@@ -3700,6 +3946,7 @@ function closeMenu() {
 }
 function setMenuTab(tab) {
   M.tab = tab;
+  ui2SyncDock();
   renderMenu();
 }
 function hpBar(cur, max, colour) {
@@ -3746,90 +3993,132 @@ function cmIcon(host, src, x, y, w, h) {
   im.src = src;
   return im;
 }
+function ui2Esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function ui2Shell(o) {
+  const tabs = [["char", "人物"], ["items", "背包"], ["pets", "宠物"]];
+  const tabHtml = o.tabs === false ? "" : `<div class="ui2-tabs">` + tabs.map(t => `<button class="ui2-tab${t[0] === M.tab ? " on" : ""}" data-ui-tab="${t[0]}">${t[1]}</button>`).join("") + `</div>`;
+  return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
+    `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
+    tabHtml +
+    `<div class="ui2-body">${o.body || ""}</div>` +
+    `<div class="ui2-foot">${o.foot || ""}</div>` +
+  `</div></div>`;
+}
+function ui2SyncDock() {
+  const active = M.open ? { char:"menuBtn", items:"itemsBtn", pets:"petsBtn" }[M.tab] : "";
+  ["menuBtn", "itemsBtn", "petsBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle("on", id === active); });
+  const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
+  if (mb) mb.classList.toggle("on", !!(bm && bm.classList.contains("on")));
+  const sm = document.getElementById("sysMenu"), sb = document.getElementById("sysBtn");
+  if (sb) sb.classList.toggle("on", !!(sm && sm.classList.contains("on")));
+}
+function setSysOpen(on) {
+  const m = document.getElementById("sysMenu"); if (!m) return;
+  m.classList.toggle("on", !!on); ui2SyncDock();
+}
 async function renderMenu() {
-  const host = document.getElementById('cmPanel');
-  const cm = document.getElementById('classicMenu');
+  const host = document.getElementById("cmPanel");
+  const cm = document.getElementById("classicMenu");
   if (!host || !cm) return;
   if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
   CM.petSeq = (CM.petSeq || 0) + 1;
-  host.innerHTML = '';
-  const sc = Math.min(1.25, innerWidth / 640);
-  host.style.transform = 'scale(' + sc + ')';
-  host.style.left = '4px'; host.style.top = '4px';
-  host.style.overflow = 'visible';
-  if (M.tab === 'char') renderClassicStatus(host);
-  else if (M.tab === 'pets') renderClassicPets(host);
-  else if (M.tab === 'items') await renderClassicItems(host, sc);
+  host.innerHTML = "";
+  host.className = "ui2-host";
+  host.removeAttribute("style");
+  if (M.tab === "char") renderClassicStatus(host);
+  else if (M.tab === "pets") renderClassicPets(host);
+  else if (M.tab === "items") await renderClassicItems(host);
+  host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", closeMenu));
+  host.querySelectorAll("[data-ui-tab]").forEach(b => b.addEventListener("click", () => setMenuTab(b.dataset.uiTab)));
 }
+
 function cmPairHtml(a, b) {
   return '<span class="split"><span class="cur">' + a + '</span><span class="sl">/</span><span class="mx">' + b + '</span></span>';
 }
 function renderClassicStatus(host) {
-  host.className = 'cm-win cm-status';
-  host.style.width = '272px'; host.style.height = 'auto';
-  let html = '<div class="cwtitle">PLAYER STATUS</div>';
-  html += '<div class="cs-name"><span>' + (P.name || '旅行者') + '</span><span class="cs-dp">DP</span></div>';
-  html += '<div class="cs-main"><div class="cs-rows">';
-  const rows = [
-    ['等级', P.level], ['经验值', P.exp], ['NEXT', Math.max(0, P.next - P.exp)],
-    ['耐久力', cmPairHtml(P.hp, P.maxhp)], ['气力', cmPairHtml(P.mp, P.maxmp)],
-    ['攻击力', P.attack], ['防御力', P.defence], ['敏捷力', P.agility], ['魅力', '—']
-  ];
-  for (const [lab, val] of rows) {
-    html += '<div class="crow"><span class="clabel">' + lab + '</span><span class="cvalue">' + val + '</span></div>';
-  }
-  html += '</div><div class="cs-face"><img src="/api/play/uiart/face-100020-0.png?v=83" alt=""></div></div>';
-  html += '<div class="cs-basehead">BASE STATUS</div><div class="cs-base">';
-  const base = [['体力', P.maxhp], ['腕力', P.attack], ['耐力', P.defence], ['速度', P.agility]];
-  for (const [lab, val] of base) {
-    html += '<div class="crow"><span class="clabel">' + lab + '</span><span class="cvalue">' + val + '</span></div>';
-  }
-  html += '</div>';
-  host.innerHTML = html;
+  const hpPct = Math.max(0, Math.min(100, P.hp / Math.max(1, P.maxhp) * 100));
+  const mpPct = Math.max(0, Math.min(100, P.mp / Math.max(1, P.maxmp) * 100));
+  const xpPct = Math.max(0, Math.min(100, P.exp / Math.max(1, P.next) * 100));
+  const stat = (k, v) => `<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  const body = `<div class="ui2-hero">` +
+    `<div class="ui2-portrait"><img src="/api/play/uiart/face-100020-0.png?v=84" alt=""></div>` +
+    `<div class="ui2-hero-main">` +
+      `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(P.name || "旅行者")}</span><span class="ui2-chip gold">Lv.${P.level}</span><span class="ui2-chip green">状态良好</span></div>` +
+      `<div class="ui2-subline">萨姆吉尔 · 石器猎人</div>` +
+      `<div class="ui2-bars">` +
+        `<div class="ui2-bar-row"><span class="k">耐久力</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${P.hp} / ${P.maxhp}</span></div>` +
+        `<div class="ui2-bar-row"><span class="k">气力</span><div class="ui2-bar mp"><i style="width:${mpPct}%"></i></div><span class="v">${P.mp} / ${P.maxmp}</span></div>` +
+        `<div class="ui2-bar-row"><span class="k">经验</span><div class="ui2-bar xp"><i style="width:${xpPct}%"></i></div><span class="v">${P.exp} / ${P.next}</span></div>` +
+      `</div>` +
+    `</div>` +
+  `</div>` +
+  `<div class="ui2-cols">` +
+    `<div class="ui2-sheet"><div class="ui2-sheet-title">基础属性</div>` +
+      stat("等级", P.level) + stat("经验值", P.exp) + stat("NEXT", Math.max(0, P.next - P.exp)) + stat("耐久力", P.hp + " / " + P.maxhp) + stat("气力", P.mp + " / " + P.maxmp) +
+    `</div>` +
+    `<div class="ui2-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
+      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("石币", P.gold) + stat("武器", ui2Esc(P.weapon || "无")) +
+    `</div>` +
+  `</div>`;
+  host.innerHTML = ui2Shell({
+    title:"人物", sub:"状态与属性", width:660, body,
+    foot:`<span class="ui2-foot-note">E 键关闭 · 人物与宠物状态只在面板中展示</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
+  });
 }
 
 async function renderClassicItems(host, sc) {
   const inv = P.inventory || [];
   await ensureItemMeta(inv.map(e => e.id));
-  host.className = 'cm-win cm-items';
-  host.style.width = '272px'; host.style.height = 'auto';
-  host.style.left = Math.max(4, innerWidth - 4 - 272 * sc) + 'px';
   if (!CM.sel || !inv.some(e => e.id === CM.sel)) CM.sel = inv.length ? inv[0].id : null;
-  let html = '<div class="cwtitle">ITEM</div>';
-  html += '<div class="ci-top"><div class="ci-equip"><span class="ci-eqlabel">武器</span>';
-  if (P.weaponItem != null) html += '<span class="ci-eqslot"><img src="/api/play/item/' + P.weaponItem + '.png" alt=""></span>';
-  html += '<span class="ci-eqname">' + (P.weapon || '无') + '</span></div>';
-  html += '<div class="ci-goldbox"><div class="ci-stone">Stone</div><div class="ci-gold">' + P.gold + '</div></div></div>';
-  html += '<div class="ci-grid">';
-  for (let i = 0; i < 15; i++) {
+  const totalSlots = Math.max(15, Math.ceil(inv.length / 5) * 5);
+  let slots = "";
+  for (let i = 0; i < totalSlots; i++) {
     if (i < inv.length) {
-      const entry = inv[i], meta = M.items[entry.id] || { name: '物品 ' + entry.id };
-      html += '<button class="cslot' + (entry.id === CM.sel ? ' sel' : '') + '" data-id="' + entry.id + '" title="' + meta.name + '">' +
-        '<img src="/api/play/item/' + entry.id + '.png" alt=""><span class="cnt">' + entry.count + '</span></button>';
-    } else html += '<span class="cslot" style="cursor:default"></span>';
+      const entry = inv[i], meta = M.items[entry.id] || { name: "物品 " + entry.id };
+      slots += `<button class="ui2-slot${entry.id === CM.sel ? " sel" : ""}" data-id="${entry.id}" title="${ui2Esc(meta.name)}"><img src="/api/play/item/${entry.id}.png" alt=""><span class="ui2-qty">${entry.count}</span></button>`;
+    } else slots += `<span class="ui2-slot empty"></span>`;
   }
-  html += '</div>';
   const sel = inv.find(e => e.id === CM.sel);
+  let detail = `<div class="ui2-detail"><div class="ui2-empty">背包是空的</div></div>`;
   if (sel) {
-    const meta = M.items[sel.id] || { name: '物品 ' + sel.id, description: '' };
-    html += '<div class="ci-detail"><div class="ci-name">' + meta.name + '</div><div class="ci-desc">' + (meta.description || '') + '</div></div>';
-    html += '<div class="ci-actions">';
-    const isHerb = /药草/.test(meta.name);
-    const weaponLike = /斧|剑|刀|棍|棒|弓|枪|矛|锤/.test(meta.name);
-    if (isHerb) html += '<button class="cbtn" data-act="use">使用</button>';
-    else if (weaponLike) html += '<button class="cbtn" data-act="equip"' + (sel.id === P.weaponItem ? ' disabled' : '') + '>' + (sel.id === P.weaponItem ? '已装备' : '装备') + '</button>';
-    if ((meta.price || 0) > 0) html += '<button class="cbtn" data-act="sell">卖出</button>';
-    html += '<span class="grow"></span><button class="cbtn" data-act="close">关闭</button></div>';
-  } else html += '<div class="ci-actions"><span class="grow"></span><button class="cbtn" data-act="close">关闭</button></div>';
-  host.innerHTML = html;
-  host.querySelectorAll('.cslot[data-id]').forEach(el => el.addEventListener('click', () => { CM.sel = +el.dataset.id; renderMenu(); }));
-  host.querySelectorAll('.cbtn').forEach(b => b.addEventListener('click', () => {
+    const meta = M.items[sel.id] || { name: "物品 " + sel.id, description: "" };
+    const price = Number(meta.price) || 0;
+    const isHerb = /药草/.test(meta.name || "");
+    const weaponLike = /斧|剑|刀|棍|棒|弓|枪|矛|锤/.test(meta.name || "");
+    let actions = "";
+    if (isHerb) actions += `<button class="ui2-btn primary" data-act="use">使用</button>`;
+    else if (weaponLike) actions += `<button class="ui2-btn primary" data-act="equip"${sel.id === P.weaponItem ? " disabled" : ""}>${sel.id === P.weaponItem ? "已装备" : "装备"}</button>`;
+    if (price > 0) actions += `<button class="ui2-btn danger" data-act="sell">卖出 ${Math.floor(price / 2)} G</button>`;
+    const statRows = [];
+    const addStat = (k, v) => statRows.push(`<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`);
+    if (meta.attack) addStat("攻击", (meta.attack > 0 ? "+" : "") + meta.attack);
+    if (meta.defence) addStat("防御", (meta.defence > 0 ? "+" : "") + meta.defence);
+    if (meta.agility) addStat("敏捷", (meta.agility > 0 ? "+" : "") + meta.agility);
+    if (price > 0) addStat("售价", price + " G");
+    detail = `<div class="ui2-detail">` +
+      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${sel.id === P.weaponItem ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
+      `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
+      (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
+      `<div class="ui2-grow"></div><div class="ui2-detail-actions">${actions}<span class="ui2-grow"></span><button class="ui2-btn ghost" data-ui-close>关闭</button></div>` +
+    `</div>`;
+  }
+  const equip = P.weaponItem != null ? `<span class="ui2-equip-icon"><img src="/api/play/item/${P.weaponItem}.png" alt=""></span>` : "";
+  const body = `<div class="ui2-bag"><div class="ui2-bag-main">` +
+    `<div class="ui2-bag-top"><div class="ui2-equip"><span class="ui2-muted">武器</span>${equip}<span class="ui2-equip-name">${ui2Esc(P.weapon || "无")}</span></div>` +
+    `<div class="ui2-gold"><span class="ui2-muted">Stone</span><b>${P.gold}</b></div></div>` +
+    `<div class="ui2-grid">${slots}</div>` +
+    `<div class="ui2-bag-note">物品格、详情卡和货币区共用同一套组件，后续可加入筛选与分页。</div>` +
+  `</div>${detail}</div>`;
+  host.innerHTML = ui2Shell({ title:"背包", sub:"装备、消耗品与材料", width:720, body });
+  host.querySelectorAll(".ui2-slot[data-id]").forEach(el => el.addEventListener("click", () => { CM.sel = +el.dataset.id; renderMenu(); }));
+  host.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.act;
     const meta = sel ? (M.items[sel.id] || {}) : null;
-    if (a === 'use') useHerb(sel.id);
-    else if (a === 'equip') equipItem(sel.id, meta);
-    else if (a === 'sell') sellItem(sel.id, meta);
-    else if (a === 'close') closeMenu();
+    if (a === "use") useHerb(sel.id);
+    else if (a === "equip") equipItem(sel.id, meta);
+    else if (a === "sell") sellItem(sel.id, meta);
   }));
 }
 
@@ -3889,72 +4178,70 @@ function cmPetActive(idx) {
 }
 function renderClassicPets(host) {
   if (!P.pets.length) {
-    host.className = 'cm-win cm-pets';
-    host.style.width = '272px'; host.style.height = 'auto';
-    host.innerHTML = '<div class="cwtitle">PET</div><div style="padding:18px 0">还没有宠物</div><div class="cm-close-row"><button class="cbtn" data-act="close">关闭</button></div>';
-    host.querySelector('[data-act="close"]').addEventListener('click', closeMenu);
+    host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:620, body:`<div class="ui2-empty">还没有宠物</div>`, foot:`<span class="ui2-foot-note">捕获或领取宠物后会显示在这里</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>` });
     return;
   }
-  if (CM.petView === 'detail') { renderClassicPetDetail(host); return; }
-  host.className = 'cm-win cm-pets';
-  host.style.width = '272px'; host.style.height = 'auto';
-  const page = Math.min(CM.petPage, Math.max(0, Math.ceil(P.pets.length / 5) - 1));
+  if (CM.petView === "detail") { renderClassicPetDetail(host); return; }
+  const totalPages = Math.max(1, Math.ceil(P.pets.length / 5));
+  const page = Math.max(0, Math.min(CM.petPage, totalPages - 1));
   CM.petPage = page;
-  let html = '<div class="cwtitle">PET</div><div class="cp-list">';
+  let rows = "";
   for (let j = 0; j < 5; j++) {
     const i = page * 5 + j;
     if (i >= P.pets.length) break;
     const pet = P.pets[i];
-    html += '<div class="cp-row' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
-      '<button class="cp-state clabel" data-state="' + i + '">' + (i === 0 ? '战斗' : '休息') + '</button>' +
-      '<div class="cp-info"><div class="cp-name">' + pet.name + '</div>' +
-      '<div class="cp-meta"><span class="cp-field"><span class="cp-chip">等级</span><span class="cvalue">' + pet.level + '</span></span>' +
-      '<span class="cp-field"><span class="cp-chip">耐久力</span><span class="cvalue">' + pet.hp + ' / ' + pet.max_hp + '</span></span></div></div></div>';
+    rows += `<div class="ui2-pet-row${i === 0 ? " active" : ""}" data-i="${i}">` +
+      `<button class="ui2-pet-state" data-state="${i}">${i === 0 ? "出战" : "休息"}</button>` +
+      `<div class="ui2-pet-info"><div class="ui2-pet-name">${ui2Esc(pet.name)}</div><div class="ui2-pet-meta"><span>Lv.${pet.level}</span><span>HP ${pet.hp} / ${pet.max_hp}</span><span>攻 ${pet.attack}</span></div></div>` +
+      `<span class="ui2-arrow">›</span></div>`;
   }
-  html += '</div>';
-  if (P.pets.length > 5) html += '<div class="cp-page">' + (page + 1) + ' / ' + Math.ceil(P.pets.length / 5) + ' 页</div>';
-  html += '<div class="cp-foot"><button class="cbtn" data-act="detail">详细资料</button><button class="cbtn" data-act="close">关闭</button></div>';
-  host.innerHTML = html;
-  host.querySelectorAll('.cp-row').forEach(r => r.addEventListener('click', () => { CM.petIdx = +r.dataset.i; CM.petView = 'detail'; renderMenu(); }));
-  host.querySelectorAll('.cp-state').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); cmPetActive(+b.dataset.state); }));
+  const pager = P.pets.length > 5 ? `<div class="ui2-pager"><button class="ui2-btn ghost" data-petpage="-1">‹</button><span>${page + 1} / ${totalPages}</span><button class="ui2-btn ghost" data-petpage="1">›</button></div>` : "";
+  const body = `<div class="ui2-pet-list">${rows}</div>${pager}`;
+  host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:650, body, foot:`<span class="ui2-foot-note">点击宠物查看资料；左侧按钮切换出战伙伴</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-act="detail">详细资料</button><button class="ui2-btn" data-ui-close>关闭</button>` });
+  host.querySelectorAll(".ui2-pet-row").forEach(r => r.addEventListener("click", () => { CM.petIdx = +r.dataset.i; CM.petView = "detail"; renderMenu(); }));
+  host.querySelectorAll(".ui2-pet-state").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); cmPetActive(+b.dataset.state); }));
+  host.querySelectorAll("[data-petpage]").forEach(b => b.addEventListener("click", () => { CM.petPage = (page + Number(b.dataset.petpage) + totalPages) % totalPages; renderMenu(); }));
   const det = host.querySelector('[data-act="detail"]');
-  if (det) det.addEventListener('click', () => { CM.petView = 'detail'; CM.petIdx = CMPickFirst(); renderMenu(); });
-  const cls = host.querySelector('[data-act="close"]');
-  if (cls) cls.addEventListener('click', closeMenu);
+  if (det) det.addEventListener("click", () => { CM.petView = "detail"; CM.petIdx = CMPickFirst(); renderMenu(); });
 }
 
 function CMPickFirst() { return CM.petIdx >= 0 && CM.petIdx < P.pets.length ? CM.petIdx : 0; }
 function renderClassicPetDetail(host) {
   const idx = Math.min(CMPickFirst(), P.pets.length - 1);
   const pet = P.pets[idx];
-  host.className = 'cm-win cm-pets';
-  host.style.width = '272px'; host.style.height = 'auto';
   const facing = (CM.petFacing == null ? 1 : CM.petFacing);
-  const st = [['等级', pet.level], ['经验值', pet.exp || 0], ['NEXT', Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
-    ['耐久力', cmPairHtml(pet.hp, pet.max_hp)], ['攻击力', pet.attack], ['防御力', pet.defence], ['敏捷力', pet.agility], ['忠诚度', '—']];
-  let html = '<div class="cwtitle">PET STATUS</div><div class="cp-detail-name">' + pet.name + '</div>';
-  html += '<div class="cp-detail-grid"><div class="cp-detail-rows">';
-  for (const [lab, val] of st) html += '<div class="crow"><span class="clabel">' + lab + '</span><span class="cvalue">' + val + '</span></div>';
-  html += '</div><div class="cp-portrait"><img id="cmPetPortrait" alt="' + pet.name + '" title="点击转换方向"></div></div>';
-  html += '<div class="cp-navline"><button class="cbtn small" data-nav="-1">◀</button><button class="cbtn" data-nav="back">回上一页</button><button class="cbtn small" data-nav="1">▶</button></div>';
-  html += '<div class="cp-hint">点击宠物可转换方向（当前 ' + facing + '/8）</div>';
-  host.innerHTML = html;
-  host.querySelector('[data-nav="-1"]').addEventListener('click', () => { CM.petIdx = (idx + P.pets.length - 1) % P.pets.length; renderMenu(); });
-  host.querySelector('[data-nav="1"]').addEventListener('click', () => { CM.petIdx = (idx + 1) % P.pets.length; renderMenu(); });
-  host.querySelector('[data-nav="back"]').addEventListener('click', () => { CM.petView = 'list'; renderMenu(); });
-  const img = host.querySelector('#cmPetPortrait');
-  img.style.height = '100px'; img.style.width = '78px';
-  img.style.pointerEvents = 'auto'; img.style.cursor = 'pointer';
-  img.addEventListener('click', () => { CM.petFacing = (facing + 1) % 8; renderMenu(); });
+  const petMax = pet.max_hp || Math.max(1, pet.hp || 1);
+  const hpPct = Math.max(0, Math.min(100, (pet.hp || 0) / petMax * 100));
+  const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
+    ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility], ["忠诚度", "—"]];
+  const statsHtml = rows.map(r => `<div class="ui2-stat"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("");
+  const body = `<div class="ui2-pet-detail">` +
+    `<div class="ui2-pet-stage"><img id="cmPetPortrait" alt="${ui2Esc(pet.name)}" title="点击转换方向"></div>` +
+    `<div class="ui2-pet-detail-main">` +
+      `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
+      `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
+      `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
+      `<div class="ui2-stat-grid">${statsHtml}</div>` +
+    `</div>` +
+  `</div>`;
+  host.innerHTML = ui2Shell({ title:"宠物", sub:"详细资料", width:650, body,
+    foot:`<button class="ui2-btn" data-nav="-1">◀ 上一只</button><button class="ui2-btn" data-nav="1">下一只 ▶</button><span class="ui2-grow"></span><button class="ui2-btn" data-nav="back">返回列表</button><button class="ui2-btn" data-ui-close>关闭</button>` });
+  host.querySelector('[data-nav="-1"]').addEventListener("click", () => { CM.petIdx = (idx + P.pets.length - 1) % P.pets.length; renderMenu(); });
+  host.querySelector('[data-nav="1"]').addEventListener("click", () => { CM.petIdx = (idx + 1) % P.pets.length; renderMenu(); });
+  host.querySelector('[data-nav="back"]').addEventListener("click", () => { CM.petView = "list"; renderMenu(); });
+  const img = host.querySelector("#cmPetPortrait");
+  img.style.height = "128px"; img.style.width = "94px";
+  img.style.pointerEvents = "auto"; img.style.cursor = "pointer";
+  img.addEventListener("click", () => { CM.petFacing = (facing + 1) % 8; renderMenu(); });
   const anim = pet.anim || 100373;
   const seq = CM.petSeq;
-  getJSON('/api/play/anim/' + anim + '/' + facing + '/3.json').then(meta => {
+  getJSON("/api/play/anim/" + anim + "/" + facing + "/3.json").then(meta => {
     if (seq !== CM.petSeq || !meta || !meta.frames || !meta.frames.length) return;
     const urls = [];
     const n = Math.min(8, meta.frames.length);
     for (let i = 0; i < n; i++) {
-      const ov = HD_OVERRIDES[anim + ':' + facing + ':3:' + i];
-      urls.push(ov ? ov.src : '/api/play/image/' + meta.frames[i].image + '.png');
+      const ov = HD_OVERRIDES[anim + ":" + facing + ":3:" + i];
+      urls.push(ov ? ov.src : "/api/play/image/" + meta.frames[i].image + ".png");
     }
     let k = 0;
     const show = () => { img.src = urls[k % urls.length]; };
@@ -3962,7 +4249,6 @@ function renderClassicPetDetail(host) {
     if (urls.length > 1) CM.petTimer = setInterval(() => { k = (k + 1) % urls.length; show(); }, 110);
   }).catch(() => {});
 }
-
 
 async function enterNpcWarp(npc) {
   if (B.active) return;
@@ -4098,13 +4384,24 @@ window.addEventListener('keydown', function (ev) {
     S.keys[k] = true;
   } else if (k === 'm') {
     ev.preventDefault();
-    toggleMinimap();
+    const bm = document.getElementById('bigmap');
+    if (bm && bm.classList.contains('on')) closeBigMap(); else openBigMap();
   } else if (k === 'e') {
     ev.preventDefault();
     if (M.open) closeMenu(); else openMenu('char');
+  } else if (k === 'i' && !B.active) {
+    ev.preventDefault();
+    if (M.open) closeMenu(); else openMenu('items');
+  } else if (k === 'p' && !B.active) {
+    ev.preventDefault();
+    if (M.open) closeMenu(); else openMenu('pets');
   } else if (k === 'escape') {
     closeMenu();
     closeBigMap();
+    closeSkills();
+    closeTowns();
+    closeDialog();
+    setSysOpen(false);
   } else if (k === '+' || k === '=') {
     ev.preventDefault();
     zoomStep(1);
@@ -4116,6 +4413,24 @@ window.addEventListener('keydown', function (ev) {
 window.addEventListener('keyup', function (ev) { S.keys[ev.key.toLowerCase()] = false; });
 window.addEventListener('blur', function () { S.keys = {}; });
 
+/* ---------------- transient toasts (clean world HUD) ---------------- */
+(function initUi2Toasts() {
+  const layer = document.getElementById("ui2-toasts");
+  const stateEl = document.getElementById("hudState");
+  if (!layer || !stateEl || typeof MutationObserver !== "function") return;
+  let lastText = "", lastAt = 0;
+  new MutationObserver(() => {
+    const text = (stateEl.textContent || "").trim();
+    if (!text || text === "载入中…" || text.indexOf("一般频道") === 0) return;
+    const now = Date.now();
+    if (text === lastText && now - lastAt < 700) return;
+    lastText = text; lastAt = now;
+    const d = document.createElement("div");
+    d.className = "ui2-toast"; d.textContent = text;
+    layer.appendChild(d);
+    setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
+  }).observe(stateEl, { childList:true, characterData:true, subtree:true });
+})();
 resize();
 requestAnimationFrame(tick);
 const saved = loadSave();
