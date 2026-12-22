@@ -1,0 +1,42 @@
+{
+  "tool": "tools/assetforge/palette_grade.py",
+  "variant": "balanced",
+  "palettes_checked": 16,
+  "all_palettes_injective": true,
+  "palet_1": {
+    "unique_src": 248,
+    "unique_dst": 248,
+    "duplicates_consistent": true,
+    "injective": true,
+    "no_new_merges": true
+  },
+  "palet_1_changed_entries": 231,
+  "palet_1_unique_colours_before_after": [
+    248,
+    248
+  ],
+  "protected_indices_unchanged": true,
+  "preview_sprite_alpha_identical": true,
+  "preview_world_size": [
+    880,
+    560
+  ],
+  "palette_1_mean_chroma_before_after": [
+    0.089,
+    0.0967
+  ],
+  "corpus": {
+    "images": 285290,
+    "pixels": 2270988336,
+    "opaque_pixels": 1165144226,
+    "transparent_index_0_pixels": 1105844110,
+    "distinct_colours_per_image": {
+      "mean": 123.1,
+      "median": 129,
+      "p90": 166,
+      "p99": 184,
+      "max": 224
+    },
+    "indices_ever_used": 256
+  }
+}

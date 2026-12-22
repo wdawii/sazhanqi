@@ -644,7 +644,10 @@ class BrowserApp:
                 rec = self.cat.adrn[index]
                 # the client treats hit==0 as blocking (hit==2 walks)
                 solid = 1 if (rec.hit in (0, 2) and rec.hit == 0) else 0
-                tiles[str(tid)] = [rec.ox, rec.oy, rec.w, rec.h, solid, rec.hit]
+                # The live renderer also needs the original sort/footprint metadata:
+                # occ_e/occ_s (atari footprint) and priority (front/back sort type).
+                tiles[str(tid)] = [rec.ox, rec.oy, rec.w, rec.h, solid, rec.hit,
+                                   rec.occ_e, rec.occ_s, rec.priority]
         npcs = []
         for n in self.data.npcs:
             if n.floor != map_id:

@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.36 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.37 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.36: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.37: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.36: tactical battle core (speed order, move + one action) */
+/* v8.37: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -617,7 +617,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 .ui2-pager { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; color:#d0c0a2; font-size:11px; } .ui2-pager .ui2-btn { min-height:24px; padding:2px 11px; }
 .ui2-pet-detail { display:grid; grid-template-columns:190px 1fr; gap:17px; align-items:stretch; }
 .ui2-pet-stage { min-height:220px; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 78%,rgba(123,147,78,.95),rgba(76,99,52,.94) 42%,rgba(40,54,31,.95) 100%); border:1px solid rgba(255,222,158,.34); border-radius:3px; overflow:hidden; box-shadow:inset 0 0 34px rgba(0,0,0,.4),0 0 26px rgba(255,199,106,.1); }
-.ui2-pet-stage img { max-width:100%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(0 5px 2px rgba(0,0,0,.4)); }
+.ui2-pet-stage img { width:auto; height:auto; max-width:84%; max-height:84%; object-fit:contain; image-rendering:pixelated; transform:scale(1.15); transform-origin:center center; filter:drop-shadow(0 5px 2px rgba(0,0,0,.4)); }
 .ui2-pet-detail-main { min-width:0; }
 .ui2-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; margin-top:10px; } .ui2-stat-grid .ui2-stat { padding:6px 8px; border-bottom:1px dashed rgba(255,225,170,.12); }
 
@@ -762,7 +762,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.36</h3>
+    <h3>系统 · 石器时代 2.5 v8.37</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -874,7 +874,7 @@ function zoomStep(direction) {
 }
 resize();
 
-// ===== v8.36: ENB-style screen-space post-processing (does not modify any sprite) =====
+// ===== v8.37: ENB-style screen-space post-processing (does not modify any sprite) =====
 // bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
 const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null, uTint: null, uExposure: null, uSat: null, uWarm: null, uNight: null, timeOverride: null };
 try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
@@ -937,7 +937,7 @@ void main() {
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
-// v8.36: continuous day/night colour-temperature curve.
+// v8.37: continuous day/night colour-temperature curve.
 // Each stop: hour, tint RGB (multiplicative), exposure, saturation, warm highlight, night cool-shadow, night factor.
 const ENB_TOD_KEYS = [
   { h: 0.0,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 },
@@ -1810,7 +1810,7 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
-// v8.36: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// v8.37: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
 // Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
 const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
@@ -2008,7 +2008,7 @@ function draw() {
   drawAmbient();
 }
 function drawAmbient() {
-  // v8.36: while the ENB path is active, the shader owns the time-of-day colour temperature.
+  // v8.37: while the ENB path is active, the shader owns the time-of-day colour temperature.
   // Keep the old flat tint only as a fallback (lighting off, or WebGL unavailable).
   if (ENB.enabled && ENB.ready) return;
   const now = new Date();
@@ -2698,7 +2698,7 @@ async function victory() {
   }
   document.getElementById('bBadge').textContent =
     'Lv' + P.level + ' · HP ' + P.hp + '/' + P.maxhp + ' · MP ' + P.mp + ' · 金币 ' + P.gold;
-  saveGame();
+  saveGame(true);
   await sleep(1200);
   endBattle();
 }
@@ -2727,7 +2727,7 @@ function endBattle() {
   B.tac = null;
   document.getElementById('battle').classList.remove('tactics');
   updateHudState();
-  saveGame();
+  saveGame(true);
   S.encCooldown = 3;
   S.last = performance.now();
 }
@@ -2736,7 +2736,7 @@ function endBattle() {
 // e / s are battle-local tile coordinates; every unit's anchor is a grid point.
 // Symmetric 13x13 diamond board: centres are e,s in [-6..6] (expanded two rings).
 const BATTLE_BOARD_R = 6;
-const BATTLE_SHOW_GRID = true;    // v8.36: show grid lines inside the playable 13x13 board only; no coordinates
+const BATTLE_SHOW_GRID = true;    // v8.37: show grid lines inside the playable 13x13 board only; no coordinates
 // Formation rules (original SA battle layout).
 // Two rows per side: enemy front = row 3 (s=-4), enemy back = row 1 (s=-6);
 // our front = row 11 (s=4), our back = row 13 (s=6).
@@ -2767,7 +2767,7 @@ function battlePartySlots(peopleCount, petCount, hostile) {
 }
 // Our current party: one pet in front (G11), the person behind (G13).
 const OUR_PARTY_SLOTS = battlePartySlots(1, 1, false);
-const BATTLE_GRID_SCALE = 2.0; // v8.36: 1.18 -> 2.0 — grid is now large enough for two adjacent facing units to read without covering each other
+const BATTLE_GRID_SCALE = 1.18; // v8.37: revert the 2.0 experiment — 2.0 made the 13x13 board overflow the viewport; restored 1.18
 const BATTLE_GRID_CY = 0.5;
 function battleGridAnchor(e, s) {
   return { x: S.vw * 0.5 + (e + s) * HALF_W * BATTLE_GRID_SCALE,
@@ -2817,7 +2817,7 @@ function drawBattleGroundGrid() {
     ctx.stroke();
   };
 
-  // v8.36: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
+  // v8.37: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
   ctx.save();
   boundary();
   ctx.clip();
@@ -2867,7 +2867,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.36: tactical battle core =====
+// ===== v8.37: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2942,7 +2942,7 @@ function tacReachInfo(u) {
       if (ne < -BATTLE_BOARD_R || ne > BATTLE_BOARD_R || ns < -BATTLE_BOARD_R || ns > BATTLE_BOARD_R) continue;
       const k = tacKey(ne, ns);
       if (dist.has(k)) continue;
-      if (tacOcc(ne, ns, u)) continue; // v8.36: every unit blocks movement; no passing through allies or enemies
+      if (tacOcc(ne, ns, u)) continue; // v8.37: every unit blocks movement; no passing through allies or enemies
       dist.set(k, d + 1);
       prev.set(k, tacKey(c.e, c.s));
       q.push({ e: ne, s: ns });
@@ -3410,7 +3410,7 @@ function drawBattle() {
     }
   }
 
-  // v8.36: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
+  // v8.37: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
@@ -3494,7 +3494,7 @@ document.getElementById('healBtn').addEventListener('click', () => {
   document.getElementById('bBadge').textContent =
     'Lv' + P.level + ' · HP ' + P.hp + '/' + P.maxhp + ' · MP ' + P.mp + ' · 金币 ' + P.gold;
   document.getElementById('hudState').textContent = '已恢复全部 HP / MP';
-  saveGame();
+  saveGame(true);
 });
 document.getElementById('menuBtn').addEventListener('click', () => openMenu('char'));
 document.getElementById('itemsBtn').addEventListener('click', () => openMenu('items'));
@@ -3534,7 +3534,7 @@ cv.addEventListener('wheel', ev => {
   zoomStep(ev.deltaY > 0 ? -1 : 1);
 }, { passive: false });
 setZoom(S.zoomLevel);
-window.addEventListener('beforeunload', saveGame);
+window.addEventListener('beforeunload', () => saveGame(true));
 cv.addEventListener('click', ev => {
   if (B.active) {
     const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
@@ -3573,7 +3573,17 @@ cv.addEventListener('click', ev => {
   if (path) { S.path = path; continuePath(); }
 });
 
-function saveGame() {
+// Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
+// HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
+// into plain {} and the next battle would pass them to drawImage.
+const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","shakeUntil","_tid"];
+function cleanPetState(pet) {
+  const out = Object.assign({}, pet);
+  for (const k of PET_RUNTIME_KEYS) delete out[k];
+  return out;
+}
+
+function saveGame(silent) {
   try {
     localStorage.setItem('sa_save', JSON.stringify({
       map: S.mapId, e: S.player.e, s: S.player.s, ts: Date.now(),
@@ -3581,9 +3591,10 @@ function saveGame() {
         level: P.level, exp: P.exp, next: P.next, hp: P.hp, maxhp: P.maxhp,
         mp: P.mp, maxmp: P.maxmp, attack: P.attack, defence: P.defence,
         agility: P.agility, gold: P.gold, potions: P.potions,
-        pets: P.pets, inventory: P.inventory
+        pets: (P.pets || []).map(cleanPetState), inventory: P.inventory
       }
     }));
+    if (silent === true) return;
     const el = document.getElementById('hudState');
     el.textContent = '已保存';
     setTimeout(updateHudState, 1200);
@@ -3596,7 +3607,7 @@ function loadSave() {
     const data = JSON.parse(raw);
     if (!data || !data.P) return null;
     Object.assign(P, data.P);
-    P.pets = (data.P.pets || []).map(pet => Object.assign({}, pet, {
+    P.pets = (data.P.pets || []).map(pet => Object.assign({}, cleanPetState(pet), {
       anim: pet.anim || 100373,
       hp: pet.hp == null ? pet.max_hp : pet.hp,
       max_hp: pet.max_hp || 42
@@ -4139,7 +4150,7 @@ function equipItem(id, meta) {
   P.weaponAttack = meta.attack || 0;
   P.attack = Math.max(1, P.attack + gain);
   updateHudState();
-  saveGame();
+  saveGame(true);
   renderMenu();
 }
 function sellItem(id, meta) {
@@ -4152,7 +4163,7 @@ function sellItem(id, meta) {
     P.potions = P.inventory.filter(e => e.id === id).reduce((n, e) => n + e.count, 0);
   }
   updateHudState();
-  saveGame();
+  saveGame(true);
   renderMenu();
 }
 function useHerb(id) {
@@ -4163,7 +4174,7 @@ function useHerb(id) {
   P.hp = Math.min(P.maxhp, P.hp + 25);
   P.potions = (P.inventory || []).filter(e => /药草/.test((M.items && M.items[e.id] && M.items[e.id].name) || '')).reduce((n, e) => n + e.count, 0);
   updateHudState();
-  saveGame();
+  saveGame(true);
   renderMenu();
 }
 function cmPetActive(idx) {
@@ -4171,7 +4182,7 @@ function cmPetActive(idx) {
     const picked = P.pets.splice(idx, 1)[0];
     P.pets.unshift(picked);
     B.petSet = null; B.petSprite = null; B.petAnim = 0;
-    saveGame();
+    saveGame(true);
     CM.petIdx = 0;
     renderMenu();
   }
@@ -4230,7 +4241,6 @@ function renderClassicPetDetail(host) {
   host.querySelector('[data-nav="1"]').addEventListener("click", () => { CM.petIdx = (idx + 1) % P.pets.length; renderMenu(); });
   host.querySelector('[data-nav="back"]').addEventListener("click", () => { CM.petView = "list"; renderMenu(); });
   const img = host.querySelector("#cmPetPortrait");
-  img.style.height = "128px"; img.style.width = "94px";
   img.style.pointerEvents = "auto"; img.style.cursor = "pointer";
   img.addEventListener("click", () => { CM.petFacing = (facing + 1) % 8; renderMenu(); });
   const anim = pet.anim || 100373;
@@ -4240,8 +4250,7 @@ function renderClassicPetDetail(host) {
     const urls = [];
     const n = Math.min(8, meta.frames.length);
     for (let i = 0; i < n; i++) {
-      const ov = HD_OVERRIDES[anim + ":" + facing + ":3:" + i];
-      urls.push(ov ? ov.src : "/api/play/image/" + meta.frames[i].image + ".png");
+      urls.push("/api/play/image/" + meta.frames[i].image + ".png");
     }
     let k = 0;
     const show = () => { img.src = urls[k % urls.length]; };
@@ -4331,7 +4340,7 @@ function buyItem(item) {
   }
   document.getElementById('dlgBody').textContent = '买下了 ' + item.name + '。';
   updateHudState();
-  saveGame();
+  saveGame(true);
 }
 
 function tick(now) {
