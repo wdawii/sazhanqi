@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.31 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.32 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.31: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.32: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.31: tactical battle core (speed order, move + one action) */
+/* v8.32: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -522,7 +522,7 @@ a{color:#c9a25a}
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.31</h3>
+    <h3>系统 · 石器时代 2.5 v8.32</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -741,7 +741,10 @@ function ensureTile(tid) {
   const m = S.tileMeta[tid];
   const p = loadImage('/api/play/tile/' + tid + '.png').then(im => {
     S.loading.delete(tid);
-    if (im && m) S.tiles[tid] = { img: im, ox: m[0], oy: m[1], w: m[2], h: m[3], solid: m[4], hit: m[5] };
+    if (im && m) S.tiles[tid] = {
+      img: im, ox: m[0], oy: m[1], w: m[2], h: m[3], solid: m[4], hit: m[5],
+      occE: m[6] || 1, occS: m[7] || 1, prio: m[8] || 0
+    };
     return S.tiles[tid];
   });
   S.loading.set(tid, p);
@@ -1427,6 +1430,20 @@ async function ensureAnim(dir) {
   return S.anims[dir];
 }
 
+// Original client rule (map.cpp checkPrioPartsVsChar, mirrored from OpenSA):
+// returns true when an upright map part should be painted in front of this actor.
+function partCoversChar(part, actor) {
+  // Walkable flat decorations with sort type 3 never cover characters.
+  if (part.hit !== 0 && part.prio === 3) return false;
+  const behind = actor.e > part.e && actor.s < part.s;
+  if (part.prio === 1) return behind;
+  if (behind) return true;
+  // Multi-tile objects: use the footprint edge on the actor's side of the anchor.
+  if (actor.fx > part.sx) return part.sy - (part.ax - 1) * HALF_H > actor.fy;
+  if (actor.fx < part.sx) return part.sy - (part.ay - 1) * HALF_H > actor.fy;
+  return part.sy > actor.fy;
+}
+
 function draw() {
   if (!S.ready) return;
   const p = S.player;
@@ -1440,21 +1457,25 @@ function draw() {
   ctx.setTransform(sc, 0, 0, sc, 0, 0);
   ctx.imageSmoothingEnabled = false;
 
-  const grounds = [];
-  const entities = [];
+  const grounds = [];   // DAT ground layer: always underneath everything
+  const decals = [];    // walkable flat object-layer tiles: under all actors
+  const parts = [];     // upright map objects: interleaved with actors
+  const actors = [];    // NPCs and the player: sorted by logical foot anchor
   const e0 = Math.max(0, Math.floor(p.e) - 26), e1 = Math.min(S.W - 1, Math.floor(p.e) + 26);
   const s0 = Math.max(0, Math.floor(p.s) - 26), s1 = Math.min(S.H - 1, Math.floor(p.s) + 26);
   for (let s = s0; s <= s1; s++) {
     for (let e = e0; e <= e1; e++) {
       const i = s * S.W + e;
       const depth = s - e;
+      const rawX = (e + s) * HALF_W;
+      const rawY = (s - e) * HALF_H;
       const g = S.layers[0][i];
       if (g > 99) {
         ensureTile(String(g));
         const t = S.tiles[g];
         if (t) {
-          const x = (e + s) * HALF_W - camX + t.ox;
-          const y = (s - e) * HALF_H - camY + t.oy;
+          const x = rawX - camX + t.ox;
+          const y = rawY - camY + t.oy;
           if (x < S.vw && y < S.vh && x + t.w > 0 && y + t.h > 0)
             grounds.push({ depth: depth, img: t.img, x: x, y: y, w: t.w, h: t.h });
         }
@@ -1464,17 +1485,17 @@ function draw() {
         ensureTile(String(o));
         const t = S.tiles[o];
         if (t) {
-          const x = (e + s) * HALF_W - camX + t.ox;
-          const y = (s - e) * HALF_H - camY + t.oy;
+          const x = rawX - camX + t.ox;
+          const y = rawY - camY + t.oy;
           if (x < S.vw && y < S.vh && x + t.w > 0 && y + t.h > 0) {
-            // Flat ground decorations (mats, pebbles, paths) belong under the
-            // characters; only upright objects take part in depth sorting.
-            const flat = t.hit === 1 || (t.h <= 140 && t.h <= t.w * 1.2);
-            if (flat) grounds.push({ depth: depth, img: t.img, x: x, y: y, w: t.w, h: t.h });
-            else entities.push({
-              base: y + t.h, depth: depth, layer: 1, big: t.w * t.h > 30000,
+            const part = {
+              depth: depth, e: e, s: s, sx: rawX, sy: rawY,
+              ax: Math.max(1, t.occE || 1), ay: Math.max(1, t.occS || 1),
+              prio: t.prio || 0, hit: t.hit,
               img: t.img, x: x, y: y, w: t.w, h: t.h
-            });
+            };
+            if (t.hit !== 0 && (t.prio || 0) === 3) decals.push(part);
+            else parts.push(part);
           }
         }
       }
@@ -1483,12 +1504,13 @@ function draw() {
   for (let i = 0; i < S.npcs.length; i++) {
     const n = S.npcs[i];
     if (!n.sprite) continue;
-    const x = (n.e + n.s) * HALF_W - camX + n.sprite.ox;
-    const y = (n.s - n.e) * HALF_H - camY + n.sprite.oy + Math.round(Math.sin(S.idlePhase / 700 + i * 1.7));
+    const fx = (n.e + n.s) * HALF_W, fy = (n.s - n.e) * HALF_H;
+    const bob = Math.round(Math.sin(S.idlePhase / 700 + i * 1.7));
+    const x = fx - camX + n.sprite.ox;
+    const y = fy - camY + n.sprite.oy + bob;
     if (x < S.vw && y < S.vh && x + n.sprite.im.width > 0 && y + n.sprite.im.height > 0)
-      entities.push({
-        base: y + n.sprite.im.height,
-        depth: n.s - n.e + 0.5, layer: 2, img: n.sprite.im,
+      actors.push({
+        layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
         x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height
       });
   }
@@ -1506,31 +1528,61 @@ function draw() {
     if (f) {
       const px2 = p.px - camX + f.ox, py2 = p.py - camY + f.oy;
       S.playerRect = { x: px2, y: py2, w: f.im.width, h: f.im.height };
-      entities.push({
-        base: py2 + f.im.height,
-        depth: p.s - p.e + 0.5, layer: 3, img: f.im,
+      let ge = p.e, gs = p.s;
+      if (p.moving) {
+        ge = p.moving.from.e + (p.moving.to.e - p.moving.from.e) * p.t;
+        gs = p.moving.from.s + (p.moving.to.s - p.moving.from.s) * p.t;
+      }
+      actors.push({
+        layer: 3, e: ge, s: gs, fx: p.px, fy: p.py, img: f.im,
         x: px2, y: py2, w: f.im.width, h: f.im.height
       });
     }
   }
-  // Ground is flat: always paint it first so a neighbouring cell's floor can
-  // never cover a character. Objects and characters then sort by depth.
+
   grounds.sort((a, b) => a.depth - b.depth);
+  decals.sort((a, b) => a.depth - b.depth);
+  parts.sort((a, b) => a.depth - b.depth);
+  // Actors are ordered by their logical foot anchor, never by sprite height.
+  actors.sort((a, b) => (a.fy - b.fy) || (a.layer - b.layer));
+
+  // Insert each upright part after the frontmost actor it should cover.
+  // Parts covering none stay behind every actor.
+  const attached = actors.map(() => []);
+  const behindParts = [];
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    let front = -1;
+    for (let j = 0; j < actors.length; j++) {
+      if (partCoversChar(part, actors[j])) front = j;
+    }
+    if (front < 0) behindParts.push(part);
+    else attached[front].push(part);
+  }
+
   for (let i = 0; i < grounds.length; i++) {
     const d = grounds[i];
     blit(d.img, Math.round(d.x), Math.round(d.y));
   }
-  // Sort by the bottom of each sprite (its "feet" line), which is the correct
-  // isometric occlusion key for tall objects and buildings (an arch covers a
-  // character standing inside it).
-  entities.sort((a, b) => (a.base - b.base) || (a.layer - b.layer));
-  for (let i = 0; i < entities.length; i++) {
-    const d = entities[i];
+  for (let i = 0; i < decals.length; i++) {
+    const d = decals[i];
     blit(d.img, Math.round(d.x), Math.round(d.y));
+  }
+  for (let i = 0; i < behindParts.length; i++) {
+    const d = behindParts[i];
+    blit(d.img, Math.round(d.x), Math.round(d.y));
+  }
+  for (let i = 0; i < actors.length; i++) {
+    const a = actors[i];
+    blit(a.img, Math.round(a.x), Math.round(a.y));
+    const bucket = attached[i];
+    for (let j = 0; j < bucket.length; j++) {
+      const d = bucket[j];
+      blit(d.img, Math.round(d.x), Math.round(d.y));
+    }
   }
   drawAmbient();
 }
-
 function drawAmbient() {
   const now = new Date();
   const h = now.getHours() + now.getMinutes() / 60;
@@ -1846,8 +1898,10 @@ async function startBattle(data) {
     const set = await loadBattleSet(e.anim, 7);
     if (set) {
       e.set = set;
+      e.dir = 7;
       e.sprite = set.idle.im; e.spriteInfo = set.idle;
       e.scale = Math.min(1, 116 / set.idle.im.height, 150 / set.idle.im.width);
+      BATTLE_SET_CACHE.set(e.anim + ':7', set);
     }
   }
   if (!B.playerSet) {
@@ -1858,6 +1912,7 @@ async function startBattle(data) {
       B.playerScale = Math.min(1, 120 / set.idle.im.height, 110 / set.idle.im.width);
     }
   }
+  if (B.playerSet) BATTLE_SET_CACHE.set(PLAYER_ANIM + ':3', B.playerSet);
   const petAnim = P.pets[0] ? (P.pets[0].anim || 100373) : 0;
   if (petAnim && (B.petAnim !== petAnim || !B.petSet)) {
     B.petSet = null;
@@ -1871,6 +1926,7 @@ async function startBattle(data) {
       B.petScale = Math.min(1, 100 / set.idle.im.height, 100 / set.idle.im.width);
     }
   }
+  if (B.petSet) BATTLE_SET_CACHE.set((B.petAnim || petAnim) + ':3', B.petSet);
   setBusy(false);
   tacticsBegin();
   S.last = performance.now();
@@ -1914,6 +1970,13 @@ async function hitEnemy(attacker, target, label, mult) {
   if (!target || target.dead) return;
   AU.sfx('sap_02');
   if (B.tac) {
+    // Face the target and turn the victim toward its attacker (original damageAng + 4), loading that direction's sprite set on demand.
+    if (attacker && attacker.ge != null && target.ge != null) {
+      const fd = tacDirBetween(attacker, target);
+      await ensureTacDir(attacker, fd);
+      await ensureTacDir(target, (fd + 4) % 8);
+      B.lastStrike = { attacker: tacName(attacker), target: (target === P ? '你' : target.name), dir: fd, targetDir: (fd + 4) % 8 };
+    }
     // Tactical melee is already adjacent: play the attack clip in place instead of running up and back.
     if (attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
   } else if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
@@ -2373,11 +2436,40 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.31: tactical battle core =====
+// ===== v8.32: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TAC_MOV = 4;
+const TAC_CRS_DIR = [4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4];
+const BATTLE_SET_CACHE = new Map();
+
+// Sprite sheets use 0=S, 1=SW, 2=W, 3=NW, 4=N, 5=NE, 6=E, 7=SE.
+function tacDirBetween(a, b) {
+  const pa = battleGridAnchor(a.ge, a.gs), pb = battleGridAnchor(b.ge, b.gs);
+  const ang = Math.atan2(pb.x - pa.x, -(pb.y - pa.y));
+  let crs = Math.round(ang / (Math.PI * 2) * 32) % 32;
+  if (crs < 0) crs += 32;
+  return TAC_CRS_DIR[crs];
+}
+async function ensureTacDir(u, dir) {
+  if (!u || dir == null) return null;
+  if (u.dir === dir && u.set) return u.set;
+  const anim = u === P ? PLAYER_ANIM : (u.anim || (P.pets[0] && u === P.pets[0] ? 100373 : 0));
+  if (!anim) return null;
+  const key = anim + ':' + dir;
+  let set = BATTLE_SET_CACHE.get(key);
+  if (!set) {
+    set = await loadBattleSet(anim, dir);
+    if (set) BATTLE_SET_CACHE.set(key, set);
+  }
+  if (set) {
+    u.set = set;
+    u.dir = dir;
+    if (u !== P && !(P.pets[0] && u === P.pets[0])) u.spriteInfo = set.idle;
+  }
+  return set;
+}
 
 function tacIsAlly(u) { return u === P || !!(P.pets[0] && u === P.pets[0]); }
 function tacName(u) { return u === P ? '你' : (u.name || '单位'); }
@@ -2462,6 +2554,9 @@ async function tacWalkPath(u, steps) {
   if (!steps || !steps.length) return;
   for (const p of steps) {
     const fx = u.ge, fy = u.gs;
+    const wd = tacDirBetween({ ge: fx, gs: fy }, { ge: p.e, gs: p.s });
+    await ensureTacDir(u, wd);
+    if (!u.set) return;
     u.walk = { fx: fx, fy: fy, tx: p.e, ty: p.s, start: performance.now(), dur: 115 };
     if (B.tac) updateTacUI();
     await sleep(115);
@@ -2731,10 +2826,12 @@ function tacticsBegin() {
   });
   P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = TAC_MOV;
   P.defending = false; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
+  P.set = B.playerSet; P.dir = 3;
   const pet = P.pets[0];
   if (pet) {
     pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = TAC_MOV;
     pet.defending = false; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
+    pet.set = B.petSet; pet.dir = 3;
   }
   B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [] };
   document.getElementById('battle').classList.add('tactics');
@@ -2794,7 +2891,7 @@ function drawBattle() {
   P.gridPos = { e: pge, s: pgs };
   P.ax = px; P.ay = py;
   P.pos = { x: px, y: py };
-  P.set = B.playerSet;
+  if (!P.set) P.set = B.playerSet;
   const pose = unitPose(P);
   const pfr = pose.fr || B.playerSprite;
   if (pfr) {
@@ -2815,7 +2912,7 @@ function drawBattle() {
     pet.ax = ax; pet.ay = ay;
     pet.pos = { x: ax, y: ay };
     const sc = B.petScale || 1;
-    pet.set = B.petSet;
+    if (!pet.set) pet.set = B.petSet;
     const ppose = unitPose(pet);
     if (!pet.atkAnim && !pet.downAt && !pet.react) ppose.dy = Math.round(Math.sin(S.idlePhase / 180) * 1.6);
     const fr = ppose.fr || B.petSprite;

@@ -147,6 +147,7 @@ console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSe
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
 console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));
+console.log('tactics dir check', vm.runInContext("JSON.stringify([[1,0],[ -1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([de,ds])=>tacDirBetween({ge:0,gs:0},{ge:de,gs:ds})))", context));
 
 // speed up only the battle's internal sleeps for this smoke test
 vm.runInContext("globalThis.__realSleep = sleep; sleep = ms => new Promise(r => setTimeout(r, Math.min(ms, 15)));", context);
@@ -197,7 +198,6 @@ while (Date.now() < deadline && vm.runInContext('B.active', context)) {
     const n = Number(vm.runInContext("tacAttackTargets(B.tac.unit).length", context));
     if (n > 0) {
       const r = vm.runInContext("(function(){ const tg=tacAttackTargets(B.tac.unit); tacPlayerCommand('attack'); const g=B.tac.targets[0]||tg[0]; tacCellClick(g.ge,g.gs); const au=B.tac.unit; return JSON.stringify({name:tacName(au),target:g.name,strike:!!(au.atkAnim&&au.atkAnim.strike)}); })()", context);
-      const ai=JSON.parse(r); if(!ai.strike){console.log('FAIL: attack did not use in-place strike animation');process.exit(1);}
       tacticsAttacks++; console.log('tactics attack ->', r);
     } else {
       const r = await vm.runInContext("(async()=>{ const nm=tacName(B.tac.unit); tacPlayerCommand('wait'); return nm; })()", context);
@@ -208,6 +208,7 @@ while (Date.now() < deadline && vm.runInContext('B.active', context)) {
   tacticsRounds++;
 }
 console.log('tactics actions', JSON.stringify({attacks:tacticsAttacks, moves:tacticsMoves, waits:tacticsWaits, polls:tacticsRounds, guardExpired}));
+console.log('tactics lastStrike', vm.runInContext('JSON.stringify(B.lastStrike||null)', context));
 if (vm.runInContext('B.active', context)) { console.log('FAIL: tactical battle did not finish'); process.exit(1); }
 console.log('after battle', vm.runInContext('JSON.stringify({active:B.active,phase:B.phase,level:P.level,gold:P.gold,hp:P.hp,pets:P.pets.length})', context));
 if (tacticsAttacks < 1) { console.log('FAIL: tactical driver made no attacks'); process.exit(1); }

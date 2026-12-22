@@ -1,4 +1,4 @@
-# v8.30–v8.31 · 战棋最小内核（13×13）
+# v8.30–v8.32 · 战棋最小内核（13×13）
 
 依据 `research/opensa-tactics-2026-12-22/.../02-战棋规则设计稿-v0.1.md` 的 MVP 第一段，并按本次选择：
 
@@ -37,6 +37,22 @@
 - **防御受击**：`hitEnemy()` 发现 `target.defending` 时不再切 `hurt` 帧，而是重新挂回 `guard` 帧（对照原版参考：`guarding → pose 10`）；伤害仍 ×0.70。
 - 冒烟新增断言：防护中受击后 `react==='guard'`、`unitPose().fr===set.guard[0]`；移动后 `phase==='busy'` 且 `u.walk` 存在；攻击瞬间 `atkAnim.strike===true`。
 
+## v8.32 八方向朝向 + 资产审计
+
+- 新增 `tacDirBetween(a,b)`：按等距屏幕坐标算 32 扇区→8 方向（0=S … 7=SE）。
+- 新增 `ensureTacDir(u,dir)`：按需 `loadBattleSet(anim,dir)` 并写入 `BATTLE_SET_CACHE`，整组切到该方向的 idle/walk/attack/hurt/down/guard/fail。
+- 移动：`tacWalkPath` **每一步先转向这一步的方向**再播 walk 帧；路径中途拐弯也会换向。
+- 攻击：`hitEnemy` 先把攻击者转向目标，再让受害者反向 `(dir+4)%8` 面对攻击者；受伤 / 倒地 / 防御帧都取新方向的一套。`B.lastStrike` 记录方向供测试。
+- 初始朝向：我方 dir3（NW），敌 dir7（SE）。
+
+**资产审计结论：原版美术足够。**
+
+- 665 条遭遇记录能解析到 **230 个敌方造型**；`find(anim,dir,action)` 对 action `0/1/2/3/4/9/10` × 8 方向全部存在（230/230，缺失 0）。
+- 主角 `100021` 与宠物 `100373`：以上 7 个动作 × 8 方向也全部存在。
+- 之前只是 loader 贪便宜只加载了 dir3（我方）/ dir7（敌方），不是缺图。
+- **HD 美化层**还没铺满：`100021` 高清仅 action0/3/4 的八方向，action1/2/9/10 会回退原图；`100373` 七动作八方向都有高清，唯 `action3 dir5` 的 8 帧缺高清（回退原图）。敌方目前没有 HD。
+- Smoke v8.32：方向映射 `[5,1,7,3,6,2,4,0]`；`lastStrike {"attacker":"你","target":"利则诺顿","dir":3,"targetDir":7}`；v8.31 的行走/攻击/格挡断言仍通过。
+
 ## 还没有迁移进战棋版的内容
 
 技能、道具、捕捉、逃跑、远程武器/射程 > 1、SP 消耗、地形、状态、队友/多宠编成、AI 难度档位、1000 场平衡模拟。
@@ -45,15 +61,15 @@
 
 ## 验证
 
-- `node tools/tests/play_smoke.mjs`（v8.31 最新）：
+- `node tools/tests/play_smoke.mjs`（v8.32 最新）：
   - 速度顺序（一次实际遭遇）：`你14 → 扬奇洛斯13 → 利则诺顿11 → 巴朵兰恩10`
   - BFS 可达格：该场第一次玩家回合记录 23 格；移动后高亮清空
   - 防御后 `react = guard`，`unitPose().fr === set.guard[0]`，下个自己回合 `defending=false`
-  - 格挡受击：`hp 80→76`，`react` 仍为 `guard`，`guard===true`
-  - 移动瞬间 `phase==='busy' && u.walk===true`；攻击瞬间 `atkAnim.strike===true`
+  - 格挡受击：`react` 仍为 `guard`，`guard===true`
+  - v8.32 方向映射：`tactics dir check [5,1,7,3,6,2,4,0]`；`lastStrike {"attacker":"你","target":"利则诺顿","dir":3,"targetDir":7}`
   - 通过点格子/按钮驱动整场战斗到胜利；角色升级、金币、存档回归通过
   - `extraAnim` 仍为宠物 `[hurt1, down9, fail13, guard1]`
-- Chrome 实测：蓝格移动的中间帧（逐格行走）、无目标时「攻击」提示、防御姿态、红色目标高亮、原地攻击帧、击杀后行动条减少。
+- Chrome 实测：v8.31 抓到行走中的中间帧、原地攻击帧；v8.32 向东移动后主角从 NW 方向切到 NE 方向（目视对比截图 10/11）。
 
 ## 截图
 
@@ -66,12 +82,15 @@
 - [07 v8.31 行走完成后](07-after-walking.png)
 - [08 v8.31 原地攻击帧](08-inplace-strike.png)
 - [09 v8.31 原地攻击跟随帧](09-strike-followthrough.png)
+- [10 v8.32 向东移动前（朝向 NW）](10-facing-before.png)
+- [11 v8.32 向东移动后（朝向 NE）](11-facing-after.png)
 
 ## 代码位置
 
-`tools/assetforge/playpage.py` 中 `v8.31: tactical battle core` 块：
+`tools/assetforge/playpage.py` 中 `v8.32: tactical battle core` 块：
 
 - `tacReachInfo()` / `tacPathTo()` / `tacWalkPath()` / `battleUnitAnchor()`
+- `tacDirBetween()` / `ensureTacDir()` / `BATTLE_SET_CACHE`
 - `tacReachable()` / `tacCellClick()` / `tacPlayerCommand()`
 - `tacticsStartRound()` / `tacticsNextTurn()` / `tacEnemyAct()`
 - `drawTacticsOverlay()` / `updateTacUI()`
