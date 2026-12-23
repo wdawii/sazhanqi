@@ -1639,6 +1639,17 @@
      "value": 0.1
     }
    ]
+  },
+  "serene": {
+   "name": "淡泊",
+   "description": "暴击率降低 7%",
+   "effects": [
+    {
+     "type": "crit_rate",
+     "mode": "pct",
+     "value": -0.07
+    }
+   ]
   }
  }
 }

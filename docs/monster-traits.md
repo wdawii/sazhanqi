@@ -63,6 +63,7 @@
 | `lifesteal` | 吸血 | `pct` | 造成伤害后回复伤害的百分比 |
 | `regen` | 自愈 | `pct_max_hp` / `flat` | 按自身回合或回合结束触发 |
 | `crit_rate` | 暴击率修正 | `pct` / `flat` | 影响暴击判定 |
+
 | `counter_rate` | 反击率修正 | `pct` / `flat` | 影响反击判定 |
 | `move` | 每回合移动格数 | `flat` | MP 修正，如 -1 |
 
@@ -176,3 +177,7 @@
 - **迅捷**（`swift`）：MP（每回合移动格子）增加 1
 - **嗜血**（`bloodthirst`）：造成伤害时回复伤害的 10%
 - **脆弱**（`fragile`）：受到的最终伤害增加 5%
+
+### 淡泊
+
+- **淡泊**（`serene`）：暴击率降低 7%（`crit_rate`，`value: -0.07`）
