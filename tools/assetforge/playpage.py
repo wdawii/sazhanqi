@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.37 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.38 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.37: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.38: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.37: tactical battle core (speed order, move + one action) */
+/* v8.38: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -762,7 +762,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.37</h3>
+    <h3>系统 · 石器时代 2.5 v8.38</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -874,7 +874,7 @@ function zoomStep(direction) {
 }
 resize();
 
-// ===== v8.37: ENB-style screen-space post-processing (does not modify any sprite) =====
+// ===== v8.38: ENB-style screen-space post-processing (does not modify any sprite) =====
 // bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
 const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null, uTint: null, uExposure: null, uSat: null, uWarm: null, uNight: null, timeOverride: null };
 try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
@@ -937,7 +937,7 @@ void main() {
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
-// v8.37: continuous day/night colour-temperature curve.
+// v8.38: continuous day/night colour-temperature curve.
 // Each stop: hour, tint RGB (multiplicative), exposure, saturation, warm highlight, night cool-shadow, night factor.
 const ENB_TOD_KEYS = [
   { h: 0.0,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 },
@@ -1810,7 +1810,7 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
-// v8.37: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// v8.38: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
 // Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
 const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
@@ -2008,7 +2008,7 @@ function draw() {
   drawAmbient();
 }
 function drawAmbient() {
-  // v8.37: while the ENB path is active, the shader owns the time-of-day colour temperature.
+  // v8.38: while the ENB path is active, the shader owns the time-of-day colour temperature.
   // Keep the old flat tint only as a fallback (lighting off, or WebGL unavailable).
   if (ENB.enabled && ENB.ready) return;
   const now = new Date();
@@ -2736,7 +2736,7 @@ function endBattle() {
 // e / s are battle-local tile coordinates; every unit's anchor is a grid point.
 // Symmetric 13x13 diamond board: centres are e,s in [-6..6] (expanded two rings).
 const BATTLE_BOARD_R = 6;
-const BATTLE_SHOW_GRID = true;    // v8.37: show grid lines inside the playable 13x13 board only; no coordinates
+const BATTLE_SHOW_GRID = true;    // v8.38: show grid lines inside the playable 13x13 board only; no coordinates
 // Formation rules (original SA battle layout).
 // Two rows per side: enemy front = row 3 (s=-4), enemy back = row 1 (s=-6);
 // our front = row 11 (s=4), our back = row 13 (s=6).
@@ -2767,7 +2767,7 @@ function battlePartySlots(peopleCount, petCount, hostile) {
 }
 // Our current party: one pet in front (G11), the person behind (G13).
 const OUR_PARTY_SLOTS = battlePartySlots(1, 1, false);
-const BATTLE_GRID_SCALE = 1.18; // v8.37: revert the 2.0 experiment — 2.0 made the 13x13 board overflow the viewport; restored 1.18
+const BATTLE_GRID_SCALE = 1.298; // v8.38: 1.18 x 1.1 = 1.298 — small 10% enlargement, accepting slight overlap for better readability
 const BATTLE_GRID_CY = 0.5;
 function battleGridAnchor(e, s) {
   return { x: S.vw * 0.5 + (e + s) * HALF_W * BATTLE_GRID_SCALE,
@@ -2817,7 +2817,7 @@ function drawBattleGroundGrid() {
     ctx.stroke();
   };
 
-  // v8.37: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
+  // v8.38: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
   ctx.save();
   boundary();
   ctx.clip();
@@ -2867,7 +2867,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.37: tactical battle core =====
+// ===== v8.38: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2942,7 +2942,7 @@ function tacReachInfo(u) {
       if (ne < -BATTLE_BOARD_R || ne > BATTLE_BOARD_R || ns < -BATTLE_BOARD_R || ns > BATTLE_BOARD_R) continue;
       const k = tacKey(ne, ns);
       if (dist.has(k)) continue;
-      if (tacOcc(ne, ns, u)) continue; // v8.37: every unit blocks movement; no passing through allies or enemies
+      if (tacOcc(ne, ns, u)) continue; // v8.38: every unit blocks movement; no passing through allies or enemies
       dist.set(k, d + 1);
       prev.set(k, tacKey(c.e, c.s));
       q.push({ e: ne, s: ns });
@@ -3410,7 +3410,7 @@ function drawBattle() {
     }
   }
 
-  // v8.37: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
+  // v8.38: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
