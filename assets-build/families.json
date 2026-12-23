@@ -6,10 +6,10 @@
    "id": "wuli",
    "name": "乌力系",
    "growth": {
-    "hp": 6.53,
-    "attack": 1.24,
-    "defence": 1.07,
-    "agility": 1.03
+    "hp": 10.12,
+    "attack": 1.69,
+    "defence": 1.73,
+    "agility": 1.58
    },
    "elements": {
     "earth": 53.3,
@@ -49,7 +49,7 @@
     "defence": 4,
     "agility": 3
    },
-   "growth_total": 3.34,
+   "growth_total": 5.0,
    "traits": [
     "regeneration"
    ]
@@ -58,10 +58,10 @@
    "id": "buyi",
    "name": "布依系",
    "growth": {
-    "hp": 8.46,
-    "attack": 1.21,
-    "defence": 1.03,
-    "agility": 0.54
+    "hp": 11.43,
+    "attack": 1.68,
+    "defence": 1.5,
+    "agility": 0.88
    },
    "elements": {
     "earth": 45.7,
@@ -101,7 +101,7 @@
     "defence": 5,
     "agility": 3
    },
-   "growth_total": 2.78,
+   "growth_total": 4.06,
    "traits": [
     "thick_armor",
     "regeneration",
@@ -112,10 +112,10 @@
    "id": "jiami",
    "name": "蝙蝠系（加美系）",
    "growth": {
-    "hp": 7.38,
-    "attack": 1.42,
-    "defence": 1.11,
-    "agility": 1.26
+    "hp": 10.0,
+    "attack": 1.8,
+    "defence": 1.6,
+    "agility": 1.6
    },
    "elements": {
     "earth": 7.1,
@@ -153,7 +153,7 @@
     "defence": 5,
     "agility": 5
    },
-   "growth_total": 3.79,
+   "growth_total": 5.0,
    "traits": [
     "swift",
     "bloodthirst",
@@ -164,10 +164,10 @@
    "id": "wubaobao",
    "name": "乌宝宝系",
    "growth": {
-    "hp": 5.92,
-    "attack": 1.08,
-    "defence": 0.78,
-    "agility": 1.37
+    "hp": 9.52,
+    "attack": 1.74,
+    "defence": 1.29,
+    "agility": 2.03
    },
    "elements": {
     "earth": 35.0,
@@ -205,7 +205,7 @@
     "defence": 2,
     "agility": 5
    },
-   "growth_total": 3.23,
+   "growth_total": 5.06,
    "traits": [
     "nimble",
     "ferocious",
@@ -216,10 +216,10 @@
    "id": "beiluo",
    "name": "大舌头系（贝洛系）",
    "growth": {
-    "hp": 8.5,
-    "attack": 0.98,
-    "defence": 1.74,
-    "agility": 0.69
+    "hp": 11.26,
+    "attack": 1.42,
+    "defence": 2.25,
+    "agility": 1.02
    },
    "elements": {
     "earth": 25.0,
@@ -257,7 +257,7 @@
     "defence": 8,
     "agility": 3
    },
-   "growth_total": 3.41,
+   "growth_total": 4.69,
    "traits": [
     "thick_armor",
     "regeneration",
@@ -268,10 +268,10 @@
    "id": "turtle",
    "name": "乌龟系",
    "growth": {
-    "hp": 6.48,
-    "attack": 1.21,
-    "defence": 1.76,
-    "agility": 0.45
+    "hp": 9.79,
+    "attack": 1.72,
+    "defence": 2.47,
+    "agility": 0.78
    },
    "elements": {
     "earth": 33.3,
@@ -309,7 +309,7 @@
     "defence": 5,
     "agility": 1
    },
-   "growth_total": 3.42,
+   "growth_total": 4.97,
    "traits": [
     "thick_armor",
     "clumsy",
@@ -320,10 +320,10 @@
    "id": "teluokun",
    "name": "特洛昆系",
    "growth": {
-    "hp": 6.88,
-    "attack": 1.23,
-    "defence": 1.23,
-    "agility": 0.81
+    "hp": 10.43,
+    "attack": 1.81,
+    "defence": 1.78,
+    "agility": 1.25
    },
    "elements": {
     "earth": 22.5,
@@ -363,7 +363,7 @@
     "defence": 5,
     "agility": 3
    },
-   "growth_total": 3.27,
+   "growth_total": 4.84,
    "traits": [
     "thick_armor"
    ]
@@ -372,10 +372,10 @@
    "id": "speeddragon",
    "name": "速龙系",
    "growth": {
-    "hp": 7.29,
-    "attack": 1.42,
-    "defence": 1.3,
-    "agility": 1.17
+    "hp": 10.0,
+    "attack": 1.84,
+    "defence": 1.67,
+    "agility": 1.58
    },
    "elements": {
     "earth": 37.1,
@@ -413,7 +413,7 @@
     "defence": 6,
     "agility": 6
    },
-   "growth_total": 3.89,
+   "growth_total": 5.09,
    "traits": [
     "swift",
     "powerful",
@@ -424,10 +424,10 @@
    "id": "pangolin",
    "name": "穿山甲系",
    "growth": {
-    "hp": 7.56,
-    "attack": 1.24,
-    "defence": 1.93,
-    "agility": 0.27
+    "hp": 10.45,
+    "attack": 1.75,
+    "defence": 2.53,
+    "agility": 0.59
    },
    "elements": {
     "earth": 51.1,
@@ -473,7 +473,7 @@
     "defence": 10,
     "agility": 1
    },
-   "growth_total": 3.44,
+   "growth_total": 4.87,
    "traits": [
     "vengeful",
     "thick_armor",
@@ -484,10 +484,10 @@
    "id": "renlong",
    "name": "人龙系",
    "growth": {
-    "hp": 8.14,
-    "attack": 1.91,
-    "defence": 1.11,
-    "agility": 0.94
+    "hp": 10.3,
+    "attack": 2.35,
+    "defence": 1.46,
+    "agility": 1.29
    },
    "elements": {
     "earth": 22.2,
@@ -527,7 +527,7 @@
     "defence": 6,
     "agility": 6
    },
-   "growth_total": 3.96,
+   "growth_total": 5.1,
    "traits": [
     "powerful",
     "vengeful",
@@ -538,10 +538,10 @@
    "id": "rabbit",
    "name": "兔子系",
    "growth": {
-    "hp": 6.12,
-    "attack": 1.03,
-    "defence": 1.06,
-    "agility": 1.06
+    "hp": 9.83,
+    "attack": 1.68,
+    "defence": 1.72,
+    "agility": 1.61
    },
    "elements": {
     "earth": 20.0,
@@ -579,7 +579,7 @@
     "defence": 4,
     "agility": 4
    },
-   "growth_total": 3.15,
+   "growth_total": 5.01,
    "traits": [
     "nimble",
     "weak",
@@ -590,10 +590,10 @@
    "id": "kaibi",
    "name": "凯比系",
    "growth": {
-    "hp": 5.45,
-    "attack": 1.09,
-    "defence": 1.06,
-    "agility": 1.22
+    "hp": 8.97,
+    "attack": 1.72,
+    "defence": 1.72,
+    "agility": 1.84
    },
    "elements": {
     "earth": 5.7,
@@ -631,7 +631,7 @@
     "defence": 4,
     "agility": 5
    },
-   "growth_total": 3.37,
+   "growth_total": 5.28,
    "traits": [
     "swift",
     "precise",
@@ -642,10 +642,10 @@
    "id": "gorilla",
    "name": "猩猩系",
    "growth": {
-    "hp": 8.12,
-    "attack": 1.59,
-    "defence": 1.22,
-    "agility": 0.88
+    "hp": 10.67,
+    "attack": 2.05,
+    "defence": 1.65,
+    "agility": 1.21
    },
    "elements": {
     "earth": 45.0,
@@ -683,7 +683,7 @@
     "defence": 7,
     "agility": 5
    },
-   "growth_total": 3.69,
+   "growth_total": 4.91,
    "traits": [
     "powerful",
     "thick_armor",
@@ -694,10 +694,10 @@
    "id": "buke",
    "name": "布克系",
    "growth": {
-    "hp": 7.79,
-    "attack": 1.44,
-    "defence": 1.42,
-    "agility": 0.74
+    "hp": 10.32,
+    "attack": 1.92,
+    "defence": 1.9,
+    "agility": 1.09
    },
    "elements": {
     "earth": 18.3,
@@ -737,7 +737,7 @@
     "defence": 6,
     "agility": 3
    },
-   "growth_total": 3.6,
+   "growth_total": 4.91,
    "traits": [
     "thick_armor",
     "precise",
@@ -748,10 +748,10 @@
    "id": "eggplant",
    "name": "茄子系",
    "growth": {
-    "hp": 6.3,
-    "attack": 1.26,
-    "defence": 1.19,
-    "agility": 1.17
+    "hp": 9.12,
+    "attack": 1.83,
+    "defence": 1.74,
+    "agility": 1.66
    },
    "elements": {
     "earth": 34.3,
@@ -789,7 +789,7 @@
     "defence": 5,
     "agility": 5
    },
-   "growth_total": 3.62,
+   "growth_total": 5.23,
    "traits": [
     "nimble",
     "precise",
@@ -800,10 +800,10 @@
    "id": "tiger",
    "name": "虎系",
    "growth": {
-    "hp": 7.13,
-    "attack": 1.56,
-    "defence": 1.04,
-    "agility": 1.28
+    "hp": 9.67,
+    "attack": 2.09,
+    "defence": 1.33,
+    "agility": 1.68
    },
    "elements": {
     "earth": 15.0,
@@ -841,7 +841,7 @@
     "defence": 5,
     "agility": 6
    },
-   "growth_total": 3.88,
+   "growth_total": 5.1,
    "traits": [
     "precise"
    ]
@@ -850,10 +850,10 @@
    "id": "rhino",
    "name": "犀牛系",
    "growth": {
-    "hp": 7.47,
-    "attack": 1.1,
-    "defence": 1.51,
-    "agility": 0.47
+    "hp": 11.06,
+    "attack": 1.68,
+    "defence": 2.2,
+    "agility": 0.83
    },
    "elements": {
     "earth": 63.3,
@@ -889,7 +889,7 @@
     "defence": 5,
     "agility": 2
    },
-   "growth_total": 3.08,
+   "growth_total": 4.71,
    "traits": [
     "thick_armor",
     "powerful",
@@ -900,10 +900,10 @@
    "id": "shark",
    "name": "鲨鱼系",
    "growth": {
-    "hp": 8.03,
-    "attack": 1.59,
-    "defence": 0.99,
-    "agility": 0.74
+    "hp": 11.4,
+    "attack": 2.14,
+    "defence": 1.5,
+    "agility": 1.09
    },
    "elements": {
     "earth": 10.0,
@@ -941,7 +941,7 @@
     "defence": 5,
     "agility": 4
    },
-   "growth_total": 3.32,
+   "growth_total": 4.73,
    "traits": [
     "powerful",
     "bloodthirst",
@@ -952,10 +952,10 @@
    "id": "frog",
    "name": "飞蛤蟆系",
    "growth": {
-    "hp": 9.09,
-    "attack": 1.78,
-    "defence": 1.69,
-    "agility": 0.63
+    "hp": 10.93,
+    "attack": 2.06,
+    "defence": 2.05,
+    "agility": 0.9
    },
    "elements": {
     "earth": 18.6,
@@ -993,7 +993,7 @@
     "defence": 10,
     "agility": 4
    },
-   "growth_total": 4.1,
+   "growth_total": 5.01,
    "traits": [
     "thick_armor",
     "precise",
@@ -1004,10 +1004,10 @@
    "id": "sea_master",
    "name": "海主人系",
    "growth": {
-    "hp": 8.55,
-    "attack": 1.18,
-    "defence": 1.35,
-    "agility": 0.45
+    "hp": 12.04,
+    "attack": 1.7,
+    "defence": 1.87,
+    "agility": 0.77
    },
    "elements": {
     "earth": 4.0,
@@ -1045,7 +1045,7 @@
     "defence": 7,
     "agility": 2
    },
-   "growth_total": 2.98,
+   "growth_total": 4.34,
    "traits": [
     "thick_armor",
     "regeneration",
@@ -1056,10 +1056,10 @@
    "id": "thunder_dragon",
    "name": "雷龙系",
    "growth": {
-    "hp": 9.83,
-    "attack": 1.6,
-    "defence": 1.76,
-    "agility": 0.29
+    "hp": 12.04,
+    "attack": 1.98,
+    "defence": 2.16,
+    "agility": 0.52
    },
    "elements": {
     "earth": 43.3,
@@ -1099,7 +1099,7 @@
     "defence": 10,
     "agility": 2
    },
-   "growth_total": 3.65,
+   "growth_total": 4.66,
    "traits": [
     "thick_armor",
     "powerful",
@@ -1110,10 +1110,10 @@
    "id": "elephant",
    "name": "大象系",
    "growth": {
-    "hp": 11.29,
-    "attack": 1.51,
-    "defence": 1.03,
-    "agility": 0.45
+    "hp": 14.15,
+    "attack": 1.97,
+    "defence": 1.44,
+    "agility": 0.74
    },
    "elements": {
     "earth": 32.0,
@@ -1151,7 +1151,7 @@
     "defence": 6,
     "agility": 2
    },
-   "growth_total": 2.99,
+   "growth_total": 4.15,
    "traits": [
     "regeneration",
     "vengeful",
@@ -1162,10 +1162,10 @@
    "id": "fly_dragon",
    "name": "飞龙系",
    "growth": {
-    "hp": 7.81,
-    "attack": 1.66,
-    "defence": 1.36,
-    "agility": 1.15
+    "hp": 9.9,
+    "attack": 2.05,
+    "defence": 1.73,
+    "agility": 1.45
    },
    "elements": {
     "earth": 12.5,
@@ -1210,7 +1210,7 @@
     "defence": 8,
     "agility": 6
    },
-   "growth_total": 4.17,
+   "growth_total": 5.23,
    "traits": [
     "vengeful"
    ]
@@ -1219,10 +1219,10 @@
    "id": "bird",
    "name": "鸟系",
    "growth": {
-    "hp": 6.82,
-    "attack": 1.21,
-    "defence": 0.81,
-    "agility": 1.57
+    "hp": 9.56,
+    "attack": 1.74,
+    "defence": 1.26,
+    "agility": 2.14
    },
    "elements": {
     "earth": 5.0,
@@ -1260,7 +1260,7 @@
     "defence": 3,
     "agility": 7
    },
-   "growth_total": 3.59,
+   "growth_total": 5.14,
    "traits": [
     "precise",
     "fragile",
@@ -1271,10 +1271,10 @@
    "id": "tyrant",
    "name": "暴暴系",
    "growth": {
-    "hp": 8.14,
-    "attack": 1.88,
-    "defence": 1.43,
-    "agility": 1.06
+    "hp": 10.26,
+    "attack": 2.24,
+    "defence": 1.75,
+    "agility": 1.31
    },
    "elements": {
     "earth": 10.0,
@@ -1312,7 +1312,7 @@
     "defence": 8,
     "agility": 6
    },
-   "growth_total": 4.37,
+   "growth_total": 5.3,
    "traits": [
     "ferocious"
    ]
@@ -1321,10 +1321,10 @@
    "id": "goat",
    "name": "山羊系",
    "growth": {
-    "hp": 7.88,
-    "attack": 1.51,
-    "defence": 1.42,
-    "agility": 1.47
+    "hp": 9.52,
+    "attack": 1.84,
+    "defence": 1.81,
+    "agility": 1.7
    },
    "elements": {
     "earth": 14.0,
@@ -1364,7 +1364,7 @@
     "defence": 8,
     "agility": 8
    },
-   "growth_total": 4.4,
+   "growth_total": 5.35,
    "traits": [
     "swift",
     "nimble",
@@ -1375,10 +1375,10 @@
    "id": "fish_dragon",
    "name": "鱼龙系",
    "growth": {
-    "hp": 9.16,
-    "attack": 1.26,
-    "defence": 1.37,
-    "agility": 0.92
+    "hp": 11.51,
+    "attack": 1.59,
+    "defence": 1.76,
+    "agility": 1.21
    },
    "elements": {
     "earth": 17.5,
@@ -1418,7 +1418,7 @@
     "defence": 6,
     "agility": 5
    },
-   "growth_total": 3.55,
+   "growth_total": 4.56,
    "traits": [
     "regeneration",
     "precise",
@@ -1429,10 +1429,10 @@
    "id": "dragon",
    "name": "龙系",
    "growth": {
-    "hp": 7.33,
-    "attack": 1.26,
-    "defence": 1.26,
-    "agility": 1.01
+    "hp": 10.3,
+    "attack": 1.71,
+    "defence": 1.71,
+    "agility": 1.39
    },
    "elements": {
     "earth": 18.3,
@@ -1470,7 +1470,7 @@
     "defence": 6,
     "agility": 5
    },
-   "growth_total": 3.53,
+   "growth_total": 4.81,
    "traits": [
     "powerful",
     "precise",
