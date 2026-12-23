@@ -156,7 +156,7 @@
    "growth_total": 3.79,
    "traits": [
     "swift",
-    "nimble",
+    "bloodthirst",
     "fragile"
    ]
   },
@@ -1518,12 +1518,12 @@
   },
   "ferocious": {
    "name": "凶暴",
-   "description": "暴击率增加 5%",
+   "description": "暴击率增加 7%",
    "effects": [
     {
      "type": "crit_rate",
      "mode": "pct",
-     "value": 0.05
+     "value": 0.07
     }
    ]
   },
