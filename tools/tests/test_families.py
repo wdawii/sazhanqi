@@ -24,6 +24,8 @@ class FamilyTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in dragonman["traits"]}, {"强力", "复仇", "鲁莽"})
         wuli = family_public(family_for_anim(100250))
         self.assertEqual({t["name"] for t in wuli["traits"]}, {"自愈"})
+        wubaby = family_public(family_for_anim(100263))
+        self.assertEqual({t["name"] for t in wubaby["traits"]}, {"灵巧", "凶暴", "脆弱"})
         rabbit = family_public(family_for_anim(100291))
         self.assertEqual({t["name"] for t in rabbit["traits"]}, {"灵巧", "弱力", "迅捷"})
         pangolin = family_public(family_for_anim(100283))
