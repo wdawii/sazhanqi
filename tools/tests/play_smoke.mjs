@@ -292,5 +292,12 @@ if (!bought.includes('"id":2080') || vm.runInContext('P.gold', context) !== 85) 
   process.exit(1);
 }
 
+// v8.40: forced visual-test encounter using real data IDs (雷龙布洛多斯 + 大象玛恩摩)
+vm.runInContext("beginTestBattle('251,261')", context);
+const tbDeadline = Date.now() + 20000;
+while (Date.now() < tbDeadline && !vm.runInContext('B.active && !!B.tac && B.tac.order.length > 0', context)) await new Promise(r => setTimeout(r, 80));
+const tbCheck = vm.runInContext("JSON.stringify({active:B.active,names:B.enemies&&B.enemies.map(e=>e.name),anims:B.enemies&&B.enemies.map(e=>e.anim),families:B.enemies&&B.enemies.map(e=>e.family&&e.family.name),levels:B.enemies&&B.enemies.map(e=>e.level)})", context);
+console.log('testbattle', tbCheck);
+if (!tbCheck.includes('布洛多斯') || !tbCheck.includes('玛恩摩') || !tbCheck.includes('100351') || !tbCheck.includes('100355')) { console.log('FAIL: forced 雷龙/大象 test battle did not start'); process.exit(1); }
 console.log('OK: world loaded, player moved, warp works, battle ran, pathfinding works, NPC dialog + save work');
 process.exit(0);

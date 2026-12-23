@@ -1270,6 +1270,37 @@ class BrowserApp:
         }
 
 
+    def play_test_encounter(self, monster_ids: str, player_level: int = 1) -> dict | None:
+        """Dev-only: fixed enemy roster for visual battle tests (not a random zone roll)."""
+        picked = []
+        for token in str(monster_ids or "").split(",")[:6]:
+            if not token.strip().isdigit():
+                continue
+            m = self.data.monsters.get(int(token))
+            if m is not None and m.anim_id:
+                picked.append(m)
+        if not picked:
+            return None
+        level = max(1, int(player_level or 1))
+        scale = 0.55 + 0.07 * level
+        enemies = []
+        for monster in picked:
+            hp = max(5, int(monster.hp * scale))
+            enemies.append({
+                "id": monster.id,
+                "name": monster.name,
+                "anim": monster.anim_id,
+                "level": level,
+                "hp": hp,
+                "max_hp": hp,
+                "attack": max(1, int(monster.attack * scale * 0.6)),
+                "defence": max(0, int(monster.defence * scale)),
+                "agility": max(1, int(monster.agility * scale)),
+                "family": family_brief(family_for_anim(monster.anim_id)),
+            })
+        return {"background": 3, "zone": None, "enemies": enemies}
+
+
 class Handler(BaseHTTPRequestHandler):
     app: BrowserApp
 
@@ -1433,6 +1464,14 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(payload)
                 else:
                     self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/test-encounter/([0-9,]+)", path)
+            if m:
+                payload = self.app.play_test_encounter(m.group(1), int(query.get("lv", 1)))
+                if payload:
+                    self._json(payload)
+                else:
+                    self._json({"error": "no test encounter"}, status=404)
                 return
             m = re.fullmatch(r"/api/play/encounter/(\d+)/(\d+)/(\d+)", path)
             if m:
