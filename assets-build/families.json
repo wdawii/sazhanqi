@@ -1,0 +1,1644 @@
+{
+ "version": 1,
+ "source": "石器时代2.5 原作大族（17173 Lv1宠物名单）+ enemybase 原始数值聚合",
+ "families": [
+  {
+   "id": "wuli",
+   "name": "乌力系",
+   "growth": {
+    "hp": 6.53,
+    "attack": 1.24,
+    "defence": 1.07,
+    "agility": 1.03
+   },
+   "elements": {
+    "earth": 53.3,
+    "water": 11.1,
+    "fire": 21.1,
+    "wind": 14.4
+   },
+   "status_resist": {
+    "poison": 11.1,
+    "paralysis": 11.1,
+    "sleep": 11.1,
+    "stone": 11.1,
+    "drunk": 11.1,
+    "confusion": 11.1
+   },
+   "anims": [
+    100250,
+    100251,
+    100252,
+    100253,
+    100388
+   ],
+   "monster_count": 9,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "乌力",
+    "乌力乌力",
+    "乌力斯坦",
+    "乌力布鲁",
+    "黑乌力"
+   ],
+   "initial": {
+    "hp": 29,
+    "attack": 5,
+    "defence": 4,
+    "agility": 3
+   },
+   "growth_total": 3.34,
+   "traits": [
+    "regeneration"
+   ]
+  },
+  {
+   "id": "buyi",
+   "name": "布依系",
+   "growth": {
+    "hp": 8.46,
+    "attack": 1.21,
+    "defence": 1.03,
+    "agility": 0.54
+   },
+   "elements": {
+    "earth": 45.7,
+    "water": 17.1,
+    "fire": 17.1,
+    "wind": 20.0
+   },
+   "status_resist": {
+    "poison": 0.0,
+    "paralysis": 0.0,
+    "sleep": 0.0,
+    "stone": 0.0,
+    "drunk": 0.0,
+    "confusion": 0.0
+   },
+   "anims": [
+    100254,
+    100255,
+    100256,
+    100257,
+    100258
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "布比",
+    "金布伊",
+    "布伊",
+    "布伊比",
+    "卡布伊"
+   ],
+   "initial": {
+    "hp": 42,
+    "attack": 6,
+    "defence": 5,
+    "agility": 3
+   },
+   "growth_total": 2.78,
+   "traits": [
+    "thick_armor",
+    "regeneration",
+    "weak"
+   ]
+  },
+  {
+   "id": "jiami",
+   "name": "蝙蝠系（加美系）",
+   "growth": {
+    "hp": 7.38,
+    "attack": 1.42,
+    "defence": 1.11,
+    "agility": 1.26
+   },
+   "elements": {
+    "earth": 7.1,
+    "water": 0.0,
+    "fire": 25.7,
+    "wind": 67.1
+   },
+   "status_resist": {
+    "poison": 15.7,
+    "paralysis": 12.9,
+    "sleep": 12.9,
+    "stone": 12.9,
+    "drunk": 12.9,
+    "confusion": 15.7
+   },
+   "anims": [
+    100259,
+    100260,
+    100261,
+    100262
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "加美",
+    "加比",
+    "加比奥",
+    "加斯"
+   ],
+   "initial": {
+    "hp": 30,
+    "attack": 5,
+    "defence": 5,
+    "agility": 5
+   },
+   "growth_total": 3.79,
+   "traits": [
+    "swift",
+    "nimble",
+    "fragile"
+   ]
+  },
+  {
+   "id": "wubaobao",
+   "name": "乌宝宝系",
+   "growth": {
+    "hp": 5.92,
+    "attack": 1.08,
+    "defence": 0.78,
+    "agility": 1.37
+   },
+   "elements": {
+    "earth": 35.0,
+    "water": 11.7,
+    "fire": 10.0,
+    "wind": 43.3
+   },
+   "status_resist": {
+    "poison": 5.0,
+    "paralysis": 5.0,
+    "sleep": 5.0,
+    "stone": 5.0,
+    "drunk": 5.0,
+    "confusion": 5.0
+   },
+   "anims": [
+    100263,
+    100264,
+    100265,
+    100266
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "乌宝宝",
+    "威威",
+    "乌卡鲁",
+    "威伯"
+   ],
+   "initial": {
+    "hp": 23,
+    "attack": 4,
+    "defence": 2,
+    "agility": 5
+   },
+   "growth_total": 3.23,
+   "traits": [
+    "nimble",
+    "regeneration",
+    "fragile"
+   ]
+  },
+  {
+   "id": "beiluo",
+   "name": "大舌头系（贝洛系）",
+   "growth": {
+    "hp": 8.5,
+    "attack": 0.98,
+    "defence": 1.74,
+    "agility": 0.69
+   },
+   "elements": {
+    "earth": 25.0,
+    "water": 57.5,
+    "fire": 17.5,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 22.5,
+    "paralysis": 11.2,
+    "sleep": 11.2,
+    "stone": 10.0,
+    "drunk": 11.2,
+    "confusion": 15.0
+   },
+   "anims": [
+    100267,
+    100268,
+    100269,
+    100270
+   ],
+   "monster_count": 8,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "贝洛恩",
+    "贝洛洛克",
+    "贝洛宝克尔",
+    "贝洛宝利"
+   ],
+   "initial": {
+    "hp": 41,
+    "attack": 5,
+    "defence": 8,
+    "agility": 3
+   },
+   "growth_total": 3.41,
+   "traits": [
+    "thick_armor",
+    "regeneration",
+    "slow"
+   ]
+  },
+  {
+   "id": "turtle",
+   "name": "乌龟系",
+   "growth": {
+    "hp": 6.48,
+    "attack": 1.21,
+    "defence": 1.76,
+    "agility": 0.45
+   },
+   "elements": {
+    "earth": 33.3,
+    "water": 0.0,
+    "fire": 26.7,
+    "wind": 40.0
+   },
+   "status_resist": {
+    "poison": 10.0,
+    "paralysis": 10.0,
+    "sleep": 7.8,
+    "stone": 17.2,
+    "drunk": 10.0,
+    "confusion": 10.0
+   },
+   "anims": [
+    100271,
+    100272,
+    100273,
+    100274
+   ],
+   "monster_count": 9,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "龟之盾",
+    "绿龟",
+    "卡梅兰恩",
+    "石龟"
+   ],
+   "initial": {
+    "hp": 20,
+    "attack": 3,
+    "defence": 5,
+    "agility": 1
+   },
+   "growth_total": 3.42,
+   "traits": [
+    "thick_armor",
+    "clumsy",
+    "regeneration"
+   ]
+  },
+  {
+   "id": "teluokun",
+   "name": "特洛昆系",
+   "growth": {
+    "hp": 6.88,
+    "attack": 1.23,
+    "defence": 1.23,
+    "agility": 0.81
+   },
+   "elements": {
+    "earth": 22.5,
+    "water": 25.0,
+    "fire": 25.0,
+    "wind": 27.5
+   },
+   "status_resist": {
+    "poison": 11.2,
+    "paralysis": 11.2,
+    "sleep": 11.2,
+    "stone": 11.2,
+    "drunk": 13.8,
+    "confusion": 11.2
+   },
+   "anims": [
+    100275,
+    100276,
+    100277,
+    100278,
+    100393
+   ],
+   "monster_count": 8,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "阿哥亚",
+    "尼可斯",
+    "特洛昆",
+    "达克尔",
+    "柏克尔"
+   ],
+   "initial": {
+    "hp": 28,
+    "attack": 5,
+    "defence": 5,
+    "agility": 3
+   },
+   "growth_total": 3.27,
+   "traits": [
+    "thick_armor"
+   ]
+  },
+  {
+   "id": "speeddragon",
+   "name": "速龙系",
+   "growth": {
+    "hp": 7.29,
+    "attack": 1.42,
+    "defence": 1.3,
+    "agility": 1.17
+   },
+   "elements": {
+    "earth": 37.1,
+    "water": 0.0,
+    "fire": 51.4,
+    "wind": 11.4
+   },
+   "status_resist": {
+    "poison": 4.3,
+    "paralysis": 18.6,
+    "sleep": 18.6,
+    "stone": 18.6,
+    "drunk": 4.3,
+    "confusion": 4.3
+   },
+   "anims": [
+    100279,
+    100280,
+    100281,
+    100282
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "拉奇鲁哥",
+    "呼拔拔",
+    "多萨金格",
+    "鲁尼帖斯"
+   ],
+   "initial": {
+    "hp": 37,
+    "attack": 7,
+    "defence": 6,
+    "agility": 6
+   },
+   "growth_total": 3.89,
+   "traits": [
+    "swift",
+    "powerful",
+    "reckless"
+   ]
+  },
+  {
+   "id": "pangolin",
+   "name": "穿山甲系",
+   "growth": {
+    "hp": 7.56,
+    "attack": 1.24,
+    "defence": 1.93,
+    "agility": 0.27
+   },
+   "elements": {
+    "earth": 51.1,
+    "water": 18.9,
+    "fire": 11.1,
+    "wind": 18.9
+   },
+   "status_resist": {
+    "poison": 3.3,
+    "paralysis": 3.3,
+    "sleep": 3.3,
+    "stone": 6.7,
+    "drunk": 3.3,
+    "confusion": 3.3
+   },
+   "anims": [
+    100283,
+    100284,
+    100285,
+    100286,
+    100389,
+    100390,
+    100391,
+    100392
+   ],
+   "monster_count": 9,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "卡达鲁卡斯",
+    "柯伊达",
+    "柯洛加斯",
+    "洛克斯",
+    "阿伊萨",
+    "格洛格鲁",
+    "朵洛将恩",
+    "洛奇安"
+   ],
+   "initial": {
+    "hp": 37,
+    "attack": 6,
+    "defence": 10,
+    "agility": 1
+   },
+   "growth_total": 3.44,
+   "traits": [
+    "vengeful",
+    "thick_armor",
+    "slow"
+   ]
+  },
+  {
+   "id": "renlong",
+   "name": "人龙系",
+   "growth": {
+    "hp": 8.14,
+    "attack": 1.91,
+    "defence": 1.11,
+    "agility": 0.94
+   },
+   "elements": {
+    "earth": 22.2,
+    "water": 3.3,
+    "fire": 45.6,
+    "wind": 28.9
+   },
+   "status_resist": {
+    "poison": 10.0,
+    "paralysis": 10.0,
+    "sleep": 10.0,
+    "stone": 10.0,
+    "drunk": 10.0,
+    "confusion": 10.0
+   },
+   "anims": [
+    100287,
+    100288,
+    100289,
+    100290,
+    100394
+   ],
+   "monster_count": 9,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "利则诺顿",
+    "扬奇洛斯",
+    "邦浦洛斯",
+    "邦奇诺",
+    "布鲁顿"
+   ],
+   "initial": {
+    "hp": 47,
+    "attack": 11,
+    "defence": 6,
+    "agility": 6
+   },
+   "growth_total": 3.96,
+   "traits": [
+    "powerful",
+    "vengeful",
+    "reckless"
+   ]
+  },
+  {
+   "id": "rabbit",
+   "name": "兔子系",
+   "growth": {
+    "hp": 6.12,
+    "attack": 1.03,
+    "defence": 1.06,
+    "agility": 1.06
+   },
+   "elements": {
+    "earth": 20.0,
+    "water": 63.8,
+    "fire": 16.2,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 3.8,
+    "paralysis": 3.8,
+    "sleep": 3.8,
+    "stone": 3.8,
+    "drunk": 3.8,
+    "confusion": 3.8
+   },
+   "anims": [
+    100291,
+    100292,
+    100293,
+    100294
+   ],
+   "monster_count": 8,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "克雷尔",
+    "克克尔",
+    "克洛尔",
+    "里斯基"
+   ],
+   "initial": {
+    "hp": 26,
+    "attack": 4,
+    "defence": 4,
+    "agility": 4
+   },
+   "growth_total": 3.15,
+   "traits": [
+    "nimble",
+    "weak",
+    "swift"
+   ]
+  },
+  {
+   "id": "kaibi",
+   "name": "凯比系",
+   "growth": {
+    "hp": 5.45,
+    "attack": 1.09,
+    "defence": 1.06,
+    "agility": 1.22
+   },
+   "elements": {
+    "earth": 5.7,
+    "water": 0.0,
+    "fire": 27.1,
+    "wind": 67.1
+   },
+   "status_resist": {
+    "poison": 8.6,
+    "paralysis": 8.6,
+    "sleep": 8.6,
+    "stone": 8.6,
+    "drunk": 8.6,
+    "confusion": 8.6
+   },
+   "anims": [
+    100295,
+    100296,
+    100297,
+    100298
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "卡比特",
+    "凯比",
+    "昆伊",
+    "凯比特"
+   ],
+   "initial": {
+    "hp": 24,
+    "attack": 5,
+    "defence": 4,
+    "agility": 5
+   },
+   "growth_total": 3.37,
+   "traits": [
+    "swift",
+    "precise",
+    "fragile"
+   ]
+  },
+  {
+   "id": "gorilla",
+   "name": "猩猩系",
+   "growth": {
+    "hp": 8.12,
+    "attack": 1.59,
+    "defence": 1.22,
+    "agility": 0.88
+   },
+   "elements": {
+    "earth": 45.0,
+    "water": 12.5,
+    "fire": 40.0,
+    "wind": 2.5
+   },
+   "status_resist": {
+    "poison": 0.0,
+    "paralysis": 0.0,
+    "sleep": 0.0,
+    "stone": 0.0,
+    "drunk": 0.0,
+    "confusion": 0.0
+   },
+   "anims": [
+    100307,
+    100308,
+    100309,
+    100310
+   ],
+   "monster_count": 4,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "格尔顿",
+    "奇拉顿",
+    "齐尔格尔顿",
+    "格尔格"
+   ],
+   "initial": {
+    "hp": 48,
+    "attack": 10,
+    "defence": 7,
+    "agility": 5
+   },
+   "growth_total": 3.69,
+   "traits": [
+    "powerful",
+    "thick_armor",
+    "clumsy"
+   ]
+  },
+  {
+   "id": "buke",
+   "name": "布克系",
+   "growth": {
+    "hp": 7.79,
+    "attack": 1.44,
+    "defence": 1.42,
+    "agility": 0.74
+   },
+   "elements": {
+    "earth": 18.3,
+    "water": 33.3,
+    "fire": 38.3,
+    "wind": 10.0
+   },
+   "status_resist": {
+    "poison": 5.0,
+    "paralysis": 5.0,
+    "sleep": 5.0,
+    "stone": 5.0,
+    "drunk": 5.0,
+    "confusion": 8.3
+   },
+   "anims": [
+    100319,
+    100320,
+    100321,
+    100322,
+    100395
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "修宝",
+    "卡拉宝斯",
+    "布克布克",
+    "多洛加",
+    "布鲁宝"
+   ],
+   "initial": {
+    "hp": 34,
+    "attack": 6,
+    "defence": 6,
+    "agility": 3
+   },
+   "growth_total": 3.6,
+   "traits": [
+    "thick_armor",
+    "precise",
+    "clumsy"
+   ]
+  },
+  {
+   "id": "eggplant",
+   "name": "茄子系",
+   "growth": {
+    "hp": 6.3,
+    "attack": 1.26,
+    "defence": 1.19,
+    "agility": 1.17
+   },
+   "elements": {
+    "earth": 34.3,
+    "water": 20.0,
+    "fire": 5.7,
+    "wind": 40.0
+   },
+   "status_resist": {
+    "poison": 12.9,
+    "paralysis": 12.9,
+    "sleep": 12.9,
+    "stone": 12.9,
+    "drunk": 12.9,
+    "confusion": 12.9
+   },
+   "anims": [
+    100323,
+    100324,
+    100325,
+    100326
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "卡克尔",
+    "巴克",
+    "鲍",
+    "卡拉卡利"
+   ],
+   "initial": {
+    "hp": 24,
+    "attack": 5,
+    "defence": 5,
+    "agility": 5
+   },
+   "growth_total": 3.62,
+   "traits": [
+    "nimble",
+    "precise",
+    "weak"
+   ]
+  },
+  {
+   "id": "tiger",
+   "name": "虎系",
+   "growth": {
+    "hp": 7.13,
+    "attack": 1.56,
+    "defence": 1.04,
+    "agility": 1.28
+   },
+   "elements": {
+    "earth": 15.0,
+    "water": 6.7,
+    "fire": 36.7,
+    "wind": 41.7
+   },
+   "status_resist": {
+    "poison": 10.0,
+    "paralysis": 10.0,
+    "sleep": 10.0,
+    "stone": 10.0,
+    "drunk": 10.0,
+    "confusion": 10.0
+   },
+   "anims": [
+    100327,
+    100328,
+    100329,
+    100330
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "贝鲁卡",
+    "贝鲁伊卡",
+    "格鲁西斯",
+    "金格萨贝鲁"
+   ],
+   "initial": {
+    "hp": 36,
+    "attack": 8,
+    "defence": 5,
+    "agility": 6
+   },
+   "growth_total": 3.88,
+   "traits": [
+    "precise"
+   ]
+  },
+  {
+   "id": "rhino",
+   "name": "犀牛系",
+   "growth": {
+    "hp": 7.47,
+    "attack": 1.1,
+    "defence": 1.51,
+    "agility": 0.47
+   },
+   "elements": {
+    "earth": 63.3,
+    "water": 36.7,
+    "fire": 0.0,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 15.0,
+    "paralysis": 15.0,
+    "sleep": 15.0,
+    "stone": 15.0,
+    "drunk": 15.0,
+    "confusion": 15.0
+   },
+   "anims": [
+    100336,
+    100337,
+    100338
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "贝恩达斯",
+    "多利凯拉",
+    "多洛布斯"
+   ],
+   "initial": {
+    "hp": 28,
+    "attack": 4,
+    "defence": 5,
+    "agility": 2
+   },
+   "growth_total": 3.08,
+   "traits": [
+    "thick_armor",
+    "powerful",
+    "reckless"
+   ]
+  },
+  {
+   "id": "shark",
+   "name": "鲨鱼系",
+   "growth": {
+    "hp": 8.03,
+    "attack": 1.59,
+    "defence": 0.99,
+    "agility": 0.74
+   },
+   "elements": {
+    "earth": 10.0,
+    "water": 81.7,
+    "fire": 8.3,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 21.7,
+    "paralysis": 21.7,
+    "sleep": 21.7,
+    "stone": 21.7,
+    "drunk": 25.0,
+    "confusion": 21.7
+   },
+   "anims": [
+    100339,
+    100340,
+    100341,
+    100342
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "克邦凯斯",
+    "加克拉",
+    "加格",
+    "邦恩吉"
+   ],
+   "initial": {
+    "hp": 39,
+    "attack": 8,
+    "defence": 5,
+    "agility": 4
+   },
+   "growth_total": 3.32,
+   "traits": [
+    "powerful",
+    "bloodthirst",
+    "slow"
+   ]
+  },
+  {
+   "id": "frog",
+   "name": "飞蛤蟆系",
+   "growth": {
+    "hp": 9.09,
+    "attack": 1.78,
+    "defence": 1.69,
+    "agility": 0.63
+   },
+   "elements": {
+    "earth": 18.6,
+    "water": 14.3,
+    "fire": 27.1,
+    "wind": 40.0
+   },
+   "status_resist": {
+    "poison": 11.4,
+    "paralysis": 8.6,
+    "sleep": 8.6,
+    "stone": 11.4,
+    "drunk": 8.6,
+    "confusion": 13.6
+   },
+   "anims": [
+    100343,
+    100344,
+    100345,
+    100346
+   ],
+   "monster_count": 7,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "奇卡洛斯",
+    "奇娜",
+    "奇卡宝斯",
+    "卡卡金宝"
+   ],
+   "initial": {
+    "hp": 51,
+    "attack": 10,
+    "defence": 10,
+    "agility": 4
+   },
+   "growth_total": 4.1,
+   "traits": [
+    "thick_armor",
+    "precise",
+    "slow"
+   ]
+  },
+  {
+   "id": "sea_master",
+   "name": "海主人系",
+   "growth": {
+    "hp": 8.55,
+    "attack": 1.18,
+    "defence": 1.35,
+    "agility": 0.45
+   },
+   "elements": {
+    "earth": 4.0,
+    "water": 78.0,
+    "fire": 18.0,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 6.0,
+    "paralysis": 6.0,
+    "sleep": 6.0,
+    "stone": 6.0,
+    "drunk": 6.0,
+    "confusion": 6.0
+   },
+   "anims": [
+    100347,
+    100348,
+    100349,
+    100350
+   ],
+   "monster_count": 5,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "邦奇",
+    "姆伊",
+    "海主人",
+    "多鲁宝"
+   ],
+   "initial": {
+    "hp": 42,
+    "attack": 6,
+    "defence": 7,
+    "agility": 2
+   },
+   "growth_total": 2.98,
+   "traits": [
+    "thick_armor",
+    "regeneration",
+    "reckless"
+   ]
+  },
+  {
+   "id": "thunder_dragon",
+   "name": "雷龙系",
+   "growth": {
+    "hp": 9.83,
+    "attack": 1.6,
+    "defence": 1.76,
+    "agility": 0.29
+   },
+   "elements": {
+    "earth": 43.3,
+    "water": 26.7,
+    "fire": 16.7,
+    "wind": 13.3
+   },
+   "status_resist": {
+    "poison": 8.3,
+    "paralysis": 8.3,
+    "sleep": 8.3,
+    "stone": 8.3,
+    "drunk": 8.3,
+    "confusion": 8.3
+   },
+   "anims": [
+    100351,
+    100352,
+    100353,
+    100354,
+    100396
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "布洛多斯",
+    "布林帖斯",
+    "布拉奇多斯",
+    "斯天多斯",
+    "邦恩多斯"
+   ],
+   "initial": {
+    "hp": 57,
+    "attack": 9,
+    "defence": 10,
+    "agility": 2
+   },
+   "growth_total": 3.65,
+   "traits": [
+    "thick_armor",
+    "powerful",
+    "slow"
+   ]
+  },
+  {
+   "id": "elephant",
+   "name": "大象系",
+   "growth": {
+    "hp": 11.29,
+    "attack": 1.51,
+    "defence": 1.03,
+    "agility": 0.45
+   },
+   "elements": {
+    "earth": 32.0,
+    "water": 26.0,
+    "fire": 42.0,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 20.0,
+    "paralysis": 20.0,
+    "sleep": 20.0,
+    "stone": 20.0,
+    "drunk": 20.0,
+    "confusion": 20.0
+   },
+   "anims": [
+    100355,
+    100356,
+    100357,
+    100358
+   ],
+   "monster_count": 5,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "玛恩摩",
+    "恩摩摩",
+    "玛摩那斯",
+    "玛恩摩洛斯"
+   ],
+   "initial": {
+    "hp": 66,
+    "attack": 9,
+    "defence": 6,
+    "agility": 2
+   },
+   "growth_total": 2.99,
+   "traits": [
+    "regeneration",
+    "vengeful",
+    "slow"
+   ]
+  },
+  {
+   "id": "fly_dragon",
+   "name": "飞龙系",
+   "growth": {
+    "hp": 7.81,
+    "attack": 1.66,
+    "defence": 1.36,
+    "agility": 1.15
+   },
+   "elements": {
+    "earth": 12.5,
+    "water": 0.0,
+    "fire": 25.0,
+    "wind": 62.5
+   },
+   "status_resist": {
+    "poison": 5.0,
+    "paralysis": 0.0,
+    "sleep": 0.0,
+    "stone": 0.0,
+    "drunk": 0.0,
+    "confusion": 0.0
+   },
+   "anims": [
+    100359,
+    100360,
+    100361,
+    100362
+   ],
+   "monster_count": 4,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [
+    {
+     "id": 275,
+     "name": "朵拉比斯",
+     "anim": 100362,
+     "growth": 7.0
+    }
+   ],
+   "original_names": [
+    "帖拉格恩",
+    "洛卡伦恩",
+    "加宝格恩",
+    "朵拉比斯"
+   ],
+   "initial": {
+    "hp": 43,
+    "attack": 9,
+    "defence": 8,
+    "agility": 6
+   },
+   "growth_total": 4.17,
+   "traits": [
+    "vengeful"
+   ]
+  },
+  {
+   "id": "bird",
+   "name": "鸟系",
+   "growth": {
+    "hp": 6.82,
+    "attack": 1.21,
+    "defence": 0.81,
+    "agility": 1.57
+   },
+   "elements": {
+    "earth": 5.0,
+    "water": 0.0,
+    "fire": 20.8,
+    "wind": 74.2
+   },
+   "status_resist": {
+    "poison": 17.5,
+    "paralysis": 17.5,
+    "sleep": 17.5,
+    "stone": 17.5,
+    "drunk": 17.5,
+    "confusion": 17.5
+   },
+   "anims": [
+    100367,
+    100368,
+    100369,
+    100370
+   ],
+   "monster_count": 12,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "火鸡",
+    "克克洛斯",
+    "霍尔克",
+    "奇宝"
+   ],
+   "initial": {
+    "hp": 28,
+    "attack": 5,
+    "defence": 3,
+    "agility": 7
+   },
+   "growth_total": 3.59,
+   "traits": [
+    "precise",
+    "fragile",
+    "nimble"
+   ]
+  },
+  {
+   "id": "tyrant",
+   "name": "暴暴系",
+   "growth": {
+    "hp": 8.14,
+    "attack": 1.88,
+    "defence": 1.43,
+    "agility": 1.06
+   },
+   "elements": {
+    "earth": 10.0,
+    "water": 35.8,
+    "fire": 41.7,
+    "wind": 12.5
+   },
+   "status_resist": {
+    "poison": 17.1,
+    "paralysis": 17.1,
+    "sleep": 17.1,
+    "stone": 17.1,
+    "drunk": 17.1,
+    "confusion": 17.1
+   },
+   "anims": [
+    100371,
+    100372,
+    100373,
+    100374
+   ],
+   "monster_count": 12,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "奥卡洛斯",
+    "左迪洛斯",
+    "巴朵兰恩",
+    "帖拉所伊朵"
+   ],
+   "initial": {
+    "hp": 48,
+    "attack": 11,
+    "defence": 8,
+    "agility": 6
+   },
+   "growth_total": 4.37,
+   "traits": [
+    "ferocious"
+   ]
+  },
+  {
+   "id": "goat",
+   "name": "山羊系",
+   "growth": {
+    "hp": 7.88,
+    "attack": 1.51,
+    "defence": 1.42,
+    "agility": 1.47
+   },
+   "elements": {
+    "earth": 14.0,
+    "water": 10.0,
+    "fire": 26.0,
+    "wind": 50.0
+   },
+   "status_resist": {
+    "poison": 51.0,
+    "paralysis": 51.0,
+    "sleep": 51.0,
+    "stone": 51.0,
+    "drunk": 51.0,
+    "confusion": 51.0
+   },
+   "anims": [
+    100375,
+    100376,
+    100377,
+    100378,
+    100430
+   ],
+   "monster_count": 10,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "布伊德",
+    "摩娜西普",
+    "卡伊霍恩",
+    "拉伊霍恩",
+    "邦达霍恩"
+   ],
+   "initial": {
+    "hp": 46,
+    "attack": 9,
+    "defence": 8,
+    "agility": 8
+   },
+   "growth_total": 4.4,
+   "traits": [
+    "swift",
+    "nimble",
+    "reckless"
+   ]
+  },
+  {
+   "id": "fish_dragon",
+   "name": "鱼龙系",
+   "growth": {
+    "hp": 9.16,
+    "attack": 1.26,
+    "defence": 1.37,
+    "agility": 0.92
+   },
+   "elements": {
+    "earth": 17.5,
+    "water": 72.5,
+    "fire": 10.0,
+    "wind": 0.0
+   },
+   "status_resist": {
+    "poison": 7.5,
+    "paralysis": 7.5,
+    "sleep": 7.5,
+    "stone": 7.5,
+    "drunk": 7.5,
+    "confusion": 7.5
+   },
+   "anims": [
+    100379,
+    100380,
+    100381,
+    100382,
+    100383
+   ],
+   "monster_count": 8,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "史多拉奇顿",
+    "萨美洛斯",
+    "阿利给洛斯",
+    "达伊诺洛斯",
+    "拉可拉斯"
+   ],
+   "initial": {
+    "hp": 45,
+    "attack": 6,
+    "defence": 6,
+    "agility": 5
+   },
+   "growth_total": 3.55,
+   "traits": [
+    "regeneration",
+    "precise",
+    "slow"
+   ]
+  },
+  {
+   "id": "dragon",
+   "name": "龙系",
+   "growth": {
+    "hp": 7.33,
+    "attack": 1.26,
+    "defence": 1.26,
+    "agility": 1.01
+   },
+   "elements": {
+    "earth": 18.3,
+    "water": 38.3,
+    "fire": 40.0,
+    "wind": 3.3
+   },
+   "status_resist": {
+    "poison": 10.0,
+    "paralysis": 10.0,
+    "sleep": 10.0,
+    "stone": 10.0,
+    "drunk": 10.0,
+    "confusion": 10.0
+   },
+   "anims": [
+    100384,
+    100385,
+    100386,
+    100387
+   ],
+   "monster_count": 6,
+   "talent": null,
+   "version": "1.0",
+   "excluded_growth": [],
+   "original_names": [
+    "邦洛洛克斯",
+    "兰贝鲁斯",
+    "可利多洛斯",
+    "诺斯多洛斯"
+   ],
+   "initial": {
+    "hp": 36,
+    "attack": 6,
+    "defence": 6,
+    "agility": 5
+   },
+   "growth_total": 3.53,
+   "traits": [
+    "powerful",
+    "precise",
+    "slow"
+   ]
+  }
+ ],
+ "talent_note": "天赋技能：待逐个系设定",
+ "scope": "首批原版 1.0 大族；数值直接使用可见四维：初始四维 + 每级四维成长，不再保留内部系数。",
+ "trait_defs": {
+  "thick_armor": {
+   "name": "厚甲",
+   "description": "受到的最终伤害减少 5%",
+   "effects": [
+    {
+     "type": "incoming_damage",
+     "mode": "pct",
+     "value": -0.05,
+     "stage": "final"
+    }
+   ]
+  },
+  "clumsy": {
+   "name": "笨重",
+   "description": "闪避率减少 5%",
+   "effects": [
+    {
+     "type": "dodge",
+     "mode": "pct",
+     "value": -0.05
+    }
+   ]
+  },
+  "regeneration": {
+   "name": "自愈",
+   "description": "每回合恢复总血量的 3%",
+   "effects": [
+    {
+     "type": "regen",
+     "mode": "pct_max_hp",
+     "value": 0.03,
+     "timing": "round_end"
+    }
+   ]
+  },
+  "ferocious": {
+   "name": "凶暴",
+   "description": "暴击率增加 5%",
+   "effects": [
+    {
+     "type": "crit_rate",
+     "mode": "pct",
+     "value": 0.05
+    }
+   ]
+  },
+  "powerful": {
+   "name": "强力",
+   "description": "最终伤害增加 5%",
+   "effects": [
+    {
+     "type": "outgoing_damage",
+     "mode": "pct",
+     "value": 0.05,
+     "stage": "final"
+    }
+   ]
+  },
+  "nimble": {
+   "name": "灵巧",
+   "description": "闪避率增加 5%",
+   "effects": [
+    {
+     "type": "dodge",
+     "mode": "pct",
+     "value": 0.05
+    }
+   ]
+  },
+  "precise": {
+   "name": "精准",
+   "description": "命中率增加 5%",
+   "effects": [
+    {
+     "type": "hit",
+     "mode": "pct",
+     "value": 0.05
+    }
+   ]
+  },
+  "fragile": {
+   "name": "脆弱",
+   "description": "受到的最终伤害增加 5%",
+   "effects": [
+    {
+     "type": "incoming_damage",
+     "mode": "pct",
+     "value": 0.05,
+     "stage": "final"
+    }
+   ]
+  },
+  "vengeful": {
+   "name": "复仇",
+   "description": "反击率增加 5%",
+   "effects": [
+    {
+     "type": "counter_rate",
+     "mode": "pct",
+     "value": 0.05
+    }
+   ]
+  },
+  "reckless": {
+   "name": "鲁莽",
+   "description": "命中率下降 5%",
+   "effects": [
+    {
+     "type": "hit",
+     "mode": "pct",
+     "value": -0.05
+    }
+   ]
+  },
+  "slow": {
+   "name": "迟缓",
+   "description": "MP（每回合移动格子）减少 1",
+   "effects": [
+    {
+     "type": "move",
+     "mode": "flat",
+     "value": -1
+    }
+   ]
+  },
+  "weak": {
+   "name": "弱力",
+   "description": "造成的最终伤害减少 5%",
+   "effects": [
+    {
+     "type": "outgoing_damage",
+     "mode": "pct",
+     "value": -0.05,
+     "stage": "final"
+    }
+   ]
+  },
+  "swift": {
+   "name": "迅捷",
+   "description": "MP（每回合移动格子）增加 1",
+   "effects": [
+    {
+     "type": "move",
+     "mode": "flat",
+     "value": 1
+    }
+   ]
+  },
+  "bloodthirst": {
+   "name": "嗜血",
+   "description": "造成伤害时回复伤害的 10%",
+   "effects": [
+    {
+     "type": "lifesteal",
+     "mode": "pct",
+     "value": 0.1
+    }
+   ]
+  }
+ }
+}

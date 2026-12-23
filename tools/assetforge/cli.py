@@ -11,6 +11,7 @@ from . import config
 from .audit import build_report, write_report
 from .formats.client import ClientCatalog, load_map, map_ids
 from .render import render_anim_strip, render_map_region
+from .families import load_families
 from .server.tables import load_server_data
 
 
@@ -73,6 +74,10 @@ def cmd_export(args: argparse.Namespace) -> int:
                 "id": m.id, "name": m.name, "level": m.level, "growth": m.growth,
                 "anim": m.anim_id, "hp": m.hp, "attack": m.attack,
                 "defence": m.defence, "agility": m.agility, "drops": m.drops,
+                "elements": m.elements, "status_resist": m.status_resist,
+                "pet_skills": m.pet_skills, "rare": m.rare, "critical": m.critical,
+                "counter": m.counter, "slot": m.slot, "pet_flag": m.pet_flag,
+                "size": m.size, "limit_level": m.limit_level,
             }
             for m in (data.monsters[k] for k in sorted(data.monsters))
         ],
@@ -106,6 +111,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             for w in data.warps
         ],
         "races": data.race_by_anim,
+        "families": load_families(),
         "exp": data.exp_table,
         "maps": [{"id": mid} for mid in map_ids(config.MAP_DIR)],
     }

@@ -14,6 +14,7 @@ from PIL import Image
 
 from . import config
 from .formats.client import ClientCatalog, load_map, load_sab, map_ids
+from .families import family_brief, family_for_anim, family_public
 from .playpage import PLAY_HTML
 from .render import (
     render_action_strip,
@@ -294,8 +295,10 @@ async function openMon(id){
   const acts = await API('/api/anim/'+m.anim+'/actions');
   fillSelect($('#monDir'), acts.dirs, d=>'方向 '+d);
   fillSelect($('#monAct'), acts.actions, a=>actionName(a));
-  $('#monMeta').innerHTML = `<b>${esc(m.name)}</b> #{m.id} · Lv${m.level} · 成长 ${m.growth} · 动画 ${m.anim??'—'}
-    <br>HP ${m.hp} / 攻 ${m.attack} / 防 ${m.defence} / 敏 ${m.agility} · 掉落 ${m.drops.map(esc).join('、')||'—'}`;
+  const fam = m.family;
+  const famLine = fam ? `<br>族：${esc(fam.name)} · 初始 血${fam.initial.hp}/攻${fam.initial.attack}/防${fam.initial.defence}/敏${fam.initial.agility} · 每级成长 血+${fam.growth.hp}/攻+${fam.growth.attack}/防+${fam.growth.defence}/敏+${fam.growth.agility}（攻防敏合计+${fam.growth_total}） · 天赋 ${fam.talent ? esc(fam.talent.name || '待设定') : '待设定'}` : '';
+  $('#monMeta').innerHTML = `<b>${esc(m.name)}</b> #${m.id} · Lv${m.level} · 成长 ${m.growth} · 动画 ${m.anim??'—'}
+    <br>HP ${m.hp} / 攻 ${m.attack} / 防 ${m.defence} / 敏 ${m.agility} · 掉落 ${m.drops.map(esc).join('、')||'—'}` + famLine;
   drawMon();
 }
 function actionName(a){
@@ -493,7 +496,8 @@ class BrowserApp:
         return {
             "total": len(items),
             "items": [
-                {"id": m.id, "name": m.name, "level": m.level, "growth": m.growth, "anim": m.anim_id}
+                {"id": m.id, "name": m.name, "level": m.level, "growth": m.growth, "anim": m.anim_id,
+                 "family": (family_for_anim(m.anim_id) or {}).get("name")}
                 for m in page
             ],
         }
@@ -506,6 +510,7 @@ class BrowserApp:
             "id": m.id, "name": m.name, "level": m.level, "growth": m.growth,
             "anim": m.anim_id, "hp": m.hp, "attack": m.attack, "defence": m.defence,
             "agility": m.agility, "drops": m.drops,
+            "family": family_public(family_for_anim(m.anim_id)),
         }
 
     def items(self, q: str, offset: int, size: int) -> dict:
@@ -1253,6 +1258,7 @@ class BrowserApp:
                 "attack": max(1, int(monster.attack * scale * 0.6)),
                 "defence": max(0, int(monster.defence * scale)),
                 "agility": max(1, int(monster.agility * scale)),
+                "family": family_brief(family_for_anim(monster.anim_id)),
             })
         background = 3  # grass battlefield; the map -> battle-map table is still unresolved
         return {

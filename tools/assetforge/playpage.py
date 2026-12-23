@@ -2316,7 +2316,7 @@ async function startBattle(data) {
   document.getElementById('battle').classList.add('on');
   document.getElementById('bBadge').textContent =
     'Lv' + P.level + ' · HP ' + P.hp + '/' + P.maxhp + ' · MP ' + P.mp + ' · 金币 ' + P.gold;
-  blog('遭遇 ' + B.enemies.map(e => e.name).join('、') + '！');
+  blog('遭遇 ' + B.enemies.map(e => e.name + (e.family ? '（' + e.family.name + '）' : '')).join('、') + '！');
   setHint('载入战斗素材…');
   B.phase = 'busy';
   setBusy(true);
@@ -2361,7 +2361,7 @@ async function startBattle(data) {
 
 function updateHint() {
   const t = currentTarget();
-  setHint(t ? ('目标：' + t.name + ' Lv' + t.level + '  HP ' + Math.max(0, t.hp) + '/' + t.max_hp) : '');
+  setHint(t ? ('目标：' + t.name + (t.family ? '（' + t.family.name + '）' : '') + ' Lv' + t.level + '  HP ' + Math.max(0, t.hp) + '/' + t.max_hp) : '');
 }
 
 function addFloat(x, y, text) { B.floats.push({ x: x, y: y, text: text, life: 1.1 }); }

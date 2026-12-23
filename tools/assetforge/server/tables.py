@@ -74,6 +74,19 @@ class Monster:
     agility: int
     drops: list[str]
     raw: list[str] = field(repr=False, default_factory=list)
+    # Extra enemybase.txt fields: element affinities, status resistances and
+    # pet/skill flags. They are unused by the current simple battle but are
+    # needed by the monster family table and later skill/status work.
+    elements: dict[str, int] = field(default_factory=dict)
+    status_resist: dict[str, int] = field(default_factory=dict)
+    pet_skills: list[str] = field(default_factory=list)
+    rare: int = 0
+    critical: int = 0
+    counter: int = 0
+    slot: int = 0
+    pet_flag: int = 0
+    size: int = 0
+    limit_level: int = 0
 
 
 @dataclass
@@ -171,6 +184,10 @@ def _parse_monsters(rows: list[list[str]]) -> dict[int, Monster]:
             if col < len(f) and f[col].isdigit() and len(f[col]) == 6 and f[col].startswith("100"):
                 anim = int(f[col])
                 break
+
+        def col(i: int) -> str:
+            return f[i] if i < len(f) else ""
+
         out[mid] = Monster(
             id=mid,
             name=f[0].strip(),
@@ -183,6 +200,29 @@ def _parse_monsters(rows: list[list[str]]) -> dict[int, Monster]:
             agility=_int(f[12]),
             drops=[x.strip() for x in f[1:6] if x.strip()],
             raw=f,
+            elements={
+                "earth": _int(col(15)),
+                "water": _int(col(16)),
+                "fire": _int(col(17)),
+                "wind": _int(col(18)),
+            },
+            status_resist={
+                "poison": _int(col(19)),
+                "paralysis": _int(col(20)),
+                "sleep": _int(col(21)),
+                "stone": _int(col(22)),
+                "drunk": _int(col(23)),
+                "confusion": _int(col(24)),
+            },
+            pet_skills=[x.strip() for x in (col(25), col(26), col(27), col(28), col(29), col(30), col(31))
+                        if x.strip() and x.strip() not in ("-1", "-100")],
+            rare=_int(col(32)),
+            critical=_int(col(33)),
+            counter=_int(col(34)),
+            slot=_int(col(35)),
+            pet_flag=_int(col(37)),
+            size=_int(col(38)),
+            limit_level=_int(col(54)),
         )
     return out
 
