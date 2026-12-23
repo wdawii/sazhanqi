@@ -281,7 +281,7 @@ a{color:#c9a25a}
 .cm-icon{position:absolute;image-rendering:pixelated;pointer-events:none}
 
 
-/* ===== v8.42 code-laid-out classic panels (CSS grid) ===== */
+/* ===== v8.43 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
   border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:pixelated;
@@ -445,7 +445,7 @@ a{color:#c9a25a}
 #skillPanel .sk-empty{color:#cfd8c9;padding:8px 2px}
 
 
-/* v8.42: battle instruction UI moved from bottom centre to the top-right stack */
+/* v8.43: battle instruction UI moved from bottom centre to the top-right stack */
 #battle .cmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;display:grid;grid-template-columns:auto auto;
   gap:6px 8px;justify-content:end;z-index:9}
 #battle .hint2{left:auto;right:16px;top:44px;bottom:auto;transform:none;max-width:320px;z-index:9}
@@ -453,7 +453,7 @@ a{color:#c9a25a}
 #battle .petcmd{left:auto;right:16px;top:76px;bottom:auto;transform:none;min-width:340px;max-width:420px}
 #battle .targetbar{left:auto;right:16px;top:76px;bottom:auto;transform:none}
 
-/* v8.42: tactical battle core (speed order, move + one action) */
+/* v8.43: tactical battle core (speed order, move + one action) */
 #battle .taccmd{display:none;position:absolute;right:16px;top:76px;z-index:11;gap:8px;justify-content:flex-end;pointer-events:auto}
 #battle.tactics .taccmd{display:flex}
 #battle.tactics #bCmd,#battle.tactics #bPet,#battle.tactics #bTargetBar{display:none!important}
@@ -762,7 +762,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.42</h3>
+    <h3>系统 · 石器时代 2.5 v8.43</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -772,7 +772,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
       <button id="muteBtn" title="声音开关">♪ 声音开关</button>
       <button id="enbBtn" title="屏幕后处理光影（不改素材，可开关）">光影：开</button>
     </div>
-    <span id="zoomBox">缩放 <button id="zoomOut">−</button><span id="zoomLabel">1.5×</span><button id="zoomIn">＋</button></span>
+    <span id="zoomBox" title="画面缩放固定为 1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1×</span><button id="zoomIn" disabled>＋</button></span>
     <button id="sysClose" class="close">关闭</button>
   </div>
 </div>
@@ -840,7 +840,7 @@ const S = {
   tiles: {}, npcs: [], warps: [],
   player: null, dir: 0, moving: null,
   anims: {},
-  zoom: 1.5, zoomLevel: 1.5, dpr: 1, vw: 0, vh: 0,
+  zoom: 1, zoomLevel: 1, dpr: 1, vw: 0, vh: 0,
   keys: {}, last: 0, ready: false, mapName: '', encCooldown: 0, dt: 16.7,
   path: [], camX: 0, camY: 0, walkPhase: 0, idlePhase: 0
 };
@@ -855,26 +855,22 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-const ZOOM_LEVELS = [1, 1.25, 1.5, 2, 2.5];
-try {
-  const saved = parseFloat(localStorage.getItem('sa_zoom'));
-  if (saved && ZOOM_LEVELS.indexOf(saved) >= 0) S.zoomLevel = saved;
-} catch (e) { /* storage disabled */ }
+// v8.43: lock the world/battle view scale at 1x (the level the user selected in the menu).
+// Older saved sa_zoom values (1.25 etc.) are intentionally ignored and overwritten.
+const ZOOM_LEVELS = [1];
 function setZoom(level) {
-  S.zoomLevel = level;
+  S.zoomLevel = 1;
   resize();
   const label = document.getElementById('zoomLabel');
-  if (label) label.textContent = (level === 1 ? '1' : String(level)) + '×';
-  try { localStorage.setItem('sa_zoom', String(level)); } catch (e) {}
+  if (label) label.textContent = '1×';
+  try { localStorage.setItem('sa_zoom', '1'); } catch (e) {}
 }
 function zoomStep(direction) {
-  const idx = ZOOM_LEVELS.indexOf(S.zoomLevel);
-  const next = ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, (idx < 0 ? 2 : idx) + direction))];
-  setZoom(next);
+  setZoom(1);
 }
 resize();
 
-// ===== v8.42: ENB-style screen-space post-processing (does not modify any sprite) =====
+// ===== v8.43: ENB-style screen-space post-processing (does not modify any sprite) =====
 // bloom (bright-pass halo) + colour grade + soft highlight shoulder + vignette.
 const ENB = { enabled: true, tried: false, ready: false, gl: null, canvas: null, prog: null, tex: null, vao: null, uRes: null, uTint: null, uExposure: null, uSat: null, uWarm: null, uNight: null, timeOverride: null };
 try { if (localStorage.getItem('sa_enb') === '0') ENB.enabled = false; } catch (e) {}
@@ -937,7 +933,7 @@ void main() {
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
-// v8.42: continuous day/night colour-temperature curve.
+// v8.43: continuous day/night colour-temperature curve.
 // Each stop: hour, tint RGB (multiplicative), exposure, saturation, warm highlight, night cool-shadow, night factor.
 const ENB_TOD_KEYS = [
   { h: 0.0,  tint: [0.80, 0.87, 1.10], exp: 0.96, sat: 0.95, warm: 0.00, night: 1.00 },
@@ -1810,7 +1806,7 @@ const HD_OVERRIDES = {
   "100373:7:9:12": {"src": "/api/play/hd/100373_7_9_12.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80},
   "100373:7:10:0": {"src": "/api/play/hd/100373_7_10_0.png?v=81", "ox": -30, "oy": -53, "w": 80, "h": 80}
 };
-// v8.42: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
+// v8.43: Seedream HD sheets are retired. They had subtle frame offsets that caused jitter.
 // Original client art is always used; docs/assets/hd stays archived but is no longer loaded.
 const USE_HD_OVERRIDES = false;
 async function applyHdOverride(anim, dir, action, frames) {
@@ -2008,7 +2004,7 @@ function draw() {
   drawAmbient();
 }
 function drawAmbient() {
-  // v8.42: while the ENB path is active, the shader owns the time-of-day colour temperature.
+  // v8.43: while the ENB path is active, the shader owns the time-of-day colour temperature.
   // Keep the old flat tint only as a fallback (lighting off, or WebGL unavailable).
   if (ENB.enabled && ENB.ready) return;
   const now = new Date();
@@ -2736,7 +2732,7 @@ function endBattle() {
 // e / s are battle-local tile coordinates; every unit's anchor is a grid point.
 // Symmetric 13x13 diamond board: centres are e,s in [-6..6] (expanded two rings).
 const BATTLE_BOARD_R = 6;
-const BATTLE_SHOW_GRID = true;    // v8.42: show grid lines inside the playable 13x13 board only; no coordinates
+const BATTLE_SHOW_GRID = true;    // v8.43: show grid lines inside the playable 13x13 board only; no coordinates
 // Formation rules (original SA battle layout).
 // Two rows per side: enemy front = row 3 (s=-4), enemy back = row 1 (s=-6);
 // our front = row 11 (s=4), our back = row 13 (s=6).
@@ -2767,8 +2763,8 @@ function battlePartySlots(peopleCount, petCount, hostile) {
 }
 // Our current party: one pet in front (G11), the person behind (G13).
 const OUR_PARTY_SLOTS = battlePartySlots(1, 1, false);
-const BATTLE_GRID_SCALE = 1.57058; // v8.42: 1.4278 x 1.1 = 1.57058 — another 10% step for this visual trial
-// v8.42: the 暴暴/暴龙 family's head reaches into the next cell. Pull only these sprites
+const BATTLE_GRID_SCALE = 1.57058; // v8.43: 1.4278 x 1.1 = 1.57058 — another 10% step for this visual trial
+// v8.43: the 暴暴/暴龙 family's head reaches into the next cell. Pull only these sprites
 // a little opposite their facing direction (drawing offset only; grid/occupancy unchanged).
 const TYRANT_ANIMS = new Set([100371, 100372, 100373, 100374]);
 const TYRANT_PULLBACK = { 1: { x: 14, y: -10 }, 3: { x: 14, y: 10 }, 5: { x: -14, y: 10 }, 7: { x: -14, y: -10 } };
@@ -2824,7 +2820,7 @@ function drawBattleGroundGrid() {
     ctx.stroke();
   };
 
-  // v8.42: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
+  // v8.43: the lattice is clipped to the playable board — no grid outside e,s in [-6,6].
   ctx.save();
   boundary();
   ctx.clip();
@@ -2874,7 +2870,7 @@ function drawBattleCellNumbers() {
   ctx.restore();
 }
 
-// ===== v8.42: tactical battle core =====
+// ===== v8.43: tactical battle core =====
 // Speed order -> one move (up to 4 tiles) -> one action (attack / defend / wait).
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2949,7 +2945,7 @@ function tacReachInfo(u) {
       if (ne < -BATTLE_BOARD_R || ne > BATTLE_BOARD_R || ns < -BATTLE_BOARD_R || ns > BATTLE_BOARD_R) continue;
       const k = tacKey(ne, ns);
       if (dist.has(k)) continue;
-      if (tacOcc(ne, ns, u)) continue; // v8.42: every unit blocks movement; no passing through allies or enemies
+      if (tacOcc(ne, ns, u)) continue; // v8.43: every unit blocks movement; no passing through allies or enemies
       dist.set(k, d + 1);
       prev.set(k, tacKey(c.e, c.s));
       q.push({ e: ne, s: ns });
@@ -3366,7 +3362,7 @@ function drawBattle() {
     units.push({ kind: 'pet', fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + ppose.dx, down: !!pet.downAt });
   }
 
-  // v8.42: standing units always draw above downed units; within each layer sort by
+  // v8.43: standing units always draw above downed units; within each layer sort by
   // bottom edge (the unit lower on screen is closer to the camera and covers the one above).
   units.sort((a, b) => (a.down ? 0 : 1) - (b.down ? 0 : 1) || a.base - b.base);
   for (const u of units) {
@@ -3419,7 +3415,7 @@ function drawBattle() {
     }
   }
 
-  // v8.42: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
+  // v8.43: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
