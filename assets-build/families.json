@@ -687,7 +687,7 @@
    "traits": [
     "powerful",
     "thick_armor",
-    "clumsy"
+    "slow"
    ]
   },
   {
@@ -1103,7 +1103,7 @@
    "traits": [
     "thick_armor",
     "powerful",
-    "slow"
+    "clumsy"
    ]
   },
   {
@@ -1155,7 +1155,7 @@
    "traits": [
     "regeneration",
     "vengeful",
-    "slow"
+    "clumsy"
    ]
   },
   {
