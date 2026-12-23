@@ -1,3 +1,7 @@
+import json
+
+from .families import family_public, load_families
+
 PLAY_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -835,6 +839,7 @@ const $ = s => document.querySelector(s);
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 240;
 const PLAYER_ANIM = 100021;  // 金发少年 100020 的持斧变体
+const FAMILY_LIB = __FAMILY_LIB__;
 
 const S = {
   mapId: 0, map: null, layers: null, W: 0, H: 0,
@@ -2065,14 +2070,137 @@ function drawAxe(x, y, angle, sc) {
 }
 
 /* ---------------- battle ---------------- */
+/* ---------------- combat helpers ---------------- */
+const NO_FAMILY_MODS = { outgoing: 0, incoming: 0, hit: 0, dodge: 0, crit: 0, regen: 0, lifesteal: 0, counter: 0, move: 0 };
+
+function familyForAnim(anim) {
+  if (anim == null) return null;
+  const id = FAMILY_LIB.byAnim[String(anim)];
+  return id ? FAMILY_LIB.byId[id] : null;
+}
+function unitFamily(unit) {
+  if (!unit || unit === P) return null;
+  return familyForAnim(unit.anim);
+}
+function familyCombatMods(fam) {
+  if (!fam) return NO_FAMILY_MODS;
+  if (fam._combatMods) return fam._combatMods;
+  const m = Object.assign({}, NO_FAMILY_MODS);
+  for (const t of (fam.traits || [])) {
+    for (const e of (t.effects || [])) {
+      const v = Number(e.value) || 0;
+      if (e.type === 'outgoing_damage') m.outgoing += v;
+      else if (e.type === 'incoming_damage') m.incoming += v;
+      else if (e.type === 'hit') m.hit += v;
+      else if (e.type === 'dodge') m.dodge += v;
+      else if (e.type === 'crit_rate') m.crit += v;
+      else if (e.type === 'regen') m.regen += v;
+      else if (e.type === 'lifesteal') m.lifesteal += v;
+      else if (e.type === 'counter_rate') m.counter += v;
+      else if (e.type === 'move') m.move += v;
+    }
+  }
+  fam._combatMods = m;
+  return m;
+}
+function familyStatsAtLevel(fam, level) {
+  if (!fam) return null;
+  const init = fam.initial || {}, growth = fam.growth || {}, lv = Math.max(1, Number(level) || 1);
+  return {
+    hp: Math.round((init.hp || 0) + (lv - 1) * (growth.hp || 0)),
+    attack: Math.round((init.attack || 0) + (lv - 1) * (growth.attack || 0)),
+    defence: Math.round((init.defence || 0) + (lv - 1) * (growth.defence || 0)),
+    agility: Math.round((init.agility || 0) + (lv - 1) * (growth.agility || 0))
+  };
+}
+function applyFamilyStats(pet, fullHeal) {
+  if (!pet) return pet;
+  const fam = familyForAnim(pet.anim);
+  if (!fam) return pet;
+  const s = familyStatsAtLevel(fam, pet.level || 1);
+  if (!s) return pet;
+  pet.max_hp = s.hp;
+  pet.attack = s.attack;
+  pet.defence = s.defence;
+  pet.agility = s.agility;
+  if (fullHeal || pet.hp == null) pet.hp = pet.max_hp;
+  else pet.hp = Math.max(0, Math.min(pet.hp, pet.max_hp));
+  return pet;
+}
+function makePet(name, anim, level) {
+  const pet = { name: name, anim: anim, level: level || 1 };
+  applyFamilyStats(pet, true);
+  return pet;
+}
+function clampValue(value, lo, hi) {
+  return Math.max(lo, Math.min(hi, value));
+}
+function combatLevel(unit) {
+  return Math.max(1, unit === P ? (P.level || 1) : (unit.level || 1));
+}
+function unitMaxHp(unit) {
+  return unit === P ? (P.maxhp || 1) : (unit.max_hp || unit.maxhp || 1);
+}
+function combatDerived(unit) {
+  const mods = familyCombatMods(unitFamily(unit));
+  const agi = Math.max(0, Number(unit && unit.agility) || 0);
+  return {
+    hitBonus: agi * 0.0005 + mods.hit,
+    dodge: clampValue(0.10 + agi * 0.0010 + mods.dodge, 0, 0.95),
+    crit: clampValue(0.08 + agi * 0.0010 + mods.crit, 0, 1),
+    mods: mods
+  };
+}
+function attackChance(attacker, defender) {
+  const a = combatDerived(attacker), d = combatDerived(defender);
+  return clampValue(1 + a.hitBonus - d.dodge, 0.05, 0.99);
+}
+function damageOf(attacker, defender, mult) {
+  const K = 2.5 * combatLevel(attacker);
+  const atk = Math.max(1, Number(attacker.attack) || 1);
+  const def = Math.max(0, Number(defender.defence) || 0);
+  const base = atk * K / (K + def);
+  return Math.max(1, Math.round(base * (1 + combatDerived(attacker).mods.outgoing) * (1 + combatDerived(defender).mods.incoming) * (mult || 1)));
+}
+function rollAttack(attacker, defender, mult) {
+  if (Math.random() >= attackChance(attacker, defender)) return { miss: true, crit: false, damage: 0 };
+  const crit = Math.random() < combatDerived(attacker).crit;
+  let dmg = damageOf(attacker, defender, mult);
+  if (crit) dmg *= 1.5;
+  return { miss: false, crit: crit, damage: Math.max(1, Math.round(dmg)) };
+}
+function applyLifesteal(attacker, damage) {
+  const mods = combatDerived(attacker).mods;
+  if (!attacker || damage <= 0 || mods.lifesteal <= 0 || (attacker.hp || 0) <= 0) return 0;
+  const before = attacker.hp;
+  attacker.hp = Math.min(unitMaxHp(attacker), attacker.hp + Math.round(damage * mods.lifesteal));
+  return Math.max(0, attacker.hp - before);
+}
+function combatMovement(unit) {
+  return Math.max(1, TAC_MOV + (unit === P ? 0 : familyCombatMods(unitFamily(unit)).move));
+}
+function applyRoundRegen(units) {
+  for (const u of units) {
+    if (!u || (u.hp || 0) <= 0) continue;
+    const mods = familyCombatMods(unitFamily(u));
+    if (mods.regen <= 0) continue;
+    const max = unitMaxHp(u);
+    const before = u.hp;
+    u.hp = Math.min(max, u.hp + Math.round(max * mods.regen));
+    const healed = u.hp - before;
+    if (healed > 0) {
+      const name = u === P ? '你' : (u.name || '单位');
+      blog(name + ' 自愈回复 ' + healed + ' 点 HP');
+      if (u.ax != null && u.ay != null) addFloat(u.ax, u.ay - 40, '+' + healed);
+    }
+  }
+}
+
 const P = {
   name: '你', level: 1, exp: 0, next: 10, hp: 80, maxhp: 80, mp: 20, maxmp: 20,
   attack: 25, defence: 10, agility: 14, gold: 0, potions: 3, inventory: [],
   weapon: '小斧头', weaponAttack: 9, weaponItem: 0,
-  pets: [{
-    name: '巴朵兰恩', anim: 100373, level: 1, hp: 42, max_hp: 42,
-    attack: 14, defence: 9, agility: 10
-  }]
+  pets: [makePet('巴朵兰恩', 100373, 1)]
 };
 const B = {
   active: false, bg: null, enemies: [], target: 0, phase: 'idle',
@@ -2299,6 +2427,7 @@ async function startBattle(data) {
   AU.bgm('sabgm_b0');
   document.body.classList.add('inbattle');
   B.enemies = data.enemies.map(e => Object.assign({}, e, { dead: false, sprite: null, spriteInfo: null }));
+  (P.pets || []).forEach(p => { if (p && !p.max_hp) applyFamilyStats(p, false); });
   B.target = 0;
   B.log = [];
   B.floats = [];
@@ -2390,7 +2519,8 @@ function shakeOff(o) {
   return Math.sin(performance.now() / 16) * 4;
 }
 
-async function hitEnemy(attacker, target, label, mult) {
+async function hitEnemy(attacker, target, label, mult, opts) {
+  opts = opts || {};
   if (!target || target.dead) return;
   AU.sfx('sap_02');
   if (B.tac) {
@@ -2405,18 +2535,34 @@ async function hitEnemy(attacker, target, label, mult) {
     if (attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
   } else if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
   await sleep(560);
-  let dmg = damageOf(attacker, target, mult);
-  if (target.defending) dmg = Math.max(1, Math.round(dmg * 0.70));
+
   const tname = target === P ? '你' : target.name;
+  const res = rollAttack(attacker, target, mult);
+  if (res.miss) {
+    addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, 'MISS');
+    blog(label + ' 的攻击被 ' + tname + ' 闪避了');
+    await sleep(230);
+    return;
+  }
+
+  let dmg = res.damage;
+  if (target.defending) dmg = Math.max(1, Math.round(dmg * 0.70));
   target.hp -= dmg;
-  addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '-' + dmg);
-  blog(label + ' 对 ' + tname + ' 造成 ' + dmg + ' 点伤害');
+  addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '-' + dmg + (res.crit ? ' 暴击' : ''));
+  blog(label + (res.crit ? ' 暴击，对 ' : ' 对 ') + tname + ' 造成 ' + dmg + ' 点伤害');
   shake(target);
   AU.sfx('sad_01');
   B.hits.push({ x: target.ax || S.vw * 0.65, y: (target.ay || S.vh * 0.45) - 30, t: performance.now() });
   if (attacker === P) {
     B.slashes.push({ x: target.ax || S.vw * 0.65, y: (target.ay || S.vh * 0.45) - 34, t: performance.now() });
   }
+
+  const healed = applyLifesteal(attacker, dmg);
+  if (healed > 0) {
+    addFloat(attacker.ax || S.vw * 0.5, (attacker.ay || S.vh * 0.4) - 50, '+' + healed);
+    blog(label + ' 吸血回复 ' + healed + ' 点 HP');
+  }
+
   if (target.hp <= 0) {
     target.hp = 0; target.dead = true;
     setDown(target);
@@ -2424,6 +2570,16 @@ async function hitEnemy(attacker, target, label, mult) {
   } else if (target.defending && target.set && target.set.guard && target.set.guard.length) {
     setReact(target, 'guard', null);
   } else setReact(target, 'hurt', 380);
+
+  if (!opts.noCounter && target.hp > 0 && attacker && (attacker.hp || 0) > 0) {
+    const mods = combatDerived(target).mods;
+    if (mods.counter > 0 && Math.random() < mods.counter) {
+      addFloat(target.ax || S.vw * 0.6, (target.ay || S.vh * 0.4) - 50, '反击！');
+      blog(tname + ' 触发反击！');
+      await sleep(180);
+      await hitEnemy(target, attacker, tname, 1, { noCounter: true, counter: true });
+    }
+  }
   await sleep(230);
 }
 
@@ -2458,23 +2614,32 @@ async function enemyTurn() {
     const target = hitPet ? pet : P;
     if (target.pos) lunge(e, target.pos);
     await sleep(560);
-    const dmgBase = damageOf(e, target, 1);
+    const res = rollAttack(e, target, 1);
+    if (res.miss) {
+      addFloat(target.pos ? target.pos.x : S.vw * 0.5, target.pos ? target.pos.y - 50 : S.vh * 0.5, 'MISS');
+      blog(e.name + ' 的攻击被闪避了');
+      await sleep(220);
+      continue;
+    }
     const guarded = hitPet ? B.petDefending : B.defending;
-    const dmg = guarded ? Math.max(1, Math.round(dmgBase * 0.5)) : dmgBase;
+    const dmg = guarded ? Math.max(1, Math.round(res.damage * 0.5)) : res.damage;
     shake(target);
+    const critTag = res.crit ? '（暴击）' : '';
     if (hitPet) {
       pet.hp = Math.max(0, pet.hp - dmg);
       addFloat(pet.pos.x, pet.pos.y - 50, '-' + dmg);
-      blog(e.name + ' 攻击 ' + pet.name + '，造成 ' + dmg + ' 点伤害');
+      blog(e.name + ' 攻击 ' + pet.name + critTag + '，造成 ' + dmg + ' 点伤害');
       if (pet.hp <= 0) { setDown(pet); blog(pet.name + ' 倒下了'); }
       else if (!guarded) setReact(pet, 'hurt', 380);
     } else {
       P.hp = Math.max(0, P.hp - dmg);
       addFloat(P.pos.x, P.pos.y - 60, '-' + dmg);
-      blog(e.name + ' 攻击你，造成 ' + dmg + ' 点伤害');
+      blog(e.name + ' 攻击你' + critTag + '，造成 ' + dmg + ' 点伤害');
       if (P.hp <= 0) setDown(P);
       else if (!guarded) setReact(P, 'hurt', 380);
     }
+    const healed = applyLifesteal(e, dmg);
+    if (healed > 0) blog(e.name + ' 吸血回复 ' + healed + ' 点 HP');
     await sleep(220);
     if (P.hp <= 0) return;
   }
@@ -2486,11 +2651,9 @@ async function tryCapture(target) {
   const chance = Math.min(0.9, 0.12 + ratio * 0.6 + (P.level - target.level) * 0.02);
   if (Math.random() < chance) {
     target.dead = true; target.captured = true;
-    P.pets.push({
-      name: target.name, anim: target.anim, level: target.level,
-      hp: Math.max(1, target.hp), max_hp: target.max_hp,
-      attack: target.attack, defence: target.defence, agility: target.agility
-    });
+    const capturedPet = makePet(target.name, target.anim, target.level || 1);
+    capturedPet.hp = Math.max(1, Math.min(target.hp || 1, capturedPet.max_hp));
+    P.pets.push(capturedPet);
     const capSet = await loadBattleSet(target.anim, 3);
     B.petSet = capSet;
     B.petSprite = capSet ? capSet.idle : null;
@@ -2679,8 +2842,8 @@ async function victory() {
       pet.exp -= pet.next;
       pet.level += 1;
       pet.next = Math.max(1, Math.round(pet.next * 1.5));
-      pet.max_hp += 4; pet.hp = pet.max_hp;
-      pet.attack += 1; pet.defence += 1; pet.agility += 1;
+      if (familyForAnim(pet.anim)) applyFamilyStats(pet, true);
+      else { pet.max_hp += 4; pet.hp = pet.max_hp; pet.attack += 1; pet.defence += 1; pet.agility += 1; }
       blog(pet.name + ' 获得经验，升到 Lv' + pet.level);
     }
   }
@@ -3085,6 +3248,7 @@ function updateTacUI() {
 function tacticsStartRound() {
   const t = B.tac; if (!t) return;
   const units = tacUnits();
+  applyRoundRegen(units);
   units.forEach((u, i) => { u._tid = i; });
   t.order = units.slice().sort((a, b) =>
     ((b.agility || 0) - (a.agility || 0)) ||
@@ -3310,15 +3474,15 @@ function tacticsBegin() {
   const es = battleEnemySlots(B.enemies.length);
   B.enemies.forEach((e, i) => {
     const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
-    e.ge = pos.e; e.gs = pos.s; e.mov = TAC_MOV; e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
+    e.ge = pos.e; e.gs = pos.s; e.mov = combatMovement(e); e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
     delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
   });
-  P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = TAC_MOV;
+  P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = combatMovement(P);
   P.defending = false; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
   P.set = B.playerSet; P.dir = 3;
   const pet = P.pets[0];
   if (pet) {
-    pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = TAC_MOV;
+    pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = combatMovement(pet);
     pet.defending = false; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
     pet.set = B.petSet; pet.dir = 3;
   }
@@ -3679,12 +3843,17 @@ function loadSave() {
     const data = JSON.parse(raw);
     if (!data || !data.P) return null;
     Object.assign(P, data.P);
-    P.pets = (data.P.pets || []).map(pet => Object.assign({}, cleanPetState(pet), {
-      anim: pet.anim || 100373,
-      hp: pet.hp == null ? pet.max_hp : pet.hp,
-      max_hp: pet.max_hp || 42
-    }));
-    const starterPet = { name: '巴朵兰恩', anim: 100373, level: 1, hp: 42, max_hp: 42, attack: 14, defence: 9, agility: 10 };
+    P.pets = (data.P.pets || []).map(pet => {
+      const p = Object.assign({}, cleanPetState(pet), {
+        anim: pet.anim || 100373,
+        hp: pet.hp == null ? pet.max_hp : pet.hp,
+        max_hp: pet.max_hp || 42
+      });
+      applyFamilyStats(p, false);
+      if (p.hp == null || p.hp > p.max_hp) p.hp = p.max_hp;
+      return p;
+    });
+    const starterPet = makePet('巴朵兰恩', 100373, 1);
     P.pets = P.pets.map(pet => (pet.anim === 100250 || pet.name === '乌力') ? Object.assign({}, starterPet, { exp: pet.exp || 0 }) : pet);
     if (!P.pets.length) P.pets = [starterPet];
     P.inventory = (data.P.inventory || []).filter(e => e && typeof e === 'object' && typeof e.id === 'number');
@@ -4125,6 +4294,8 @@ function renderClassicStatus(host) {
   const mpPct = Math.max(0, Math.min(100, P.mp / Math.max(1, P.maxmp) * 100));
   const xpPct = Math.max(0, Math.min(100, P.exp / Math.max(1, P.next) * 100));
   const stat = (k, v) => `<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  const pderived = combatDerived(P);
+  const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
   const body = `<div class="ui2-hero">` +
     `<div class="ui2-portrait"><img src="/api/play/uiart/face-100020-0.png?v=84" alt=""></div>` +
     `<div class="ui2-hero-main">` +
@@ -4142,7 +4313,7 @@ function renderClassicStatus(host) {
       stat("等级", P.level) + stat("经验值", P.exp) + stat("NEXT", Math.max(0, P.next - P.exp)) + stat("耐久力", P.hp + " / " + P.maxhp) + stat("气力", P.mp + " / " + P.maxmp) +
     `</div>` +
     `<div class="ui2-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
-      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("石币", P.gold) + stat("武器", ui2Esc(P.weapon || "无")) +
+      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("石币", P.gold) + stat("武器", ui2Esc(P.weapon || "无")) +
     `</div>` +
   `</div>`;
   host.innerHTML = ui2Shell({
@@ -4295,13 +4466,20 @@ function renderClassicPetDetail(host) {
   const facing = (CM.petFacing == null ? 1 : CM.petFacing);
   const petMax = pet.max_hp || Math.max(1, pet.hp || 1);
   const hpPct = Math.max(0, Math.min(100, (pet.hp || 0) / petMax * 100));
+  const fam = familyForAnim(pet.anim);
+  const ds = combatDerived(pet);
+  const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  const traitLine = fam ? (fam.traits || []).map(t => t.name).join('、') : '';
+  const familyLine = (fam ? '族：' + fam.name : '族：—') + (traitLine ? ' · 特性：' + traitLine : '');
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
-    ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility], ["忠诚度", "—"]];
+    ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
+    ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
   const statsHtml = rows.map(r => `<div class="ui2-stat"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("");
   const body = `<div class="ui2-pet-detail">` +
     `<div class="ui2-pet-stage"><img id="cmPetPortrait" alt="${ui2Esc(pet.name)}" title="点击转换方向"></div>` +
     `<div class="ui2-pet-detail-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
+      `<div class="ui2-subline">${ui2Esc(familyLine)}</div>` +
       `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
       `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
       `<div class="ui2-stat-grid">${statsHtml}</div>` +
@@ -4528,3 +4706,28 @@ loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined
 </body>
 </html>
 """
+
+
+
+def _family_library_json() -> str:
+    """Serialize the family table for the play-page client.
+
+    The browser needs the same family stats/traits for starter/captured pets and
+    for in-battle derived combat stats. Keeping a single embedded copy avoids an
+    extra request and keeps the static export path working.
+    """
+    data = load_families()
+    by_id = {}
+    by_anim = {}
+    for family in data.get("families", []):
+        public = family_public(family)
+        if not public:
+            continue
+        by_id[public["id"]] = public
+        for anim in family.get("anims", []):
+            by_anim[str(anim)] = public["id"]
+    raw = json.dumps({"byId": by_id, "byAnim": by_anim}, ensure_ascii=False)
+    return raw.replace("</", "<\\/")
+
+
+PLAY_HTML = PLAY_HTML.replace("__FAMILY_LIB__", _family_library_json())

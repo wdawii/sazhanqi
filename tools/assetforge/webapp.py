@@ -14,7 +14,7 @@ from PIL import Image
 
 from . import config
 from .formats.client import ClientCatalog, load_map, load_sab, map_ids
-from .families import family_brief, family_for_anim, family_public
+from .families import family_brief, family_for_anim, family_public, stats_at_level
 from .playpage import PLAY_HTML
 from .render import (
     render_action_strip,
@@ -296,7 +296,8 @@ async function openMon(id){
   fillSelect($('#monDir'), acts.dirs, d=>'方向 '+d);
   fillSelect($('#monAct'), acts.actions, a=>actionName(a));
   const fam = m.family;
-  const famLine = fam ? `<br>族：${esc(fam.name)} · 初始 血${fam.initial.hp}/攻${fam.initial.attack}/防${fam.initial.defence}/敏${fam.initial.agility} · 每级成长 血+${fam.growth.hp}/攻+${fam.growth.attack}/防+${fam.growth.defence}/敏+${fam.growth.agility}（攻防敏合计+${fam.growth_total}） · 天赋 ${fam.talent ? esc(fam.talent.name || '待设定') : '待设定'}` : '';
+  const famTraits = fam ? (fam.traits || []).map(t => (t && t.name) || t).join('、') : '';
+  const famLine = fam ? `<br>族：${esc(fam.name)} · 初始 血${fam.initial.hp}/攻${fam.initial.attack}/防${fam.initial.defence}/敏${fam.initial.agility} · 每级成长 血+${fam.growth.hp}/攻+${fam.growth.attack}/防+${fam.growth.defence}/敏+${fam.growth.agility}（攻防敏合计+${fam.growth_total}） · 特性 ${esc(famTraits || '—')} · 天赋 ${fam.talent ? esc(fam.talent.name || '待设定') : '待设定'}` : '';
   $('#monMeta').innerHTML = `<b>${esc(m.name)}</b> #${m.id} · Lv${m.level} · 成长 ${m.growth} · 动画 ${m.anim??'—'}
     <br>HP ${m.hp} / 攻 ${m.attack} / 防 ${m.defence} / 敏 ${m.agility} · 掉落 ${m.drops.map(esc).join('、')||'—'}` + famLine;
   drawMon();
@@ -1246,8 +1247,19 @@ class BrowserApp:
                     break
             monster = self.data.monsters[picked]
             level = random.randint(low, high)
-            scale = 0.55 + 0.07 * level
-            hp = max(5, int(monster.hp * scale))
+            family = family_for_anim(monster.anim_id)
+            fam_stats = stats_at_level(family, level) if family else None
+            if fam_stats:
+                hp = max(5, fam_stats["hp"])
+                attack = max(1, fam_stats["attack"])
+                defence = max(0, fam_stats["defence"])
+                agility = max(1, fam_stats["agility"])
+            else:
+                scale = 0.55 + 0.07 * level
+                hp = max(5, int(monster.hp * scale))
+                attack = max(1, int(monster.attack * scale * 0.6))
+                defence = max(0, int(monster.defence * scale))
+                agility = max(1, int(monster.agility * scale))
             enemies.append({
                 "id": monster.id,
                 "name": monster.name,
@@ -1255,10 +1267,10 @@ class BrowserApp:
                 "level": level,
                 "hp": hp,
                 "max_hp": hp,
-                "attack": max(1, int(monster.attack * scale * 0.6)),
-                "defence": max(0, int(monster.defence * scale)),
-                "agility": max(1, int(monster.agility * scale)),
-                "family": family_brief(family_for_anim(monster.anim_id)),
+                "attack": attack,
+                "defence": defence,
+                "agility": agility,
+                "family": family_brief(family),
             })
         background = 3  # grass battlefield; the map -> battle-map table is still unresolved
         return {
@@ -1285,7 +1297,18 @@ class BrowserApp:
         scale = 0.55 + 0.07 * level
         enemies = []
         for monster in picked:
-            hp = max(5, int(monster.hp * scale))
+            family = family_for_anim(monster.anim_id)
+            fam_stats = stats_at_level(family, level) if family else None
+            if fam_stats:
+                hp = max(5, fam_stats["hp"])
+                attack = max(1, fam_stats["attack"])
+                defence = max(0, fam_stats["defence"])
+                agility = max(1, fam_stats["agility"])
+            else:
+                hp = max(5, int(monster.hp * scale))
+                attack = max(1, int(monster.attack * scale * 0.6))
+                defence = max(0, int(monster.defence * scale))
+                agility = max(1, int(monster.agility * scale))
             enemies.append({
                 "id": monster.id,
                 "name": monster.name,
@@ -1293,10 +1316,10 @@ class BrowserApp:
                 "level": level,
                 "hp": hp,
                 "max_hp": hp,
-                "attack": max(1, int(monster.attack * scale * 0.6)),
-                "defence": max(0, int(monster.defence * scale)),
-                "agility": max(1, int(monster.agility * scale)),
-                "family": family_brief(family_for_anim(monster.anim_id)),
+                "attack": attack,
+                "defence": defence,
+                "agility": agility,
+                "family": family_brief(family),
             })
         return {"background": 3, "zone": None, "enemies": enemies}
 
