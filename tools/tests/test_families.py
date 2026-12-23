@@ -35,7 +35,7 @@ class FamilyTests(unittest.TestCase):
         gorilla = family_public(family_for_anim(100307))
         self.assertEqual({t["name"] for t in gorilla["traits"]}, {"强力", "厚甲", "鲁莽"})
         rhino = family_public(family_for_anim(100336))
-        self.assertEqual({t["name"] for t in rhino["traits"]}, {"厚甲", "强力", "迟缓"})
+        self.assertEqual({t["name"] for t in rhino["traits"]}, {"厚甲", "强力", "淡泊"})
         rabbit = family_public(family_for_anim(100291))
         self.assertEqual({t["name"] for t in rabbit["traits"]}, {"灵巧", "弱力", "迅捷"})
         pangolin = family_public(family_for_anim(100283))
