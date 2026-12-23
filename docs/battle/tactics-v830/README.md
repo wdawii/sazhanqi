@@ -110,7 +110,17 @@
   - dir1(SW) → (+14, −10)；dir3(NW) → (+14, +10)；dir5(NE) → (−14, +10)；dir7(SE) → (−14, −10) logical px
   - 效果：朝前伸出的头从约 0.74 个格距收回到约 0.45 个格距（按 1.57 格距 / 0.847 缩放估算）
 - 名字/血条仍锚在格子中心，不跟着偏移
+- **正式版已生效**：drawBattle() 里无条件调用 	yrantDrawShift，不依赖 ?testbattle，普通遇敌同样回拉
 - play_smoke 通过（仍含 testbattle 雷龙/大象断言）
+
+## v8.42 覆盖顺序：站立单位在倒地单位之上
+
+- 每个待绘单位新增 down 标记（enemy !!e.downAt、player !!P.downAt、pet !!pet.downAt）
+- drawBattle() 排序从单纯 ase 改为两层：
+  units.sort((a,b) => (a.down?0:1) - (b.down?0:1) || a.base - b.base)
+- 结果：所有倒地单位先画（在下面），站立的存活单位后画、覆盖在倒地单位之上；同一层内仍按脚底顺序
+- 只改绘制顺序，不改占位、命中或行动轮次
+- play_smoke（SA_BASE=8778）通过；8778 是 v8.42
 
 ## 还没有迁移进战棋版的内容
 
