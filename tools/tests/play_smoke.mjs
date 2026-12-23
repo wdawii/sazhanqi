@@ -121,6 +121,8 @@ console.log('draw calls after warp:', drawCalls);
 // battle: load the island map at a known encounter zone and fight
 await vm.runInContext('loadMap(100,{e:600,s:450})', context);
 await waitReady();
+// v8.44 auto-battle is ON by default; disable it for the existing manual-turn assertions below.
+vm.runInContext('AUTO_BATTLE = false;', context);
 for (let attempt = 0; attempt < 6; attempt++) {
   if (vm.runInContext('B.active', context)) break;
   vm.runInContext('beginEncounter()', context);
@@ -299,5 +301,13 @@ while (Date.now() < tbDeadline && !vm.runInContext('B.active && !!B.tac && B.tac
 const tbCheck = vm.runInContext("JSON.stringify({active:B.active,names:B.enemies&&B.enemies.map(e=>e.name),anims:B.enemies&&B.enemies.map(e=>e.anim),families:B.enemies&&B.enemies.map(e=>e.family&&e.family.name),levels:B.enemies&&B.enemies.map(e=>e.level)})", context);
 console.log('testbattle', tbCheck);
 if (!tbCheck.includes('布洛多斯') || !tbCheck.includes('玛恩摩') || !tbCheck.includes('100351') || !tbCheck.includes('100355')) { console.log('FAIL: forced 雷龙/大象 test battle did not start'); process.exit(1); }
+// v8.44: turn auto-battle back ON during the waiting player turn and let it finish the fight.
+const autoBefore = vm.runInContext("JSON.stringify({hp:P.hp,petHp:P.pets[0]&&P.pets[0].hp,enemyHp:B.enemies.map(e=>e.hp)})", context);
+vm.runInContext("AUTO_BATTLE = true; tacAutoStartCurrent();", context);
+const autoDeadline = Date.now() + 90000;
+while (Date.now() < autoDeadline && vm.runInContext('B.active', context)) await new Promise(r => setTimeout(r, 100));
+const autoAfter = vm.runInContext("JSON.stringify({active:B.active,round:B.tac&&B.tac.round,phase:B.tac&&B.tac.phase,enemyHp:B.enemies.map(e=>e.hp),struck:!!B.lastStrike,allyHp:P.hp,petHp:P.pets[0]&&P.pets[0].hp})", context);
+console.log('autobattle before', autoBefore, 'after', autoAfter);
+if (vm.runInContext('B.active', context)) { console.log('FAIL: auto-battle did not finish'); process.exit(1); }
 console.log('OK: world loaded, player moved, warp works, battle ran, pathfinding works, NPC dialog + save work');
 process.exit(0);
