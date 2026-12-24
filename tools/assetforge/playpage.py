@@ -1098,6 +1098,13 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 .ui2-unit-tooltip .ui2-trait-tags { flex-direction:column; align-items:flex-start; gap:4px; }
 .ui2-unit-tooltip .ui2-trait-tag { width:100%; box-sizing:border-box; }
 </style>
+
+<style id="ui2dhd-battle-no-bubbles">
+/* 战斗信息全部去掉气泡：回合顺序与提示只保留文字 */
+#battle .tacorder { background:transparent !important; border:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding:2px 4px !important; color:#31576c !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; font-weight:700; }
+#battle .tacorder .cur { color:#8c4f12 !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
+#battle .hint2 { background:transparent !important; border:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding:2px 4px !important; color:#31576c !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1222,13 +1229,22 @@ const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 240;
-const PLAYER_ANIM = 100021;  // 金发少年 100020 的持斧变体
+// 原版 2.5 的金发少年造型组：同一角色的五套贴图依次为空手 / 斧 / 棒 / 枪 / 弓。
+// 17 回旋镖借用唯一的远程弓姿态；18 投掷斧借用斧姿态。原版没有独立贴图的两类。
+const PLAYER_ANIM_UNARMED = 100020;
+const PLAYER_ANIM_FALLBACK = 100021;
+const PLAYER_WEAPON_ANIMS = { 0: 100020, 1: 100021, 2: 100022, 3: 100023, 4: 100024, 17: 100024, 18: 100021 };
+function playerAnimId() {
+  const arm = P && P.equip && P.equip.arm;
+  if (!arm) return PLAYER_ANIM_UNARMED;
+  return PLAYER_WEAPON_ANIMS[Number(arm.type)] || PLAYER_ANIM_FALLBACK;
+}
 const FAMILY_LIB = __FAMILY_LIB__;
 
 const S = {
   mapId: 0, map: null, layers: null, W: 0, H: 0,
   tiles: {}, npcs: [], warps: [],
-  player: null, dir: 0, moving: null,
+  player: null, dir: 0, moving: null, playerAnimId: null,
   anims: {},
   zoom: 1, zoomLevel: 1, dpr: 1, vw: 0, vh: 0,
   keys: {}, last: 0, ready: false, mapName: '', encCooldown: 0, dt: 16.7,
@@ -2215,27 +2231,30 @@ async function applyHdOverride(anim, dir, action, frames) {
 }
 
 async function ensureAnim(dir) {
+  const animId = playerAnimId();
+  if (S.playerAnimId !== animId) { S.playerAnimId = animId; S.anims = {}; }
   if (S.anims[dir]) return S.anims[dir];
   try {
     const set = { walk: [], idle: null, idleFrames: [], idleMs: 250 };
     for (const action of [4, 3]) {
-      const meta = await getJSON('/api/play/anim/' + PLAYER_ANIM + '/' + dir + '/' + action + '.json');
+      const meta = await getJSON('/api/play/anim/' + animId + '/' + dir + '/' + action + '.json');
       const frames = [];
       for (let i = 0; i < meta.frames.length; i++) {
         const f = meta.frames[i];
         const im = await loadImage('/api/play/image/' + f.image + '.png');
         if (im) frames.push({ im, ox: f.ox, oy: f.oy });
       }
-      if (action === 4) { await applyHdOverride(PLAYER_ANIM, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
+      if (action === 4) { await applyHdOverride(animId, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
       else if (frames.length) {
-        const hdn = await applyHdOverride(PLAYER_ANIM, dir, 3, frames);
+        const hdn = await applyHdOverride(animId, dir, 3, frames);
         if (hdn > 0 && hdn < frames.length) frames.length = 1;
         set.idle = frames[0];
         set.idleFrames = frames;
         set.idleMs = Math.max(50, 1000 / Math.max(2, (frames.length - 1) * 2));
       }
     }
-    if (set.walk.length || set.idle) S.anims[dir] = set;
+    // Drop a slow response for a previous weapon if the player swapped again.
+    if (S.playerAnimId === animId && (set.walk.length || set.idle)) S.anims[dir] = set;
   } catch (e) { /* keep old frames */ }
   return S.anims[dir];
 }
@@ -2721,6 +2740,7 @@ function unequipPlayerSlot(slot) {
   if (!P.equip || !P.equip[slot]) return;
   P.equip[slot] = null;
   recalcPlayerStats();
+  refreshPlayerAppearance();
   updateHudState();
   saveGame(true);
   renderMenu();
@@ -2739,6 +2759,18 @@ const B = {
   playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [],
   log: [], defending: false, petDefending: false, pendingPlayer: null, petAiming: false, playerAiming: false, idlePhase: 0
 };
+
+// Equip/unequip the arm slot: drop cached world + battle sprites and immediately
+// reload the matching appearance for the current facing direction.
+function refreshPlayerAppearance() {
+  const animId = playerAnimId();
+  if (S.playerAnimId === animId) return;
+  S.playerAnimId = animId;
+  S.anims = {};
+  B.playerSet = null; B.playerSprite = null; B.playerAnim = 0;
+  if (P) P.set = null;
+  if (S.ready) ensureAnim(S.dir || 0);
+}
 
 function blog(text) {
   B.log.push(text);
@@ -2990,15 +3022,20 @@ async function startBattle(data) {
       BATTLE_SET_CACHE.set(e.anim + ':7', set);
     }
   }
+  const playerAnim = playerAnimId();
+  if (B.playerSet && B.playerAnim !== playerAnim) {
+    B.playerSet = null; B.playerSprite = null; P.set = null;
+  }
   if (!B.playerSet) {
-    const set = await loadBattleSet(PLAYER_ANIM, 3);
+    const set = await loadBattleSet(playerAnim, 3);
     if (set) {
       B.playerSet = set;
       B.playerSprite = set.idle;
+      B.playerAnim = playerAnim;
       B.playerScale = Math.min(1, 120 / set.idle.im.height, 110 / set.idle.im.width);
     }
   }
-  if (B.playerSet) BATTLE_SET_CACHE.set(PLAYER_ANIM + ':3', B.playerSet);
+  if (B.playerSet) BATTLE_SET_CACHE.set(playerAnim + ':3', B.playerSet);
   const petAnim = P.pets[0] ? (P.pets[0].anim || 100373) : 0;
   if (petAnim && (B.petAnim !== petAnim || !B.petSet)) {
     B.petSet = null;
@@ -3622,7 +3659,7 @@ function tacDirBetween(a, b) {
 async function ensureTacDir(u, dir) {
   if (!u || dir == null) return null;
   if (u.dir === dir && u.set) return u.set;
-  const anim = u === P ? PLAYER_ANIM : (u.anim || (P.pets[0] && u === P.pets[0] ? 100373 : 0));
+  const anim = u === P ? playerAnimId() : (u.anim || (P.pets[0] && u === P.pets[0] ? 100373 : 0));
   if (!anim) return null;
   const key = anim + ':' + dir;
   let set = BATTLE_SET_CACHE.get(key);
@@ -4422,6 +4459,7 @@ function canvasRoundRectPath(x, y, w, h, r) {
 }
 // Light frosted-glass canvas pill used by battle nameplates, status tags and feedback.
 function drawFrostedPlate(x, y, w, h, r, topColor, bottomColor) {
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return false;
   ctx.save();
   ctx.shadowColor = 'rgba(9,28,42,.24)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
   const g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -4432,59 +4470,66 @@ function drawFrostedPlate(x, y, w, h, r, topColor, bottomColor) {
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.stroke();
   ctx.restore();
+  return true;
 }
 function drawUnitPlate(u, name, level, hp, maxHp, options) {
   options = options || {};
+  if (!u || !Number.isFinite(u.cx) || !Number.isFinite(u.dy)) return null;
   const isPlayer = !!options.player;
   const label = (name || '') + ' Lv' + (level || 1);
   ctx.save();
-  ctx.font = '700 11px "Microsoft YaHei",sans-serif';
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
   const tw = ctx.measureText(label).width;
-  const w = Math.max(74, Math.ceil(tw) + 22);
+  const w = Math.max(74, Math.ceil(tw) + 16);
   const h = isPlayer ? 31 : 28;
   const x = Math.round(u.cx - w / 2);
   const y = Math.round(u.dy - h - 5);
-  drawFrostedPlate(x, y, w, h, 10);
+  // 去掉名牌气泡：只保留带柔光描边的文字与独立的血条/气力条。
+  const ink = options.tone === 'enemy' ? '#512f29' : (options.tone === 'pet' ? '#1f4d3c' : '#183b50');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.save();
-  canvasRoundRectPath(x + 8, y + 1, w - 16, 1.6, .8);
-  ctx.fillStyle = options.tone === 'enemy' ? 'rgba(214,104,84,.58)' : (options.tone === 'pet' ? 'rgba(83,163,115,.54)' : 'rgba(213,153,65,.64)');
-  ctx.fill();
+  ctx.shadowColor = 'rgba(9,30,44,.26)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
+  ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(255,255,255,.94)';
+  ctx.strokeText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
   ctx.restore();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 11px "Microsoft YaHei",sans-serif';
-  ctx.fillStyle = options.tone === 'enemy' ? '#5b342d' : (options.tone === 'pet' ? '#22503f' : '#1f4054');
-  ctx.fillText(label, x + w / 2, y + (isPlayer ? 9 : 9.5));
-  const bx = x + 8, bw = w - 16, by = y + (isPlayer ? 17 : 18), bh = 4.4;
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif'; ctx.fillStyle = ink;
+  ctx.fillText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
+  const bx = x + 5, bw = w - 10, by = y + (isPlayer ? 16 : 17.5), bh = 5.2;
   canvasRoundRectPath(bx, by, bw, bh, bh / 2);
-  ctx.fillStyle = 'rgba(30,61,80,.20)'; ctx.fill();
+  ctx.fillStyle = 'rgba(28,56,75,.38)'; ctx.fill();
   const pct = Math.max(0, Math.min(1, (Number(hp) || 0) / Math.max(1, Number(maxHp) || 1)));
   if (pct > 0) {
-    const fw = Math.max(bh, bw * pct);
     const g = ctx.createLinearGradient(0, by, 0, by + bh);
     if (options.tone === 'enemy') { g.addColorStop(0, '#f09a85'); g.addColorStop(1, '#d25f50'); }
     else if (pct < 0.3) { g.addColorStop(0, '#f2b56d'); g.addColorStop(1, '#d77c45'); }
     else { g.addColorStop(0, '#8edb8a'); g.addColorStop(1, '#4ca869'); }
-    canvasRoundRectPath(bx, by, fw, bh, bh / 2);
+    const innerH = bh - 1.6;
+    canvasRoundRectPath(bx + .8, by + .8, Math.max(innerH, (bw - 1.6) * pct), innerH, innerH / 2);
     ctx.fillStyle = g; ctx.fill();
   }
+  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
+  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.90)'; ctx.stroke();
   if (isPlayer) {
-    const my = by + bh + 2.2, mh = 3;
+    const my = by + bh + 2.2, mh = 3.2;
     const mpct = Math.max(0, Math.min(1, (Number(options.mp) || 0) / Math.max(1, Number(options.maxmp) || 1)));
-    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.fillStyle = 'rgba(30,61,80,.16)'; ctx.fill();
-    if (mpct > 0) { canvasRoundRectPath(bx, my, Math.max(mh, bw * mpct), mh, mh / 2); ctx.fillStyle = '#56b4d6'; ctx.fill(); }
+    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.fillStyle = 'rgba(28,56,75,.28)'; ctx.fill();
+    if (mpct > 0) { const ih = mh - 1.4; canvasRoundRectPath(bx + .7, my + .7, Math.max(ih, (bw - 1.4) * mpct), ih, ih / 2); ctx.fillStyle = '#4fb2d4'; ctx.fill(); }
+    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.stroke();
   }
   ctx.restore();
   return { x: x, y: y, w: w, h: h };
 }
 function drawUnitStatusText(u, x, y) {
-  if (!u || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
+  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
   ctx.save();
-  ctx.font = '700 10px "Microsoft YaHei",sans-serif';
-  const tw = ctx.measureText('麻痹').width;
-  const w = Math.ceil(tw) + 18, h = 17;
-  drawFrostedPlate(x - w / 2, y - h / 2, w, h, 8.5, 'rgba(255,252,239,.97)', 'rgba(255,233,184,.94)');
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#94580f'; ctx.fillText('麻痹', x, y + 0.5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = '800 11px "Microsoft YaHei",sans-serif';
+  ctx.save();
+  ctx.shadowColor = 'rgba(9,30,44,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.strokeText('麻痹', x, y + 0.5);
+  ctx.restore();
+  ctx.fillStyle = '#98580e'; ctx.fillText('麻痹', x, y + 0.5);
   ctx.restore();
 }
 function floatToneInfo(text) {
@@ -4502,52 +4547,48 @@ function floatToneInfo(text) {
   return { main: raw, tag: '', tone: 'neutral' };
 }
 function drawCombatFloat(f) {
+  if (!f || !Number.isFinite(f.x) || !Number.isFinite(f.y)) return;
   const info = floatToneInfo(f.text);
   const alpha = Math.max(0, Math.min(1, f.life / 0.35));
   const age = Math.max(0, 1 - f.life / 1.1);
   const pop = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, age / 0.30));
-  const palette = {
-    damage: { top: 'rgba(255,248,244,.97)', bottom: 'rgba(255,225,215,.94)', line: 'rgba(202,102,82,.72)', ink: '#b53d2b', tagBg: 'rgba(214,150,57,.20)', tagInk: '#8e5512' },
-    crit: { top: 'rgba(255,252,238,.98)', bottom: 'rgba(255,233,186,.95)', line: 'rgba(205,140,48,.82)', ink: '#b23a1d', tagBg: 'rgba(222,157,55,.26)', tagInk: '#844b0d' },
-    heal: { top: 'rgba(248,255,250,.97)', bottom: 'rgba(220,246,230,.94)', line: 'rgba(84,162,116,.70)', ink: '#24774c', tagBg: 'rgba(91,170,125,.18)', tagInk: '#206b45' },
-    miss: { top: 'rgba(251,254,255,.97)', bottom: 'rgba(225,240,248,.94)', line: 'rgba(99,142,169,.72)', ink: '#446a80', tagBg: 'rgba(94,138,166,.16)', tagInk: '#3e6177' },
-    counter: { top: 'rgba(255,249,241,.97)', bottom: 'rgba(255,232,207,.94)', line: 'rgba(205,131,60,.76)', ink: '#a04720', tagBg: 'rgba(210,140,63,.20)', tagInk: '#864a14' },
-    status: { top: 'rgba(255,252,237,.97)', bottom: 'rgba(255,239,195,.95)', line: 'rgba(200,145,54,.76)', ink: '#90570f', tagBg: 'rgba(208,151,57,.20)', tagInk: '#844f0d' },
-    capture: { top: 'rgba(246,255,255,.97)', bottom: 'rgba(214,244,245,.95)', line: 'rgba(82,158,166,.74)', ink: '#1e6e77', tagBg: 'rgba(82,160,168,.18)', tagInk: '#1b666e' },
-    neutral: { top: 'rgba(255,255,255,.97)', bottom: 'rgba(226,240,248,.94)', line: 'rgba(105,146,171,.66)', ink: '#35586d', tagBg: 'rgba(94,138,166,.16)', tagInk: '#3e6177' }
+  const colors = {
+    damage: '#b53d2b', crit: '#b23a1d', heal: '#24774c', miss: '#446a80',
+    counter: '#a04720', status: '#90570f', capture: '#1e6e77', neutral: '#35586d'
   };
-  const p = palette[info.tone] || palette.neutral;
+  const ink = colors[info.tone] || colors.neutral;
+  const tagInk = info.tone === 'crit' ? '#8e5512' : ink;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(Math.round(f.x), Math.round(f.y));
   ctx.scale(pop, pop);
-  const mainFont = info.tone === 'miss' ? 'italic 800 13px "Microsoft YaHei",sans-serif' : '800 15px "Microsoft YaHei",sans-serif';
-  ctx.font = mainFont;
-  const mainW = ctx.measureText(info.main).width;
-  let tagW = 0;
-  if (info.tag) { ctx.font = '700 9px "Microsoft YaHei",sans-serif'; tagW = ctx.measureText(info.tag).width; }
-  const padX = info.tone === 'miss' ? 11 : 9;
+  const mainFont = info.tone === 'miss' ? 'italic 800 14px "Microsoft YaHei",sans-serif' : '800 16px "Microsoft YaHei",sans-serif';
+  const tagFont = '800 10px "Microsoft YaHei",sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  ctx.font = mainFont; const mainW = ctx.measureText(info.main).width;
+  let tagW = 0; if (info.tag) { ctx.font = tagFont; tagW = ctx.measureText(info.tag).width; }
   const gap = info.tag ? 5 : 0;
-  const tagPad = info.tag ? 12 : 0;
-  const w = Math.ceil(padX * 2 + mainW + (info.tag ? gap + tagW + tagPad : 0));
-  const h = info.tone === 'miss' ? 23 : (info.tag ? 27 : 25);
-  const x = -w / 2, y = -h / 2;
-  drawFrostedPlate(x, y, w, h, h / 2, p.top, p.bottom);
-  canvasRoundRectPath(x, y, w, h, h / 2);
-  ctx.lineWidth = 1.2; ctx.strokeStyle = p.line; ctx.stroke();
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  ctx.font = mainFont; ctx.fillStyle = p.ink;
-  ctx.fillText(info.main, x + padX, 0.5);
+  const tx = -(mainW + gap + tagW) / 2;
+  // No bubble/background: keep only the colored value, soft white halo and drop shadow.
+  ctx.save();
+  ctx.shadowColor = 'rgba(13,35,50,.30)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+  ctx.font = mainFont; ctx.lineWidth = info.tone === 'miss' ? 3.4 : 3.8; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+  ctx.strokeText(info.main, tx, 0.5);
+  ctx.restore();
+  ctx.font = mainFont; ctx.fillStyle = ink;
+  ctx.fillText(info.main, tx, 0.5);
   if (info.tag) {
-    const tx = x + padX + mainW + gap, th = 16, tw = tagW + tagPad;
-    canvasRoundRectPath(tx, -th / 2, tw, th, th / 2);
-    ctx.fillStyle = p.tagBg; ctx.fill();
-    ctx.font = '700 9px "Microsoft YaHei",sans-serif'; ctx.fillStyle = p.tagInk; ctx.textAlign = 'center';
-    ctx.fillText(info.tag, tx + tw / 2, 0.5);
+    const xx = tx + mainW + gap;
+    ctx.save();
+    ctx.shadowColor = 'rgba(13,35,50,.24)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.font = tagFont; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,255,255,.94)';
+    ctx.strokeText(info.tag, xx, 1.2);
+    ctx.restore();
+    ctx.font = tagFont; ctx.fillStyle = tagInk;
+    ctx.fillText(info.tag, xx, 1.2);
   }
   ctx.restore();
 }
-
 function drawBoomerangEffect() {
   const b = B.boom;
   if (!b) return;
@@ -4698,17 +4739,19 @@ function drawBattle() {
         ctx.fillRect(u.dx + 10, u.dy + 12, 32, 50);
       }
       const plate = drawUnitPlate(u, e.name, e.level, e.hp, e.max_hp, { tone: 'enemy' });
-      drawUnitStatusText(e, u.cx, plate.y - 10);
-      if (!B.tac && !e.dead && u.i === B.target) {
-        ctx.fillStyle = '#d29231';
-        ctx.beginPath();
-        ctx.moveTo(u.cx - 5, plate.y - 8); ctx.lineTo(u.cx + 5, plate.y - 8); ctx.lineTo(u.cx, plate.y - 1);
-        ctx.closePath(); ctx.fill();
+      if (plate) {
+        drawUnitStatusText(e, u.cx, plate.y - 10);
+        if (!B.tac && !e.dead && u.i === B.target) {
+          ctx.fillStyle = '#d29231';
+          ctx.beginPath();
+          ctx.moveTo(u.cx - 5, plate.y - 8); ctx.lineTo(u.cx + 5, plate.y - 8); ctx.lineTo(u.cx, plate.y - 1);
+          ctx.closePath(); ctx.fill();
+        }
       }
     } else if (u.kind === 'player') {
       blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
       const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
-      drawUnitStatusText(P, u.cx, plate.y - 10);
+      if (plate) drawUnitStatusText(P, u.cx, plate.y - 10);
     } else {
       const pt = P.pets[0];
       if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
@@ -4717,7 +4760,7 @@ function drawBattle() {
         ctx.fillRect(u.dx, u.dy, 40, 52);
       }
       const plate = drawUnitPlate(u, pt.name, pt.level, pt.hp, pt.max_hp, { tone: 'pet' });
-      drawUnitStatusText(pt, u.cx, plate.y - 10);
+      if (plate) drawUnitStatusText(pt, u.cx, plate.y - 10);
     }
   }
 
@@ -4771,11 +4814,12 @@ function drawBattle() {
   {
     const tip = B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标';
     ctx.save();
-    ctx.font = '600 10.5px "Microsoft YaHei",sans-serif';
-    const tw = ctx.measureText(tip).width;
-    drawFrostedPlate(12, 12, Math.ceil(tw) + 20, 24, 9);
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3a5a6d';
-    ctx.fillText(tip, 22, 24.5);
+    ctx.font = '700 11px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.shadowColor = 'rgba(9,30,44,.24)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.93)'; ctx.strokeText(tip, 16, 24);
+    ctx.restore();
+    ctx.fillStyle = '#31566b'; ctx.fillText(tip, 16, 24);
     ctx.restore();
   }
 }
@@ -5751,6 +5795,7 @@ async function refreshEquippedItemMeta() {
   }
   if (changed) {
     recalcPlayerStats();
+    refreshPlayerAppearance();
     updateHudState();
     saveGame(true);
     if (M.open) renderMenu();
@@ -5762,6 +5807,7 @@ function equipItem(id, meta) {
   P.equip = P.equip || { head: null, body: null, arm: null, decoration1: null, decoration2: null };
   P.equip[slot] = Object.assign({}, meta, { id: id });
   recalcPlayerStats();
+  refreshPlayerAppearance();
   updateHudState();
   saveGame(true);
   renderMenu();

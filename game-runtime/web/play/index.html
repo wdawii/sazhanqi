@@ -1094,6 +1094,13 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 .ui2-unit-tooltip .ui2-trait-tags { flex-direction:column; align-items:flex-start; gap:4px; }
 .ui2-unit-tooltip .ui2-trait-tag { width:100%; box-sizing:border-box; }
 </style>
+
+<style id="ui2dhd-battle-no-bubbles">
+/* 战斗信息全部去掉气泡：回合顺序与提示只保留文字 */
+#battle .tacorder { background:transparent !important; border:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding:2px 4px !important; color:#31576c !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; font-weight:700; }
+#battle .tacorder .cur { color:#8c4f12 !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
+#battle .hint2 { background:transparent !important; border:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding:2px 4px !important; color:#31576c !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
+</style>
 </head>
 <body>
 
@@ -1257,13 +1264,22 @@ const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 240;
-const PLAYER_ANIM = 100021;  // 金发少年 100020 的持斧变体
+// 原版 2.5 的金发少年造型组：同一角色的五套贴图依次为空手 / 斧 / 棒 / 枪 / 弓。
+// 17 回旋镖借用唯一的远程弓姿态；18 投掷斧借用斧姿态。原版没有独立贴图的两类。
+const PLAYER_ANIM_UNARMED = 100020;
+const PLAYER_ANIM_FALLBACK = 100021;
+const PLAYER_WEAPON_ANIMS = { 0: 100020, 1: 100021, 2: 100022, 3: 100023, 4: 100024, 17: 100024, 18: 100021 };
+function playerAnimId() {
+  const arm = P && P.equip && P.equip.arm;
+  if (!arm) return PLAYER_ANIM_UNARMED;
+  return PLAYER_WEAPON_ANIMS[Number(arm.type)] || PLAYER_ANIM_FALLBACK;
+}
 const FAMILY_LIB = {"byId": {"wuli": {"id": "wuli", "name": "乌力系", "traits": [{"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}], "initial": {"hp": 29, "attack": 5, "defence": 4, "agility": 3}, "growth": {"hp": 10.12, "attack": 1.69, "defence": 1.73, "agility": 1.58}, "growth_total": 5.0, "elements": {"earth": 53.3, "water": 11.1, "fire": 21.1, "wind": 14.4}, "status_resist": {"poison": 11.1, "paralysis": 11.1, "sleep": 11.1, "stone": 11.1, "drunk": 11.1, "confusion": 11.1}, "talent": null, "member_count": 9}, "buyi": {"id": "buyi", "name": "布依系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}, {"name": "弱力", "description": "造成的最终伤害减少 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "weak"}], "initial": {"hp": 42, "attack": 6, "defence": 5, "agility": 3}, "growth": {"hp": 11.43, "attack": 1.68, "defence": 1.5, "agility": 0.88}, "growth_total": 4.06, "elements": {"earth": 45.7, "water": 17.1, "fire": 17.1, "wind": 20.0}, "status_resist": {"poison": 0.0, "paralysis": 0.0, "sleep": 0.0, "stone": 0.0, "drunk": 0.0, "confusion": 0.0}, "talent": null, "member_count": 7}, "jiami": {"id": "jiami", "name": "蝙蝠系（加美系）", "traits": [{"name": "迅捷", "description": "MP（每回合移动格子）增加 1", "effects": [{"type": "move", "mode": "flat", "value": 1}], "id": "swift"}, {"name": "嗜血", "description": "造成伤害时回复伤害的 10%", "effects": [{"type": "lifesteal", "mode": "pct", "value": 0.1}], "id": "bloodthirst"}, {"name": "脆弱", "description": "受到的最终伤害增加 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "fragile"}], "initial": {"hp": 30, "attack": 5, "defence": 5, "agility": 5}, "growth": {"hp": 10.0, "attack": 1.8, "defence": 1.6, "agility": 1.6}, "growth_total": 5.0, "elements": {"earth": 7.1, "water": 0.0, "fire": 25.7, "wind": 67.1}, "status_resist": {"poison": 15.7, "paralysis": 12.9, "sleep": 12.9, "stone": 12.9, "drunk": 12.9, "confusion": 15.7}, "talent": null, "member_count": 7}, "wubaobao": {"id": "wubaobao", "name": "乌宝宝系", "traits": [{"name": "灵巧", "description": "闪避率增加 5%", "effects": [{"type": "dodge", "mode": "pct", "value": 0.05}], "id": "nimble"}, {"name": "凶暴", "description": "暴击率增加 7%", "effects": [{"type": "crit_rate", "mode": "pct", "value": 0.07}], "id": "ferocious"}, {"name": "脆弱", "description": "受到的最终伤害增加 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "fragile"}], "initial": {"hp": 23, "attack": 4, "defence": 2, "agility": 5}, "growth": {"hp": 9.52, "attack": 1.74, "defence": 1.29, "agility": 2.03}, "growth_total": 5.06, "elements": {"earth": 35.0, "water": 11.7, "fire": 10.0, "wind": 43.3}, "status_resist": {"poison": 5.0, "paralysis": 5.0, "sleep": 5.0, "stone": 5.0, "drunk": 5.0, "confusion": 5.0}, "talent": null, "member_count": 6}, "beiluo": {"id": "beiluo", "name": "大舌头系（贝洛系）", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 41, "attack": 5, "defence": 8, "agility": 3}, "growth": {"hp": 11.26, "attack": 1.42, "defence": 2.25, "agility": 1.02}, "growth_total": 4.69, "elements": {"earth": 25.0, "water": 57.5, "fire": 17.5, "wind": 0.0}, "status_resist": {"poison": 22.5, "paralysis": 11.2, "sleep": 11.2, "stone": 10.0, "drunk": 11.2, "confusion": 15.0}, "talent": null, "member_count": 8}, "turtle": {"id": "turtle", "name": "乌龟系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "笨重", "description": "闪避率减少 5%", "effects": [{"type": "dodge", "mode": "pct", "value": -0.05}], "id": "clumsy"}, {"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}], "initial": {"hp": 20, "attack": 3, "defence": 5, "agility": 1}, "growth": {"hp": 9.79, "attack": 1.72, "defence": 2.47, "agility": 0.78}, "growth_total": 4.97, "elements": {"earth": 33.3, "water": 0.0, "fire": 26.7, "wind": 40.0}, "status_resist": {"poison": 10.0, "paralysis": 10.0, "sleep": 7.8, "stone": 17.2, "drunk": 10.0, "confusion": 10.0}, "talent": null, "member_count": 9}, "teluokun": {"id": "teluokun", "name": "特洛昆系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}], "initial": {"hp": 28, "attack": 5, "defence": 5, "agility": 3}, "growth": {"hp": 10.43, "attack": 1.81, "defence": 1.78, "agility": 1.25}, "growth_total": 4.84, "elements": {"earth": 22.5, "water": 25.0, "fire": 25.0, "wind": 27.5}, "status_resist": {"poison": 11.2, "paralysis": 11.2, "sleep": 11.2, "stone": 11.2, "drunk": 13.8, "confusion": 11.2}, "talent": null, "member_count": 8}, "speeddragon": {"id": "speeddragon", "name": "速龙系", "traits": [{"name": "迅捷", "description": "MP（每回合移动格子）增加 1", "effects": [{"type": "move", "mode": "flat", "value": 1}], "id": "swift"}, {"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "鲁莽", "description": "命中率下降 5%", "effects": [{"type": "hit", "mode": "pct", "value": -0.05}], "id": "reckless"}], "initial": {"hp": 37, "attack": 7, "defence": 6, "agility": 6}, "growth": {"hp": 10.0, "attack": 1.84, "defence": 1.67, "agility": 1.58}, "growth_total": 5.09, "elements": {"earth": 37.1, "water": 0.0, "fire": 51.4, "wind": 11.4}, "status_resist": {"poison": 4.3, "paralysis": 18.6, "sleep": 18.6, "stone": 18.6, "drunk": 4.3, "confusion": 4.3}, "talent": null, "member_count": 7}, "pangolin": {"id": "pangolin", "name": "穿山甲系", "traits": [{"name": "复仇", "description": "反击率增加 5%", "effects": [{"type": "counter_rate", "mode": "pct", "value": 0.05}], "id": "vengeful"}, {"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 37, "attack": 6, "defence": 10, "agility": 1}, "growth": {"hp": 10.45, "attack": 1.75, "defence": 2.53, "agility": 0.59}, "growth_total": 4.87, "elements": {"earth": 51.1, "water": 18.9, "fire": 11.1, "wind": 18.9}, "status_resist": {"poison": 3.3, "paralysis": 3.3, "sleep": 3.3, "stone": 6.7, "drunk": 3.3, "confusion": 3.3}, "talent": null, "member_count": 9}, "renlong": {"id": "renlong", "name": "人龙系", "traits": [{"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "复仇", "description": "反击率增加 5%", "effects": [{"type": "counter_rate", "mode": "pct", "value": 0.05}], "id": "vengeful"}, {"name": "鲁莽", "description": "命中率下降 5%", "effects": [{"type": "hit", "mode": "pct", "value": -0.05}], "id": "reckless"}], "initial": {"hp": 47, "attack": 11, "defence": 6, "agility": 6}, "growth": {"hp": 10.3, "attack": 2.35, "defence": 1.46, "agility": 1.29}, "growth_total": 5.1, "elements": {"earth": 22.2, "water": 3.3, "fire": 45.6, "wind": 28.9}, "status_resist": {"poison": 10.0, "paralysis": 10.0, "sleep": 10.0, "stone": 10.0, "drunk": 10.0, "confusion": 10.0}, "talent": null, "member_count": 9}, "rabbit": {"id": "rabbit", "name": "兔子系", "traits": [{"name": "灵巧", "description": "闪避率增加 5%", "effects": [{"type": "dodge", "mode": "pct", "value": 0.05}], "id": "nimble"}, {"name": "弱力", "description": "造成的最终伤害减少 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "weak"}, {"name": "迅捷", "description": "MP（每回合移动格子）增加 1", "effects": [{"type": "move", "mode": "flat", "value": 1}], "id": "swift"}], "initial": {"hp": 26, "attack": 4, "defence": 4, "agility": 4}, "growth": {"hp": 9.83, "attack": 1.68, "defence": 1.72, "agility": 1.61}, "growth_total": 5.01, "elements": {"earth": 20.0, "water": 63.8, "fire": 16.2, "wind": 0.0}, "status_resist": {"poison": 3.8, "paralysis": 3.8, "sleep": 3.8, "stone": 3.8, "drunk": 3.8, "confusion": 3.8}, "talent": null, "member_count": 8}, "kaibi": {"id": "kaibi", "name": "凯比系", "traits": [{"name": "迅捷", "description": "MP（每回合移动格子）增加 1", "effects": [{"type": "move", "mode": "flat", "value": 1}], "id": "swift"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "脆弱", "description": "受到的最终伤害增加 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "fragile"}], "initial": {"hp": 24, "attack": 5, "defence": 4, "agility": 5}, "growth": {"hp": 8.97, "attack": 1.72, "defence": 1.72, "agility": 1.84}, "growth_total": 5.28, "elements": {"earth": 5.7, "water": 0.0, "fire": 27.1, "wind": 67.1}, "status_resist": {"poison": 8.6, "paralysis": 8.6, "sleep": 8.6, "stone": 8.6, "drunk": 8.6, "confusion": 8.6}, "talent": null, "member_count": 7}, "gorilla": {"id": "gorilla", "name": "猩猩系", "traits": [{"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "鲁莽", "description": "命中率下降 5%", "effects": [{"type": "hit", "mode": "pct", "value": -0.05}], "id": "reckless"}], "initial": {"hp": 48, "attack": 10, "defence": 7, "agility": 5}, "growth": {"hp": 10.67, "attack": 2.05, "defence": 1.65, "agility": 1.21}, "growth_total": 4.91, "elements": {"earth": 45.0, "water": 12.5, "fire": 40.0, "wind": 2.5}, "status_resist": {"poison": 0.0, "paralysis": 0.0, "sleep": 0.0, "stone": 0.0, "drunk": 0.0, "confusion": 0.0}, "talent": null, "member_count": 4}, "buke": {"id": "buke", "name": "布克系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "笨重", "description": "闪避率减少 5%", "effects": [{"type": "dodge", "mode": "pct", "value": -0.05}], "id": "clumsy"}], "initial": {"hp": 34, "attack": 6, "defence": 6, "agility": 3}, "growth": {"hp": 10.32, "attack": 1.92, "defence": 1.9, "agility": 1.09}, "growth_total": 4.91, "elements": {"earth": 18.3, "water": 33.3, "fire": 38.3, "wind": 10.0}, "status_resist": {"poison": 5.0, "paralysis": 5.0, "sleep": 5.0, "stone": 5.0, "drunk": 5.0, "confusion": 8.3}, "talent": null, "member_count": 6}, "eggplant": {"id": "eggplant", "name": "茄子系", "traits": [{"name": "灵巧", "description": "闪避率增加 5%", "effects": [{"type": "dodge", "mode": "pct", "value": 0.05}], "id": "nimble"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "弱力", "description": "造成的最终伤害减少 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "weak"}], "initial": {"hp": 24, "attack": 5, "defence": 5, "agility": 5}, "growth": {"hp": 9.12, "attack": 1.83, "defence": 1.74, "agility": 1.66}, "growth_total": 5.23, "elements": {"earth": 34.3, "water": 20.0, "fire": 5.7, "wind": 40.0}, "status_resist": {"poison": 12.9, "paralysis": 12.9, "sleep": 12.9, "stone": 12.9, "drunk": 12.9, "confusion": 12.9}, "talent": null, "member_count": 7}, "tiger": {"id": "tiger", "name": "虎系", "traits": [{"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}], "initial": {"hp": 36, "attack": 8, "defence": 5, "agility": 6}, "growth": {"hp": 9.67, "attack": 2.09, "defence": 1.33, "agility": 1.68}, "growth_total": 5.1, "elements": {"earth": 15.0, "water": 6.7, "fire": 36.7, "wind": 41.7}, "status_resist": {"poison": 10.0, "paralysis": 10.0, "sleep": 10.0, "stone": 10.0, "drunk": 10.0, "confusion": 10.0}, "talent": null, "member_count": 6}, "rhino": {"id": "rhino", "name": "犀牛系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "淡泊", "description": "暴击率降低 7%", "effects": [{"type": "crit_rate", "mode": "pct", "value": -0.07}], "id": "serene"}], "initial": {"hp": 28, "attack": 4, "defence": 5, "agility": 2}, "growth": {"hp": 11.06, "attack": 1.68, "defence": 2.2, "agility": 0.83}, "growth_total": 4.71, "elements": {"earth": 63.3, "water": 36.7, "fire": 0.0, "wind": 0.0}, "status_resist": {"poison": 15.0, "paralysis": 15.0, "sleep": 15.0, "stone": 15.0, "drunk": 15.0, "confusion": 15.0}, "talent": null, "member_count": 6}, "shark": {"id": "shark", "name": "鲨鱼系", "traits": [{"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "嗜血", "description": "造成伤害时回复伤害的 10%", "effects": [{"type": "lifesteal", "mode": "pct", "value": 0.1}], "id": "bloodthirst"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 39, "attack": 8, "defence": 5, "agility": 4}, "growth": {"hp": 11.4, "attack": 2.14, "defence": 1.5, "agility": 1.09}, "growth_total": 4.73, "elements": {"earth": 10.0, "water": 81.7, "fire": 8.3, "wind": 0.0}, "status_resist": {"poison": 21.7, "paralysis": 21.7, "sleep": 21.7, "stone": 21.7, "drunk": 25.0, "confusion": 21.7}, "talent": null, "member_count": 6}, "frog": {"id": "frog", "name": "飞蛤蟆系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 51, "attack": 10, "defence": 10, "agility": 4}, "growth": {"hp": 10.93, "attack": 2.06, "defence": 2.05, "agility": 0.9}, "growth_total": 5.01, "elements": {"earth": 18.6, "water": 14.3, "fire": 27.1, "wind": 40.0}, "status_resist": {"poison": 11.4, "paralysis": 8.6, "sleep": 8.6, "stone": 11.4, "drunk": 8.6, "confusion": 13.6}, "talent": null, "member_count": 7}, "sea_master": {"id": "sea_master", "name": "海主人系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}, {"name": "鲁莽", "description": "命中率下降 5%", "effects": [{"type": "hit", "mode": "pct", "value": -0.05}], "id": "reckless"}], "initial": {"hp": 42, "attack": 6, "defence": 7, "agility": 2}, "growth": {"hp": 12.04, "attack": 1.7, "defence": 1.87, "agility": 0.77}, "growth_total": 4.34, "elements": {"earth": 4.0, "water": 78.0, "fire": 18.0, "wind": 0.0}, "status_resist": {"poison": 6.0, "paralysis": 6.0, "sleep": 6.0, "stone": 6.0, "drunk": 6.0, "confusion": 6.0}, "talent": null, "member_count": 5}, "thunder_dragon": {"id": "thunder_dragon", "name": "雷龙系", "traits": [{"name": "厚甲", "description": "受到的最终伤害减少 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": -0.05, "stage": "final"}], "id": "thick_armor"}, {"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "笨重", "description": "闪避率减少 5%", "effects": [{"type": "dodge", "mode": "pct", "value": -0.05}], "id": "clumsy"}], "initial": {"hp": 57, "attack": 9, "defence": 10, "agility": 2}, "growth": {"hp": 12.04, "attack": 1.98, "defence": 2.16, "agility": 0.52}, "growth_total": 4.66, "elements": {"earth": 43.3, "water": 26.7, "fire": 16.7, "wind": 13.3}, "status_resist": {"poison": 8.3, "paralysis": 8.3, "sleep": 8.3, "stone": 8.3, "drunk": 8.3, "confusion": 8.3}, "talent": null, "member_count": 6}, "elephant": {"id": "elephant", "name": "大象系", "traits": [{"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}, {"name": "复仇", "description": "反击率增加 5%", "effects": [{"type": "counter_rate", "mode": "pct", "value": 0.05}], "id": "vengeful"}, {"name": "淡泊", "description": "暴击率降低 7%", "effects": [{"type": "crit_rate", "mode": "pct", "value": -0.07}], "id": "serene"}], "initial": {"hp": 66, "attack": 9, "defence": 6, "agility": 2}, "growth": {"hp": 14.15, "attack": 1.97, "defence": 1.44, "agility": 0.74}, "growth_total": 4.15, "elements": {"earth": 32.0, "water": 26.0, "fire": 42.0, "wind": 0.0}, "status_resist": {"poison": 20.0, "paralysis": 20.0, "sleep": 20.0, "stone": 20.0, "drunk": 20.0, "confusion": 20.0}, "talent": null, "member_count": 5}, "fly_dragon": {"id": "fly_dragon", "name": "飞龙系", "traits": [{"name": "复仇", "description": "反击率增加 5%", "effects": [{"type": "counter_rate", "mode": "pct", "value": 0.05}], "id": "vengeful"}], "initial": {"hp": 43, "attack": 9, "defence": 8, "agility": 6}, "growth": {"hp": 9.9, "attack": 2.05, "defence": 1.73, "agility": 1.45}, "growth_total": 5.23, "elements": {"earth": 12.5, "water": 0.0, "fire": 25.0, "wind": 62.5}, "status_resist": {"poison": 5.0, "paralysis": 0.0, "sleep": 0.0, "stone": 0.0, "drunk": 0.0, "confusion": 0.0}, "talent": null, "member_count": 4}, "bird": {"id": "bird", "name": "鸟系", "traits": [{"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "脆弱", "description": "受到的最终伤害增加 5%", "effects": [{"type": "incoming_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "fragile"}, {"name": "灵巧", "description": "闪避率增加 5%", "effects": [{"type": "dodge", "mode": "pct", "value": 0.05}], "id": "nimble"}], "initial": {"hp": 28, "attack": 5, "defence": 3, "agility": 7}, "growth": {"hp": 9.56, "attack": 1.74, "defence": 1.26, "agility": 2.14}, "growth_total": 5.14, "elements": {"earth": 5.0, "water": 0.0, "fire": 20.8, "wind": 74.2}, "status_resist": {"poison": 17.5, "paralysis": 17.5, "sleep": 17.5, "stone": 17.5, "drunk": 17.5, "confusion": 17.5}, "talent": null, "member_count": 12}, "tyrant": {"id": "tyrant", "name": "暴暴系", "traits": [{"name": "凶暴", "description": "暴击率增加 7%", "effects": [{"type": "crit_rate", "mode": "pct", "value": 0.07}], "id": "ferocious"}], "initial": {"hp": 48, "attack": 11, "defence": 8, "agility": 6}, "growth": {"hp": 10.26, "attack": 2.24, "defence": 1.75, "agility": 1.31}, "growth_total": 5.3, "elements": {"earth": 10.0, "water": 35.8, "fire": 41.7, "wind": 12.5}, "status_resist": {"poison": 17.1, "paralysis": 17.1, "sleep": 17.1, "stone": 17.1, "drunk": 17.1, "confusion": 17.1}, "talent": null, "member_count": 12}, "goat": {"id": "goat", "name": "山羊系", "traits": [{"name": "迅捷", "description": "MP（每回合移动格子）增加 1", "effects": [{"type": "move", "mode": "flat", "value": 1}], "id": "swift"}, {"name": "灵巧", "description": "闪避率增加 5%", "effects": [{"type": "dodge", "mode": "pct", "value": 0.05}], "id": "nimble"}, {"name": "鲁莽", "description": "命中率下降 5%", "effects": [{"type": "hit", "mode": "pct", "value": -0.05}], "id": "reckless"}], "initial": {"hp": 46, "attack": 9, "defence": 8, "agility": 8}, "growth": {"hp": 9.52, "attack": 1.84, "defence": 1.81, "agility": 1.7}, "growth_total": 5.35, "elements": {"earth": 14.0, "water": 10.0, "fire": 26.0, "wind": 50.0}, "status_resist": {"poison": 51.0, "paralysis": 51.0, "sleep": 51.0, "stone": 51.0, "drunk": 51.0, "confusion": 51.0}, "talent": null, "member_count": 10}, "fish_dragon": {"id": "fish_dragon", "name": "鱼龙系", "traits": [{"name": "自愈", "description": "每回合恢复总血量的 3%", "effects": [{"type": "regen", "mode": "pct_max_hp", "value": 0.03, "timing": "round_end"}], "id": "regeneration"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 45, "attack": 6, "defence": 6, "agility": 5}, "growth": {"hp": 11.51, "attack": 1.59, "defence": 1.76, "agility": 1.21}, "growth_total": 4.56, "elements": {"earth": 17.5, "water": 72.5, "fire": 10.0, "wind": 0.0}, "status_resist": {"poison": 7.5, "paralysis": 7.5, "sleep": 7.5, "stone": 7.5, "drunk": 7.5, "confusion": 7.5}, "talent": null, "member_count": 8}, "dragon": {"id": "dragon", "name": "龙系", "traits": [{"name": "强力", "description": "最终伤害增加 5%", "effects": [{"type": "outgoing_damage", "mode": "pct", "value": 0.05, "stage": "final"}], "id": "powerful"}, {"name": "精准", "description": "命中率增加 5%", "effects": [{"type": "hit", "mode": "pct", "value": 0.05}], "id": "precise"}, {"name": "迟缓", "description": "MP（每回合移动格子）减少 1", "effects": [{"type": "move", "mode": "flat", "value": -1}], "id": "slow"}], "initial": {"hp": 36, "attack": 6, "defence": 6, "agility": 5}, "growth": {"hp": 10.3, "attack": 1.71, "defence": 1.71, "agility": 1.39}, "growth_total": 4.81, "elements": {"earth": 18.3, "water": 38.3, "fire": 40.0, "wind": 3.3}, "status_resist": {"poison": 10.0, "paralysis": 10.0, "sleep": 10.0, "stone": 10.0, "drunk": 10.0, "confusion": 10.0}, "talent": null, "member_count": 6}}, "byAnim": {"100250": "wuli", "100251": "wuli", "100252": "wuli", "100253": "wuli", "100388": "wuli", "100254": "buyi", "100255": "buyi", "100256": "buyi", "100257": "buyi", "100258": "buyi", "100259": "jiami", "100260": "jiami", "100261": "jiami", "100262": "jiami", "100263": "wubaobao", "100264": "wubaobao", "100265": "wubaobao", "100266": "wubaobao", "100267": "beiluo", "100268": "beiluo", "100269": "beiluo", "100270": "beiluo", "100271": "turtle", "100272": "turtle", "100273": "turtle", "100274": "turtle", "100275": "teluokun", "100276": "teluokun", "100277": "teluokun", "100278": "teluokun", "100393": "teluokun", "100279": "speeddragon", "100280": "speeddragon", "100281": "speeddragon", "100282": "speeddragon", "100283": "pangolin", "100284": "pangolin", "100285": "pangolin", "100286": "pangolin", "100389": "pangolin", "100390": "pangolin", "100391": "pangolin", "100392": "pangolin", "100287": "renlong", "100288": "renlong", "100289": "renlong", "100290": "renlong", "100394": "renlong", "100291": "rabbit", "100292": "rabbit", "100293": "rabbit", "100294": "rabbit", "100295": "kaibi", "100296": "kaibi", "100297": "kaibi", "100298": "kaibi", "100307": "gorilla", "100308": "gorilla", "100309": "gorilla", "100310": "gorilla", "100319": "buke", "100320": "buke", "100321": "buke", "100322": "buke", "100395": "buke", "100323": "eggplant", "100324": "eggplant", "100325": "eggplant", "100326": "eggplant", "100327": "tiger", "100328": "tiger", "100329": "tiger", "100330": "tiger", "100336": "rhino", "100337": "rhino", "100338": "rhino", "100339": "shark", "100340": "shark", "100341": "shark", "100342": "shark", "100343": "frog", "100344": "frog", "100345": "frog", "100346": "frog", "100347": "sea_master", "100348": "sea_master", "100349": "sea_master", "100350": "sea_master", "100351": "thunder_dragon", "100352": "thunder_dragon", "100353": "thunder_dragon", "100354": "thunder_dragon", "100396": "thunder_dragon", "100355": "elephant", "100356": "elephant", "100357": "elephant", "100358": "elephant", "100359": "fly_dragon", "100360": "fly_dragon", "100361": "fly_dragon", "100362": "fly_dragon", "100367": "bird", "100368": "bird", "100369": "bird", "100370": "bird", "100371": "tyrant", "100372": "tyrant", "100373": "tyrant", "100374": "tyrant", "100375": "goat", "100376": "goat", "100377": "goat", "100378": "goat", "100430": "goat", "100379": "fish_dragon", "100380": "fish_dragon", "100381": "fish_dragon", "100382": "fish_dragon", "100383": "fish_dragon", "100384": "dragon", "100385": "dragon", "100386": "dragon", "100387": "dragon"}};
 
 const S = {
   mapId: 0, map: null, layers: null, W: 0, H: 0,
   tiles: {}, npcs: [], warps: [],
-  player: null, dir: 0, moving: null,
+  player: null, dir: 0, moving: null, playerAnimId: null,
   anims: {},
   zoom: 1, zoomLevel: 1, dpr: 1, vw: 0, vh: 0,
   keys: {}, last: 0, ready: false, mapName: '', encCooldown: 0, dt: 16.7,
@@ -2250,27 +2266,30 @@ async function applyHdOverride(anim, dir, action, frames) {
 }
 
 async function ensureAnim(dir) {
+  const animId = playerAnimId();
+  if (S.playerAnimId !== animId) { S.playerAnimId = animId; S.anims = {}; }
   if (S.anims[dir]) return S.anims[dir];
   try {
     const set = { walk: [], idle: null, idleFrames: [], idleMs: 250 };
     for (const action of [4, 3]) {
-      const meta = await getJSON('/api/play/anim/' + PLAYER_ANIM + '/' + dir + '/' + action + '.json');
+      const meta = await getJSON('/api/play/anim/' + animId + '/' + dir + '/' + action + '.json');
       const frames = [];
       for (let i = 0; i < meta.frames.length; i++) {
         const f = meta.frames[i];
         const im = await loadImage('/api/play/image/' + f.image + '.png');
         if (im) frames.push({ im, ox: f.ox, oy: f.oy });
       }
-      if (action === 4) { await applyHdOverride(PLAYER_ANIM, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
+      if (action === 4) { await applyHdOverride(animId, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
       else if (frames.length) {
-        const hdn = await applyHdOverride(PLAYER_ANIM, dir, 3, frames);
+        const hdn = await applyHdOverride(animId, dir, 3, frames);
         if (hdn > 0 && hdn < frames.length) frames.length = 1;
         set.idle = frames[0];
         set.idleFrames = frames;
         set.idleMs = Math.max(50, 1000 / Math.max(2, (frames.length - 1) * 2));
       }
     }
-    if (set.walk.length || set.idle) S.anims[dir] = set;
+    // Drop a slow response for a previous weapon if the player swapped again.
+    if (S.playerAnimId === animId && (set.walk.length || set.idle)) S.anims[dir] = set;
   } catch (e) { /* keep old frames */ }
   return S.anims[dir];
 }
@@ -2756,6 +2775,7 @@ function unequipPlayerSlot(slot) {
   if (!P.equip || !P.equip[slot]) return;
   P.equip[slot] = null;
   recalcPlayerStats();
+  refreshPlayerAppearance();
   updateHudState();
   saveGame(true);
   renderMenu();
@@ -2774,6 +2794,18 @@ const B = {
   playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [],
   log: [], defending: false, petDefending: false, pendingPlayer: null, petAiming: false, playerAiming: false, idlePhase: 0
 };
+
+// Equip/unequip the arm slot: drop cached world + battle sprites and immediately
+// reload the matching appearance for the current facing direction.
+function refreshPlayerAppearance() {
+  const animId = playerAnimId();
+  if (S.playerAnimId === animId) return;
+  S.playerAnimId = animId;
+  S.anims = {};
+  B.playerSet = null; B.playerSprite = null; B.playerAnim = 0;
+  if (P) P.set = null;
+  if (S.ready) ensureAnim(S.dir || 0);
+}
 
 function blog(text) {
   B.log.push(text);
@@ -3025,15 +3057,20 @@ async function startBattle(data) {
       BATTLE_SET_CACHE.set(e.anim + ':7', set);
     }
   }
+  const playerAnim = playerAnimId();
+  if (B.playerSet && B.playerAnim !== playerAnim) {
+    B.playerSet = null; B.playerSprite = null; P.set = null;
+  }
   if (!B.playerSet) {
-    const set = await loadBattleSet(PLAYER_ANIM, 3);
+    const set = await loadBattleSet(playerAnim, 3);
     if (set) {
       B.playerSet = set;
       B.playerSprite = set.idle;
+      B.playerAnim = playerAnim;
       B.playerScale = Math.min(1, 120 / set.idle.im.height, 110 / set.idle.im.width);
     }
   }
-  if (B.playerSet) BATTLE_SET_CACHE.set(PLAYER_ANIM + ':3', B.playerSet);
+  if (B.playerSet) BATTLE_SET_CACHE.set(playerAnim + ':3', B.playerSet);
   const petAnim = P.pets[0] ? (P.pets[0].anim || 100373) : 0;
   if (petAnim && (B.petAnim !== petAnim || !B.petSet)) {
     B.petSet = null;
@@ -3657,7 +3694,7 @@ function tacDirBetween(a, b) {
 async function ensureTacDir(u, dir) {
   if (!u || dir == null) return null;
   if (u.dir === dir && u.set) return u.set;
-  const anim = u === P ? PLAYER_ANIM : (u.anim || (P.pets[0] && u === P.pets[0] ? 100373 : 0));
+  const anim = u === P ? playerAnimId() : (u.anim || (P.pets[0] && u === P.pets[0] ? 100373 : 0));
   if (!anim) return null;
   const key = anim + ':' + dir;
   let set = BATTLE_SET_CACHE.get(key);
@@ -4445,19 +4482,148 @@ function tacticsBegin() {
   tacticsNextTurn();
 }
 
-function drawUnitStatusText(u, x, y) {
-  if (!u || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
+function canvasRoundRectPath(x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+// Light frosted-glass canvas pill used by battle nameplates, status tags and feedback.
+function drawFrostedPlate(x, y, w, h, r, topColor, bottomColor) {
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return false;
   ctx.save();
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 10px "Microsoft YaHei",sans-serif';
-  ctx.lineWidth = 2.8;
-  ctx.strokeStyle = 'rgba(0,0,0,.78)';
-  ctx.fillStyle = '#ffd76a';
-  ctx.strokeText('麻痹', x, y);
-  ctx.fillText('麻痹', x, y);
+  ctx.shadowColor = 'rgba(9,28,42,.24)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, topColor || 'rgba(255,255,255,.96)');
+  g.addColorStop(1, bottomColor || 'rgba(221,237,246,.88)');
+  canvasRoundRectPath(x, y, w, h, r);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.stroke();
+  ctx.restore();
+  return true;
+}
+function drawUnitPlate(u, name, level, hp, maxHp, options) {
+  options = options || {};
+  if (!u || !Number.isFinite(u.cx) || !Number.isFinite(u.dy)) return null;
+  const isPlayer = !!options.player;
+  const label = (name || '') + ' Lv' + (level || 1);
+  ctx.save();
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
+  const tw = ctx.measureText(label).width;
+  const w = Math.max(74, Math.ceil(tw) + 16);
+  const h = isPlayer ? 31 : 28;
+  const x = Math.round(u.cx - w / 2);
+  const y = Math.round(u.dy - h - 5);
+  // 去掉名牌气泡：只保留带柔光描边的文字与独立的血条/气力条。
+  const ink = options.tone === 'enemy' ? '#512f29' : (options.tone === 'pet' ? '#1f4d3c' : '#183b50');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.save();
+  ctx.shadowColor = 'rgba(9,30,44,.26)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
+  ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(255,255,255,.94)';
+  ctx.strokeText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
+  ctx.restore();
+  ctx.font = '800 12px "Microsoft YaHei",sans-serif'; ctx.fillStyle = ink;
+  ctx.fillText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
+  const bx = x + 5, bw = w - 10, by = y + (isPlayer ? 16 : 17.5), bh = 5.2;
+  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
+  ctx.fillStyle = 'rgba(28,56,75,.38)'; ctx.fill();
+  const pct = Math.max(0, Math.min(1, (Number(hp) || 0) / Math.max(1, Number(maxHp) || 1)));
+  if (pct > 0) {
+    const g = ctx.createLinearGradient(0, by, 0, by + bh);
+    if (options.tone === 'enemy') { g.addColorStop(0, '#f09a85'); g.addColorStop(1, '#d25f50'); }
+    else if (pct < 0.3) { g.addColorStop(0, '#f2b56d'); g.addColorStop(1, '#d77c45'); }
+    else { g.addColorStop(0, '#8edb8a'); g.addColorStop(1, '#4ca869'); }
+    const innerH = bh - 1.6;
+    canvasRoundRectPath(bx + .8, by + .8, Math.max(innerH, (bw - 1.6) * pct), innerH, innerH / 2);
+    ctx.fillStyle = g; ctx.fill();
+  }
+  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
+  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.90)'; ctx.stroke();
+  if (isPlayer) {
+    const my = by + bh + 2.2, mh = 3.2;
+    const mpct = Math.max(0, Math.min(1, (Number(options.mp) || 0) / Math.max(1, Number(options.maxmp) || 1)));
+    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.fillStyle = 'rgba(28,56,75,.28)'; ctx.fill();
+    if (mpct > 0) { const ih = mh - 1.4; canvasRoundRectPath(bx + .7, my + .7, Math.max(ih, (bw - 1.4) * mpct), ih, ih / 2); ctx.fillStyle = '#4fb2d4'; ctx.fill(); }
+    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.stroke();
+  }
+  ctx.restore();
+  return { x: x, y: y, w: w, h: h };
+}
+function drawUnitStatusText(u, x, y) {
+  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = '800 11px "Microsoft YaHei",sans-serif';
+  ctx.save();
+  ctx.shadowColor = 'rgba(9,30,44,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.strokeText('麻痹', x, y + 0.5);
+  ctx.restore();
+  ctx.fillStyle = '#98580e'; ctx.fillText('麻痹', x, y + 0.5);
   ctx.restore();
 }
-
+function floatToneInfo(text) {
+  const raw = String(text == null ? '' : text);
+  if (/^MISS$/i.test(raw)) return { main: 'MISS', tag: '', tone: 'miss' };
+  const m = raw.match(/^([+-]\d+)\s*(.*)$/);
+  if (m) {
+    const tag = m[2] || '';
+    if (m[1].charAt(0) === '+') return { main: m[1], tag: tag, tone: 'heal' };
+    return { main: m[1], tag: tag, tone: /暴击/.test(tag) ? 'crit' : 'damage' };
+  }
+  if (/反击/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'counter' };
+  if (/麻痹/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'status' };
+  if (/捕捉/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'capture' };
+  return { main: raw, tag: '', tone: 'neutral' };
+}
+function drawCombatFloat(f) {
+  if (!f || !Number.isFinite(f.x) || !Number.isFinite(f.y)) return;
+  const info = floatToneInfo(f.text);
+  const alpha = Math.max(0, Math.min(1, f.life / 0.35));
+  const age = Math.max(0, 1 - f.life / 1.1);
+  const pop = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, age / 0.30));
+  const colors = {
+    damage: '#b53d2b', crit: '#b23a1d', heal: '#24774c', miss: '#446a80',
+    counter: '#a04720', status: '#90570f', capture: '#1e6e77', neutral: '#35586d'
+  };
+  const ink = colors[info.tone] || colors.neutral;
+  const tagInk = info.tone === 'crit' ? '#8e5512' : ink;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(Math.round(f.x), Math.round(f.y));
+  ctx.scale(pop, pop);
+  const mainFont = info.tone === 'miss' ? 'italic 800 14px "Microsoft YaHei",sans-serif' : '800 16px "Microsoft YaHei",sans-serif';
+  const tagFont = '800 10px "Microsoft YaHei",sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  ctx.font = mainFont; const mainW = ctx.measureText(info.main).width;
+  let tagW = 0; if (info.tag) { ctx.font = tagFont; tagW = ctx.measureText(info.tag).width; }
+  const gap = info.tag ? 5 : 0;
+  const tx = -(mainW + gap + tagW) / 2;
+  // No bubble/background: keep only the colored value, soft white halo and drop shadow.
+  ctx.save();
+  ctx.shadowColor = 'rgba(13,35,50,.30)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+  ctx.font = mainFont; ctx.lineWidth = info.tone === 'miss' ? 3.4 : 3.8; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+  ctx.strokeText(info.main, tx, 0.5);
+  ctx.restore();
+  ctx.font = mainFont; ctx.fillStyle = ink;
+  ctx.fillText(info.main, tx, 0.5);
+  if (info.tag) {
+    const xx = tx + mainW + gap;
+    ctx.save();
+    ctx.shadowColor = 'rgba(13,35,50,.24)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.font = tagFont; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,255,255,.94)';
+    ctx.strokeText(info.tag, xx, 1.2);
+    ctx.restore();
+    ctx.font = tagFont; ctx.fillStyle = tagInk;
+    ctx.fillText(info.tag, xx, 1.2);
+  }
+  ctx.restore();
+}
 function drawBoomerangEffect() {
   const b = B.boom;
   if (!b) return;
@@ -4607,32 +4773,20 @@ function drawBattle() {
         ctx.fillStyle = 'rgba(230,210,170,.35)';
         ctx.fillRect(u.dx + 10, u.dy + 12, 32, 50);
       }
-      ctx.fillStyle = '#efe3c8';
-      ctx.font = '11px "Microsoft YaHei",sans-serif';
-      ctx.fillText(e.name + ' Lv' + e.level, u.cx, u.dy - 10);
-      const w = 56, h = 5, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#d3745c';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max_hp)), h);
-      drawUnitStatusText(e, u.cx, u.dy - 23);
-      if (!B.tac && !e.dead && u.i === B.target) {
-        ctx.fillStyle = '#e7b856';
-        ctx.beginPath();
-        ctx.moveTo(u.cx - 6, u.dy - 22); ctx.lineTo(u.cx + 6, u.dy - 22); ctx.lineTo(u.cx, u.dy - 14);
-        ctx.closePath(); ctx.fill();
+      const plate = drawUnitPlate(u, e.name, e.level, e.hp, e.max_hp, { tone: 'enemy' });
+      if (plate) {
+        drawUnitStatusText(e, u.cx, plate.y - 10);
+        if (!B.tac && !e.dead && u.i === B.target) {
+          ctx.fillStyle = '#d29231';
+          ctx.beginPath();
+          ctx.moveTo(u.cx - 5, plate.y - 8); ctx.lineTo(u.cx + 5, plate.y - 8); ctx.lineTo(u.cx, plate.y - 1);
+          ctx.closePath(); ctx.fill();
+        }
       }
     } else if (u.kind === 'player') {
       blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
-      ctx.fillStyle = '#efe3c8';
-      ctx.font = '11px "Microsoft YaHei",sans-serif';
-      ctx.fillText('你 Lv' + P.level, u.cx, u.dy - 10);
-      const w = 64, h = 6, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#8fbf6a';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * P.hp / P.maxhp)), h);
-      ctx.fillStyle = '#4e9eb5';
-      ctx.fillRect(bx, by + h + 2, Math.max(0, Math.round(w * P.mp / P.maxmp)), 3);
-      drawUnitStatusText(P, u.cx, u.dy - 23);
+      const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
+      if (plate) drawUnitStatusText(P, u.cx, plate.y - 10);
     } else {
       const pt = P.pets[0];
       if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
@@ -4640,13 +4794,8 @@ function drawBattle() {
         ctx.fillStyle = 'rgba(130,100,70,.85)';
         ctx.fillRect(u.dx, u.dy, 40, 52);
       }
-      ctx.fillStyle = '#efe3c8';
-      ctx.fillText(pt.name + ' Lv' + pt.level, u.cx, u.dy - 10);
-      const w = 50, h = 4, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#8fbf6a';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * pt.hp / pt.max_hp)), h);
-      drawUnitStatusText(pt, u.cx, u.dy - 23);
+      const plate = drawUnitPlate(u, pt.name, pt.level, pt.hp, pt.max_hp, { tone: 'pet' });
+      if (plate) drawUnitStatusText(pt, u.cx, plate.y - 10);
     }
   }
 
@@ -4661,9 +4810,7 @@ function drawBattle() {
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
-    ctx.fillStyle = 'rgba(255,210,95,' + Math.max(0, Math.min(1, f.life)) + ')';
-    ctx.font = 'bold 15px "Microsoft YaHei",sans-serif';
-    ctx.fillText(f.text, f.x, f.y);
+    drawCombatFloat(f);
     f.y -= 0.8;
     f.life -= 0.012;
     if (f.life <= 0) B.floats.splice(i, 1);
@@ -4699,10 +4846,17 @@ function drawBattle() {
     ctx.stroke();
   }
   drawBoomerangEffect();
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#9c8d72';
-  ctx.font = '11px "Microsoft YaHei",sans-serif';
-  ctx.fillText(B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标', 16, 24);
+  {
+    const tip = B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标';
+    ctx.save();
+    ctx.font = '700 11px "Microsoft YaHei",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.shadowColor = 'rgba(9,30,44,.24)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.93)'; ctx.strokeText(tip, 16, 24);
+    ctx.restore();
+    ctx.fillStyle = '#31566b'; ctx.fillText(tip, 16, 24);
+    ctx.restore();
+  }
 }
 
 async function beginEncounter() {
@@ -5676,6 +5830,7 @@ async function refreshEquippedItemMeta() {
   }
   if (changed) {
     recalcPlayerStats();
+    refreshPlayerAppearance();
     updateHudState();
     saveGame(true);
     if (M.open) renderMenu();
@@ -5687,6 +5842,7 @@ function equipItem(id, meta) {
   P.equip = P.equip || { head: null, body: null, arm: null, decoration1: null, decoration2: null };
   P.equip[slot] = Object.assign({}, meta, { id: id });
   recalcPlayerStats();
+  refreshPlayerAppearance();
   updateHudState();
   saveGame(true);
   renderMenu();

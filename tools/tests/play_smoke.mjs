@@ -32,9 +32,10 @@ const ctx = {
   imageSmoothingEnabled: true, textAlign: 'left', font: '', fillStyle: '',
   setTransform() {}, scale() {}, clearRect() {}, fillRect() {}, save() {}, restore() {},
   translate() {}, rotate() {}, stroke() {}, arc() {}, ellipse() {}, quadraticCurveTo() {},
-  clip() {}, rect() {},
+  arcTo() {}, roundRect() {}, clip() {}, rect() {},
   drawImage() { drawCalls++; },
-  fillText() {}, strokeText() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
+  fillText() {}, strokeText() {}, measureText: s => ({ width: String(s).length * 6 }),
+  beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
   createLinearGradient() { return { addColorStop() {} }; },
 };
 
@@ -110,6 +111,40 @@ console.log('map', dims);
 rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
+
+// Weapon appearance: equipping a different weapon type must swap the player's
+// world sprite to its matching retail 2.5 animation set and invalidate caches.
+async function equipAndCheckAppearance(type, expected) {
+  vm.runInContext(`equipItem(${910000 + type}, ${JSON.stringify({ name: '测试武器', type: type, attack: 1, defence: 0, agility: 0, hp: 0, mp: 0, price: 1 })})`, context);
+  const deadline = Date.now() + 8000;
+  let state = null;
+  while (Date.now() < deadline) {
+    state = JSON.parse(vm.runInContext("JSON.stringify({id:playerAnimId(),cached:!!(S.anims[S.dir]&&S.anims[S.dir].idle&&S.anims[S.dir].walk&&S.anims[S.dir].walk.length),battleSetCleared:!B.playerSet})", context));
+    if (state.id === expected && state.cached) break;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  console.log('weapon appearance', type, '->', JSON.stringify(state));
+  if (!state || state.id !== expected || !state.cached || !state.battleSetCleared) {
+    console.log('FAIL: weapon appearance did not change/load for weapon type ' + type); process.exit(1);
+  }
+  return vm.runInContext("((S.anims[S.dir]||{}).walk||[]).map(f=>f.im.src).slice(0,4).join('|')", context);
+}
+const startArmAnim = vm.runInContext('playerAnimId()', context);
+if (startArmAnim !== 100021) { console.log('FAIL: starter axe should use player anim 100021, got ' + startArmAnim); process.exit(1); }
+const axeFrames = await equipAndCheckAppearance(1, 100021);
+const clubFrames = await equipAndCheckAppearance(2, 100022);
+const rangedFrames = await equipAndCheckAppearance(4, 100024);
+if (clubFrames === axeFrames || rangedFrames === clubFrames) { console.log('FAIL: equipped weapon appearance frames did not change'); process.exit(1); }
+await equipAndCheckAppearance(3, 100023);
+await equipAndCheckAppearance(0, 100020);
+await equipAndCheckAppearance(17, 100024); // boomerang aliases the only retail ranged pose (bow)
+await equipAndCheckAppearance(18, 100021); // thrown axe aliases retail axe pose
+vm.runInContext("unequipPlayerSlot('arm')", context);
+for (let i = 0; i < 80 && vm.runInContext("!(playerAnimId()===100020 && S.anims[S.dir] && S.anims[S.dir].idle)", context); i++) await new Promise(r => setTimeout(r, 100));
+if (vm.runInContext('playerAnimId()', context) !== 100020) { console.log('FAIL: unequipping weapon did not switch to unarmed appearance'); process.exit(1); }
+vm.runInContext("P.equip.arm=Object.assign({},STARTER_ARM); recalcPlayerStats({fullHeal:true}); refreshPlayerAppearance();", context);
+for (let i = 0; i < 80 && vm.runInContext("!(playerAnimId()===100021 && S.anims[S.dir] && S.anims[S.dir].idle)", context); i++) await new Promise(r => setTimeout(r, 100));
+if (vm.runInContext('playerAnimId()', context) !== 100021) { console.log('FAIL: re-equipping starter axe did not restore appearance'); process.exit(1); }
 
 // walk right for ~1.2s of ticks
 const start = vm.runInContext('[S.player.e,S.player.s]', context);

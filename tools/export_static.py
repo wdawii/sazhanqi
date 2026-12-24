@@ -30,9 +30,9 @@ UI_ART_DIR = ROOT / "docs" / "assets" / "ui"
 HD_DIR = ROOT / "docs" / "assets" / "hd"
 
 DEMO_MAPS = [1000, 100, 1001, 1002, 1003, 1004, 1005, 1006]
-# Player sprite, starter pet 巴朵兰恩 and the alternate player set all need
-# their world + battle reaction actions in the portable bundle.
-PLAYER_ANIMS = [100001, 100373, 100250]
+# Player weapon appearances (unarmed/axe/club/spear/bow), starter pet 巴朵兰恩
+# and the alternate player/pet sets all need their world + battle actions.
+PLAYER_ANIMS = [100001, 100250, 100373, 100020, 100021, 100022, 100023, 100024]
 # 0 attack, 3 idle, 4 walk, plus battle reactions: 1 hurt, 2 down, 9 fail, 10 guard.
 ACTIONS = (0, 1, 2, 3, 4, 9, 10)
 BGM = ["sabgm_s0", "sabgm_f0", "sabgm_b0"]
