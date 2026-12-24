@@ -3355,6 +3355,15 @@ function tacBoomerangArea(u, face) {
 function tacBoomerangTargets(area) {
   return B.enemies.filter(en => !en.dead && area.some(c => c.e === en.ge && c.s === en.gs));
 }
+function tacBoomerangPlans(u) {
+  const plans = [];
+  for (const face of TAC_CARDINAL_FACES) {
+    const area = tacBoomerangCellsAt(u.ge, u.gs, face);
+    const targets = tacBoomerangTargets(area);
+    if (targets.length) plans.push({ face: face, area: area, targets: targets });
+  }
+  return plans;
+}
 function tacBoomerangEllipse(area) {
   if (!area || !area.length) return null;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -3398,20 +3407,23 @@ function drawTacticsOverlay() {
       tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
     }
   }
-  if (t.phase === 'target' && t.boomArea) {
+  if (t.phase === 'target' && t.boomPlans) {
     ctx.fillStyle = 'rgba(255,170,60,0.18)';
     ctx.strokeStyle = 'rgba(255,215,120,0.78)';
-    for (const c of t.boomArea) {
-      const p = battleGridAnchor(c.e, c.s);
-      tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
-    }
-    const ell = tacBoomerangEllipse(t.boomArea);
-    if (ell) {
-      ctx.strokeStyle = 'rgba(255,220,140,0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.ellipse(ell.cx, ell.cy, ell.rx, ell.ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
+    for (const plan of t.boomPlans) {
+      for (const c of plan.area) {
+        const p = battleGridAnchor(c.e, c.s);
+        tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+      }
+      const ell = tacBoomerangEllipse(plan.area);
+      if (ell) {
+        ctx.strokeStyle = 'rgba(255,220,140,0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(ell.cx, ell.cy, ell.rx, ell.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,215,120,0.78)';
     }
   }
   if (t.phase === 'target' && t.targets) {
@@ -3462,7 +3474,7 @@ function updateTacUI() {
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
   else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
-  else if (t.phase === 'target' && t.unit) msg = t.boomArea ? '回旋镖：点击前方 3×2 范围内任意格确认 · Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
+  else if (t.phase === 'target' && t.unit) msg = (t.boomPlans && t.boomPlans.length) ? '回旋镖：点击任意方向高亮的 3×2 范围确认（会转向）· Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
   else msg = '第' + t.round + '轮';
@@ -3478,7 +3490,7 @@ function tacticsStartRound() {
     ((tacIsAlly(a) ? 0 : 1) - (tacIsAlly(b) ? 0 : 1)) ||
     ((a._tid || 0) - (b._tid || 0)));
   t.round++;
-  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomArea = null;
+  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomPlans = null;
   updateTacUI();
 }
 async function tacticsNextTurn() {
@@ -3492,7 +3504,7 @@ async function tacticsNextTurn() {
     }
     const u = t.order[t.at++];
     if (!tacUnitAlive(u)) continue;
-    t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomArea = null;
+    t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomPlans = null;
     if (u.defending) u.defending = false; // defend lasts until the start of its next own turn
     if (u.react) u.react = null;
     if (u.paralysis > 0) {
@@ -3530,7 +3542,7 @@ function tacCancelTarget() {
   const t = B.tac; if (!t || t.phase !== 'target') return;
   t.phase = t.moved ? 'action' : 'move';
   t.targets = [];
-  t.boomArea = null;
+  t.boomPlans = null;
   updateTacUI();
 }
 function tacFinishAction() {
@@ -3550,17 +3562,22 @@ function tacPlayerCommand(kind) {
     if (t.phase === 'target') { tacCancelTarget(); return; }
     if (t.phase !== 'move' && t.phase !== 'action') return;
     if (u === P && isPlayerBoomerang()) {
-      const area = tacBoomerangArea(u);
-      const targets = tacBoomerangTargets(area);
-      if (!targets.length) {
-        setHint('回旋镖前方 3×2 范围内没有敌人：先移动调整面向和位置');
+      const plans = tacBoomerangPlans(u);
+      if (!plans.length) {
+        setHint('回旋镖前后左右四个方向的 3×2 范围内都没有敌人：先移动靠近');
         return;
       }
-      t.targets = targets;
-      t.boomArea = area;
+      const seen = new Set();
+      t.targets = [];
+      for (const plan of plans) {
+        for (const target of plan.targets) {
+          if (seen.has(target)) continue;
+          seen.add(target);
+          t.targets.push(target);
+        }
+      }
+      t.boomPlans = plans;
       t.phase = 'target';
-      // Show the character facing the area while previewing the fixed AOE.
-      ensureTacDir(u, tacFaceDir(tacFaceForUnit(u))).catch(() => {});
       updateTacUI();
       return;
     }
@@ -3611,9 +3628,14 @@ function tacCellClick(e, s) {
     return;
   }
   if (t.phase === 'target') {
-    if (t.boomArea) {
-      if (t.boomArea.some(c => c.e === e && c.s === s)) { tacExecuteBoomerang(t); return; }
-      setHint('回旋镖：点击前方 3×2 范围内任意格确认，Esc 取消');
+    if (t.boomPlans && t.boomPlans.length) {
+      for (const plan of t.boomPlans) {
+        if (plan.area.some(c => c.e === e && c.s === s)) {
+          tacExecuteBoomerang(t, plan);
+          return;
+        }
+      }
+      setHint('回旋镖：点击任意方向高亮的 3×2 范围确认，Esc 取消');
       return;
     }
     const tgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
@@ -3628,7 +3650,7 @@ async function tacPerformAttack(target) {
   const u = t.unit;
   if (!u || !tacIsAlly(u) || !target || target.dead) return;
   if (!tacInAttackRange(u, target)) return;
-  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomArea = null;
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
   updateTacUI();
   await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
   if (B.tac !== t || !B.active) return;
@@ -3636,16 +3658,16 @@ async function tacPerformAttack(target) {
   await sleep(250);
   await tacticsNextTurn();
 }
-async function tacBoomerangAttack(u, area) {
+async function tacBoomerangAttack(u, area, face) {
   const t = B.tac;
   if (!t || !B.active || !u || !area) return false;
-  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomArea = null;
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
   updateTacUI();
   const targets = tacBoomerangTargets(area);
   if (!targets.length) return false;
-  const face = tacFaceForUnit(u);
-  u.face = { e: face.e, s: face.s };
-  await ensureTacDir(u, tacFaceDir(face));
+  const f = face || tacFaceForUnit(u);
+  u.face = { e: f.e, s: f.s };
+  await ensureTacDir(u, tacFaceDir(f));
   if (u.set && u.set.attack && u.set.attack.length) u.atkAnim = { elapsed: 0, total: 680, strike: true };
   let img = null;
   try {
@@ -3672,11 +3694,12 @@ async function tacBoomerangAttack(u, area) {
   await sleep(140);
   return true;
 }
-async function tacExecuteBoomerang(t) {
+async function tacExecuteBoomerang(t, plan) {
   const u = t && t.unit;
-  if (!t || !u || !t.boomArea) return;
-  const area = t.boomArea;
-  await tacBoomerangAttack(u, area);
+  if (!t || !u || !plan) return;
+  const area = plan.area;
+  if (plan.face) u.face = { e: plan.face.e, s: plan.face.s };
+  await tacBoomerangAttack(u, area, plan.face);
   if (B.tac !== t || !B.active || t.phase === 'over') return;
   await sleep(160);
   await tacticsNextTurn();
@@ -3774,7 +3797,7 @@ async function tacAutoBoomerangAdvance(u) {
 async function tacAutoBoomerangAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
-  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomPlans = null;
   updateTacUI();
   const plan = tacAutoBoomerangPlan(u);
   if (plan) {
@@ -3788,7 +3811,7 @@ async function tacAutoBoomerangAct(u) {
     }
     if (plan.targets.some(e => !e.dead) && u.ge === plan.cell.e && u.gs === plan.cell.s) {
       u.face = { e: plan.face.e, s: plan.face.s };
-      const acted = await tacBoomerangAttack(u, plan.area);
+      const acted = await tacBoomerangAttack(u, plan.area, plan.face);
       if (acted || !B.active || B.tac !== t || t.phase === 'over') return;
     }
   }
@@ -3854,7 +3877,7 @@ async function tacAutoRangedAdvance(u) {
 async function tacAutoRangedAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
-  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomPlans = null;
   updateTacUI();
   const plan = tacAutoRangedPlan(u);
   if (plan) {
@@ -3879,7 +3902,7 @@ async function tacAutoRangedAct(u) {
 async function tacAutoAllyAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
-  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomPlans = null;
   updateTacUI();
   await sleep(160);
   if (B.tac !== t || !B.active) return;
@@ -3943,7 +3966,7 @@ function tacticsBegin() {
     pet.defending = false; pet.paralysis = 0; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
     pet.set = B.petSet; pet.dir = 3; pet.face = { e: 0, s: -1 };
   }
-  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomArea: null };
+  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomPlans: null };
   B.boom = null;
   document.getElementById('battle').classList.add('tactics');
   B.phase = 'tactics';
