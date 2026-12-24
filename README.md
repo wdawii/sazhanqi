@@ -89,6 +89,7 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 人物：原版主属性、升级加点、装备槽与[装备清单](docs/equipment-catalog.html)，见[人物属性与装备](docs/character-system.md)；换武器后人物贴图随武器类型切换（原版五套姿态：空手 100020 / 斧 100021 / 棒 100022 / 枪 100023 / 弓 100024；回旋镖沿用弓姿态，投掷斧沿用斧姿态）。
 - 光影：WebGL 屏幕后处理（bloom、调色、暗角、昼夜色温），见[ENB 风格屏幕后处理](docs/ENB-postfx-v833.md)。
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。
+- 单位高清：会动单位动画帧统一以 4x 逻辑分辨率绘制；玩家五套姿态、初始宠物及 975 个动画集合中凡 OpenSA HD 包有原图的帧直接使用 OpenSA 高清 PNG，缺帧由程序自动 4x 补全（不使用 1x 低清帧），覆盖与补帧明细见 [OpenSA HD 覆盖报告](docs/opensa-hd-coverage.md)。
 - UI：人物/背包/宠物独立面板（E/I/P，可同时打开；毛玻璃主题与武器/家族特性提示）、武器商店（B）、小地图/大地图、NPC 对话商店、系统设定、音频开关。
 - 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)。
 

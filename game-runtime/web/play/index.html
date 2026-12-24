@@ -1510,6 +1510,20 @@ function loadImage(url) {
     im.src = url;
   });
 }
+// Animated-unit frames are served at 4x (OpenSA HD when available, otherwise
+// automatically gap-filled at 4x on the server).  Layout anchors stay in the
+// original logical pixel space, so every frame carries its own logical size.
+const UNIT_HD_SCALE = 4;
+function frameW(f) { return f ? (f.dw != null ? f.dw : f.im.width) : 0; }
+function frameH(f) { return f ? (f.dh != null ? f.dh : f.im.height) : 0; }
+async function loadUnitFrame(imageId, ox, oy) {
+  const im = await loadImage('/api/play/image/' + imageId + '.png?v=hd4-1');
+  if (!im) return null;
+  if (im.decode) { try { await im.decode(); } catch (e) {} }
+  const dw = im.naturalWidth ? Math.round(im.naturalWidth / UNIT_HD_SCALE) : Math.round(im.width / UNIT_HD_SCALE);
+  const dh = im.naturalHeight ? Math.round(im.naturalHeight / UNIT_HD_SCALE) : Math.round(im.height / UNIT_HD_SCALE);
+  return { im: im, ox: ox, oy: oy, dw: dw, dh: dh };
+}
 async function pool(items, limit, fn, onDone) {
   let i = 0, done = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -1567,8 +1581,8 @@ async function loadMap(id, spawn) {
   await pool(S.npcs.filter(x => x.graphic), 12, async x => {
     try {
       const g = await getJSON('/api/play/graphic/' + x.graphic);
-      const im = await loadImage('/api/play/image/' + g.image + '.png');
-      if (im) x.sprite = { im, ox: g.ox, oy: g.oy };
+        const sprite = await loadUnitFrame(g.image, g.ox, g.oy);
+        if (sprite) x.sprite = sprite;
     } catch (e) { /* missing static graphic */ }
   }, (d, t) => progress(d, t, 'NPC'));
 
@@ -2276,8 +2290,8 @@ async function ensureAnim(dir) {
       const frames = [];
       for (let i = 0; i < meta.frames.length; i++) {
         const f = meta.frames[i];
-        const im = await loadImage('/api/play/image/' + f.image + '.png');
-        if (im) frames.push({ im, ox: f.ox, oy: f.oy });
+          const fr = await loadUnitFrame(f.image, f.ox, f.oy);
+          if (fr) frames.push(fr);
       }
       if (action === 4) { await applyHdOverride(animId, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
       else if (frames.length) {
@@ -2372,10 +2386,10 @@ function draw() {
     const bob = Math.round(Math.sin(S.idlePhase / 700 + i * 1.7));
     const x = fx - camX + n.sprite.ox;
     const y = fy - camY + n.sprite.oy + bob;
-    if (x < S.vw && y < S.vh && x + n.sprite.im.width > 0 && y + n.sprite.im.height > 0)
+    if (x < S.vw && y < S.vh && x + frameW(n.sprite) > 0 && y + frameH(n.sprite) > 0)
       actors.push({
         layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
-        x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height
+        x: x, y: y, w: frameW(n.sprite), h: frameH(n.sprite)
       });
   }
   const anim = S.anims[p.dir] || S.anims[0];
@@ -2391,7 +2405,7 @@ function draw() {
     }
     if (f) {
       const px2 = p.px - camX + f.ox, py2 = p.py - camY + f.oy;
-      S.playerRect = { x: px2, y: py2, w: f.im.width, h: f.im.height };
+      S.playerRect = { x: px2, y: py2, w: frameW(f), h: frameH(f) };
       let ge = p.e, gs = p.s;
       if (p.moving) {
         ge = p.moving.from.e + (p.moving.to.e - p.moving.from.e) * p.t;
@@ -2399,7 +2413,7 @@ function draw() {
       }
       actors.push({
         layer: 3, e: ge, s: gs, fx: p.px, fy: p.py, img: f.im,
-        x: px2, y: py2, w: f.im.width, h: f.im.height
+        x: px2, y: py2, w: frameW(f), h: frameH(f)
       });
     }
   }
@@ -2438,7 +2452,7 @@ function draw() {
   }
   for (let i = 0; i < actors.length; i++) {
     const a = actors[i];
-    blit(a.img, Math.round(a.x), Math.round(a.y));
+    blit(a.img, Math.round(a.x), Math.round(a.y), Math.round(a.w), Math.round(a.h));
     const bucket = attached[i];
     for (let j = 0; j < bucket.length; j++) {
       const d = bucket[j];
@@ -2852,12 +2866,7 @@ async function loadBattleSet(anim, dir) {
       let atkData = null;
       try { atkData = await loadFrames(anim, dir, 0); } catch (e) {}
       const hit = (atkData && atkData.meta.hits && atkData.meta.hits[0]) || 4;
-      const load = async f => {
-        const im = await loadImage('/api/play/image/' + f.image + '.png?v=7');
-        if (!im) return null;
-        if (im.decode) { try { await im.decode(); } catch (e) {} }
-        return { im: im, ox: f.ox, oy: f.oy };
-      };
+        const load = async f => await loadUnitFrame(f.image, f.ox, f.oy);
       let idle = await load(idleData.list[0]);
       if (!idle) throw new Error('idle image failed');
       const idleFrames = [idle];
@@ -3054,7 +3063,7 @@ async function startBattle(data) {
       e.set = set;
       e.dir = 7;
       e.sprite = set.idle.im; e.spriteInfo = set.idle;
-      e.scale = Math.min(1, 116 / set.idle.im.height, 150 / set.idle.im.width);
+      e.scale = Math.min(1, 116 / frameH(set.idle), 150 / frameW(set.idle));
       BATTLE_SET_CACHE.set(e.anim + ':7', set);
     }
   }
@@ -3068,7 +3077,7 @@ async function startBattle(data) {
       B.playerSet = set;
       B.playerSprite = set.idle;
       B.playerAnim = playerAnim;
-      B.playerScale = Math.min(1, 120 / set.idle.im.height, 110 / set.idle.im.width);
+      B.playerScale = Math.min(1, 120 / frameH(set.idle), 110 / frameW(set.idle));
     }
   }
   if (B.playerSet) BATTLE_SET_CACHE.set(playerAnim + ':3', B.playerSet);
@@ -3082,7 +3091,7 @@ async function startBattle(data) {
       B.petSet = set;
       B.petSprite = set.idle;
       B.petAnim = petAnim;
-      B.petScale = Math.min(1, 100 / set.idle.im.height, 100 / set.idle.im.width);
+      B.petScale = Math.min(1, 100 / frameH(set.idle), 100 / frameW(set.idle));
     }
   }
   if (B.petSet) BATTLE_SET_CACHE.set((B.petAnim || petAnim) + ':3', B.petSet);
@@ -3336,7 +3345,7 @@ async function tryCapture(target) {
     const capSet = await loadBattleSet(target.anim, 3);
     B.petSet = capSet;
     B.petSprite = capSet ? capSet.idle : null;
-    if (B.petSprite) B.petScale = Math.min(1, 100 / B.petSprite.im.height, 100 / B.petSprite.im.width);
+    if (B.petSprite) B.petScale = Math.min(1, 100 / frameH(B.petSprite), 100 / frameW(B.petSprite));
     blog('捕捉成功！' + target.name + ' 加入了队伍');
     addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 60, '捕捉！');
   } else {
@@ -4846,7 +4855,7 @@ function drawBattle() {
     if (fr) {
       dx = Math.round(ax + fr.ox * sc + pose.dx + sh) + (tshift ? tshift.x : 0);
       dy = Math.round(ay + fr.oy * sc + pose.dy) + (tshift ? tshift.y : 0);
-      base = dy + fr.im.height * sc;
+      base = dy + frameH(fr) * sc;
     } else {
       dx = Math.round(ax - 26); dy = Math.round(ay - 74); base = dy + 74;
     }
@@ -4868,7 +4877,7 @@ function drawBattle() {
     const sh = shakeOff(P);
     const dx = Math.round(px + pfr.ox * sc + pose.dx + sh);
     const dy = Math.round(py + pfr.oy * sc + pose.dy);
-    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + pfr.im.height * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt });
+    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + frameH(pfr) * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt });
   }
 
   const pet = P.pets[0];
@@ -4890,7 +4899,7 @@ function drawBattle() {
     if (fr) {
       dx = Math.round(ax + fr.ox * sc + ppose.dx) + (tshift ? tshift.x : 0);
       dy = Math.round(ay + fr.oy * sc + ppose.dy) + (tshift ? tshift.y : 0);
-      base = dy + fr.im.height * sc;
+      base = dy + frameH(fr) * sc;
     } else {
       dx = Math.round(ax - 20); dy = Math.round(ay - 52); base = dy + 52;
     }
@@ -4903,7 +4912,7 @@ function drawBattle() {
   for (const u of units) {
     if (u.kind === 'enemy') {
       const e = u.e;
-      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(frameW(u.fr) * u.sc), Math.round(frameH(u.fr) * u.sc));
       else {
         ctx.fillStyle = 'rgba(120,90,70,.85)';
         ctx.fillRect(u.dx, u.dy, 52, 74);
@@ -4921,12 +4930,12 @@ function drawBattle() {
         }
       }
     } else if (u.kind === 'player') {
-      blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      blit(u.fr.im, u.dx, u.dy, Math.round(frameW(u.fr) * u.sc), Math.round(frameH(u.fr) * u.sc));
       const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
       if (plate) drawUnitStatusText(P, u.cx, plate.y - 10);
     } else {
       const pt = P.pets[0];
-      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(frameW(u.fr) * u.sc), Math.round(frameH(u.fr) * u.sc));
       else {
         ctx.fillStyle = 'rgba(130,100,70,.85)';
         ctx.fillRect(u.dx, u.dy, 40, 52);
@@ -4937,8 +4946,8 @@ function drawBattle() {
   }
 
   B.hoverBoxes = units.map(u => {
-    const w = u.fr ? u.fr.im.width * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
-    const h = u.fr ? u.fr.im.height * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
+    const w = u.fr ? frameW(u.fr) * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
+    const h = u.fr ? frameH(u.fr) * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
     const unit = u.kind === "enemy" ? u.e : (u.kind === "player" ? P : P.pets[0]);
     return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h };
   });
@@ -6084,6 +6093,13 @@ function renderClassicPetDetail(host) {
   host.querySelector('[data-nav="back"]').addEventListener("click", () => { CM.petView = "list"; renderMenu(); });
   const img = host.querySelector("#cmPetPortrait");
   img.style.pointerEvents = "auto"; img.style.cursor = "pointer";
+  img.onload = () => {
+    if (!img.naturalWidth) return;
+    // Unit images arrive at 4x; keep the same logical layout size in the panel.
+    img.style.width = Math.round(img.naturalWidth / UNIT_HD_SCALE) + "px";
+    img.style.height = Math.round(img.naturalHeight / UNIT_HD_SCALE) + "px";
+    img.style.imageRendering = "auto";
+  };
   img.addEventListener("click", () => { CM.petFacing = (facing + 1) % 8; renderMenu(); });
   const anim = pet.anim || 100373;
   const seq = CM.petSeq;
@@ -6092,10 +6108,10 @@ function renderClassicPetDetail(host) {
     const urls = [];
     const n = Math.min(8, meta.frames.length);
     for (let i = 0; i < n; i++) {
-      urls.push("/api/play/image/" + meta.frames[i].image + ".png");
+      urls.push("/api/play/image/" + meta.frames[i].image + ".png?v=hd4-1");
     }
     let k = 0;
-    const show = () => { img.src = urls[k % urls.length]; };
+    const show = () => { img.src = urls[k % urls.length]; if (img.complete && img.naturalWidth) img.onload(); };
     show();
     if (urls.length > 1) CM.petTimer = setInterval(() => { k = (k + 1) % urls.length; show(); }, 110);
   }).catch(() => {});

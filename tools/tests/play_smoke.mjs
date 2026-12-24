@@ -112,6 +112,20 @@ rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
 
+// Unit frames must arrive at 4x: OpenSA HD bytes when present, otherwise the
+// programmatically gap-filled 4x frame. Never a 1x original sprite.
+async function unitFrameSize(fid) {
+  const buf = Buffer.from(await (await fetch(BASE + '/api/play/image/' + fid + '.png?v=hd4-1')).arrayBuffer());
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+}
+const hdFrameSize = await unitFrameSize(15425);
+const fillFrameSize = await unitFrameSize(16302);
+const petFillFrameSize = await unitFrameSize(122286);
+console.log('unit frame 4x:', JSON.stringify({ opensa: hdFrameSize, generatedHeroGap: fillFrameSize, generatedPetGap: petFillFrameSize }));
+if (hdFrameSize[0] !== 208 || hdFrameSize[1] !== 312 || fillFrameSize[0] !== 240 || fillFrameSize[1] !== 264 || petFillFrameSize[0] !== 256 || petFillFrameSize[1] !== 400) {
+  console.log('FAIL: unit frames are not the expected 4x OpenSA/gap-filled PNGs'); process.exit(1);
+}
+
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.
 async function equipAndCheckAppearance(type, expected) {

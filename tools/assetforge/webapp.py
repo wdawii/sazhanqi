@@ -25,6 +25,7 @@ from .render import (
     render_sab_background,
 )
 from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier
+from .unit_hd import HD_SCALE, UnitHdPack, upscale_frame_png
 
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -394,6 +395,7 @@ class BrowserApp:
         self.map_set = set(self.valid_maps)
         self._lock = threading.Lock()
         self._png: dict[str, bytes] = {}
+        self.unit_hd = UnitHdPack()
         self._maps: dict[int, object] = {}
         self._atlases: dict[int, dict] = {}
         self._frames = sum(len(a.frames) for anim in self.cat.sprite.anims.values() for a in anim)
@@ -1102,6 +1104,40 @@ class BrowserApp:
             return None
         return self._image_png(index, key)
 
+    def play_unit_frame_png(self, index: int) -> bytes | None:
+        """Frame for an animated unit, always at 4x logical resolution.
+
+        OpenSA HD is used byte-for-byte when it contains the frame.  Every other
+        original frame is enlarged programmatically to the same 4x size; the
+        game never receives a 1x low-resolution unit frame from this endpoint.
+        """
+        key = f"unitimg4:{index}"
+        cached = self._png.get(key)
+        if cached:
+            return cached
+        if not 0 <= index < len(self.cat.adrn):
+            return None
+        rec = self.cat.adrn[index]
+        expected = (rec.w * HD_SCALE, rec.h * HD_SCALE)
+        payload = self.unit_hd.read(index)
+        source = "opensa-hd"
+        if payload:
+            try:
+                im = Image.open(io.BytesIO(payload))
+                if im.size != expected or im.mode != "RGBA":
+                    payload = None
+            except Exception:
+                payload = None
+        if not payload:
+            original = self.play_image_png(index)
+            if not original:
+                return None
+            payload = upscale_frame_png(original)
+            source = "generated-4x"
+        self._png[key] = payload
+        self._png[f"unitimg4src:{index}"] = source.encode("ascii")
+        return payload
+
     def _image_png(self, index: int, key: str) -> bytes:
         arr = self.cat.rgba(index)
         img = Image.fromarray(arr, "RGBA")
@@ -1565,7 +1601,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             m = re.fullmatch(r"/api/play/image/(\d+)\.png", path)
             if m:
-                payload = self.app.play_image_png(int(m.group(1)))
+                payload = self.app.play_unit_frame_png(int(m.group(1)))
                 if payload:
                     self._send(payload, "image/png")
                 else:
