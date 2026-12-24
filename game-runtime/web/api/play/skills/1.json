@@ -1,0 +1,1 @@
+{"skills": [{"id": 0, "name": "治愈的精灵 Lv1", "description": "耐久力回复 80 (自己)", "power": 80, "level": 0, "code": "MAGIC_Recovery", "mp": 10}, {"id": 1, "name": "治愈的精灵 Lv2", "description": "耐久力回复 160 (自己)", "power": 160, "level": 1, "code": "MAGIC_Recovery", "mp": 20}]}

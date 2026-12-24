@@ -15,8 +15,12 @@ function el(id) {
     elements.set(id, {
       textContent: '', value: '', style: {}, hidden: false,
       classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+      dataset: {},
       appendChild() {},
       addEventListener() {},
+      removeAttribute() {}, setAttribute() {}, getAttribute() { return null; },
+      querySelector() { return null; }, querySelectorAll() { return []; },
+      closest() { return null; },
       scrollTop: 0, scrollHeight: 0,
     });
   }
@@ -28,6 +32,7 @@ const ctx = {
   imageSmoothingEnabled: true, textAlign: 'left', font: '', fillStyle: '',
   setTransform() {}, scale() {}, clearRect() {}, fillRect() {}, save() {}, restore() {},
   translate() {}, rotate() {}, stroke() {}, arc() {}, ellipse() {}, quadraticCurveTo() {},
+  clip() {}, rect() {},
   drawImage() { drawCalls++; },
   fillText() {}, strokeText() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
   createLinearGradient() { return { addColorStop() {} }; },
@@ -223,6 +228,12 @@ console.log('tactics lastStrike', vm.runInContext('JSON.stringify(B.lastStrike||
 if (vm.runInContext('B.active', context)) { console.log('FAIL: tactical battle did not finish'); process.exit(1); }
 console.log('after battle', vm.runInContext('JSON.stringify({active:B.active,phase:B.phase,level:P.level,gold:P.gold,hp:P.hp,pets:P.pets.length})', context));
 if (tacticsAttacks < 1) { console.log('FAIL: tactical driver made no attacks'); process.exit(1); }
+// A defeat sends the player back to Samjil asynchronously after B.active turns
+// false; wait for that load to finish before testing pathfinding again.
+for (let i = 0; i < 100; i++) {
+  if (vm.runInContext('S.ready && !B.active', context)) break;
+  await new Promise(r => setTimeout(r, 100));
+}
 vm.runInContext("sleep = globalThis.__realSleep;", context);
 
 // pathfinding: find a nearby reachable cell, then walk toward it

@@ -1,6 +1,6 @@
-"""Serve the static export with the demo's dynamic URLs rewritten to files.
+"""Serve the checked-in portable demo with no original game data required.
 
-    python tools/serve_static.py --root dist/web --port 8790
+    python tools/serve_static.py                 # defaults to game-runtime/web
     # → http://127.0.0.1:8790/play/
 
 Only URL mapping and file serving: no game data processing happens here.
@@ -13,6 +13,9 @@ import re
 import socketserver
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ROOT = PROJECT_ROOT / "game-runtime" / "web"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -41,6 +44,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         m = re.fullmatch(r"/api/play/encounter/(\d+)/\d+/\d+", path)
         if m:
             return f"/api/play/encounter/{m.group(1)}/default.json"
+        m = re.fullmatch(r"/api/play/test-encounter/[0-9,]+", path)
+        if m:
+            return "/api/play/test-encounter/default.json"
         if path == "/api/play/items":
             return "/api/play/items/all.json"
         if path == "/api/play/skills":
@@ -62,7 +68,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default="dist/web")
+    parser.add_argument("--root", default=str(DEFAULT_ROOT))
     parser.add_argument("--port", type=int, default=8790)
     args = parser.parse_args()
     root = Path(args.root).resolve()

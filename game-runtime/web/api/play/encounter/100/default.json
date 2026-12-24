@@ -1,0 +1,1 @@
+{"background": 3, "zone": {"id": 65, "floor": 100, "x1": 568, "y1": 538, "x2": 610, "y2": 578, "level_min": 4, "level_max": 30}, "enemies": [{"id": 94, "name": "邦奇诺", "anim": 100290, "level": 2, "hp": 57, "max_hp": 57, "attack": 13, "defence": 7, "agility": 7, "family": {"id": "renlong", "name": "人龙系", "traits": ["powerful", "vengeful", "reckless"], "talent": null}}]}

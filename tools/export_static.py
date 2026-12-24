@@ -1,28 +1,45 @@
-"""Export a static slice of the demo so it can be served without the Python API.
+"""Export the playable demo as a self-contained static site.
 
 The client keeps calling `/api/play/...`; a small shim injected into the page
 rewrites dynamic URLs (battle floor, encounter, items, skills, minimap) to the
 pre-exported files. Everything else is saved under the same path.
 
+The checked-in output lives in game-runtime/web, so a fresh clone can run the
+game without the original 1.29 GB client pack or the server tables.
+
 Usage:
-    python -m assetforge serve --port 8777        # in another shell
-    python tools/export_static.py --base http://127.0.0.1:8777 --out dist/web
+    cd tools && python -m assetforge serve --port 8777   # in another shell
+    python tools/export_static.py --base http://127.0.0.1:8777 \
+        --out game-runtime/web --expand 187
 """
 from __future__ import annotations
 
 import argparse
 import json
 import mimetypes
+import shutil
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OUT = ROOT / "game-runtime" / "web"
+UI_ART_DIR = ROOT / "docs" / "assets" / "ui"
+HD_DIR = ROOT / "docs" / "assets" / "hd"
+
 DEMO_MAPS = [1000, 100, 1001, 1002, 1003, 1004, 1005, 1006]
-PLAYER_ANIMS = [100001, 100250]
-ACTIONS = (0, 3, 4)
+# Player sprite, starter pet 巴朵兰恩 and the alternate player set all need
+# their world + battle reaction actions in the portable bundle.
+PLAYER_ANIMS = [100001, 100373, 100250]
+# 0 attack, 3 idle, 4 walk, plus battle reactions: 1 hurt, 2 down, 9 fail, 10 guard.
+ACTIONS = (0, 1, 2, 3, 4, 9, 10)
 BGM = ["sabgm_s0", "sabgm_f0", "sabgm_b0"]
 SE = ["sap_02", "sad_01"]
+# Smoke-test / visual-test roster. The dynamic endpoint is random; the static
+# bundle keeps one deterministic response under /api/play/test-encounter/.
+TEST_ENCOUNTER = "251,261"
 
 SHIM = r"""
 <script>
@@ -35,6 +52,8 @@ SHIM = r"""
         return '/api/play/battle/bg/' + m[1] + '/default.png';
       if ((m = p.match(/^\/api\/play\/encounter\/(\d+)\/\d+\/\d+$/)))
         return '/api/play/encounter/' + m[1] + '/default.json';
+      if ((m = p.match(/^\/api\/play\/test-encounter\/[0-9,]+$/)))
+        return '/api/play/test-encounter/default.json';
       if ((m = p.match(/^\\/api\\/play\\/map\\/(\\d+)$/))) return '/api/play/map/' + m[1] + '.json';
       if ((m = p.match(/^\\/api\\/play\\/map\\/(\\d+)\\/layers\\.bin$/)))
         return '/api/play/layers/' + m[1] + '.bin';
@@ -63,23 +82,29 @@ SHIM = r"""
 
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_FETCH_CACHE: dict[str, bytes | None] = {}
 
 
 def fetch(base: str, path: str) -> bytes | None:
+    key = base + path
+    if key in _FETCH_CACHE:
+        return _FETCH_CACHE[key]
     try:
         req = urllib.request.Request(base + path, headers={"User-Agent": "assetforge-export"})
         with OPENER.open(req, timeout=120) as r:
-            return r.read()
+            data = r.read()
     except urllib.error.HTTPError:
-        return None
+        data = None
     except Exception:
-        return None
+        data = None
+    _FETCH_CACHE[key] = data
+    return data
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8777")
-    parser.add_argument("--out", default="dist/web")
+    parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--html-only", action="store_true", help="只刷新页面，不重新抓取素材")
     parser.add_argument("--expand", type=int, default=0, help="从 Demo 城镇沿传送点扩展 N 张地图")
     args = parser.parse_args()
@@ -98,14 +123,18 @@ def main() -> int:
         print("已刷新静态页面：", out / "play" / "index.html")
         return 0
     jobs: list[tuple[str, bytes, str]] = []
+    written: set[str] = set()
 
     def put(path: str, data: bytes | None, ctype: str = "application/octet-stream") -> bool:
         nonlocal saved
         if not data:
             return False
+        if path in written:
+            return True
         target = out / path.lstrip("/")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+        written.add(path)
         saved += 1
         return True
 
@@ -177,12 +206,14 @@ def main() -> int:
                         pass
         # sample encounters to learn monster animations and keep one per map
         spawn = info.get("spawn") or {"e": info.get("width", 40) // 2, "s": info.get("height", 40) // 2}
-        default_enc = fetch(base, f"/api/play/encounter/{map_id}/{spawn['e']}/{spawn['s']}?lv=3")
+        # A static bundle has one encounter per map; use a level-1 roll so a
+        # fresh character can win it (the live server still scales by level).
+        default_enc = fetch(base, f"/api/play/encounter/{map_id}/{spawn['e']}/{spawn['s']}?lv=1")
         if not default_enc:
             w, h = int(info.get("width", 40)), int(info.get("height", 40))
             for e in range(6, w - 6, 8):
                 for s in range(6, h - 6, 8):
-                    default_enc = fetch(base, f"/api/play/encounter/{map_id}/{e}/{s}?lv=3")
+                    default_enc = fetch(base, f"/api/play/encounter/{map_id}/{e}/{s}?lv=1")
                     if default_enc:
                         break
                 if default_enc:
@@ -201,6 +232,17 @@ def main() -> int:
         put(f"/api/play/minimap/{map_id}/620.png", fetch(base, f"/api/play/minimap/{map_id}.png?size=620&fit=1"), "image/png")
         put(f"/api/play/minimap/{map_id}/132.png", fetch(base, f"/api/play/minimap/{map_id}.png?size=132&fit=1"), "image/png")
         put(f"/api/play/townspawn/{map_id}", fetch(base, f"/api/play/townspawn/{map_id}"), "application/json")
+
+    # Deterministic dev/test roster used by the forced battle checks.
+    test_enc = fetch(base, f"/api/play/test-encounter/{TEST_ENCOUNTER}?lv=1")
+    if test_enc:
+        put("/api/play/test-encounter/default.json", test_enc, "application/json")
+        try:
+            for en in json.loads(test_enc).get("enemies", []):
+                if en.get("anim"):
+                    anim_ids.add(int(en["anim"]))
+        except Exception:
+            pass
 
     # animations: player, pet and every monster that can appear in the demo maps
     for anim in sorted(anim_ids):
@@ -245,6 +287,25 @@ def main() -> int:
     for name in SE:
         put(f"/api/play/audio/se/{name}.wav", fetch(base, f"/api/play/audio/se/{name}.wav"), "audio/wav")
 
+    # UI art and HD sprite overrides are tracked source assets in docs/assets.
+    # Copy them into the runtime bundle so the static server needs only this tree.
+    for label, src_dir, dest_rel in (
+        ("uiart", UI_ART_DIR, "api/play/uiart"),
+        ("hd", HD_DIR, "api/play/hd"),
+    ):
+        copied = 0
+        if src_dir.is_dir():
+            for src in sorted(src_dir.iterdir()):
+                if not src.is_file() or src.suffix.lower() not in (".png", ".json"):
+                    continue
+                dst = out / dest_rel / src.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                written.add(f"/{dest_rel}/{src.name}")
+                saved += 1
+                copied += 1
+        print(f"copied {label}: {copied} files")
+
     html = fetch(base, "/play")
     if not html:
         raise SystemExit("无法获取 /play 页面")
@@ -256,9 +317,18 @@ def main() -> int:
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=play/">'
         '<title>石器时代 2.5 Demo</title><a href="play/">进入 Demo</a>', encoding="utf-8")
 
+    manifest = {
+        "format": 1,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "source": base,
+        "maps": sorted(order),
+        "ui_art_files": len(list((out / "api" / "play" / "uiart").glob("*.png"))) if (out / "api" / "play" / "uiart").is_dir() else 0,
+        "hd_files": len(list((out / "api" / "play" / "hd").glob("*"))) if (out / "api" / "play" / "hd").is_dir() else 0,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"静态站已导出：{out}（{saved} 个文件，{total/1024/1024:.1f} MB）")
-    print("运行：python -m http.server 8790 -d", out, "然后打开 http://127.0.0.1:8790/play/")
+    print("运行：python tools/serve_static.py --root", out, "然后打开 http://127.0.0.1:8790/play/")
     return 0
 
 

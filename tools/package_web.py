@@ -1,6 +1,6 @@
 """Package the exported static site into a double-clickable browser bundle.
 
-    python tools/export_static.py --base http://127.0.0.1:8777 --out dist/web
+    python tools/export_static.py --base http://127.0.0.1:8777 --out game-runtime/web
     python tools/package_web.py
 
 Output:
@@ -55,7 +55,7 @@ README = """石器时代 2.5 单机 Demo（浏览器便携版）
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--site", default=str(ROOT / "dist" / "web"))
+    parser.add_argument("--site", default=str(ROOT / "game-runtime" / "web"))
     parser.add_argument("--out", default=str(ROOT / "dist" / "StoneAge25-Web"))
     parser.add_argument("--zip", default=str(ROOT / "dist" / "StoneAge25-Web.zip"))
     args = parser.parse_args()
