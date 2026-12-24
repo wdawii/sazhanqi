@@ -2791,7 +2791,7 @@ const P = {
 recalcPlayerStats();
 const B = {
   active: false, bg: null, enemies: [], target: 0, phase: 'idle',
-  playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [],
+  playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [], arrows: [],
   log: [], defending: false, petDefending: false, pendingPlayer: null, petAiming: false, playerAiming: false, idlePhase: 0
 };
 
@@ -3032,6 +3032,7 @@ async function startBattle(data) {
   B.floats = [];
   B.hits = [];
   B.slashes = [];
+  B.arrows = [];
   B.boom = null;
   B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false; B.tac = null;
   document.getElementById('battle').classList.remove('tactics');
@@ -3124,6 +3125,45 @@ function shakeOff(o) {
   return Math.sin(performance.now() / 16) * 4;
 }
 
+// Bow attacks launch a visible arrow from the archer toward the target. The
+// arrow is pure Canvas 2D (no extra binary asset) and lives in B.arrows until
+// it reaches the target; the damage/crit number lands right after it.
+function spawnBowArrow(attacker, target, opts) {
+  opts = opts || {};
+  if (!attacker || !target || B.arrows.length >= 8) return null;
+  let ax = Number(attacker.ax), ay = Number(attacker.ay);
+  let tx = Number(target.ax), ty = Number(target.ay);
+  if (!Number.isFinite(ax) || !Number.isFinite(ay)) {
+    try { const a = attacker.pos || battleUnitAnchor(attacker); ax = a.x; ay = a.y; } catch (e) {}
+  }
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
+    try { const b = target.pos || battleUnitAnchor(target); tx = b.x; ty = b.y; } catch (e) {}
+  }
+  if (![ax, ay, tx, ty].every(Number.isFinite)) return null;
+  let dx = tx - ax, dy = (ty - 34) - (ay - 48);
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1) return null;
+  const ux = dx / dist, uy = dy / dist;
+  const arrow = {
+    kind: 'bow',
+    sx: ax + ux * 22, sy: ay - 48,
+    ex: tx - ux * 8, ey: ty - 38,
+    dx: dx, dy: dy,
+    lift: Math.max(14, Math.min(42, dist * 0.11)),
+    start: performance.now() + (opts.quick ? 60 : 180),
+    dur: opts.quick ? 150 : Math.max(250, Math.min(380, dist * 1.05))
+  };
+  B.arrows.push(arrow);
+  return arrow;
+}
+
+function arrowPointAt(a, t) {
+  t = Math.max(0, Math.min(1, t));
+  const x = a.sx + (a.ex - a.sx) * t;
+  const y = a.sy + (a.ey - a.sy) * t - a.lift * Math.sin(Math.PI * t);
+  return { x: x, y: y };
+}
+
 async function hitEnemyFistCombo(attacker, target, label, mult, opts) {
   const baseMult = Number(mult) || 1;
   for (let i = 1; i <= FIST_COMBO_HITS; i++) {
@@ -3163,6 +3203,7 @@ async function hitEnemy(attacker, target, label, mult, opts) {
       attacker.atkAnim = { elapsed: 0, total: opts.attackAnimMs || 560, strike: true };
     }
   } else if (!opts.noAttackAnim && target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
+  if (attacker === P && isPlayerBow() && !opts.noProjectile) spawnBowArrow(attacker, target, opts);
   await sleep(opts.quick ? 170 : 560);
 
   const tname = target === P ? '你' : target.name;
@@ -3518,7 +3559,7 @@ function endBattle() {
   P.hp = P.maxhp; P.mp = P.maxmp; P.paralysis = 0;
   (P.pets || []).forEach(pet => { pet.hp = pet.max_hp; delete pet.downAt; pet.paralysis = 0; if (pet.react) pet.react = null; });
   delete P.downAt; if (P.react) P.react = null;
-  B.floats = []; B.boom = null;
+  B.floats = []; B.boom = null; B.arrows = [];
   document.getElementById('battle').classList.remove('on');
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
@@ -4624,6 +4665,102 @@ function drawCombatFloat(f) {
   }
   ctx.restore();
 }
+function drawArrowProjectiles() {
+  if (!Array.isArray(B.arrows) || !B.arrows.length) return;
+  const now = performance.now();
+  for (let i = B.arrows.length - 1; i >= 0; i--) {
+    const a = B.arrows[i];
+    const t = (now - a.start) / Math.max(1, a.dur);
+    if (t < 0) continue;
+    if (t >= 1) { B.arrows.splice(i, 1); continue; }
+    const p = arrowPointAt(a, t);
+    const prev = arrowPointAt(a, Math.max(0, t - 0.08));
+    const angle = Math.atan2(p.y - prev.y, p.x - prev.x);
+    const alpha = Math.min(1, t / 0.08, (1 - t) / 0.08);
+    B.arrowDrawCount = (B.arrowDrawCount || 0) + 1;
+
+    // Warm light trail following the arrow's real arc.
+    const tail = arrowPointAt(a, Math.max(0, t - 0.22));
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.08, alpha);
+    const trail = ctx.createLinearGradient(tail.x, tail.y, p.x, p.y);
+    trail.addColorStop(0, 'rgba(255,206,105,0)');
+    trail.addColorStop(0.55, 'rgba(255,221,146,.28)');
+    trail.addColorStop(1, 'rgba(255,246,214,.82)');
+    ctx.strokeStyle = trail;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tail.x, tail.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(angle);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Soft golden edge glow keeps the arrow readable on bright battlefield art.
+    ctx.shadowColor = 'rgba(255,196,96,.72)';
+    ctx.shadowBlur = 7;
+    ctx.strokeStyle = 'rgba(52,29,13,.92)';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.lineTo(4, 0);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#f6dc9e';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+    // Metal broadhead.
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.lineTo(1.5, -6.2);
+    ctx.lineTo(4.0, 0);
+    ctx.lineTo(1.5, 6.2);
+    ctx.closePath();
+    ctx.fillStyle = '#fff5d2';
+    ctx.fill();
+    ctx.strokeStyle = '#553015';
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+    // Red fletching: two swept feathers at the nock.
+    ctx.fillStyle = '#d8543c';
+    ctx.strokeStyle = '#612114';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-29, 0);
+    ctx.lineTo(-40, -5.5);
+    ctx.lineTo(-26, -4.7);
+    ctx.lineTo(-19, -0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-29, 0);
+    ctx.lineTo(-40, 5.5);
+    ctx.lineTo(-26, 4.7);
+    ctx.lineTo(-19, 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f3dc9e';
+    ctx.beginPath();
+    ctx.moveTo(-25, 0);
+    ctx.lineTo(-33, -3.1);
+    ctx.lineTo(-22, -2.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 function drawBoomerangEffect() {
   const b = B.boom;
   if (!b) return;
@@ -4807,6 +4944,7 @@ function drawBattle() {
   });
 
   // v8.44: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
+  drawArrowProjectiles();
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];

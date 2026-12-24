@@ -378,5 +378,30 @@ while (Date.now() < autoDeadline && vm.runInContext('B.active', context)) await 
 const autoAfter = vm.runInContext("JSON.stringify({active:B.active,round:B.tac&&B.tac.round,phase:B.tac&&B.tac.phase,enemyHp:B.enemies.map(e=>e.hp),struck:!!B.lastStrike,allyHp:P.hp,petHp:P.pets[0]&&P.pets[0].hp})", context);
 console.log('autobattle before', autoBefore, 'after', autoAfter);
 if (vm.runInContext('B.active', context)) { console.log('FAIL: auto-battle did not finish'); process.exit(1); }
-console.log('OK: world loaded, player moved, warp works, battle ran, pathfinding works, NPC dialog + save work');
+
+// Bow: a visible arrow must spawn during the shot and be rendered mid-flight.
+await equipAndCheckAppearance(4, 100024);
+vm.runInContext('AUTO_BATTLE = false; B.arrowDrawCount = 0; beginTestBattle("251,261");', context);
+for (let i = 0; i < 250 && !vm.runInContext('B.active && !!B.tac && B.tac.order.length > 0', context); i++) await new Promise(r => setTimeout(r, 80));
+if (!vm.runInContext('B.active && !!B.tac', context)) { console.log('FAIL: bow arrow test battle did not start'); process.exit(1); }
+rafCb(Date.now());
+if (!vm.runInContext('isPlayerBow()', context)) { console.log('FAIL: bow was not equipped for arrow test'); process.exit(1); }
+vm.runInContext("globalThis.__arrowHit = hitEnemy(P, B.enemies[0], '你·弓测试', 0.2, { noCounter: true });", context);
+let arrowInfo = null;
+for (let i = 0; i < 120 && !arrowInfo; i++) {
+  await new Promise(r => setTimeout(r, 20));
+  const raw = vm.runInContext("B.arrows && B.arrows.length ? JSON.stringify({n:B.arrows.length,kind:B.arrows[0].kind,sx:Math.round(B.arrows[0].sx),sy:Math.round(B.arrows[0].sy),ex:Math.round(B.arrows[0].ex),ey:Math.round(B.arrows[0].ey)}) : ''", context);
+  if (raw) arrowInfo = JSON.parse(raw);
+}
+console.log('bow arrow', JSON.stringify(arrowInfo));
+if (!arrowInfo || arrowInfo.kind !== 'bow' || arrowInfo.n < 1) { console.log('FAIL: bow attack did not spawn a visible arrow projectile'); process.exit(1); }
+if (!Number.isFinite(arrowInfo.sx) || !Number.isFinite(arrowInfo.sy)) { console.log('FAIL: arrow has no screen position'); process.exit(1); }
+await new Promise(r => setTimeout(r, 230)); // after the bow-release delay, while the arrow is mid-flight
+rafCb(performance.now());
+const arrowDrawn = vm.runInContext('B.arrowDrawCount || 0', context);
+console.log('bow arrow draw frames:', arrowDrawn);
+if (arrowDrawn < 1) { console.log('FAIL: arrow projectile was not drawn'); process.exit(1); }
+await vm.runInContext('globalThis.__arrowHit', context);
+vm.runInContext('B.arrows = []; endBattle();', context);
+console.log('OK: world loaded, player moved, warp works, battle ran, pathfinding works, NPC dialog + save work, bow arrow drawn');
 process.exit(0);
