@@ -102,6 +102,7 @@ class Item:
     type: int = 0
     hp: int = 0
     mp: int = 0
+    level: int = 0
     raw: list[str] = field(repr=False, default_factory=list)
 
 
@@ -251,6 +252,7 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             type=_int(f[19]) if len(f) > 19 else 0,
             hp=_int(f[43]) if len(f) > 43 else 0,
             mp=_int(f[45]) if len(f) > 45 else 0,
+            level=_int(f[22]) if len(f) > 22 else 0,
             raw=f,
         )
     return out

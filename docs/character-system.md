@@ -46,6 +46,8 @@ HP   = floor(4 × 体力 + 腕力 + 耐力 + 速度)
 
 当前版本从原版 `itemset.txt` 读取 `ITEM_TYPE` 判断装备槽位；初始小斧头默认装备在武器栏。
 
+完整装备目录见 [equipment-catalog.html](equipment-catalog.html)。
+
 ## 骑宠
 
 当前版本不实现骑宠。人物属性只来自：
