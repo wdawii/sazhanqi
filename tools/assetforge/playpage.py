@@ -1095,7 +1095,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.44</h3>
+    <h3>系统 · 石器时代 2.5 v8.49</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1104,6 +1104,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
       <button id="encTest" hidden>遇敌</button>
       <button id="muteBtn" title="声音开关">♪ 声音开关</button>
       <button id="enbBtn" title="屏幕后处理光影（不改素材，可开关）">光影：开</button>
+      <button id="autoSysBtn" title="进入战斗后自动靠近敌人并攻击（与战斗内自动开关共用）">自动战斗：开</button>
     </div>
     <span id="zoomBox" title="画面缩放固定为 1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1×</span><button id="zoomIn" disabled>＋</button></span>
     <button id="sysClose" class="close">关闭</button>
@@ -3539,7 +3540,8 @@ function drawBattleCellNumbers() {
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TAC_MOV = 4;
-let AUTO_BATTLE = true; // v8.44: auto-play ally turns by default; toggle via tacAutoBtn
+let AUTO_BATTLE = true; // v8.49: persisted default, shared by the system-menu and in-battle switch
+try { if (localStorage.getItem('sa_auto_battle') === '0') AUTO_BATTLE = false; } catch (e) {}
 const TAC_CRS_DIR = [4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4];
 const BATTLE_SET_CACHE = new Map();
 
@@ -3804,6 +3806,7 @@ function drawTacticsOverlay() {
 }
 function updateTacUI() {
   const t = B.tac;
+  syncAutoBattleUI();
   const el = document.getElementById('tacOrder');
   if (!el) return;
   if (!B.active || !t) { el.textContent = ''; return; }
@@ -3823,8 +3826,6 @@ function updateTacUI() {
   el.innerHTML = html;
   const attackBtn = document.querySelector('#tacCmd button[data-t="attack"]');
   if (attackBtn) attackBtn.textContent = t.phase === 'target' ? '取消' : '攻击';
-  const autoBtn = document.getElementById('tacAutoBtn');
-  if (autoBtn) autoBtn.textContent = AUTO_BATTLE ? '自动：开' : '自动：关';
   const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
   document.querySelectorAll('#tacCmd button').forEach(b => {
     if (b.dataset.t === 'auto') { b.disabled = t.phase === 'over'; return; }
@@ -4293,8 +4294,17 @@ function tacAutoStartCurrent() {
   return true;
 }
 
+function syncAutoBattleUI() {
+  const battleBtn = document.getElementById('tacAutoBtn');
+  if (battleBtn) battleBtn.textContent = AUTO_BATTLE ? '自动：开' : '自动：关';
+  const sysBtn = document.getElementById('autoSysBtn');
+  if (sysBtn) sysBtn.textContent = AUTO_BATTLE ? '自动战斗：开' : '自动战斗：关';
+}
+
 function toggleAutoBattle() {
   AUTO_BATTLE = !AUTO_BATTLE;
+  try { localStorage.setItem('sa_auto_battle', AUTO_BATTLE ? '1' : '0'); } catch (e) {}
+  syncAutoBattleUI();
   const t = B.tac;
   if (!AUTO_BATTLE) {
     if (t && t.phase === 'target') {
@@ -4643,6 +4653,7 @@ document.getElementById('petsBtn').addEventListener('click', () => toggleMenu('p
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
+document.getElementById('autoSysBtn').addEventListener('click', toggleAutoBattle);
 document.getElementById('travelBtn').addEventListener('click', () => openTowns());
 document.getElementById('sysBtn').addEventListener('click', () => setSysOpen(!document.getElementById('sysMenu').classList.contains('on')));
 cv.addEventListener('click', ev => {
@@ -5705,6 +5716,7 @@ window.addEventListener('blur', function () { S.keys = {}; });
 })();
 resize();
 requestAnimationFrame(tick);
+syncAutoBattleUI();
 const saved = loadSave();
 if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
 loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)

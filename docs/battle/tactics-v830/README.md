@@ -144,6 +144,15 @@
 - 每页初始默认自动开，不写 localStorage
 - 冒烟：先 AUTO_BATTLE=false 跑完旧的手动流程；再把 AUTO_BATTLE=true + 	acAutoStartCurrent()，测试战自动打完（enemyHp 22/31 → 0/0，active=false，struck=true）
 
+## v8.49 游戏外自动战斗开关 + 持久化
+
+- 系统菜单（游戏外）新增「自动战斗：开 / 关」按钮 `autoSysBtn`，与战斗内右上角 `tacAutoBtn` 共用同一个 `AUTO_BATTLE`
+- 点击任一按钮都会写入 `localStorage['sa_auto_battle']`（`1` 开 / `0` 关）；页面重新加载后按该值恢复，默认仍为开
+- 游戏外先设关，再进入战斗就是纯手动；设开则进入战斗后我方单位自动靠近/攻击
+- `syncAutoBattleUI()` 同时更新两处按钮文字；系统菜单显示「自动战斗：开/关」
+- Smoke 新增：在游戏外调用 `toggleAutoBattle()` 后断言 `{"auto":false,"label":"自动战斗：关","ls":"0"}`；随后在战斗内用同一开关打开，自动战斗跑完
+- 8778 预览验证通过；版本显示 v8.49
+
 ## 还没有迁移进战棋版的内容
 
 技能、道具、捕捉、逃跑、远程武器/射程 > 1、SP 消耗、地形、状态、队友/多宠编成、AI 难度档位、1000 场平衡模拟。
