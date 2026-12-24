@@ -1,0 +1,8854 @@
+{
+ "version": 1,
+ "source": {
+  "family_file": "assets-build/families.json",
+  "monster_file": "enemybase.txt",
+  "note": "族基准取 families.json；每只宠物的元素取 enemybase.txt 的地/水/火/风四列。"
+ },
+ "element_order": [
+  "earth",
+  "water",
+  "fire",
+  "wind"
+ ],
+ "element_names": {
+  "earth": "地",
+  "water": "水",
+  "fire": "火",
+  "wind": "风"
+ },
+ "totals": {
+  "families": 28,
+  "members": 268,
+  "pets": 153,
+  "unique_profiles": 131
+ },
+ "families": [
+  {
+   "id": "wuli",
+   "name": "乌力系",
+   "baseline": {
+    "elements": {
+     "earth": 53.3,
+     "water": 11.1,
+     "fire": 21.1,
+     "wind": 14.4
+    },
+    "initial": {
+     "hp": 29,
+     "attack": 5,
+     "defence": 4,
+     "agility": 3
+    },
+    "growth": {
+     "hp": 10.12,
+     "attack": 1.69,
+     "defence": 1.73,
+     "agility": 1.58
+    },
+    "growth_total": 5.0,
+    "traits": [
+     "regeneration"
+    ],
+    "original_names": [
+     "乌力",
+     "乌力乌力",
+     "乌力斯坦",
+     "乌力布鲁",
+     "黑乌力"
+    ]
+   },
+   "member_count": 13,
+   "pet_count": 11,
+   "original_member_count": 9,
+   "unique_profile_count": 6,
+   "profiles": [
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 3,
+     "member_ids": [
+      3,
+      586,
+      678,
+      717
+     ],
+     "names": [
+      "乌力斯坦",
+      "乌力斯坦",
+      "乌力斯坦",
+      "小坦坦"
+     ]
+    },
+    {
+     "element_profile": "地80/水20",
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 3,
+     "member_ids": [
+      1,
+      97,
+      716
+     ],
+     "names": [
+      "乌力",
+      "森林乌力",
+      "小乌乌"
+     ]
+    },
+    {
+     "element_profile": "地50/风50",
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      5,
+      6
+     ],
+     "names": [
+      "黑乌力",
+      "乌力斯坦"
+     ]
+    },
+    {
+     "element_profile": "水40/火60",
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      2,
+      1061
+     ],
+     "names": [
+      "乌力乌力",
+      "乌力乌力"
+     ]
+    },
+    {
+     "element_profile": "地20/风80",
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      1132
+     ],
+     "names": [
+      "禧"
+     ]
+    },
+    {
+     "element_profile": "火70/风30",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 70,
+      "wind": 30
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      4
+     ],
+     "names": [
+      "乌力布鲁"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 1,
+     "name": "乌力",
+     "anim": 100250,
+     "level": 10,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 2,
+     "name": "乌力乌力",
+     "anim": 100251,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水40/火60"
+    },
+    {
+     "id": 3,
+     "name": "乌力斯坦",
+     "anim": 100252,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 4,
+     "name": "乌力布鲁",
+     "anim": 100253,
+     "level": 10,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 70,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "火70/风30"
+    },
+    {
+     "id": 5,
+     "name": "黑乌力",
+     "anim": 100388,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "地50/风50"
+    },
+    {
+     "id": 6,
+     "name": "乌力斯坦",
+     "anim": 100252,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "地50/风50"
+    },
+    {
+     "id": 97,
+     "name": "森林乌力",
+     "anim": 100250,
+     "level": 10,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 586,
+     "name": "乌力斯坦",
+     "anim": 100252,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 678,
+     "name": "乌力斯坦",
+     "anim": 100252,
+     "level": 15,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 716,
+     "name": "小乌乌",
+     "anim": 100250,
+     "level": 10,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 717,
+     "name": "小坦坦",
+     "anim": 100252,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 1061,
+     "name": "乌力乌力",
+     "anim": 100251,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水40/火60"
+    },
+    {
+     "id": 1132,
+     "name": "禧",
+     "anim": 100250,
+     "level": 29,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    }
+   ]
+  },
+  {
+   "id": "buyi",
+   "name": "布依系",
+   "baseline": {
+    "elements": {
+     "earth": 45.7,
+     "water": 17.1,
+     "fire": 17.1,
+     "wind": 20.0
+    },
+    "initial": {
+     "hp": 42,
+     "attack": 6,
+     "defence": 5,
+     "agility": 3
+    },
+    "growth": {
+     "hp": 11.43,
+     "attack": 1.88,
+     "defence": 1.8,
+     "agility": 1.28
+    },
+    "growth_total": 4.96,
+    "traits": [
+     "thick_armor",
+     "regeneration",
+     "weak"
+    ],
+    "original_names": [
+     "布比",
+     "金布伊",
+     "布伊",
+     "布伊比",
+     "卡布伊"
+    ]
+   },
+   "member_count": 7,
+   "pet_count": 6,
+   "original_member_count": 7,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "地80/水20",
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      11,
+      587
+     ],
+     "names": [
+      "布比",
+      "布比"
+     ]
+    },
+    {
+     "element_profile": "火30/风70",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      12,
+      1115
+     ],
+     "names": [
+      "金布伊",
+      "金布伊"
+     ]
+    },
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      15
+     ],
+     "names": [
+      "卡布伊"
+     ]
+    },
+    {
+     "element_profile": "地60/水40",
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      13
+     ],
+     "names": [
+      "布伊"
+     ]
+    },
+    {
+     "element_profile": "水40/火60",
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      14
+     ],
+     "names": [
+      "布伊比"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 11,
+     "name": "布比",
+     "anim": 100254,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 12,
+     "name": "金布伊",
+     "anim": 100255,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 13,
+     "name": "布伊",
+     "anim": 100256,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 14,
+     "name": "布伊比",
+     "anim": 100257,
+     "level": 16,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水40/火60"
+    },
+    {
+     "id": 15,
+     "name": "卡布伊",
+     "anim": 100258,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 587,
+     "name": "布比",
+     "anim": 100254,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 1115,
+     "name": "金布伊",
+     "anim": 100255,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    }
+   ]
+  },
+  {
+   "id": "jiami",
+   "name": "蝙蝠系（加美系）",
+   "baseline": {
+    "elements": {
+     "earth": 7.1,
+     "water": 0.0,
+     "fire": 25.7,
+     "wind": 67.1
+    },
+    "initial": {
+     "hp": 30,
+     "attack": 5,
+     "defence": 5,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 10.0,
+     "attack": 1.8,
+     "defence": 1.6,
+     "agility": 1.6
+    },
+    "growth_total": 5.0,
+    "traits": [
+     "swift",
+     "bloodthirst",
+     "fragile"
+    ],
+    "original_names": [
+     "加美",
+     "加比",
+     "加比奥",
+     "加斯"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 5,
+   "original_member_count": 7,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "火60/风40",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "count": 3,
+     "pet_count": 2,
+     "member_ids": [
+      21,
+      655,
+      721
+     ],
+     "names": [
+      "加美",
+      "加美",
+      "爱丽儿队的加美"
+     ]
+    },
+    {
+     "element_profile": "火30/风70",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      24,
+      665
+     ],
+     "names": [
+      "加斯",
+      "加斯"
+     ]
+    },
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      23,
+      667
+     ],
+     "names": [
+      "加比奥",
+      "加比奥"
+     ]
+    },
+    {
+     "element_profile": "地50/风50",
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      22
+     ],
+     "names": [
+      "加比"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 21,
+     "name": "加美",
+     "anim": 100259,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 22,
+     "name": "加比",
+     "anim": 100260,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "地50/风50"
+    },
+    {
+     "id": 23,
+     "name": "加比奥",
+     "anim": 100261,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 24,
+     "name": "加斯",
+     "anim": 100262,
+     "level": 16,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 655,
+     "name": "加美",
+     "anim": 100259,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 665,
+     "name": "加斯",
+     "anim": 100262,
+     "level": 16,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 667,
+     "name": "加比奥",
+     "anim": 100261,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 721,
+     "name": "爱丽儿队的加美",
+     "anim": 100259,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 33,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    }
+   ]
+  },
+  {
+   "id": "wubaobao",
+   "name": "乌宝宝系",
+   "baseline": {
+    "elements": {
+     "earth": 35.0,
+     "water": 11.7,
+     "fire": 10.0,
+     "wind": 43.3
+    },
+    "initial": {
+     "hp": 23,
+     "attack": 4,
+     "defence": 2,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 9.52,
+     "attack": 1.74,
+     "defence": 1.29,
+     "agility": 2.03
+    },
+    "growth_total": 5.06,
+    "traits": [
+     "nimble",
+     "ferocious",
+     "fragile"
+    ],
+    "original_names": [
+     "乌宝宝",
+     "威威",
+     "乌卡鲁",
+     "威伯"
+    ]
+   },
+   "member_count": 6,
+   "pet_count": 5,
+   "original_member_count": 6,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地30/风70",
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      31,
+      663
+     ],
+     "names": [
+      "乌宝宝",
+      "乌宝宝"
+     ]
+    },
+    {
+     "element_profile": "地60/风40",
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      34,
+      1064
+     ],
+     "names": [
+      "威伯",
+      "威伯"
+     ]
+    },
+    {
+     "element_profile": "地30/水70",
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      33
+     ],
+     "names": [
+      "乌卡鲁"
+     ]
+    },
+    {
+     "element_profile": "火60/风40",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      32
+     ],
+     "names": [
+      "威威"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 31,
+     "name": "乌宝宝",
+     "anim": 100263,
+     "level": 13,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 32,
+     "name": "威威",
+     "anim": 100264,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 33,
+     "name": "乌卡鲁",
+     "anim": 100265,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 34,
+     "name": "威伯",
+     "anim": 100266,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    },
+    {
+     "id": 663,
+     "name": "乌宝宝",
+     "anim": 100263,
+     "level": 13,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 1064,
+     "name": "威伯",
+     "anim": 100266,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    }
+   ]
+  },
+  {
+   "id": "beiluo",
+   "name": "大舌头系（贝洛系）",
+   "baseline": {
+    "elements": {
+     "earth": 25.0,
+     "water": 57.5,
+     "fire": 17.5,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 41,
+     "attack": 5,
+     "defence": 8,
+     "agility": 3
+    },
+    "growth": {
+     "hp": 11.26,
+     "attack": 1.62,
+     "defence": 2.25,
+     "agility": 1.02
+    },
+    "growth_total": 4.89,
+    "traits": [
+     "thick_armor",
+     "regeneration",
+     "slow"
+    ],
+    "original_names": [
+     "贝洛恩",
+     "贝洛洛克",
+     "贝洛宝克尔",
+     "贝洛宝利"
+    ]
+   },
+   "member_count": 9,
+   "pet_count": 4,
+   "original_member_count": 8,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地70/水30",
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      42,
+      506,
+      578
+     ],
+     "names": [
+      "贝洛洛克",
+      "贝洛彦",
+      "贝洛洛克"
+     ]
+    },
+    {
+     "element_profile": "地30/水70",
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      43,
+      685
+     ],
+     "names": [
+      "贝洛宝克尔",
+      "贝洛宝克尔"
+     ]
+    },
+    {
+     "element_profile": "水100",
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      41,
+      684
+     ],
+     "names": [
+      "贝洛恩",
+      "贝洛恩"
+     ]
+    },
+    {
+     "element_profile": "水30/火70",
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      44,
+      656
+     ],
+     "names": [
+      "贝洛宝利",
+      "贝洛宝利"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 41,
+     "name": "贝洛恩",
+     "anim": 100267,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 42,
+     "name": "贝洛洛克",
+     "anim": 100268,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 43,
+     "name": "贝洛宝克尔",
+     "anim": 100269,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 44,
+     "name": "贝洛宝利",
+     "anim": 100270,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 506,
+     "name": "贝洛彦",
+     "anim": 100268,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 578,
+     "name": "贝洛洛克",
+     "anim": 100268,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 656,
+     "name": "贝洛宝利",
+     "anim": 100270,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 684,
+     "name": "贝洛恩",
+     "anim": 100267,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 685,
+     "name": "贝洛宝克尔",
+     "anim": 100269,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    }
+   ]
+  },
+  {
+   "id": "turtle",
+   "name": "乌龟系",
+   "baseline": {
+    "elements": {
+     "earth": 33.3,
+     "water": 0.0,
+     "fire": 26.7,
+     "wind": 40.0
+    },
+    "initial": {
+     "hp": 20,
+     "attack": 3,
+     "defence": 5,
+     "agility": 1
+    },
+    "growth": {
+     "hp": 9.79,
+     "attack": 1.72,
+     "defence": 2.47,
+     "agility": 0.78
+    },
+    "growth_total": 4.97,
+    "traits": [
+     "thick_armor",
+     "clumsy",
+     "regeneration"
+    ],
+    "original_names": [
+     "龟之盾",
+     "绿龟",
+     "卡梅兰恩",
+     "石龟"
+    ]
+   },
+   "member_count": 14,
+   "pet_count": 6,
+   "original_member_count": 9,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "地30/风70",
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      51,
+      505,
+      560,
+      666
+     ],
+     "names": [
+      "龟之盾",
+      "龟之助",
+      "龟之盾",
+      "龟之盾"
+     ]
+    },
+    {
+     "element_profile": "地90/风10",
+     "elements": {
+      "earth": 90,
+      "water": 0,
+      "fire": 0,
+      "wind": 10
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      54,
+      520,
+      555
+     ],
+     "names": [
+      "石龟",
+      "琳达",
+      "地的守护者"
+     ]
+    },
+    {
+     "element_profile": "火80/风20",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "count": 3,
+     "pet_count": 2,
+     "member_ids": [
+      53,
+      588,
+      652
+     ],
+     "names": [
+      "卡梅兰恩",
+      "卡梅兰恩",
+      "卡梅兰恩"
+     ]
+    },
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 0,
+     "member_ids": [
+      40,
+      934
+     ],
+     "names": [
+      "旋舞",
+      "玄武"
+     ]
+    },
+    {
+     "element_profile": "地60/风40",
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      52,
+      579
+     ],
+     "names": [
+      "绿龟",
+      "绿龟"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 40,
+     "name": "旋舞",
+     "anim": 100274,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 51,
+     "name": "龟之盾",
+     "anim": 100271,
+     "level": 14,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 52,
+     "name": "绿龟",
+     "anim": 100272,
+     "level": 14,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    },
+    {
+     "id": 53,
+     "name": "卡梅兰恩",
+     "anim": 100273,
+     "level": 12,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 54,
+     "name": "石龟",
+     "anim": 100274,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 90,
+      "water": 0,
+      "fire": 0,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "地90/风10"
+    },
+    {
+     "id": 505,
+     "name": "龟之助",
+     "anim": 100271,
+     "level": 14,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 520,
+     "name": "琳达",
+     "anim": 100274,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 90,
+      "water": 0,
+      "fire": 0,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "地90/风10"
+    },
+    {
+     "id": 555,
+     "name": "地的守护者",
+     "anim": 100274,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 90,
+      "water": 0,
+      "fire": 0,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "地90/风10"
+    },
+    {
+     "id": 560,
+     "name": "龟之盾",
+     "anim": 100271,
+     "level": 14,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 579,
+     "name": "绿龟",
+     "anim": 100272,
+     "level": 14,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    },
+    {
+     "id": 588,
+     "name": "卡梅兰恩",
+     "anim": 100273,
+     "level": 12,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 652,
+     "name": "卡梅兰恩",
+     "anim": 100273,
+     "level": 12,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 666,
+     "name": "龟之盾",
+     "anim": 100271,
+     "level": 14,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 934,
+     "name": "玄武",
+     "anim": 100274,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    }
+   ]
+  },
+  {
+   "id": "teluokun",
+   "name": "特洛昆系",
+   "baseline": {
+    "elements": {
+     "earth": 22.5,
+     "water": 25.0,
+     "fire": 25.0,
+     "wind": 27.5
+    },
+    "initial": {
+     "hp": 28,
+     "attack": 5,
+     "defence": 5,
+     "agility": 3
+    },
+    "growth": {
+     "hp": 10.43,
+     "attack": 1.81,
+     "defence": 1.78,
+     "agility": 1.25
+    },
+    "growth_total": 4.84,
+    "traits": [
+     "thick_armor"
+    ],
+    "original_names": [
+     "阿哥亚",
+     "尼可斯",
+     "特洛昆",
+     "达克尔",
+     "柏克尔"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 5,
+   "original_member_count": 8,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "地70/风30",
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      63,
+      580
+     ],
+     "names": [
+      "特洛昆",
+      "特洛昆"
+     ]
+    },
+    {
+     "element_profile": "水30/火70",
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      61,
+      657
+     ],
+     "names": [
+      "阿哥亚",
+      "阿哥亚"
+     ]
+    },
+    {
+     "element_profile": "火20/风80",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      65,
+      664
+     ],
+     "names": [
+      "柏克尔",
+      "柏克尔"
+     ]
+    },
+    {
+     "element_profile": "地40/水60",
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      62
+     ],
+     "names": [
+      "尼可斯"
+     ]
+    },
+    {
+     "element_profile": "水80/火20",
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      64
+     ],
+     "names": [
+      "达克尔"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 61,
+     "name": "阿哥亚",
+     "anim": 100275,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 62,
+     "name": "尼可斯",
+     "anim": 100276,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地40/水60"
+    },
+    {
+     "id": 63,
+     "name": "特洛昆",
+     "anim": 100277,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "地70/风30"
+    },
+    {
+     "id": 64,
+     "name": "达克尔",
+     "anim": 100278,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 65,
+     "name": "柏克尔",
+     "anim": 100393,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 580,
+     "name": "特洛昆",
+     "anim": 100277,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "地70/风30"
+    },
+    {
+     "id": 657,
+     "name": "阿哥亚",
+     "anim": 100275,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 664,
+     "name": "柏克尔",
+     "anim": 100393,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    }
+   ]
+  },
+  {
+   "id": "speeddragon",
+   "name": "速龙系",
+   "baseline": {
+    "elements": {
+     "earth": 37.1,
+     "water": 0.0,
+     "fire": 51.4,
+     "wind": 11.4
+    },
+    "initial": {
+     "hp": 37,
+     "attack": 7,
+     "defence": 6,
+     "agility": 6
+    },
+    "growth": {
+     "hp": 9.5,
+     "attack": 1.84,
+     "defence": 1.67,
+     "agility": 1.58
+    },
+    "growth_total": 5.09,
+    "traits": [
+     "swift",
+     "powerful",
+     "reckless"
+    ],
+    "original_names": [
+     "拉奇鲁哥",
+     "呼拔拔",
+     "多萨金格",
+     "鲁尼帖斯"
+    ]
+   },
+   "member_count": 13,
+   "pet_count": 5,
+   "original_member_count": 7,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "火100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      71,
+      99,
+      512,
+      659
+     ],
+     "names": [
+      "拉奇鲁哥",
+      "拉奇鲁哥",
+      "盗贼拉奇鲁哥",
+      "拉奇鲁哥"
+     ]
+    },
+    {
+     "element_profile": "火60/风40",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "count": 4,
+     "pet_count": 1,
+     "member_ids": [
+      72,
+      501,
+      514,
+      523
+     ],
+     "names": [
+      "呼拔拔",
+      "呼拔吉",
+      "盗贼呼拔拔",
+      "逃走呼拔拔"
+     ]
+    },
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      74,
+      513,
+      575
+     ],
+     "names": [
+      "鲁尼帖斯",
+      "盗贼鲁尼帖斯",
+      "鲁尼帖斯"
+     ]
+    },
+    {
+     "element_profile": "地60/风40",
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      73,
+      598
+     ],
+     "names": [
+      "多萨金格",
+      "盗贼特沙王"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 71,
+     "name": "拉奇鲁哥",
+     "anim": 100279,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 72,
+     "name": "呼拔拔",
+     "anim": 100280,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 73,
+     "name": "多萨金格",
+     "anim": 100281,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    },
+    {
+     "id": 74,
+     "name": "鲁尼帖斯",
+     "anim": 100282,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 99,
+     "name": "拉奇鲁哥",
+     "anim": 100279,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 20,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 501,
+     "name": "呼拔吉",
+     "anim": 100280,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 512,
+     "name": "盗贼拉奇鲁哥",
+     "anim": 100279,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 513,
+     "name": "盗贼鲁尼帖斯",
+     "anim": 100282,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 514,
+     "name": "盗贼呼拔拔",
+     "anim": 100280,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 523,
+     "name": "逃走呼拔拔",
+     "anim": 100280,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 60,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "火60/风40"
+    },
+    {
+     "id": 575,
+     "name": "鲁尼帖斯",
+     "anim": 100282,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 598,
+     "name": "盗贼特沙王",
+     "anim": 100281,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 60,
+      "water": 0,
+      "fire": 0,
+      "wind": 40
+     },
+     "element_total": 100,
+     "element_profile": "地60/风40"
+    },
+    {
+     "id": 659,
+     "name": "拉奇鲁哥",
+     "anim": 100279,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    }
+   ]
+  },
+  {
+   "id": "pangolin",
+   "name": "穿山甲系",
+   "baseline": {
+    "elements": {
+     "earth": 51.1,
+     "water": 18.9,
+     "fire": 11.1,
+     "wind": 18.9
+    },
+    "initial": {
+     "hp": 37,
+     "attack": 6,
+     "defence": 10,
+     "agility": 1
+    },
+    "growth": {
+     "hp": 10.45,
+     "attack": 1.8,
+     "defence": 2.53,
+     "agility": 0.59
+    },
+    "growth_total": 4.92,
+    "traits": [
+     "vengeful",
+     "thick_armor",
+     "slow"
+    ],
+    "original_names": [
+     "卡达鲁卡斯",
+     "柯伊达",
+     "柯洛加斯",
+     "洛克斯",
+     "阿伊萨",
+     "格洛格鲁",
+     "朵洛将恩",
+     "洛奇安"
+    ]
+   },
+   "member_count": 10,
+   "pet_count": 8,
+   "original_member_count": 9,
+   "unique_profile_count": 8,
+   "profiles": [
+    {
+     "element_profile": "地50/水50",
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      86,
+      697
+     ],
+     "names": [
+      "阿伊萨",
+      "漆黑的守护兽"
+     ]
+    },
+    {
+     "element_profile": "地80/风20",
+     "elements": {
+      "earth": 80,
+      "water": 0,
+      "fire": 0,
+      "wind": 20
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      84,
+      581
+     ],
+     "names": [
+      "洛奇安",
+      "洛奇安"
+     ]
+    },
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      81
+     ],
+     "names": [
+      "卡达鲁卡斯"
+     ]
+    },
+    {
+     "element_profile": "地20/风80",
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      88
+     ],
+     "names": [
+      "朵洛将恩"
+     ]
+    },
+    {
+     "element_profile": "地50/风50",
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      85
+     ],
+     "names": [
+      "洛克斯"
+     ]
+    },
+    {
+     "element_profile": "地80/水20",
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      82
+     ],
+     "names": [
+      "柯伊达"
+     ]
+    },
+    {
+     "element_profile": "水40/火60",
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      83
+     ],
+     "names": [
+      "柯洛加斯"
+     ]
+    },
+    {
+     "element_profile": "水60/火40",
+     "elements": {
+      "earth": 0,
+      "water": 60,
+      "fire": 40,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      87
+     ],
+     "names": [
+      "格洛格鲁"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 81,
+     "name": "卡达鲁卡斯",
+     "anim": 100283,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 82,
+     "name": "柯伊达",
+     "anim": 100284,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 83,
+     "name": "柯洛加斯",
+     "anim": 100285,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水40/火60"
+    },
+    {
+     "id": 84,
+     "name": "洛奇安",
+     "anim": 100286,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 0,
+      "fire": 0,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "地80/风20"
+    },
+    {
+     "id": 85,
+     "name": "洛克斯",
+     "anim": 100389,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "地50/风50"
+    },
+    {
+     "id": 86,
+     "name": "阿伊萨",
+     "anim": 100390,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 87,
+     "name": "格洛格鲁",
+     "anim": 100391,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 60,
+      "fire": 40,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水60/火40"
+    },
+    {
+     "id": 88,
+     "name": "朵洛将恩",
+     "anim": 100392,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 581,
+     "name": "洛奇安",
+     "anim": 100286,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 0,
+      "fire": 0,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "地80/风20"
+    },
+    {
+     "id": 697,
+     "name": "漆黑的守护兽",
+     "anim": 100389,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    }
+   ]
+  },
+  {
+   "id": "renlong",
+   "name": "人龙系",
+   "baseline": {
+    "elements": {
+     "earth": 22.2,
+     "water": 3.3,
+     "fire": 45.6,
+     "wind": 28.9
+    },
+    "initial": {
+     "hp": 47,
+     "attack": 11,
+     "defence": 6,
+     "agility": 6
+    },
+    "growth": {
+     "hp": 10.3,
+     "attack": 2.35,
+     "defence": 1.46,
+     "agility": 1.29
+    },
+    "growth_total": 5.1,
+    "traits": [
+     "powerful",
+     "vengeful",
+     "reckless"
+    ],
+    "original_names": [
+     "利则诺顿",
+     "扬奇洛斯",
+     "邦浦洛斯",
+     "邦奇诺",
+     "布鲁顿"
+    ]
+   },
+   "member_count": 22,
+   "pet_count": 7,
+   "original_member_count": 9,
+   "unique_profile_count": 7,
+   "profiles": [
+    {
+     "element_profile": "火100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "count": 6,
+     "pet_count": 2,
+     "member_ids": [
+      94,
+      549,
+      651,
+      695,
+      701,
+      827
+     ],
+     "names": [
+      "邦奇诺",
+      "奇诺",
+      "火之守护兽",
+      "火的守护兽",
+      "邦奇诺",
+      "火灵兽"
+     ]
+    },
+    {
+     "element_profile": "火20/风80",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "count": 5,
+     "pet_count": 2,
+     "member_ids": [
+      95,
+      550,
+      662,
+      696,
+      702
+     ],
+     "names": [
+      "布鲁顿",
+      "布鲁德",
+      "风之守护兽",
+      "风的守护兽",
+      "布鲁顿"
+     ]
+    },
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 1,
+     "member_ids": [
+      91,
+      546,
+      582,
+      825
+     ],
+     "names": [
+      "利则诺顿",
+      "利诺恩",
+      "利则诺顿",
+      "地灵兽"
+     ]
+    },
+    {
+     "element_profile": "火50/风50",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      93,
+      540,
+      548
+     ],
+     "names": [
+      "邦浦洛斯",
+      "邦浦洛斯",
+      "浦洛斯"
+     ]
+    },
+    {
+     "element_profile": "水30/火70",
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      92,
+      547
+     ],
+     "names": [
+      "扬奇洛斯",
+      "奇洛斯"
+     ]
+    },
+    {
+     "element_profile": "水100",
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      826
+     ],
+     "names": [
+      "水灵兽"
+     ]
+    },
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      828
+     ],
+     "names": [
+      "风灵兽"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 91,
+     "name": "利则诺顿",
+     "anim": 100287,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 92,
+     "name": "扬奇洛斯",
+     "anim": 100288,
+     "level": 29,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 93,
+     "name": "邦浦洛斯",
+     "anim": 100289,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 94,
+     "name": "邦奇诺",
+     "anim": 100290,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 95,
+     "name": "布鲁顿",
+     "anim": 100394,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 540,
+     "name": "邦浦洛斯",
+     "anim": 100289,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 546,
+     "name": "利诺恩",
+     "anim": 100287,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 547,
+     "name": "奇洛斯",
+     "anim": 100288,
+     "level": 29,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 548,
+     "name": "浦洛斯",
+     "anim": 100289,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 549,
+     "name": "奇诺",
+     "anim": 100290,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 550,
+     "name": "布鲁德",
+     "anim": 100394,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 582,
+     "name": "利则诺顿",
+     "anim": 100287,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 651,
+     "name": "火之守护兽",
+     "anim": 100290,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 662,
+     "name": "风之守护兽",
+     "anim": 100394,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 695,
+     "name": "火的守护兽",
+     "anim": 100290,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 696,
+     "name": "风的守护兽",
+     "anim": 100394,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 701,
+     "name": "邦奇诺",
+     "anim": 100290,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 702,
+     "name": "布鲁顿",
+     "anim": 100394,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 825,
+     "name": "地灵兽",
+     "anim": 100287,
+     "level": 100,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 826,
+     "name": "水灵兽",
+     "anim": 100288,
+     "level": 100,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 827,
+     "name": "火灵兽",
+     "anim": 100290,
+     "level": 100,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 828,
+     "name": "风灵兽",
+     "anim": 100394,
+     "level": 100,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    }
+   ]
+  },
+  {
+   "id": "rabbit",
+   "name": "兔子系",
+   "baseline": {
+    "elements": {
+     "earth": 20.0,
+     "water": 63.8,
+     "fire": 16.2,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 26,
+     "attack": 4,
+     "defence": 4,
+     "agility": 4
+    },
+    "growth": {
+     "hp": 9.83,
+     "attack": 1.68,
+     "defence": 1.72,
+     "agility": 1.61
+    },
+    "growth_total": 5.01,
+    "traits": [
+     "nimble",
+     "weak",
+     "swift"
+    ],
+    "original_names": [
+     "克雷尔",
+     "克克尔",
+     "克洛尔",
+     "里斯基"
+    ]
+   },
+   "member_count": 9,
+   "pet_count": 6,
+   "original_member_count": 8,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "地20/水80",
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 2,
+     "member_ids": [
+      104,
+      589,
+      686
+     ],
+     "names": [
+      "里斯基",
+      "里斯基",
+      "利斯基"
+     ]
+    },
+    {
+     "element_profile": "地60/水40",
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      101,
+      583
+     ],
+     "names": [
+      "克雷尔",
+      "克雷尔"
+     ]
+    },
+    {
+     "element_profile": "水70/火30",
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      102,
+      1063
+     ],
+     "names": [
+      "克克尔",
+      "克克尔"
+     ]
+    },
+    {
+     "element_profile": "水40/火60",
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      103
+     ],
+     "names": [
+      "克洛尔"
+     ]
+    },
+    {
+     "element_profile": "水90/火10",
+     "elements": {
+      "earth": 0,
+      "water": 90,
+      "fire": 10,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      140
+     ],
+     "names": [
+      "克克尔"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 101,
+     "name": "克雷尔",
+     "anim": 100291,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 102,
+     "name": "克克尔",
+     "anim": 100292,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    },
+    {
+     "id": 103,
+     "name": "克洛尔",
+     "anim": 100293,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 40,
+      "fire": 60,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水40/火60"
+    },
+    {
+     "id": 104,
+     "name": "里斯基",
+     "anim": 100294,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 140,
+     "name": "克克尔",
+     "anim": 100292,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 90,
+      "fire": 10,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水90/火10"
+    },
+    {
+     "id": 583,
+     "name": "克雷尔",
+     "anim": 100291,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 589,
+     "name": "里斯基",
+     "anim": 100294,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 686,
+     "name": "利斯基",
+     "anim": 100294,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 1063,
+     "name": "克克尔",
+     "anim": 100292,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    }
+   ]
+  },
+  {
+   "id": "kaibi",
+   "name": "凯比系",
+   "baseline": {
+    "elements": {
+     "earth": 5.7,
+     "water": 0.0,
+     "fire": 27.1,
+     "wind": 67.1
+    },
+    "initial": {
+     "hp": 24,
+     "attack": 5,
+     "defence": 4,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 8.97,
+     "attack": 1.72,
+     "defence": 1.62,
+     "agility": 1.74
+    },
+    "growth_total": 5.08,
+    "traits": [
+     "swift",
+     "precise",
+     "fragile"
+    ],
+    "original_names": [
+     "卡比特",
+     "凯比",
+     "昆伊",
+     "凯比特"
+    ]
+   },
+   "member_count": 7,
+   "pet_count": 5,
+   "original_member_count": 7,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地20/风80",
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      112,
+      1062
+     ],
+     "names": [
+      "凯比",
+      "凯比"
+     ]
+    },
+    {
+     "element_profile": "火70/风30",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 70,
+      "wind": 30
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      111,
+      653
+     ],
+     "names": [
+      "卡比特",
+      "卡比特"
+     ]
+    },
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      114,
+      668
+     ],
+     "names": [
+      "凯比特",
+      "卡比特"
+     ]
+    },
+    {
+     "element_profile": "火50/风50",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      113
+     ],
+     "names": [
+      "昆伊"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 111,
+     "name": "卡比特",
+     "anim": 100295,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 70,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "火70/风30"
+    },
+    {
+     "id": 112,
+     "name": "凯比",
+     "anim": 100296,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 113,
+     "name": "昆伊",
+     "anim": 100297,
+     "level": 15,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 114,
+     "name": "凯比特",
+     "anim": 100298,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 653,
+     "name": "卡比特",
+     "anim": 100295,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 70,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "火70/风30"
+    },
+    {
+     "id": 668,
+     "name": "卡比特",
+     "anim": 100298,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 1062,
+     "name": "凯比",
+     "anim": 100296,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    }
+   ]
+  },
+  {
+   "id": "gorilla",
+   "name": "猩猩系",
+   "baseline": {
+    "elements": {
+     "earth": 45.0,
+     "water": 12.5,
+     "fire": 40.0,
+     "wind": 2.5
+    },
+    "initial": {
+     "hp": 48,
+     "attack": 10,
+     "defence": 7,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 10.67,
+     "attack": 2.05,
+     "defence": 1.65,
+     "agility": 1.21
+    },
+    "growth_total": 4.91,
+    "traits": [
+     "powerful",
+     "thick_armor",
+     "reckless"
+    ],
+    "original_names": [
+     "格尔顿",
+     "奇拉顿",
+     "齐尔格尔顿",
+     "格尔格"
+    ]
+   },
+   "member_count": 5,
+   "pet_count": 4,
+   "original_member_count": 4,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      141,
+      510
+     ],
+     "names": [
+      "格尔顿",
+      "山贼格尔顿"
+     ]
+    },
+    {
+     "element_profile": "地80/水20",
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      142
+     ],
+     "names": [
+      "奇拉顿"
+     ]
+    },
+    {
+     "element_profile": "水30/火70",
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      143
+     ],
+     "names": [
+      "齐尔格尔顿"
+     ]
+    },
+    {
+     "element_profile": "火90/风10",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 90,
+      "wind": 10
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      144
+     ],
+     "names": [
+      "格尔格"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 141,
+     "name": "格尔顿",
+     "anim": 100307,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 142,
+     "name": "奇拉顿",
+     "anim": 100308,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 143,
+     "name": "齐尔格尔顿",
+     "anim": 100309,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 144,
+     "name": "格尔格",
+     "anim": 100310,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 90,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "火90/风10"
+    },
+    {
+     "id": 510,
+     "name": "山贼格尔顿",
+     "anim": 100307,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    }
+   ]
+  },
+  {
+   "id": "buke",
+   "name": "布克系",
+   "baseline": {
+    "elements": {
+     "earth": 18.3,
+     "water": 33.3,
+     "fire": 38.3,
+     "wind": 10.0
+    },
+    "initial": {
+     "hp": 34,
+     "attack": 6,
+     "defence": 6,
+     "agility": 3
+    },
+    "growth": {
+     "hp": 10.32,
+     "attack": 1.92,
+     "defence": 1.9,
+     "agility": 1.09
+    },
+    "growth_total": 4.91,
+    "traits": [
+     "thick_armor",
+     "precise",
+     "clumsy"
+    ],
+    "original_names": [
+     "修宝",
+     "卡拉宝斯",
+     "布克布克",
+     "多洛加",
+     "布鲁宝"
+    ]
+   },
+   "member_count": 6,
+   "pet_count": 5,
+   "original_member_count": 6,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "水30/火70",
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      174,
+      658
+     ],
+     "names": [
+      "多洛加",
+      "多洛加"
+     ]
+    },
+    {
+     "element_profile": "地30/水70",
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      172
+     ],
+     "names": [
+      "卡拉宝斯"
+     ]
+    },
+    {
+     "element_profile": "地80/水20",
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      171
+     ],
+     "names": [
+      "修宝"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      173
+     ],
+     "names": [
+      "布克布克"
+     ]
+    },
+    {
+     "element_profile": "火40/风60",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 40,
+      "wind": 60
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      175
+     ],
+     "names": [
+      "布鲁宝"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 171,
+     "name": "修宝",
+     "anim": 100319,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 80,
+      "water": 20,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地80/水20"
+    },
+    {
+     "id": 172,
+     "name": "卡拉宝斯",
+     "anim": 100320,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 173,
+     "name": "布克布克",
+     "anim": 100321,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 174,
+     "name": "多洛加",
+     "anim": 100322,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    },
+    {
+     "id": 175,
+     "name": "布鲁宝",
+     "anim": 100395,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 40,
+      "wind": 60
+     },
+     "element_total": 100,
+     "element_profile": "火40/风60"
+    },
+    {
+     "id": 658,
+     "name": "多洛加",
+     "anim": 100322,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 30,
+      "fire": 70,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水30/火70"
+    }
+   ]
+  },
+  {
+   "id": "eggplant",
+   "name": "茄子系",
+   "baseline": {
+    "elements": {
+     "earth": 34.3,
+     "water": 20.0,
+     "fire": 5.7,
+     "wind": 40.0
+    },
+    "initial": {
+     "hp": 24,
+     "attack": 5,
+     "defence": 5,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 9.12,
+     "attack": 1.83,
+     "defence": 1.64,
+     "agility": 1.66
+    },
+    "growth_total": 5.13,
+    "traits": [
+     "nimble",
+     "precise",
+     "weak"
+    ],
+    "original_names": [
+     "卡克尔",
+     "巴克",
+     "鲍",
+     "卡拉卡利"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 4,
+   "original_member_count": 7,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地30/水70",
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      181,
+      508,
+      687
+     ],
+     "names": [
+      "卡克尔",
+      "小卡",
+      "卡克尔"
+     ]
+    },
+    {
+     "element_profile": "地20/风80",
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      183,
+      670
+     ],
+     "names": [
+      "鲍",
+      "鲍"
+     ]
+    },
+    {
+     "element_profile": "地70/风30",
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      184,
+      584
+     ],
+     "names": [
+      "卡拉卡利",
+      "卡拉卡利"
+     ]
+    },
+    {
+     "element_profile": "火40/风60",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 40,
+      "wind": 60
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      182
+     ],
+     "names": [
+      "巴克"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 181,
+     "name": "卡克尔",
+     "anim": 100323,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 182,
+     "name": "巴克",
+     "anim": 100324,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 40,
+      "wind": 60
+     },
+     "element_total": 100,
+     "element_profile": "火40/风60"
+    },
+    {
+     "id": 183,
+     "name": "鲍",
+     "anim": 100325,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 184,
+     "name": "卡拉卡利",
+     "anim": 100326,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "地70/风30"
+    },
+    {
+     "id": 508,
+     "name": "小卡",
+     "anim": 100323,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 584,
+     "name": "卡拉卡利",
+     "anim": 100326,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 0,
+      "fire": 0,
+      "wind": 30
+     },
+     "element_total": 100,
+     "element_profile": "地70/风30"
+    },
+    {
+     "id": 670,
+     "name": "鲍",
+     "anim": 100325,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 687,
+     "name": "卡克尔",
+     "anim": 100323,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    }
+   ]
+  },
+  {
+   "id": "tiger",
+   "name": "虎系",
+   "baseline": {
+    "elements": {
+     "earth": 15.0,
+     "water": 6.7,
+     "fire": 36.7,
+     "wind": 41.7
+    },
+    "initial": {
+     "hp": 36,
+     "attack": 8,
+     "defence": 5,
+     "agility": 6
+    },
+    "growth": {
+     "hp": 9.67,
+     "attack": 2.09,
+     "defence": 1.33,
+     "agility": 1.68
+    },
+    "growth_total": 5.1,
+    "traits": [
+     "precise"
+    ],
+    "original_names": [
+     "贝鲁卡",
+     "贝鲁伊卡",
+     "格鲁西斯",
+     "金格萨贝鲁"
+    ]
+   },
+   "member_count": 15,
+   "pet_count": 9,
+   "original_member_count": 6,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "火80/风20",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "count": 6,
+     "pet_count": 3,
+     "member_ids": [
+      163,
+      193,
+      524,
+      536,
+      551,
+      660
+     ],
+     "names": [
+      "新手格鲁西斯",
+      "格鲁西斯",
+      "卡特利奴",
+      "山贼格鲁西斯",
+      "迷路格鲁西斯",
+      "格鲁西斯"
+     ]
+    },
+    {
+     "element_profile": "火30/风70",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      162,
+      192,
+      554,
+      671
+     ],
+     "names": [
+      "新手贝鲁伊卡",
+      "贝鲁伊卡",
+      "风的守护者",
+      "贝鲁伊卡"
+     ]
+    },
+    {
+     "element_profile": "地60/水40",
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 2,
+     "member_ids": [
+      161,
+      191,
+      518
+     ],
+     "names": [
+      "新手贝鲁卡",
+      "贝鲁卡",
+      "库"
+     ]
+    },
+    {
+     "element_profile": "地30/风70",
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      164,
+      194
+     ],
+     "names": [
+      "新手金格萨贝鲁",
+      "金格萨贝鲁"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 161,
+     "name": "新手贝鲁卡",
+     "anim": 100327,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 162,
+     "name": "新手贝鲁伊卡",
+     "anim": 100328,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 163,
+     "name": "新手格鲁西斯",
+     "anim": 100329,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 164,
+     "name": "新手金格萨贝鲁",
+     "anim": 100330,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 191,
+     "name": "贝鲁卡",
+     "anim": 100327,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 192,
+     "name": "贝鲁伊卡",
+     "anim": 100328,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 193,
+     "name": "格鲁西斯",
+     "anim": 100329,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 194,
+     "name": "金格萨贝鲁",
+     "anim": 100330,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 518,
+     "name": "库",
+     "anim": 100327,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 524,
+     "name": "卡特利奴",
+     "anim": 100329,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": -100,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 536,
+     "name": "山贼格鲁西斯",
+     "anim": 100329,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 551,
+     "name": "迷路格鲁西斯",
+     "anim": 100329,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 554,
+     "name": "风的守护者",
+     "anim": 100328,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 660,
+     "name": "格鲁西斯",
+     "anim": 100329,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 671,
+     "name": "贝鲁伊卡",
+     "anim": 100328,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    }
+   ]
+  },
+  {
+   "id": "rhino",
+   "name": "犀牛系",
+   "baseline": {
+    "elements": {
+     "earth": 63.3,
+     "water": 36.7,
+     "fire": 0.0,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 28,
+     "attack": 4,
+     "defence": 5,
+     "agility": 2
+    },
+    "growth": {
+     "hp": 11.06,
+     "attack": 1.78,
+     "defence": 2.2,
+     "agility": 0.88
+    },
+    "growth_total": 4.86,
+    "traits": [
+     "thick_armor",
+     "powerful",
+     "serene"
+    ],
+    "original_names": [
+     "贝恩达斯",
+     "多利凯拉",
+     "多洛布斯"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 4,
+   "original_member_count": 6,
+   "unique_profile_count": 3,
+   "profiles": [
+    {
+     "element_profile": "地100",
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      214,
+      576,
+      693,
+      699
+     ],
+     "names": [
+      "多洛布斯",
+      "大地守护兽",
+      "大地守护兽",
+      "多洛布斯"
+     ]
+    },
+    {
+     "element_profile": "地20/水80",
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      212,
+      692
+     ],
+     "names": [
+      "贝恩达斯",
+      "贝恩达斯"
+     ]
+    },
+    {
+     "element_profile": "地70/水30",
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      213,
+      585
+     ],
+     "names": [
+      "多利凯拉",
+      "多利凯拉"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 212,
+     "name": "贝恩达斯",
+     "anim": 100336,
+     "level": 16,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 213,
+     "name": "多利凯拉",
+     "anim": 100337,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 214,
+     "name": "多洛布斯",
+     "anim": 100338,
+     "level": 14,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 576,
+     "name": "大地守护兽",
+     "anim": 100338,
+     "level": 14,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 585,
+     "name": "多利凯拉",
+     "anim": 100337,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 692,
+     "name": "贝恩达斯",
+     "anim": 100336,
+     "level": 16,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 693,
+     "name": "大地守护兽",
+     "anim": 100338,
+     "level": 14,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    },
+    {
+     "id": 699,
+     "name": "多洛布斯",
+     "anim": 100338,
+     "level": 14,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 100,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地100"
+    }
+   ]
+  },
+  {
+   "id": "shark",
+   "name": "鲨鱼系",
+   "baseline": {
+    "elements": {
+     "earth": 10.0,
+     "water": 81.7,
+     "fire": 8.3,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 39,
+     "attack": 8,
+     "defence": 5,
+     "agility": 4
+    },
+    "growth": {
+     "hp": 11.4,
+     "attack": 2.14,
+     "defence": 1.6,
+     "agility": 1.14
+    },
+    "growth_total": 4.88,
+    "traits": [
+     "powerful",
+     "bloodthirst",
+     "slow"
+    ],
+    "original_names": [
+     "克邦凯斯",
+     "加克拉",
+     "加格",
+     "邦恩吉"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 4,
+   "original_member_count": 6,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "水100",
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      223,
+      679,
+      691
+     ],
+     "names": [
+      "加格",
+      "加格",
+      "加格"
+     ]
+    },
+    {
+     "element_profile": "地20/水80",
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      224,
+      535
+     ],
+     "names": [
+      "邦恩吉",
+      "米金恩斯基"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      222,
+      519
+     ],
+     "names": [
+      "加克拉",
+      "乱丸"
+     ]
+    },
+    {
+     "element_profile": "地40/水60",
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      221
+     ],
+     "names": [
+      "克邦凯斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 221,
+     "name": "克邦凯斯",
+     "anim": 100339,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地40/水60"
+    },
+    {
+     "id": 222,
+     "name": "加克拉",
+     "anim": 100340,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 223,
+     "name": "加格",
+     "anim": 100341,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 224,
+     "name": "邦恩吉",
+     "anim": 100342,
+     "level": 16,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 519,
+     "name": "乱丸",
+     "anim": 100340,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 535,
+     "name": "米金恩斯基",
+     "anim": 100342,
+     "level": 16,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 679,
+     "name": "加格",
+     "anim": 100341,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 691,
+     "name": "加格",
+     "anim": 100341,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    }
+   ]
+  },
+  {
+   "id": "frog",
+   "name": "飞蛤蟆系",
+   "baseline": {
+    "elements": {
+     "earth": 18.6,
+     "water": 14.3,
+     "fire": 27.1,
+     "wind": 40.0
+    },
+    "initial": {
+     "hp": 51,
+     "attack": 10,
+     "defence": 10,
+     "agility": 4
+    },
+    "growth": {
+     "hp": 10.93,
+     "attack": 2.06,
+     "defence": 2.05,
+     "agility": 0.9
+    },
+    "growth_total": 5.01,
+    "traits": [
+     "thick_armor",
+     "precise",
+     "slow"
+    ],
+    "original_names": [
+     "奇卡洛斯",
+     "奇娜",
+     "奇卡宝斯",
+     "卡卡金宝"
+    ]
+   },
+   "member_count": 8,
+   "pet_count": 4,
+   "original_member_count": 7,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地30/风70",
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "count": 4,
+     "pet_count": 1,
+     "member_ids": [
+      231,
+      561,
+      661,
+      706
+     ],
+     "names": [
+      "奇卡洛斯",
+      "奇卡洛斯",
+      "风之守护兽",
+      "奇卡洛斯"
+     ]
+    },
+    {
+     "element_profile": "水20/火80",
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      234,
+      562
+     ],
+     "names": [
+      "卡卡金宝",
+      "卡卡金宝"
+     ]
+    },
+    {
+     "element_profile": "地40/水60",
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      232
+     ],
+     "names": [
+      "奇娜"
+     ]
+    },
+    {
+     "element_profile": "火30/风70",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      233
+     ],
+     "names": [
+      "奇卡宝斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 231,
+     "name": "奇卡洛斯",
+     "anim": 100343,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 232,
+     "name": "奇娜",
+     "anim": 100344,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地40/水60"
+    },
+    {
+     "id": 233,
+     "name": "奇卡宝斯",
+     "anim": 100345,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 234,
+     "name": "卡卡金宝",
+     "anim": 100346,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 561,
+     "name": "奇卡洛斯",
+     "anim": 100343,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 562,
+     "name": "卡卡金宝",
+     "anim": 100346,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 661,
+     "name": "风之守护兽",
+     "anim": 100343,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 706,
+     "name": "奇卡洛斯",
+     "anim": 100343,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    }
+   ]
+  },
+  {
+   "id": "sea_master",
+   "name": "海主人系",
+   "baseline": {
+    "elements": {
+     "earth": 4.0,
+     "water": 78.0,
+     "fire": 18.0,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 42,
+     "attack": 6,
+     "defence": 7,
+     "agility": 2
+    },
+    "growth": {
+     "hp": 12.04,
+     "attack": 1.8,
+     "defence": 2.07,
+     "agility": 0.97
+    },
+    "growth_total": 4.84,
+    "traits": [
+     "thick_armor",
+     "regeneration",
+     "reckless"
+    ],
+    "original_names": [
+     "邦奇",
+     "姆伊",
+     "海主人",
+     "多鲁宝"
+    ]
+   },
+   "member_count": 6,
+   "pet_count": 4,
+   "original_member_count": 5,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地20/水80",
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      243,
+      1137
+     ],
+     "names": [
+      "海主人",
+      "百年海主人"
+     ]
+    },
+    {
+     "element_profile": "水80/火20",
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      241,
+      690
+     ],
+     "names": [
+      "邦奇",
+      "邦奇"
+     ]
+    },
+    {
+     "element_profile": "水100",
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      242
+     ],
+     "names": [
+      "姆伊"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      244
+     ],
+     "names": [
+      "多鲁宝"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 241,
+     "name": "邦奇",
+     "anim": 100347,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 242,
+     "name": "姆伊",
+     "anim": 100348,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 243,
+     "name": "海主人",
+     "anim": 100349,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 244,
+     "name": "多鲁宝",
+     "anim": 100350,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 690,
+     "name": "邦奇",
+     "anim": 100347,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 1137,
+     "name": "百年海主人",
+     "anim": 100349,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    }
+   ]
+  },
+  {
+   "id": "thunder_dragon",
+   "name": "雷龙系",
+   "baseline": {
+    "elements": {
+     "earth": 43.3,
+     "water": 26.7,
+     "fire": 16.7,
+     "wind": 13.3
+    },
+    "initial": {
+     "hp": 57,
+     "attack": 9,
+     "defence": 10,
+     "agility": 2
+    },
+    "growth": {
+     "hp": 12.04,
+     "attack": 2.08,
+     "defence": 2.16,
+     "agility": 0.72
+    },
+    "growth_total": 4.96,
+    "traits": [
+     "thick_armor",
+     "powerful",
+     "clumsy"
+    ],
+    "original_names": [
+     "布洛多斯",
+     "布林帖斯",
+     "布拉奇多斯",
+     "斯天多斯",
+     "邦恩多斯"
+    ]
+   },
+   "member_count": 7,
+   "pet_count": 5,
+   "original_member_count": 6,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "地90/水10",
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      251,
+      577,
+      703
+     ],
+     "names": [
+      "布洛多斯",
+      "大地守护兽",
+      "布洛多斯"
+     ]
+    },
+    {
+     "element_profile": "地30/水70",
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      252
+     ],
+     "names": [
+      "布林帖斯"
+     ]
+    },
+    {
+     "element_profile": "地50/水50",
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      254
+     ],
+     "names": [
+      "斯天多斯"
+     ]
+    },
+    {
+     "element_profile": "水20/火80",
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      253
+     ],
+     "names": [
+      "布拉奇多斯"
+     ]
+    },
+    {
+     "element_profile": "火20/风80",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      255
+     ],
+     "names": [
+      "邦恩多斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 251,
+     "name": "布洛多斯",
+     "anim": 100351,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地90/水10"
+    },
+    {
+     "id": 252,
+     "name": "布林帖斯",
+     "anim": 100352,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 70,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地30/水70"
+    },
+    {
+     "id": 253,
+     "name": "布拉奇多斯",
+     "anim": 100353,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 254,
+     "name": "斯天多斯",
+     "anim": 100354,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 255,
+     "name": "邦恩多斯",
+     "anim": 100396,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 577,
+     "name": "大地守护兽",
+     "anim": 100351,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地90/水10"
+    },
+    {
+     "id": 703,
+     "name": "布洛多斯",
+     "anim": 100351,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地90/水10"
+    }
+   ]
+  },
+  {
+   "id": "elephant",
+   "name": "大象系",
+   "baseline": {
+    "elements": {
+     "earth": 32.0,
+     "water": 26.0,
+     "fire": 42.0,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 66,
+     "attack": 9,
+     "defence": 6,
+     "agility": 2
+    },
+    "growth": {
+     "hp": 14.15,
+     "attack": 1.97,
+     "defence": 1.74,
+     "agility": 0.74
+    },
+    "growth_total": 4.45,
+    "traits": [
+     "regeneration",
+     "vengeful",
+     "serene"
+    ],
+    "original_names": [
+     "玛恩摩",
+     "恩摩摩",
+     "玛摩那斯",
+     "玛恩摩洛斯"
+    ]
+   },
+   "member_count": 6,
+   "pet_count": 4,
+   "original_member_count": 5,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "地90/水10",
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      8,
+      261
+     ],
+     "names": [
+      "巨大玛恩摩",
+      "玛恩摩"
+     ]
+    },
+    {
+     "element_profile": "水20/火80",
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      262,
+      681
+     ],
+     "names": [
+      "恩摩摩",
+      "恩摩摩"
+     ]
+    },
+    {
+     "element_profile": "地70/水30",
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      263
+     ],
+     "names": [
+      "玛摩那斯"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      264
+     ],
+     "names": [
+      "玛恩摩洛斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 8,
+     "name": "巨大玛恩摩",
+     "anim": 100355,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地90/水10"
+    },
+    {
+     "id": 261,
+     "name": "玛恩摩",
+     "anim": 100355,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 90,
+      "water": 10,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地90/水10"
+    },
+    {
+     "id": 262,
+     "name": "恩摩摩",
+     "anim": 100356,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 263,
+     "name": "玛摩那斯",
+     "anim": 100357,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 264,
+     "name": "玛恩摩洛斯",
+     "anim": 100358,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 681,
+     "name": "恩摩摩",
+     "anim": 100356,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    }
+   ]
+  },
+  {
+   "id": "fly_dragon",
+   "name": "飞龙系",
+   "baseline": {
+    "elements": {
+     "earth": 12.5,
+     "water": 0.0,
+     "fire": 25.0,
+     "wind": 62.5
+    },
+    "initial": {
+     "hp": 43,
+     "attack": 9,
+     "defence": 8,
+     "agility": 6
+    },
+    "growth": {
+     "hp": 9.9,
+     "attack": 1.98,
+     "defence": 1.68,
+     "agility": 1.45
+    },
+    "growth_total": 5.11,
+    "traits": [
+     "vengeful"
+    ],
+    "original_names": [
+     "帖拉格恩",
+     "洛卡伦恩",
+     "加宝格恩",
+     "朵拉比斯"
+    ]
+   },
+   "member_count": 5,
+   "pet_count": 4,
+   "original_member_count": 5,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      274,
+      275
+     ],
+     "names": [
+      "朵拉比斯",
+      "朵拉比斯"
+     ]
+    },
+    {
+     "element_profile": "地50/风50",
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      273
+     ],
+     "names": [
+      "加宝格恩"
+     ]
+    },
+    {
+     "element_profile": "火20/风80",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      271
+     ],
+     "names": [
+      "帖拉格恩"
+     ]
+    },
+    {
+     "element_profile": "火80/风20",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      272
+     ],
+     "names": [
+      "洛卡伦恩"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 271,
+     "name": "帖拉格恩",
+     "anim": 100359,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 20,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "火20/风80"
+    },
+    {
+     "id": 272,
+     "name": "洛卡伦恩",
+     "anim": 100360,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 273,
+     "name": "加宝格恩",
+     "anim": 100361,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 0,
+      "fire": 0,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "地50/风50"
+    },
+    {
+     "id": 274,
+     "name": "朵拉比斯",
+     "anim": 100362,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 275,
+     "name": "朵拉比斯",
+     "anim": 100362,
+     "level": 23,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    }
+   ]
+  },
+  {
+   "id": "bird",
+   "name": "鸟系",
+   "baseline": {
+    "elements": {
+     "earth": 5.0,
+     "water": 0.0,
+     "fire": 20.8,
+     "wind": 74.2
+    },
+    "initial": {
+     "hp": 28,
+     "attack": 5,
+     "defence": 3,
+     "agility": 7
+    },
+    "growth": {
+     "hp": 9.56,
+     "attack": 1.74,
+     "defence": 1.26,
+     "agility": 2.14
+    },
+    "growth_total": 5.14,
+    "traits": [
+     "precise",
+     "fragile",
+     "nimble"
+    ],
+    "original_names": [
+     "火鸡",
+     "克克洛斯",
+     "霍尔克",
+     "奇宝"
+    ]
+   },
+   "member_count": 14,
+   "pet_count": 6,
+   "original_member_count": 12,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 5,
+     "pet_count": 3,
+     "member_ids": [
+      292,
+      558,
+      590,
+      592,
+      669
+     ],
+     "names": [
+      "克克洛斯",
+      "克克洛斯",
+      "克克洛斯",
+      "克克洛斯",
+      "克克洛斯"
+     ]
+    },
+    {
+     "element_profile": "火30/风70",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      291,
+      591,
+      680
+     ],
+     "names": [
+      "火鸡",
+      "火鸡",
+      "火鸡"
+     ]
+    },
+    {
+     "element_profile": "火80/风20",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      294,
+      553,
+      594
+     ],
+     "names": [
+      "奇宝",
+      "火的守护者",
+      "奇宝"
+     ]
+    },
+    {
+     "element_profile": "地30/风70",
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      293,
+      593
+     ],
+     "names": [
+      "霍尔克",
+      "霍尔克"
+     ]
+    },
+    {
+     "element_profile": "火100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      39
+     ],
+     "names": [
+      "猪雀"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 39,
+     "name": "猪雀",
+     "anim": 100370,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 100,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "火100"
+    },
+    {
+     "id": 291,
+     "name": "火鸡",
+     "anim": 100367,
+     "level": 17,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 292,
+     "name": "克克洛斯",
+     "anim": 100368,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 293,
+     "name": "霍尔克",
+     "anim": 100369,
+     "level": 18,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 294,
+     "name": "奇宝",
+     "anim": 100370,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 553,
+     "name": "火的守护者",
+     "anim": 100370,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 558,
+     "name": "克克洛斯",
+     "anim": 100368,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 590,
+     "name": "克克洛斯",
+     "anim": 100368,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 591,
+     "name": "火鸡",
+     "anim": 100367,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    },
+    {
+     "id": 592,
+     "name": "克克洛斯",
+     "anim": 100368,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 593,
+     "name": "霍尔克",
+     "anim": 100369,
+     "level": 18,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 30,
+      "water": 0,
+      "fire": 0,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "地30/风70"
+    },
+    {
+     "id": 594,
+     "name": "奇宝",
+     "anim": 100370,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 669,
+     "name": "克克洛斯",
+     "anim": 100368,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 680,
+     "name": "火鸡",
+     "anim": 100367,
+     "level": 17,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 30,
+      "wind": 70
+     },
+     "element_total": 100,
+     "element_profile": "火30/风70"
+    }
+   ]
+  },
+  {
+   "id": "tyrant",
+   "name": "暴暴系",
+   "baseline": {
+    "elements": {
+     "earth": 10.0,
+     "water": 35.8,
+     "fire": 41.7,
+     "wind": 12.5
+    },
+    "initial": {
+     "hp": 48,
+     "attack": 11,
+     "defence": 8,
+     "agility": 6
+    },
+    "growth": {
+     "hp": 10.26,
+     "attack": 2.24,
+     "defence": 1.7,
+     "agility": 1.31
+    },
+    "growth_total": 5.25,
+    "traits": [
+     "ferocious"
+    ],
+    "original_names": [
+     "奥卡洛斯",
+     "左迪洛斯",
+     "巴朵兰恩",
+     "帖拉所伊朵"
+    ]
+   },
+   "member_count": 15,
+   "pet_count": 8,
+   "original_member_count": 12,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "水20/火80",
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "count": 5,
+     "pet_count": 2,
+     "member_ids": [
+      106,
+      303,
+      650,
+      705,
+      715
+     ],
+     "names": [
+      "巴朵兰恩",
+      "巴朵兰恩",
+      "火之守护兽",
+      "巴朵兰恩",
+      "龙王的守卫"
+     ]
+    },
+    {
+     "element_profile": "水80/火20",
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      105,
+      302,
+      682,
+      704
+     ],
+     "names": [
+      "左迪洛斯",
+      "左迪洛斯",
+      "水的守护兽",
+      "左迪洛斯"
+     ]
+    },
+    {
+     "element_profile": "火50/风50",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      304,
+      698,
+      967
+     ],
+     "names": [
+      "帖拉所伊朵",
+      "帖拉所伊朵",
+      "帖拉所伊朵"
+     ]
+    },
+    {
+     "element_profile": "地60/水40",
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 2,
+     "member_ids": [
+      100,
+      301
+     ],
+     "names": [
+      "奥卡洛斯",
+      "奥卡洛斯"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      724
+     ],
+     "names": [
+      "巴朵兰恩"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 100,
+     "name": "奥卡洛斯",
+     "anim": 100371,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 105,
+     "name": "左迪洛斯",
+     "anim": 100372,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 106,
+     "name": "巴朵兰恩",
+     "anim": 100373,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 301,
+     "name": "奥卡洛斯",
+     "anim": 100371,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 60,
+      "water": 40,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地60/水40"
+    },
+    {
+     "id": 302,
+     "name": "左迪洛斯",
+     "anim": 100372,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 303,
+     "name": "巴朵兰恩",
+     "anim": 100373,
+     "level": 27,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 304,
+     "name": "帖拉所伊朵",
+     "anim": 100374,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 650,
+     "name": "火之守护兽",
+     "anim": 100373,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 682,
+     "name": "水的守护兽",
+     "anim": 100372,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 698,
+     "name": "帖拉所伊朵",
+     "anim": 100374,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 704,
+     "name": "左迪洛斯",
+     "anim": 100372,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 80,
+      "fire": 20,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水80/火20"
+    },
+    {
+     "id": 705,
+     "name": "巴朵兰恩",
+     "anim": 100373,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 715,
+     "name": "龙王的守卫",
+     "anim": 100373,
+     "level": 27,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 20,
+      "fire": 80,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水20/火80"
+    },
+    {
+     "id": 724,
+     "name": "巴朵兰恩",
+     "anim": 100373,
+     "level": 37,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 967,
+     "name": "帖拉所伊朵",
+     "anim": 100374,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    }
+   ]
+  },
+  {
+   "id": "goat",
+   "name": "山羊系",
+   "baseline": {
+    "elements": {
+     "earth": 14.0,
+     "water": 10.0,
+     "fire": 26.0,
+     "wind": 50.0
+    },
+    "initial": {
+     "hp": 46,
+     "attack": 9,
+     "defence": 8,
+     "agility": 8
+    },
+    "growth": {
+     "hp": 9.52,
+     "attack": 1.74,
+     "defence": 1.71,
+     "agility": 1.73
+    },
+    "growth_total": 5.18,
+    "traits": [
+     "swift",
+     "nimble",
+     "reckless"
+    ],
+    "original_names": [
+     "布伊德",
+     "摩娜西普",
+     "卡伊霍恩",
+     "拉伊霍恩",
+     "邦达霍恩"
+    ]
+   },
+   "member_count": 11,
+   "pet_count": 5,
+   "original_member_count": 11,
+   "unique_profile_count": 6,
+   "profiles": [
+    {
+     "element_profile": "地20/风80",
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      311,
+      707
+     ],
+     "names": [
+      "布伊德",
+      "布伊德"
+     ]
+    },
+    {
+     "element_profile": "地50/水50",
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      314,
+      710
+     ],
+     "names": [
+      "拉伊霍恩",
+      "拉伊霍恩"
+     ]
+    },
+    {
+     "element_profile": "火50/风50",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      315,
+      711
+     ],
+     "names": [
+      "邦达霍恩",
+      "邦达霍恩"
+     ]
+    },
+    {
+     "element_profile": "火80/风20",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      313,
+      709
+     ],
+     "names": [
+      "卡伊霍恩",
+      "卡伊霍恩"
+     ]
+    },
+    {
+     "element_profile": "风100",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      312,
+      708
+     ],
+     "names": [
+      "摩娜西普",
+      "摩娜西普"
+     ]
+    },
+    {
+     "element_profile": "无",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 0,
+     "member_ids": [
+      623
+     ],
+     "names": [
+      "邦达霍恩"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 311,
+     "name": "布伊德",
+     "anim": 100375,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 312,
+     "name": "摩娜西普",
+     "anim": 100376,
+     "level": 25,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 313,
+     "name": "卡伊霍恩",
+     "anim": 100377,
+     "level": 28,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 314,
+     "name": "拉伊霍恩",
+     "anim": 100378,
+     "level": 30,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 315,
+     "name": "邦达霍恩",
+     "anim": 100430,
+     "level": 30,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    },
+    {
+     "id": 623,
+     "name": "邦达霍恩",
+     "anim": 100430,
+     "level": 50,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 0,
+     "element_profile": "无"
+    },
+    {
+     "id": 707,
+     "name": "布伊德",
+     "anim": 100375,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 0,
+      "fire": 0,
+      "wind": 80
+     },
+     "element_total": 100,
+     "element_profile": "地20/风80"
+    },
+    {
+     "id": 708,
+     "name": "摩娜西普",
+     "anim": 100376,
+     "level": 25,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 0,
+      "wind": 100
+     },
+     "element_total": 100,
+     "element_profile": "风100"
+    },
+    {
+     "id": 709,
+     "name": "卡伊霍恩",
+     "anim": 100377,
+     "level": 28,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 80,
+      "wind": 20
+     },
+     "element_total": 100,
+     "element_profile": "火80/风20"
+    },
+    {
+     "id": 710,
+     "name": "拉伊霍恩",
+     "anim": 100378,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 711,
+     "name": "邦达霍恩",
+     "anim": 100430,
+     "level": 30,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 50,
+      "wind": 50
+     },
+     "element_total": 100,
+     "element_profile": "火50/风50"
+    }
+   ]
+  },
+  {
+   "id": "fish_dragon",
+   "name": "鱼龙系",
+   "baseline": {
+    "elements": {
+     "earth": 17.5,
+     "water": 72.5,
+     "fire": 10.0,
+     "wind": 0.0
+    },
+    "initial": {
+     "hp": 45,
+     "attack": 6,
+     "defence": 6,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 11.51,
+     "attack": 1.74,
+     "defence": 1.76,
+     "agility": 1.21
+    },
+    "growth_total": 4.71,
+    "traits": [
+     "regeneration",
+     "vengeful",
+     "reckless"
+    ],
+    "original_names": [
+     "史多拉奇顿",
+     "萨美洛斯",
+     "阿利给洛斯",
+     "达伊诺洛斯",
+     "拉可拉斯"
+    ]
+   },
+   "member_count": 11,
+   "pet_count": 6,
+   "original_member_count": 8,
+   "unique_profile_count": 5,
+   "profiles": [
+    {
+     "element_profile": "水100",
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 4,
+     "pet_count": 2,
+     "member_ids": [
+      322,
+      683,
+      694,
+      700
+     ],
+     "names": [
+      "萨美洛斯",
+      "水的守护兽",
+      "水的守护兽",
+      "萨美洛斯"
+     ]
+    },
+    {
+     "element_profile": "地20/水80",
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      321,
+      552,
+      688
+     ],
+     "names": [
+      "史多拉奇顿",
+      "水的守护者",
+      "史多拉奇顿"
+     ]
+    },
+    {
+     "element_profile": "地50/水50",
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      323,
+      538
+     ],
+     "names": [
+      "阿利给洛斯",
+      "阿利给洛斯"
+     ]
+    },
+    {
+     "element_profile": "水50/火50",
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      324
+     ],
+     "names": [
+      "达伊诺洛斯"
+     ]
+    },
+    {
+     "element_profile": "水70/火30",
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "count": 1,
+     "pet_count": 1,
+     "member_ids": [
+      325
+     ],
+     "names": [
+      "拉可拉斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 321,
+     "name": "史多拉奇顿",
+     "anim": 100379,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 322,
+     "name": "萨美洛斯",
+     "anim": 100380,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 323,
+     "name": "阿利给洛斯",
+     "anim": 100381,
+     "level": 26,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 324,
+     "name": "达伊诺洛斯",
+     "anim": 100382,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 1,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 50,
+      "fire": 50,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水50/火50"
+    },
+    {
+     "id": 325,
+     "name": "拉可拉斯",
+     "anim": 100383,
+     "level": 23,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    },
+    {
+     "id": 538,
+     "name": "阿利给洛斯",
+     "anim": 100381,
+     "level": 26,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 50,
+      "water": 50,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地50/水50"
+    },
+    {
+     "id": 552,
+     "name": "水的守护者",
+     "anim": 100379,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 683,
+     "name": "水的守护兽",
+     "anim": 100380,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 688,
+     "name": "史多拉奇顿",
+     "anim": 100379,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 20,
+      "water": 80,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地20/水80"
+    },
+    {
+     "id": 694,
+     "name": "水的守护兽",
+     "anim": 100380,
+     "level": 20,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    },
+    {
+     "id": 700,
+     "name": "萨美洛斯",
+     "anim": 100380,
+     "level": 20,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 2,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 100,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水100"
+    }
+   ]
+  },
+  {
+   "id": "dragon",
+   "name": "龙系",
+   "baseline": {
+    "elements": {
+     "earth": 18.3,
+     "water": 38.3,
+     "fire": 40.0,
+     "wind": 3.3
+    },
+    "initial": {
+     "hp": 36,
+     "attack": 6,
+     "defence": 6,
+     "agility": 5
+    },
+    "growth": {
+     "hp": 10.3,
+     "attack": 1.8,
+     "defence": 1.71,
+     "agility": 1.39
+    },
+    "growth_total": 4.9,
+    "traits": [
+     "powerful",
+     "precise",
+     "serene"
+    ],
+    "original_names": [
+     "邦洛洛克斯",
+     "兰贝鲁斯",
+     "可利多洛斯",
+     "诺斯多洛斯"
+    ]
+   },
+   "member_count": 9,
+   "pet_count": 4,
+   "original_member_count": 6,
+   "unique_profile_count": 4,
+   "profiles": [
+    {
+     "element_profile": "水70/火30",
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "count": 3,
+     "pet_count": 1,
+     "member_ids": [
+      332,
+      526,
+      689
+     ],
+     "names": [
+      "兰贝鲁斯",
+      "刚气之龙",
+      "兰贝鲁斯"
+     ]
+    },
+    {
+     "element_profile": "地40/水60",
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      331,
+      525
+     ],
+     "names": [
+      "邦洛洛克斯",
+      "钢格之龙"
+     ]
+    },
+    {
+     "element_profile": "地70/水30",
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      333,
+      527
+     ],
+     "names": [
+      "可利多洛斯",
+      "疾速之龙"
+     ]
+    },
+    {
+     "element_profile": "火90/风10",
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 90,
+      "wind": 10
+     },
+     "count": 2,
+     "pet_count": 1,
+     "member_ids": [
+      334,
+      654
+     ],
+     "names": [
+      "诺斯多洛斯",
+      "诺斯多洛斯"
+     ]
+    }
+   ],
+   "members": [
+    {
+     "id": 331,
+     "name": "邦洛洛克斯",
+     "anim": 100384,
+     "level": 22,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地40/水60"
+    },
+    {
+     "id": 332,
+     "name": "兰贝鲁斯",
+     "anim": 100385,
+     "level": 21,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    },
+    {
+     "id": 333,
+     "name": "可利多洛斯",
+     "anim": 100386,
+     "level": 19,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 334,
+     "name": "诺斯多洛斯",
+     "anim": 100387,
+     "level": 24,
+     "pet_flag": 1,
+     "is_pet": true,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 90,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "火90/风10"
+    },
+    {
+     "id": 525,
+     "name": "钢格之龙",
+     "anim": 100384,
+     "level": 22,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 40,
+      "water": 60,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地40/水60"
+    },
+    {
+     "id": 526,
+     "name": "刚气之龙",
+     "anim": 100385,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    },
+    {
+     "id": 527,
+     "name": "疾速之龙",
+     "anim": 100386,
+     "level": 19,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": false,
+     "elements": {
+      "earth": 70,
+      "water": 30,
+      "fire": 0,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "地70/水30"
+    },
+    {
+     "id": 654,
+     "name": "诺斯多洛斯",
+     "anim": 100387,
+     "level": 24,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 0,
+      "fire": 90,
+      "wind": 10
+     },
+     "element_total": 100,
+     "element_profile": "火90/风10"
+    },
+    {
+     "id": 689,
+     "name": "兰贝鲁斯",
+     "anim": 100385,
+     "level": 21,
+     "pet_flag": 0,
+     "is_pet": false,
+     "rare": 0,
+     "limit_level": 0,
+     "is_original": true,
+     "elements": {
+      "earth": 0,
+      "water": 70,
+      "fire": 30,
+      "wind": 0
+     },
+     "element_total": 100,
+     "element_profile": "水70/火30"
+    }
+   ]
+  }
+ ]
+}
