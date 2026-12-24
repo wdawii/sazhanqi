@@ -568,6 +568,20 @@ a{color:#c9a25a}
 .ui2-equip-row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff0d0; }
 .ui2-equip-row .ui2-equip-icon { width:26px; height:26px; }
 .ui2-equip-row .ui2-equip-icon img { width:24px; height:24px; }
+.ui2-shop-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.ui2-shop-bar select { background:#19150f; color:#ffe6b1; border:1px solid rgba(255,225,170,.32); border-radius:3px; padding:5px 8px; font:12px var(--ui2-font); }
+.ui2-shop-bar .ui2-gold { color:#e7b856; font-size:12px; }
+.ui2-shop-msg { color:#ffd76a; font-size:12px; margin:4px 0 8px; }
+.ui2-shop-list { display:flex; flex-direction:column; gap:5px; max-height:390px; overflow:auto; padding-right:4px; }
+.ui2-shop-row { display:grid; grid-template-columns:36px minmax(0,1fr) 150px 90px 66px; align-items:center; gap:8px; padding:6px 8px; border:1px solid rgba(255,225,170,.12); background:rgba(0,0,0,.16); border-radius:4px; }
+.ui2-shop-row img { width:32px; height:32px; object-fit:contain; }
+.ui2-shop-info .name { color:#fff0d0; font-weight:700; font-size:12px; }
+.ui2-shop-info .trait { color:#b9a888; font-size:11px; margin-top:2px; }
+.ui2-shop-stats { color:#d9c9aa; font-size:11px; text-align:right; white-space:nowrap; }
+.ui2-shop-price { color:#e7b856; font-size:12px; text-align:right; white-space:nowrap; }
+.ui2-shop-row .ui2-btn { min-height:24px; padding:2px 10px; font-size:11px; }
+.ui2-shop-empty { padding:24px; text-align:center; color:#b9a888; }
+
 
 .ui2-chip { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid rgba(255,225,170,.28); border-radius:2px; background:rgba(255,230,180,.065); color:#e0d1b2; font-size:10px; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.62); }
 .ui2-chip.gold { color:#ffe19c; background:rgba(235,175,75,.16); border-color:rgba(255,217,140,.5); text-shadow:0 0 9px rgba(255,191,82,.38); }
@@ -780,6 +794,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ui2-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-4.6 2.9-6.8 6.5-6.8s6 2.2 6.5 6.8"/></symbol>
   <symbol id="ui2-i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 12.5h5"/></symbol>
+  <symbol id="ui2-i-shop" viewBox="0 0 24 24"><path d="M4 10h16v10H4z"/><path d="M3 10l2-5h14l2 5"/><path d="M9 20v-5h6v5"/><path d="M4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M9.6 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M14.4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5"/></symbol>
   <symbol id="ui2-i-paw" viewBox="0 0 24 24"><circle cx="6.3" cy="12.5" r="1.8"/><circle cx="17.7" cy="12.5" r="1.8"/><circle cx="9.3" cy="8.2" r="1.9"/><circle cx="14.7" cy="8.2" r="1.9"/><path d="M12 12.4c-2.1 0-5 2.2-5 4.7 0 1.3 1 2.2 2.3 2.2.9 0 1.8-.5 2.7-.5s1.8.5 2.7.5c1.3 0 2.3-.9 2.3-2.2 0-2.5-2.9-4.7-5-4.7Z"/></symbol>
   <symbol id="ui2-i-map" viewBox="0 0 24 24"><path d="M3.5 6.3l5.5-2 6 2 5.5-2v13.4l-5.5 2-6-2-5.5 2V6.3Z"/><path d="M9 4.3v13.4M15 6.3v13.4"/></symbol>
   <symbol id="ui2-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></symbol>
@@ -791,6 +806,7 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
   <button class="obtn dock-btn" id="menuBtn" title="人物 (E)"><svg viewBox="0 0 24 24"><use href="#ui2-i-user"/></svg><span>人物</span><kbd>E</kbd></button>
   <button class="obtn dock-btn" id="itemsBtn" title="背包 (I)"><svg viewBox="0 0 24 24"><use href="#ui2-i-bag"/></svg><span>背包</span><kbd>I</kbd></button>
   <button class="obtn dock-btn" id="petsBtn" title="宠物 (P)"><svg viewBox="0 0 24 24"><use href="#ui2-i-paw"/></svg><span>宠物</span><kbd>P</kbd></button>
+  <button class="obtn dock-btn" id="shopBtn" title="武器商店 (B)"><svg viewBox="0 0 24 24"><use href="#ui2-i-shop"/></svg><span>商店</span><kbd>B</kbd></button>
   <span class="dock-sep"></span>
   <button class="obtn dock-btn" id="mapBtn" title="地图 (M)"><svg viewBox="0 0 24 24"><use href="#ui2-i-map"/></svg><span>地图</span><kbd>M</kbd></button>
   <span class="dock-sep"></span>
@@ -4363,6 +4379,7 @@ document.getElementById('healBtn').addEventListener('click', () => {
 document.getElementById('menuBtn').addEventListener('click', () => openMenu('char'));
 document.getElementById('itemsBtn').addEventListener('click', () => openMenu('items'));
 document.getElementById('petsBtn').addEventListener('click', () => openMenu('pets'));
+document.getElementById('shopBtn').addEventListener('click', () => openMenu('shop'));
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
@@ -4842,10 +4859,11 @@ if (document.addEventListener) document.addEventListener('DOMContentLoaded', fun
   if (bg) bg.addEventListener('click', function (ev) { if (ev.target === bg) closeBigMap(); });
 });
 /* ---------------- character / items / pets panel ---------------- */
-const M = { open: false, tab: 'char', items: null };
+const M = { open: false, tab: 'char', items: null, shopStock: null, shopType: '', shopTier: '', shopMsg: '' };
 function openMenu(tab) {
   M.open = true;
   M.tab = tab || 'char';
+  if (M.tab === 'shop') M.shopMsg = '';
   CM.sel = null; CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0;
   document.getElementById('classicMenu').classList.add('on');
   ui2SyncDock();
@@ -4915,7 +4933,7 @@ function ui2Esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function ui2Shell(o) {
-  const tabs = [["char", "人物"], ["items", "背包"], ["pets", "宠物"]];
+  const tabs = [["char", "人物"], ["items", "背包"], ["pets", "宠物"], ["shop", "商店"]];
   const tabHtml = o.tabs === false ? "" : `<div class="ui2-tabs">` + tabs.map(t => `<button class="ui2-tab${t[0] === M.tab ? " on" : ""}" data-ui-tab="${t[0]}">${t[1]}</button>`).join("") + `</div>`;
   return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
     `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
@@ -4925,8 +4943,8 @@ function ui2Shell(o) {
   `</div></div>`;
 }
 function ui2SyncDock() {
-  const active = M.open ? { char:"menuBtn", items:"itemsBtn", pets:"petsBtn" }[M.tab] : "";
-  ["menuBtn", "itemsBtn", "petsBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle("on", id === active); });
+  const active = M.open ? { char:"menuBtn", items:"itemsBtn", pets:"petsBtn", shop:"shopBtn" }[M.tab] : "";
+  ["menuBtn", "itemsBtn", "petsBtn", "shopBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle("on", id === active); });
   const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
   if (mb) mb.classList.toggle("on", !!(bm && bm.classList.contains("on")));
   const sm = document.getElementById("sysMenu"), sb = document.getElementById("sysBtn");
@@ -4950,6 +4968,7 @@ async function renderMenu(animate) {
   if (M.tab === "char") renderClassicStatus(host);
   else if (M.tab === "pets") renderClassicPets(host);
   else if (M.tab === "items") await renderClassicItems(host);
+  else if (M.tab === "shop") await renderClassicShop(host);
   host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", closeMenu));
   host.querySelectorAll("[data-ui-tab]").forEach(b => b.addEventListener("click", () => setMenuTab(b.dataset.uiTab)));
   const nextBody = host.querySelector(".ui2-body");
@@ -5068,6 +5087,93 @@ async function renderClassicItems(host, sc) {
     else if (a === "equip") equipItem(sel.id, meta);
     else if (a === "sell") sellItem(sel.id, meta);
   }));
+}
+
+function weaponTraitLabel(type) {
+  const map = {
+    0: '三段连击 120% · 每段独立命中/暴击/反击',
+    1: '命中率 +5%',
+    2: '破甲：无视 10% 防御',
+    3: '反击率 +5%',
+    4: '射程 1~5 · 暴击 +7% · 相邻命中 -20%',
+    17: '3×2 AOE · 每目标 50%',
+    18: '射程 1~5 · 麻痹 25% · 相邻命中 -20%'
+  };
+  return map[Number(type)] || '';
+}
+function shopBuyItem(id) {
+  const item = (M.shopStock || []).find(it => it.id === id);
+  if (!item) return;
+  if (P.gold < item.price) {
+    M.shopMsg = '金币不够。';
+    renderMenu();
+    return;
+  }
+  P.gold -= item.price;
+  if (!Array.isArray(P.inventory)) P.inventory = [];
+  const entry = P.inventory.find(e => e && e.id === item.id);
+  if (entry) entry.count += 1;
+  else P.inventory.push({ id: item.id, count: 1 });
+  if (!M.items) M.items = {};
+  M.items[item.id] = Object.assign({}, item);
+  M.shopMsg = '买下了 ' + item.name + '。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+function shopGrantTestGold() {
+  P.gold += 1000000;
+  M.shopMsg = '测试补给：金币 +1,000,000。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+async function renderClassicShop(host) {
+  if (!M.shopStock) {
+    try {
+      const d = await getJSON('/api/play/weapon-shop');
+      M.shopStock = (d && d.items) || [];
+    } catch (e) {
+      M.shopStock = [];
+      M.shopMsg = '商店载入失败。';
+    }
+  }
+  const stock = M.shopStock || [];
+  const typeLabels = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const typeVal = String(M.shopType || '');
+  const tierVal = String(M.shopTier || '');
+  const filtered = stock.filter(it =>
+    (!typeVal || String(it.type) === typeVal) &&
+    (!tierVal || String(it.tier) === tierVal));
+  const typeOpts = '<option value="">全部武器</option>' + typeLabels.map(([v, label]) =>
+    `<option value="${v}"${String(v) === typeVal ? ' selected' : ''}>${label}</option>`).join('');
+  const tierOpts = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    `<option value="${t}"${String(t) === tierVal ? ' selected' : ''}>第 ${t} 档</option>`).join('');
+  const rows = filtered.map(it =>
+    `<div class="ui2-shop-row">` +
+      `<img src="/api/play/item/${it.id}.png" alt="">` +
+      `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)} <span class="ui2-chip">第${it.tier}档</span></div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
+      `<div class="ui2-shop-stats">攻 ${it.attack} / 防 ${it.defence} / 敏 ${it.agility}</div>` +
+      `<div class="ui2-shop-price">${it.price} G</div>` +
+      `<button class="ui2-btn primary" data-buy="${it.id}"${P.gold >= it.price ? '' : ' disabled'}>购买</button>` +
+    `</div>`).join('') || `<div class="ui2-shop-empty">当前筛选没有商品。</div>`;
+  const body = `<div class="ui2-shop-bar">` +
+      `<span class="ui2-gold">金币：<b>${P.gold}</b></span>` +
+      `<select data-shop-type>${typeOpts}</select>` +
+      `<select data-shop-tier>${tierOpts}</select>` +
+      `<span class="ui2-grow"></span>` +
+      `<button class="ui2-btn ghost" data-shop-gold title="测试用">测试补给 +1,000,000 G</button>` +
+    `</div>` +
+    (M.shopMsg ? `<div class="ui2-shop-msg">${ui2Esc(M.shopMsg)}</div>` : '') +
+    `<div class="ui2-shop-list">${rows}</div>`;
+  host.innerHTML = ui2Shell({
+    title: "武器商店", sub: "固定标准数值 · 购买后到背包装备", width: 760, body,
+    foot: `<span class="ui2-foot-note">当前为固定模板商店 · 武器特性按类型生效</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
+  });
+  host.querySelector('[data-shop-type]').addEventListener('change', ev => { M.shopType = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-tier]').addEventListener('change', ev => { M.shopTier = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-gold]').addEventListener('click', shopGrantTestGold);
+  host.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => shopBuyItem(+b.dataset.buy)));
 }
 
 async function ensureItemMeta(ids) {
@@ -5376,6 +5482,9 @@ window.addEventListener('keydown', function (ev) {
   } else if (k === 'p' && !B.active) {
     ev.preventDefault();
     if (M.open) closeMenu(); else openMenu('pets');
+  } else if (k === 'b' && !B.active) {
+    ev.preventDefault();
+    if (M.open) closeMenu(); else openMenu('shop');
   } else if (k === 'escape') {
     closeMenu();
     closeBigMap();

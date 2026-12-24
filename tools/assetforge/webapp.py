@@ -23,7 +23,7 @@ from .render import (
     render_map_thumbnail,
     render_sab_background,
 )
-from .server.tables import decode_text, load_server_data
+from .server.tables import decode_text, load_server_data, _craft_tier
 
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1007,6 +1007,30 @@ class BrowserApp:
             })
         return out
 
+    def play_weapon_shop(self) -> list[dict]:
+        """One fixed standard weapon per type/tier for the test shop."""
+        order = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 17: 5, 18: 6}
+        groups: dict[tuple[int, int], list] = {}
+        for item in self.data.items.values():
+            if item.type not in order or "测试" in item.name:
+                continue
+            tier = _craft_tier(item.type, item.name)
+            if tier is None:
+                continue
+            groups.setdefault((item.type, tier), []).append(item)
+        out = []
+        for (item_type, tier), arr in sorted(groups.items(), key=lambda kv: (order[kv[0][0]], kv[0][1])):
+            normal = [it for it in arr if "[" not in it.name]
+            chosen = sorted(normal or arr, key=lambda it: it.id)[0]
+            out.append({
+                "id": chosen.id, "name": chosen.name, "description": chosen.description,
+                "icon": chosen.icon, "price": chosen.price,
+                "attack": chosen.attack, "defence": chosen.defence, "agility": chosen.agility,
+                "type": chosen.type, "hp": chosen.hp, "mp": chosen.mp,
+                "tier": tier, "level": chosen.level,
+            })
+        return out
+
     def play_item_png(self, item_id: int) -> bytes | None:
         """Item icon: items.txt `icon` is a map id resolved through ADRN."""
         item = self.data.items.get(item_id)
@@ -1465,6 +1489,10 @@ class Handler(BaseHTTPRequestHandler):
                 raw = parse_qs(parsed.query).get("ids", [""])[0]
                 ids = [int(v) for v in raw.split(",") if v.strip().isdigit()]
                 self._json({"items": self.app.play_items(ids[:40])})
+                return
+            m = re.fullmatch(r"/api/play/weapon-shop", path)
+            if m:
+                self._json({"items": self.app.play_weapon_shop()})
                 return
             m = re.fullmatch(r"/api/play/item/(\d+)\.png", path)
             if m:
