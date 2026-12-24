@@ -48,6 +48,10 @@ class FamilyTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in bird["traits"]}, {"精准", "脆弱", "灵巧"})
         flydragon = family_public(family_for_anim(100359))
         self.assertEqual({t["name"] for t in flydragon["traits"]}, {"复仇"})
+        fishdragon = family_public(family_for_anim(100379))
+        self.assertEqual({t["name"] for t in fishdragon["traits"]}, {"自愈", "复仇", "鲁莽"})
+        dragon = family_public(family_for_anim(100384))
+        self.assertEqual({t["name"] for t in dragon["traits"]}, {"强力", "精准", "淡泊"})
 
     def test_all_families_have_traits_1_or_3(self):
         data = load_families()
