@@ -775,6 +775,280 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
   .ui2-equip-grid { grid-template-columns:repeat(5,minmax(108px,1fr)); overflow-x:auto; padding-bottom:3px; }
 }
 </style>
+<style id="ui2dhd-light-glass">
+/* ============================================================
+   UI 2.0 · 淡色毛玻璃 / 紧凑布局 / 分层停靠
+   人物·宠物 → 左上；背包 → 右上；地图 → 居中。
+   ============================================================ */
+:root {
+  --ui2-text:#223846; --ui2-muted:#5a7180; --ui2-faint:#7e919d;
+  --ui2-gold:#b77526; --ui2-gold-hi:#895116; --ui2-gold-line:rgba(255,255,255,.78);
+}
+
+/* 覆盖层与停靠位置 */
+#classicMenu {
+  align-items:flex-start; justify-content:flex-start; padding:14px;
+  background:rgba(18,34,46,.10); backdrop-filter:blur(1.5px) saturate(1.03);
+}
+#cmPanel { position:relative; top:auto; left:auto; margin:0; max-width:calc(100vw - 28px); }
+#cmPanel[data-tab="items"] { margin-left:auto; }
+#bigmap, #skillPanel, #townPanel, #sysMenu, #npcDialog {
+  background:radial-gradient(ellipse at 50% 45%,rgba(228,242,250,.15),rgba(15,31,43,.26));
+  backdrop-filter:blur(2px) saturate(1.04);
+}
+#bigmap { align-items:center; justify-content:center; }
+
+/* 主窗口：淡蓝白半透明毛玻璃 */
+.ui2-win {
+  width:min(var(--ui2-w,640px), calc(100vw - 28px)); max-width:calc(100vw - 28px); max-height:calc(100vh - 28px);
+  padding:5px; border-radius:16px;
+  background:radial-gradient(120% 95% at 10% 0%,rgba(255,255,255,.95),rgba(255,255,255,.26) 48%,rgba(255,255,255,0) 74%),
+    linear-gradient(145deg,rgba(247,251,254,.89),rgba(220,235,245,.73) 55%,rgba(207,226,239,.67));
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 18px 48px rgba(10,31,46,.25),0 4px 14px rgba(10,31,46,.10),inset 0 1px 0 rgba(255,255,255,.97),inset 0 -1px 0 rgba(92,132,158,.18);
+  backdrop-filter:blur(24px) saturate(1.38);
+}
+.ui2-win::before, .ui2-win::after { display:none; }
+.ui2-paper {
+  background:rgba(255,255,255,.20); border:1px solid rgba(255,255,255,.60); border-radius:11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62); backdrop-filter:none; text-shadow:none;
+}
+.ui2-paper::after { display:none; }
+.ui2-head {
+  padding:7px 11px 6px; gap:8px; border-bottom:1px solid rgba(37,72,94,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06));
+}
+.ui2-title {
+  padding:4px 15px; border-radius:8px; font-size:16px; font-weight:700; letter-spacing:.07em;
+  color:#764512; background:linear-gradient(180deg,rgba(255,251,239,.96),rgba(255,230,178,.74));
+  border:1px solid rgba(187,128,45,.38); text-shadow:none;
+  box-shadow:0 4px 12px rgba(152,99,28,.13),inset 0 1px 0 rgba(255,255,255,.96);
+}
+.ui2-sub { color:#546e7f; opacity:1; font-size:11px; letter-spacing:.03em; text-shadow:none; }
+.ui2-close {
+  width:26px; height:26px; border-radius:8px; font-size:16px; color:#345367;
+  background:rgba(255,255,255,.46); border:1px solid rgba(47,82,104,.20);
+  box-shadow:0 2px 6px rgba(16,42,59,.10),inset 0 1px 0 rgba(255,255,255,.90);
+}
+.ui2-close:hover { filter:none; color:#7a4815; background:rgba(255,255,255,.84); border-color:rgba(190,132,48,.55); box-shadow:0 3px 10px rgba(23,54,72,.13); }
+.ui2-tabs { padding:5px 11px 0; gap:2px; border-bottom:1px solid rgba(37,72,94,.13); background:rgba(255,255,255,.08); }
+.ui2-tab {
+  top:0; padding:5px 12px 6px; border-radius:7px 7px 0 0; color:#4d6778; font-size:11px; letter-spacing:.06em; text-shadow:none;
+}
+.ui2-tab:hover { color:#203e50; background:rgba(255,255,255,.46); text-shadow:none; }
+.ui2-tab.on {
+  color:#754511; font-weight:700; background:linear-gradient(180deg,rgba(255,249,234,.96),rgba(255,229,175,.72));
+  border-color:rgba(188,129,46,.36); box-shadow:0 -2px 10px rgba(194,139,55,.12),inset 0 1px 0 rgba(255,255,255,.94); text-shadow:none;
+}
+.ui2-body { padding:10px 12px; scrollbar-color:rgba(65,100,123,.38) transparent; scrollbar-width:thin; }
+.ui2-body::-webkit-scrollbar { width:7px; } .ui2-body::-webkit-scrollbar-track { background:transparent; } .ui2-body::-webkit-scrollbar-thumb { background:rgba(72,108,130,.34); border-radius:99px; }
+.ui2-foot { padding:6px 11px 7px; border-top:1px solid rgba(37,72,94,.12); background:rgba(255,255,255,.16); }
+.ui2-foot-note, .ui2-muted { color:#5f7787; font-size:10px; text-shadow:none; }
+.ui2-grow { flex:1; }
+
+/* 通用按钮 / 标签 / 卡片 */
+.ui2-btn {
+  min-height:27px; padding:3px 11px; border-radius:8px; font-size:11px; font-weight:700; color:#29495d;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(226,239,247,.62)); border:1px solid rgba(46,82,104,.20);
+  box-shadow:0 2px 7px rgba(18,46,63,.10),inset 0 1px 0 rgba(255,255,255,.92); text-shadow:none;
+}
+.ui2-btn:hover { filter:none; color:#764511; background:rgba(255,255,255,.94); border-color:rgba(190,132,48,.56); box-shadow:0 4px 12px rgba(21,55,75,.14); }
+.ui2-btn:active { transform:translateY(1px); }
+.ui2-btn.primary {
+  background:linear-gradient(180deg,#ffe9b8,#efc572 70%,#dca64b); border-color:rgba(187,128,45,.60); color:#4c2b08;
+  box-shadow:0 4px 12px rgba(176,118,38,.25),inset 0 1px 0 rgba(255,253,238,.94); text-shadow:none;
+}
+.ui2-btn.primary:hover { color:#3c2105; background:linear-gradient(180deg,#fff1ce,#f4ce83 72%,#e2ae55); }
+.ui2-btn.danger { background:linear-gradient(180deg,rgba(255,230,221,.96),rgba(249,197,182,.90)); border-color:rgba(181,84,63,.40); color:#7b3020; box-shadow:0 2px 8px rgba(150,65,45,.14),inset 0 1px 0 rgba(255,255,255,.86); text-shadow:none; }
+.ui2-btn.danger:hover { color:#651f12; background:linear-gradient(180deg,#fff0ea,#f9cfbf); border-color:rgba(181,84,63,.62); }
+.ui2-btn.ghost { background:rgba(255,255,255,.30); color:#35576b; border-color:rgba(48,84,105,.20); box-shadow:none; text-shadow:none; }
+.ui2-btn.ghost:hover { background:rgba(255,255,255,.72); color:#764511; border-color:rgba(190,132,48,.48); }
+.ui2-btn:disabled { opacity:.42; filter:none; box-shadow:none; }
+.ui2-chip { padding:1px 6px; border-radius:6px; font-size:9px; color:#38586a; background:rgba(255,255,255,.46); border:1px solid rgba(48,84,105,.20); text-shadow:none; }
+.ui2-chip.gold { color:#784912; background:rgba(255,225,157,.55); border-color:rgba(188,129,46,.38); text-shadow:none; }
+.ui2-chip.green { color:#256747; background:rgba(203,239,216,.62); border-color:rgba(74,145,103,.32); text-shadow:none; }
+.ui2-sheet {
+  background:rgba(255,255,255,.28); border:1px solid rgba(255,255,255,.56); border-radius:10px; overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 10px rgba(21,52,72,.06);
+}
+.ui2-sheet-title {
+  padding:5px 9px; font-family:var(--ui2-font); font-size:12px; font-weight:700; letter-spacing:.08em; color:#28516a;
+  background:linear-gradient(90deg,rgba(255,255,255,.58),rgba(255,255,255,.10)); border-bottom:1px solid rgba(39,75,96,.12); text-shadow:none;
+}
+.ui2-stat { padding:4px 8px; border-bottom:1px dashed rgba(39,75,96,.13); font-size:11px; }
+.ui2-stat .k { color:#506c7e; }
+.ui2-stat .v { color:#1d3545; font-weight:700; text-shadow:none; }
+.ui2-stat .split .sl { color:#a36e2b; opacity:.9; } .ui2-stat .split .mx { color:#5b7485; }
+.ui2-empty { padding:18px; color:#5c7484; font-size:12px; }
+
+/* 人物：紧凑头部 + 战斗/资源双列 + 加点双列 */
+.ui2-hero { grid-template-columns:102px 1fr; gap:12px; }
+.ui2-portrait {
+  min-height:114px; border-radius:10px; border:1px solid rgba(255,255,255,.58);
+  background:radial-gradient(circle at 50% 72%,rgba(173,208,146,.88),rgba(93,133,84,.84) 52%,rgba(45,76,61,.90));
+  box-shadow:0 4px 12px rgba(18,44,35,.20),inset 0 1px 0 rgba(255,255,255,.32);
+}
+.ui2-portrait img { width:78px; height:90px; filter:drop-shadow(0 4px 3px rgba(0,0,0,.24)); }
+.ui2-name-row { gap:6px; margin:0 0 1px; }
+.ui2-name { font-size:21px; color:#1c3545; letter-spacing:.04em; text-shadow:none; }
+.ui2-subline { font-size:11px; color:#587283; margin-bottom:7px; }
+.ui2-bars { gap:5px; }
+.ui2-bar-row { grid-template-columns:38px 1fr 72px; gap:6px; font-size:10px; color:#4c6879; }
+.ui2-bar-row .k { color:#4c6879; }
+.ui2-bar-row .v { color:#1d3545; text-shadow:none; }
+.ui2-bar { height:8px; border:1px solid rgba(36,72,93,.16); border-radius:99px; background:rgba(31,59,76,.17); box-shadow:inset 0 1px 2px rgba(14,36,50,.26); }
+.ui2-bar.hp > i { background:linear-gradient(90deg,#7fce7a,#4eae66); } .ui2-bar.mp > i { background:linear-gradient(90deg,#77c6e2,#4199bc); } .ui2-bar.xp > i { background:linear-gradient(90deg,#f0c665,#d59a32); }
+.ui2-cols { gap:10px; margin-top:10px; }
+.ui2-combat-sheet { margin-top:9px; }
+.ui2-combat-sheet .ui2-stat-grid { margin-top:0; gap:0 12px; }
+.ui2-combat-sheet .ui2-stat-grid .ui2-stat { padding:4px 9px; }
+.ui2-stat-grid { margin-top:6px; } .ui2-stat-grid .ui2-stat { padding:4px 7px; }
+.ui2-alloc-sheet { margin-top:9px; }
+.ui2-alloc-sheet > .ui2-subline { margin:0; padding:5px 9px; border-bottom:1px dashed rgba(39,75,96,.12); color:#536e80; font-size:10.5px; }
+.ui2-alloc-sheet > .ui2-subline b { color:#8e5517; font-size:12px; }
+.ui2-alloc-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; padding:2px 0; }
+.ui2-alloc-row { padding:4px 9px; border-bottom:1px dashed rgba(39,75,96,.10); color:#39576a; font-size:11px; }
+.ui2-alloc-row:nth-last-child(-n+2) { border-bottom:0; }
+.ui2-alloc-row .v { color:#1c3545; gap:6px; }
+.ui2-alloc-btn { min-height:21px !important; padding:0 8px !important; font-size:10px !important; }
+
+/* 宠物：更紧凑的列表与详情 */
+.ui2-pet-list { gap:4px; }
+.ui2-pet-row { gap:8px; padding:5px 8px; border-radius:9px; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.52); box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+.ui2-pet-row:hover { background:rgba(255,255,255,.48); border-color:rgba(187,131,52,.34); }
+.ui2-pet-row.active { background:linear-gradient(180deg,rgba(255,247,228,.82),rgba(255,227,176,.58)); border-color:rgba(192,135,54,.48); box-shadow:0 4px 12px rgba(158,105,32,.12),inset 0 1px 0 rgba(255,255,255,.86); }
+.ui2-pet-state { padding:4px 9px; border-radius:7px; font-size:10px; color:#426174; border:1px solid rgba(48,84,105,.20); background:rgba(255,255,255,.48); }
+.ui2-pet-row.active .ui2-pet-state { color:#74430f; border-color:rgba(188,129,46,.42); background:rgba(255,235,192,.74); text-shadow:none; }
+.ui2-pet-name { font-size:13px; color:#1c3545; text-shadow:none; }
+.ui2-pet-meta { gap:10px; margin-top:1px; font-size:10px; color:#587282; }
+.ui2-arrow { color:#a66a20; font-size:16px; text-shadow:none; }
+.ui2-pager { margin-top:6px; color:#536e80; font-size:10px; } .ui2-pager .ui2-btn { min-height:22px; padding:1px 9px; }
+.ui2-pet-detail { grid-template-columns:150px 1fr; gap:12px; }
+.ui2-pet-stage { min-height:172px; border-radius:10px; border:1px solid rgba(255,255,255,.58); background:radial-gradient(ellipse at 50% 78%,rgba(172,207,144,.90),rgba(91,132,83,.86) 48%,rgba(46,78,60,.91)); box-shadow:0 5px 14px rgba(19,44,34,.20),inset 0 1px 0 rgba(255,255,255,.30); }
+.ui2-pet-stage img { max-width:84%; max-height:84%; transform:scale(1.1); filter:drop-shadow(0 4px 2px rgba(0,0,0,.28)); }
+.ui2-pet-detail-main .ui2-subline { margin-bottom:5px; }
+
+/* 背包：右上角紧凑布局，装备栏与详情均为浅色玻璃 */
+.ui2-bag { grid-template-columns:minmax(0,1fr) 204px; gap:10px; min-height:306px; }
+.ui2-equip-bar { gap:9px; padding:6px 8px; border-radius:10px; background:rgba(255,255,255,.26); border:1px solid rgba(255,255,255,.56); box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 3px 10px rgba(21,52,72,.06); }
+.ui2-equip-bar-title { padding-right:9px; color:#28516a; font-family:var(--ui2-font); font-size:12px; font-weight:700; letter-spacing:.08em; border-right:1px solid rgba(39,75,96,.13); text-shadow:none; }
+.ui2-equip-grid { gap:5px; }
+.ui2-equip-slot { min-height:42px; grid-template-columns:30px minmax(0,1fr); column-gap:6px; padding:4px 6px; border-radius:8px; background:rgba(255,255,255,.23); border:1px solid rgba(255,255,255,.48); }
+.ui2-equip-slot.filled { border-color:rgba(188,130,48,.45); background:linear-gradient(180deg,rgba(255,244,218,.78),rgba(255,229,179,.52)); box-shadow:0 3px 9px rgba(156,103,32,.10),inset 0 1px 0 rgba(255,255,255,.82); }
+.ui2-equip-slot .ui2-equip-icon { width:30px; height:30px; border-radius:7px; background:rgba(255,255,255,.34); border:1px solid rgba(255,255,255,.60); }
+.ui2-equip-slot .ui2-equip-icon img { width:26px; height:26px; }
+.ui2-equip-slot:not(.filled) .ui2-equip-icon { opacity:.40; }
+.ui2-equip-slot .slot-label { color:#688192; font-size:8.5px; letter-spacing:.09em; }
+.ui2-equip-slot .slot-name { margin-top:2px; font-size:10.5px; color:#203a4b; text-shadow:none; }
+.ui2-equip-slot:not(.filled) .slot-name { color:#8999a3; }
+.ui2-equip-slot .ui2-unequip-btn { right:2px; top:2px; width:15px; height:15px; border-radius:5px; border:1px solid rgba(48,84,105,.18); background:rgba(255,255,255,.58); color:#567182; font-size:10px; }
+.ui2-equip-slot .ui2-unequip-btn:hover { color:#8b3020; border-color:rgba(181,84,63,.55); background:rgba(255,225,215,.94); box-shadow:0 2px 7px rgba(160,65,45,.16); }
+.ui2-bag-top { margin-bottom:6px; gap:6px; }
+.ui2-bag-caption { color:#28516a; font-family:var(--ui2-font); font-size:12px; font-weight:700; letter-spacing:.08em; text-shadow:none; }
+.ui2-equip-icon { background:rgba(255,255,255,.34); border-color:rgba(255,255,255,.58); border-radius:7px; } .ui2-equip-name { color:#203a4b; text-shadow:none; }
+.ui2-gold { min-width:74px; padding:2px 8px; border-radius:8px; background:rgba(255,255,255,.28); border:1px solid rgba(255,255,255,.54); } .ui2-gold .ui2-muted { font-size:9px; } .ui2-gold b { color:#8d5616; font-size:13px; text-shadow:none; }
+.ui2-grid { gap:6px; }
+.ui2-slot { border-radius:8px; border:1px solid rgba(255,255,255,.58); background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(231,242,249,.34)); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 6px rgba(19,49,67,.06); }
+.ui2-slot.empty { border-color:rgba(255,255,255,.34); background:rgba(255,255,255,.11); box-shadow:inset 0 1px 3px rgba(25,54,72,.06); }
+button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,242,212,.68); box-shadow:0 4px 12px rgba(162,107,31,.15),inset 0 1px 0 rgba(255,255,255,.8); }
+.ui2-slot.sel { border-color:#d39a43; background:rgba(255,237,203,.72); box-shadow:0 0 0 1px rgba(205,149,65,.48),0 4px 13px rgba(170,113,35,.20),inset 0 1px 0 rgba(255,255,255,.86); }
+.ui2-slot img { width:34px; height:34px; filter:drop-shadow(0 2px 2px rgba(24,48,63,.24)); }
+.ui2-qty { right:3px; bottom:2px; min-width:15px; border-radius:5px; background:rgba(255,255,255,.88); color:#2c4a5d; border:1px solid rgba(48,84,105,.18); line-height:14px; }
+.ui2-bag-note { margin-top:6px; font-size:10px; color:#687f8f; }
+.ui2-detail { padding:9px; border-radius:10px; background:rgba(255,255,255,.28); border:1px solid rgba(255,255,255,.56); box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 3px 10px rgba(21,52,72,.06); }
+.ui2-detail-head { gap:8px; } .ui2-detail-icon { width:46px; height:46px; border-radius:8px; background:rgba(255,255,255,.40); border:1px solid rgba(255,255,255,.64); } .ui2-detail-icon img { width:39px; height:39px; }
+.ui2-detail-name { font-family:var(--ui2-font); font-size:15px; color:#1e3747; text-shadow:none; }
+.ui2-detail-desc { margin:7px 0; font-size:10px; line-height:1.65; color:#516b7b; }
+.ui2-detail-stats { margin-bottom:7px; } .ui2-detail-actions { padding-top:7px; gap:5px; border-top:1px dashed rgba(39,75,96,.14); }
+
+/* 地图与其他弹层：统一淡色毛玻璃 */
+.bmcard, .skcard, #skillPanel .skcard, #townPanel .skcard, #sysMenu .syscard, .dlg {
+  color:#223846; font-family:var(--ui2-font);
+  background:radial-gradient(120% 95% at 10% 0%,rgba(255,255,255,.95),rgba(255,255,255,.24) 48%,rgba(255,255,255,0) 74%),linear-gradient(145deg,rgba(247,251,254,.90),rgba(219,235,245,.76) 56%,rgba(207,226,239,.70));
+  border:1px solid rgba(255,255,255,.90); border-radius:15px;
+  box-shadow:0 20px 56px rgba(10,30,46,.30),0 4px 14px rgba(10,30,46,.11),inset 0 1px 0 rgba(255,255,255,.97);
+  backdrop-filter:blur(24px) saturate(1.38); text-shadow:none;
+}
+.bmcard { padding:8px 10px 9px; }
+.bmhead { gap:8px; padding:0 0 6px; }
+.bmhead #bmTitle, .skcard h3, .dlg h3 { color:#1f4054; font-family:var(--ui2-font); font-weight:700; letter-spacing:.10em; text-shadow:none; }
+.bmhead #bmTitle { font-size:14px; }
+#bmCanvas { width:min(560px,74vh,76vw); height:auto; border:1px solid rgba(255,255,255,.72); border-radius:10px; background:#0e1b24; box-shadow:0 6px 20px rgba(14,39,55,.23),inset 0 0 24px rgba(0,0,0,.25); }
+.bmfoot { margin-top:5px; font-size:10px; color:#516b7c; }
+.bmhead #bmClose, .skcard .close, .skcard button, #sysMenu .syscard button, #townPanel .skcard button, #skillPanel .skcard button, .dlg .actions button, .dlg .shop button {
+  color:#29495d; background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(226,239,247,.66)); border:1px solid rgba(46,82,104,.20); border-radius:8px;
+  box-shadow:0 2px 7px rgba(18,46,63,.10),inset 0 1px 0 rgba(255,255,255,.92); text-shadow:none;
+}
+.bmhead #bmClose:hover, .skcard .close:hover, .skcard button:hover:not(:disabled), #sysMenu .syscard button:hover, #townPanel .skcard button:hover, #skillPanel .skcard button:hover:not(:disabled), .dlg .actions button:hover, .dlg .shop button:hover {
+  filter:none; color:#774611; background:rgba(255,255,255,.94); border-color:rgba(190,132,48,.56); box-shadow:0 4px 12px rgba(21,55,75,.14);
+}
+.skcard { padding:11px 13px; } .skcard h3 { margin-bottom:7px; padding:4px 12px; border-radius:8px; background:linear-gradient(180deg,rgba(255,251,239,.95),rgba(255,230,178,.72)); border:1px solid rgba(187,128,45,.36); font-size:14px; }
+.skcard button { margin:4px 0; padding:6px 9px; font-size:12px; }
+#skillPanel .skcard { width:min(400px,92vw); } #skillPanel .skcard h3 { color:#744311; background:linear-gradient(180deg,rgba(255,251,239,.95),rgba(255,230,178,.72)); border:1px solid rgba(187,128,45,.36); box-shadow:0 4px 12px rgba(152,99,28,.12); text-shadow:none; }
+#skillPanel .skcard h3 small { color:#805221; text-shadow:none; } #skillPanel .skcard button b { color:#794813; text-shadow:none; } #skillPanel .skcard button small, #skillPanel .sk-empty { color:#536d7e; } #skillPanel .skcard .mp { color:#156c89; text-shadow:none; } #skillPanel .skcard .mp.poor { color:#b14c3c; }
+#townPanel .skcard { width:min(420px,92vw); padding:11px 13px; }
+#sysMenu .syscard { width:min(390px,92vw); padding:11px 13px; } #sysMenu .sysgrid { gap:6px; } #sysMenu .syscard button { padding:6px 10px; font-size:11px; } #sysMenu #zoomBox { color:#4e6a7c; padding:5px 2px 2px; }
+.dlg { width:min(540px,92vw); padding:13px 15px 12px; } .dlg h3 { color:#1f4054; font-size:15px; margin-bottom:7px; } .dlg .body { color:#304c5d; font-size:12px; line-height:1.65; text-shadow:none; } .dlg .shop button { color:#29495d; } .dlg .actions button { color:#29495d; } .dlg .actions button.ghost { background:rgba(255,255,255,.26); color:#496678; border-color:rgba(48,84,105,.18); }
+
+/* 底部 Dock：更紧凑的淡色玻璃条 */
+#actionBar { bottom:12px; gap:2px; padding:3px 6px; border-radius:12px; background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(221,236,245,.66)); border:1px solid rgba(255,255,255,.86); border-bottom-color:rgba(86,124,147,.28); box-shadow:0 12px 34px rgba(9,30,45,.26),inset 0 1px 0 rgba(255,255,255,.96); backdrop-filter:blur(20px) saturate(1.32); }
+#actionBar button.obtn { min-width:56px; min-height:42px; padding:4px 11px 3px; gap:2px; color:#35566b; font-size:10px; text-shadow:none; }
+#actionBar button.obtn svg { width:19px; height:19px; filter:none; } #actionBar button.obtn kbd { right:4px; top:2px; color:rgba(46,75,93,.55); text-shadow:none; }
+#actionBar button.obtn:hover { color:#794813; background:rgba(255,255,255,.62); border-color:rgba(190,132,48,.38); text-shadow:none; box-shadow:0 4px 10px rgba(20,52,72,.10); } #actionBar button.obtn:hover svg { filter:none; }
+#actionBar button.obtn.on { color:#5a350b; background:linear-gradient(180deg,#ffe9b9,#ebc06f); border-color:rgba(188,129,46,.58); box-shadow:0 3px 10px rgba(166,112,38,.25),inset 0 1px 0 #fff6dc; text-shadow:none; }
+#actionBar .dock-sep { margin:6px 3px; background:linear-gradient(180deg,transparent,rgba(53,88,108,.24),transparent); }
+
+/* 战斗指令：同样改用淡色毛玻璃 */
+#battle .hint2 { color:#223e50; font:700 11px/1.5 var(--ui2-font); text-shadow:none; max-width:320px; padding:4px 11px; border-radius:9px; background:rgba(248,252,254,.88); border:1px solid rgba(255,255,255,.88); box-shadow:0 6px 18px rgba(9,29,44,.19),inset 0 1px 0 rgba(255,255,255,.92); backdrop-filter:blur(14px) saturate(1.25); }
+#battle #bCmd, #battle #tacCmd, #battle .petcmd, #battle .targetbar { background:linear-gradient(145deg,rgba(247,251,254,.90),rgba(219,235,245,.76)); border:1px solid rgba(255,255,255,.88); border-radius:12px; color:#223846; box-shadow:0 14px 36px rgba(9,29,44,.24),inset 0 1px 0 rgba(255,255,255,.94); backdrop-filter:blur(20px) saturate(1.32); text-shadow:none; }
+#battle #bCmd, #battle #tacCmd { padding:5px; gap:5px; }
+#battle .cmd button, #battle .taccmd button, #battle .petcmd .pc-btns button { padding:7px 13px; border:1px solid rgba(46,82,104,.20); border-radius:8px; background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(226,239,247,.66)); color:#29495d; box-shadow:0 2px 7px rgba(18,46,63,.10),inset 0 1px 0 rgba(255,255,255,.92); text-shadow:none; }
+#battle .cmd button:hover, #battle .taccmd button:hover:not(:disabled), #battle .petcmd .pc-btns button:hover { filter:none; color:#784712; background:rgba(255,255,255,.96); border-color:rgba(190,132,48,.55); box-shadow:0 4px 12px rgba(21,55,75,.14); text-shadow:none; }
+#battle .cmd button[data-a="attack"], #battle .taccmd button[data-t="attack"], #battle .petcmd .pc-btns button.armed { background:linear-gradient(180deg,#ffe9b8,#efc572 70%,#dca64b); color:#4b2a08; border-color:rgba(187,128,45,.60); box-shadow:0 4px 12px rgba(176,118,38,.25),inset 0 1px 0 rgba(255,253,238,.94); text-shadow:none; }
+#battle .cmd button:disabled, #battle .taccmd button:disabled { opacity:.40; filter:none; box-shadow:none; }
+#battle .petcmd .pc-head { color:#28516a; text-shadow:none; } #battle .petcmd .pc-head #bPetName { color:#1c3545; } #battle .petcmd .pc-head #bPetHp { color:#2c754e; text-shadow:none; }
+#battle .petcmd .pc-sub { color:#536e80; } #battle .petcmd .pc-cancel, #battle .targetbar button { background:rgba(255,255,255,.32); border-color:rgba(48,84,105,.20); color:#35576b; text-shadow:none; }
+#battle .petcmd .pc-cancel:hover, #battle .targetbar button:hover { color:#784712; border-color:rgba(190,132,48,.55); background:rgba(255,255,255,.84); }
+#battle .tacorder { background:rgba(245,250,253,.82); border:1px solid rgba(255,255,255,.86); border-radius:9px; color:#456173; box-shadow:0 8px 24px rgba(9,29,44,.20),inset 0 1px 0 rgba(255,255,255,.9); backdrop-filter:blur(16px) saturate(1.25); text-shadow:none; } #battle .tacorder .cur { color:#845015; text-shadow:none; }
+
+/* Toast 与加载层 */
+.ui2-toast { padding:6px 16px; border-radius:10px; background:rgba(248,252,254,.92); border:1px solid rgba(255,255,255,.92); color:#243f50; font:600 11px/1.5 var(--ui2-font); text-shadow:none; box-shadow:0 10px 28px rgba(9,30,46,.24),inset 0 1px 0 #fff; backdrop-filter:blur(16px) saturate(1.3); }
+#loading { background:radial-gradient(ellipse at center,rgba(225,240,248,.28),rgba(12,29,41,.52)); backdrop-filter:blur(7px) saturate(1.08); }
+#loading .box { background:radial-gradient(120% 95% at 10% 0%,rgba(255,255,255,.95),rgba(255,255,255,.24) 48%,rgba(255,255,255,0) 74%),linear-gradient(145deg,rgba(247,251,254,.91),rgba(218,234,244,.77)); border:1px solid rgba(255,255,255,.90); border-radius:15px; box-shadow:0 20px 56px rgba(10,30,46,.30),inset 0 1px 0 rgba(255,255,255,.96); }
+#loading .title { color:#1f4054 !important; text-shadow:none !important; } #loading .txt { color:#4f6a7c; } #loading .bar { background:rgba(31,59,76,.17); border-color:rgba(37,72,94,.16); border-radius:99px; } #loading .fill { background:linear-gradient(90deg,#e9b65d,#ffd98d); box-shadow:0 0 10px rgba(205,148,66,.28); }
+#actionBar button.obtn:focus-visible, .ui2-btn:focus-visible, .ui2-tab:focus-visible, .ui2-close:focus-visible { outline:2px solid rgba(190,132,48,.72); outline-offset:2px; box-shadow:0 0 0 4px rgba(255,231,184,.38); }
+@media (max-width:820px) {
+  #classicMenu { padding:10px; } #cmPanel { max-width:calc(100vw - 20px); } .ui2-win { max-width:calc(100vw - 20px); max-height:calc(100vh - 20px); }
+  .ui2-hero { grid-template-columns:92px 1fr; } .ui2-bag, .ui2-pet-detail { grid-template-columns:1fr; } .ui2-alloc-grid { grid-template-columns:1fr; } .ui2-alloc-row:nth-last-child(-n+2) { border-bottom:1px dashed rgba(39,75,96,.10); }
+  .ui2-equip-bar { grid-template-columns:1fr; } .ui2-equip-bar-title { padding:0 0 4px; border-right:0; border-bottom:1px solid rgba(39,75,96,.13); }
+}
+</style>
+<style id="ui2dhd-independent-panels">
+/* 人物/宠物/背包改为独立面板：去掉页签，可同时打开 */
+#classicMenu { align-items:flex-start; justify-content:space-between; gap:14px; padding:14px; overflow:auto; }
+#classicMenu.on { display:flex; }
+.ui2-side { display:flex; flex-direction:column; gap:12px; align-items:flex-start; pointer-events:auto; min-width:0; max-width:calc(100vw - 28px); }
+.ui2-side.ui2-right { margin-left:auto; align-items:flex-end; }
+#cmPanel, #bagPanel, #petPanel { position:relative; left:auto; top:auto; margin:0; max-width:calc(100vw - 28px); pointer-events:auto; }
+#cmPanel[hidden], #bagPanel[hidden], #petPanel[hidden] { display:none !important; }
+@media (min-width:1001px) and (max-width:1360px) {
+  .ui2-side .ui2-win { width:min(var(--ui2-w,640px), calc(50vw - 22px)); }
+}
+@media (max-width:1000px) {
+  #classicMenu { flex-direction:column; gap:10px; overflow:auto; }
+  .ui2-side.ui2-right { margin-left:0; align-items:flex-start; }
+}
+@media (max-width:820px) {
+  #classicMenu { padding:10px; } .ui2-side { max-width:calc(100vw - 20px); }
+  #cmPanel, #bagPanel, #petPanel { max-width:calc(100vw - 20px); }
+}
+</style>
+<style id="ui2dhd-dock-clickthrough">
+/* 面板外的空白区域不拦截点击：底部 Dock 始终可点；点击世界画布仍会关闭面板 */
+#classicMenu, #classicMenu.on { pointer-events:none !important; }
+.ui2-side { pointer-events:none !important; }
+#cmPanel, #bagPanel, #petPanel { pointer-events:auto !important; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -835,7 +1109,10 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
     <button id="sysClose" class="close">关闭</button>
   </div>
 </div>
-<div id="classicMenu"><div id="cmPanel"></div></div>
+<div id="classicMenu">
+  <div class="ui2-side ui2-left"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
+  <div class="ui2-side ui2-right"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
+</div>
 <div id="menu">
   <div class="mcard">
     <div class="mhead"><span id="mtitle">角色</span><button id="mclose">关闭</button></div>
@@ -4360,9 +4637,9 @@ document.getElementById('healBtn').addEventListener('click', () => {
   document.getElementById('hudState').textContent = '已恢复全部 HP / MP';
   saveGame(true);
 });
-document.getElementById('menuBtn').addEventListener('click', () => openMenu('char'));
-document.getElementById('itemsBtn').addEventListener('click', () => openMenu('items'));
-document.getElementById('petsBtn').addEventListener('click', () => openMenu('pets'));
+document.getElementById('menuBtn').addEventListener('click', () => toggleMenu('char'));
+document.getElementById('itemsBtn').addEventListener('click', () => toggleMenu('items'));
+document.getElementById('petsBtn').addEventListener('click', () => toggleMenu('pets'));
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
@@ -4842,31 +5119,44 @@ if (document.addEventListener) document.addEventListener('DOMContentLoaded', fun
   if (bg) bg.addEventListener('click', function (ev) { if (ev.target === bg) closeBigMap(); });
 });
 /* ---------------- character / items / pets panel ---------------- */
-const M = { open: false, tab: 'char', items: null };
+const M = { open: false, tab: 'char', items: null, panels: { char: false, items: false, pets: false } };
+const MENU_PANEL_HOSTS = { char: 'cmPanel', items: 'bagPanel', pets: 'petPanel' };
+function panelHost(tab) { return document.getElementById(MENU_PANEL_HOSTS[tab] || ''); }
+function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets); }
 function openMenu(tab) {
-  M.open = true;
-  M.tab = tab || 'char';
-  CM.sel = null; CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0;
-  document.getElementById('classicMenu').classList.add('on');
+  tab = MENU_PANEL_HOSTS[tab] ? tab : 'char';
+  M.panels[tab] = true; M.open = true; M.tab = tab;
+  if (tab === 'items') CM.sel = null;
+  else if (tab === 'pets') { CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0; }
+  const cm = document.getElementById('classicMenu'); if (cm) cm.classList.add('on');
+  const host = panelHost(tab); if (host) host.hidden = false;
   ui2SyncDock();
-  renderMenu(true);
+  renderMenu(true, tab);
 }
-function closeMenu() {
-  M.open = false;
-  if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
-  document.getElementById('classicMenu').classList.remove('on');
-  document.getElementById('menu').classList.remove('on');
+function toggleMenu(tab) { if (M.panels[tab]) closeMenu(tab); else openMenu(tab); }
+function closeMenu(tab) {
+  const list = (tab && M.panels[tab] !== undefined) ? [tab] : ['char', 'items', 'pets'];
+  for (const t of list) {
+    M.panels[t] = false;
+    const h = panelHost(t);
+    if (h) { h.hidden = true; h.innerHTML = ''; h.className = 'ui2-host'; h.removeAttribute('style'); }
+    if (t === 'pets') {
+      if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
+      CM.petSeq = (CM.petSeq || 0) + 1;
+    }
+  }
+  M.open = menuAnyOpen();
+  if (!M.open) {
+    const cm = document.getElementById('classicMenu'); if (cm) cm.classList.remove('on');
+    document.getElementById('menu').classList.remove('on');
+  }
   ui2SyncDock();
 }
 {
   const cm = document.getElementById('classicMenu');
   if (cm) cm.addEventListener('click', ev => { if (ev.target === cm) closeMenu(); });
 }
-function setMenuTab(tab) {
-  M.tab = tab;
-  ui2SyncDock();
-  renderMenu();
-}
+function setMenuTab(tab) { openMenu(tab); }
 function hpBar(cur, max, colour) {
   const pct = Math.max(0, Math.min(1, cur / Math.max(1, max))) * 100;
   return '<div class="bar"><i style="width:' + pct + '%;background:' + colour + '"></i></div>';
@@ -4915,18 +5205,15 @@ function ui2Esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function ui2Shell(o) {
-  const tabs = [["char", "人物"], ["items", "背包"], ["pets", "宠物"]];
-  const tabHtml = o.tabs === false ? "" : `<div class="ui2-tabs">` + tabs.map(t => `<button class="ui2-tab${t[0] === M.tab ? " on" : ""}" data-ui-tab="${t[0]}">${t[1]}</button>`).join("") + `</div>`;
   return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
     `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
-    tabHtml +
     `<div class="ui2-body">${o.body || ""}</div>` +
     `<div class="ui2-foot">${o.foot || ""}</div>` +
   `</div></div>`;
 }
 function ui2SyncDock() {
-  const active = M.open ? { char:"menuBtn", items:"itemsBtn", pets:"petsBtn" }[M.tab] : "";
-  ["menuBtn", "itemsBtn", "petsBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle("on", id === active); });
+  const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets' };
+  Object.keys(panelBtn).forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('on', !!M.panels[panelBtn[id]]); });
   const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
   if (mb) mb.classList.toggle("on", !!(bm && bm.classList.contains("on")));
   const sm = document.getElementById("sysMenu"), sb = document.getElementById("sysBtn");
@@ -4936,24 +5223,31 @@ function setSysOpen(on) {
   const m = document.getElementById("sysMenu"); if (!m) return;
   m.classList.toggle("on", !!on); ui2SyncDock();
 }
-async function renderMenu(animate) {
-  const host = document.getElementById("cmPanel");
-  const cm = document.getElementById("classicMenu");
-  if (!host || !cm) return;
-  if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
-  CM.petSeq = (CM.petSeq || 0) + 1;
-  const prevBody = host.querySelector(".ui2-body");
-  const prevScroll = prevBody ? prevBody.scrollTop : 0;
-  host.innerHTML = "";
-  host.className = animate === true ? "ui2-host is-entering" : "ui2-host";
-  host.removeAttribute("style");
-  if (M.tab === "char") renderClassicStatus(host);
-  else if (M.tab === "pets") renderClassicPets(host);
-  else if (M.tab === "items") await renderClassicItems(host);
-  host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", closeMenu));
-  host.querySelectorAll("[data-ui-tab]").forEach(b => b.addEventListener("click", () => setMenuTab(b.dataset.uiTab)));
-  const nextBody = host.querySelector(".ui2-body");
-  if (nextBody && animate !== true) nextBody.scrollTop = prevScroll;
+async function renderMenu(animate, onlyTab) {
+  const tabs = onlyTab ? [onlyTab] : ["char", "items", "pets"];
+  for (const tab of tabs) {
+    if (!M.panels[tab]) continue;
+    const host = panelHost(tab);
+    if (!host) continue;
+    if (tab === "pets") {
+      if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
+      CM.petSeq = (CM.petSeq || 0) + 1;
+    }
+    const prevBody = host.querySelector(".ui2-body");
+    const prevScroll = prevBody ? prevBody.scrollTop : 0;
+    host.innerHTML = "";
+    host.hidden = false;
+    host.className = animate === true ? "ui2-host is-entering" : "ui2-host";
+    host.dataset.tab = tab;
+    host.removeAttribute("style");
+    if (tab === "char") renderClassicStatus(host);
+    else if (tab === "pets") renderClassicPets(host);
+    else if (tab === "items") await renderClassicItems(host);
+    if (!M.panels[tab]) { host.innerHTML = ""; host.hidden = true; continue; }
+    host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", () => closeMenu(tab)));
+    const nextBody = host.querySelector(".ui2-body");
+    if (nextBody && animate !== true) nextBody.scrollTop = prevScroll;
+  }
 }
 
 function cmPairHtml(a, b) {
@@ -4981,20 +5275,17 @@ function renderClassicStatus(host) {
       `</div>` +
     `</div>` +
   `</div>` +
-  `<div class="ui2-cols">` +
-    `<div class="ui2-sheet"><div class="ui2-sheet-title">基础属性</div>` +
-      stat("等级", P.level) + stat("经验值", P.exp) + stat("NEXT", Math.max(0, P.next - P.exp)) + stat("耐久力", P.hp + " / " + P.maxhp) + stat("气力", P.mp + " / " + P.maxmp) +
-    `</div>` +
-    `<div class="ui2-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
+  `<div class="ui2-sheet ui2-combat-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
+    `<div class="ui2-stat-grid">` +
       stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("反击率", (pderived.counter * 100).toFixed(1) + "%") + stat("石币", P.gold) +
     `</div>` +
   `</div>` +
   `<div class="ui2-sheet ui2-alloc-sheet"><div class="ui2-sheet-title">能力分配</div>` +
-    `<div class="ui2-subline">可分配点数：${P.points || 0}　·　初始 20 点，每升一级 +3 点</div>` +
-    allocRows +
+    `<div class="ui2-subline">可分配点数：<b>${P.points || 0}</b>　·　初始 20 点，每升一级 +3 点</div>` +
+    `<div class="ui2-alloc-grid">${allocRows}</div>` +
   `</div>`;
   host.innerHTML = ui2Shell({
-    title:"人物", sub:"状态与属性", width:660, body,
+    title:"人物", sub:"状态与属性", width:580, body,
     foot:`<span class="ui2-foot-note">E 键关闭 · 初始 20 点 / 每级 3 点，在面板中分配</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
   });
   host.querySelectorAll('[data-alloc]').forEach(b => b.addEventListener('click', () => allocatePlayerPoint(b.dataset.alloc)));
@@ -5058,7 +5349,7 @@ async function renderClassicItems(host, sc) {
       `<div class="ui2-grid">${slots}</div>` +
       `<div class="ui2-bag-note">点击物品查看详情；装备可从上方装备栏卸下。</div>` +
     `</div>${detail}</div>`;
-  host.innerHTML = ui2Shell({ title:"背包", sub:"装备、消耗品与材料", width:720, body });
+  host.innerHTML = ui2Shell({ title:"背包", sub:"装备、消耗品与材料", width:680, body });
   host.querySelectorAll(".ui2-slot[data-id]").forEach(el => el.addEventListener("click", () => { CM.sel = +el.dataset.id; renderMenu(); }));
   host.querySelectorAll("[data-unequip]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); unequipPlayerSlot(b.dataset.unequip); }));
   host.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
@@ -5154,7 +5445,7 @@ function cmPetActive(idx) {
 }
 function renderClassicPets(host) {
   if (!P.pets.length) {
-    host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:620, body:`<div class="ui2-empty">还没有宠物</div>`, foot:`<span class="ui2-foot-note">捕获或领取宠物后会显示在这里</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>` });
+    host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:560, body:`<div class="ui2-empty">还没有宠物</div>`, foot:`<span class="ui2-foot-note">捕获或领取宠物后会显示在这里</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>` });
     return;
   }
   if (CM.petView === "detail") { renderClassicPetDetail(host); return; }
@@ -5173,7 +5464,7 @@ function renderClassicPets(host) {
   }
   const pager = P.pets.length > 5 ? `<div class="ui2-pager"><button class="ui2-btn ghost" data-petpage="-1">‹</button><span>${page + 1} / ${totalPages}</span><button class="ui2-btn ghost" data-petpage="1">›</button></div>` : "";
   const body = `<div class="ui2-pet-list">${rows}</div>${pager}`;
-  host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:650, body, foot:`<span class="ui2-foot-note">点击宠物查看资料；左侧按钮切换出战伙伴</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-act="detail">详细资料</button><button class="ui2-btn" data-ui-close>关闭</button>` });
+  host.innerHTML = ui2Shell({ title:"宠物", sub:"队伍与状态", width:560, body, foot:`<span class="ui2-foot-note">点击宠物查看资料；左侧按钮切换出战伙伴</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-act="detail">详细资料</button><button class="ui2-btn" data-ui-close>关闭</button>` });
   host.querySelectorAll(".ui2-pet-row").forEach(r => r.addEventListener("click", () => { CM.petIdx = +r.dataset.i; CM.petView = "detail"; renderMenu(); }));
   host.querySelectorAll(".ui2-pet-state").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); cmPetActive(+b.dataset.state); }));
   host.querySelectorAll("[data-petpage]").forEach(b => b.addEventListener("click", () => { CM.petPage = (page + Number(b.dataset.petpage) + totalPages) % totalPages; renderMenu(); }));
@@ -5207,7 +5498,7 @@ function renderClassicPetDetail(host) {
       `<div class="ui2-stat-grid">${statsHtml}</div>` +
     `</div>` +
   `</div>`;
-  host.innerHTML = ui2Shell({ title:"宠物", sub:"详细资料", width:650, body,
+  host.innerHTML = ui2Shell({ title:"宠物", sub:"详细资料", width:560, body,
     foot:`<button class="ui2-btn" data-nav="-1">◀ 上一只</button><button class="ui2-btn" data-nav="1">下一只 ▶</button><span class="ui2-grow"></span><button class="ui2-btn" data-nav="back">返回列表</button><button class="ui2-btn" data-ui-close>关闭</button>` });
   host.querySelector('[data-nav="-1"]').addEventListener("click", () => { CM.petIdx = (idx + P.pets.length - 1) % P.pets.length; renderMenu(); });
   host.querySelector('[data-nav="1"]').addEventListener("click", () => { CM.petIdx = (idx + 1) % P.pets.length; renderMenu(); });
@@ -5369,13 +5660,13 @@ window.addEventListener('keydown', function (ev) {
     if (bm && bm.classList.contains('on')) closeBigMap(); else openBigMap();
   } else if (k === 'e') {
     ev.preventDefault();
-    if (M.open) closeMenu(); else openMenu('char');
+    toggleMenu('char');
   } else if (k === 'i' && !B.active) {
     ev.preventDefault();
-    if (M.open) closeMenu(); else openMenu('items');
+    toggleMenu('items');
   } else if (k === 'p' && !B.active) {
     ev.preventDefault();
-    if (M.open) closeMenu(); else openMenu('pets');
+    toggleMenu('pets');
   } else if (k === 'escape') {
     closeMenu();
     closeBigMap();
