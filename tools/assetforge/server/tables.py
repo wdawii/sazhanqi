@@ -231,6 +231,20 @@ def _parse_monsters(rows: list[list[str]]) -> dict[int, Monster]:
     return out
 
 
+# v8.46: ranged role rebalance. Bow is now the high-attack single-target
+# ranged weapon; its raw attack is doubled so the top bow (66) sits above the
+# top throwing axe (62), instead of being much lower as in the original table.
+_BOW_ATTACK_MULTIPLIER = 2
+_ATTACK_TEXT_RE = re.compile(r"(攻\s*)[+-]?\s*\d+")
+
+
+def _bow_attack_text(description: str, attack: int) -> str:
+    def repl(match: re.Match[str]) -> str:
+        sign = "+" if attack > 0 else ""
+        return match.group(1) + sign + str(attack)
+    return _ATTACK_TEXT_RE.sub(repl, description)
+
+
 def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
     out: dict[int, Item] = {}
     for f in rows:
@@ -244,13 +258,18 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
         # 投石（type 19）已从本作彻底删除；原版数据仍可能包含该类型。
         if item_type == 19:
             continue
+        description = f[2].strip() if len(f) > 2 else ""
+        attack = _int(f[37]) if len(f) > 37 else 0
+        if item_type == 4:
+            attack *= _BOW_ATTACK_MULTIPLIER
+            description = _bow_attack_text(description, attack)
         out[iid] = Item(
             id=iid,
             name=f[0].strip(),
-            description=(f[2].strip() if len(f) > 2 else ""),
+            description=description,
             icon=icon,
             price=_int(f[18]),
-            attack=_int(f[37]) if len(f) > 37 else 0,
+            attack=attack,
             defence=_int(f[39]) if len(f) > 39 else 0,
             agility=_int(f[41]) if len(f) > 41 else 0,
             type=item_type,

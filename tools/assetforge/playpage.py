@@ -4368,7 +4368,7 @@ function cleanPetState(pet) {
 function saveGame(silent) {
   try {
     localStorage.setItem('sa_save', JSON.stringify({
-      map: S.mapId, e: S.player.e, s: S.player.s, ts: Date.now(),
+      map: S.mapId, e: S.player.e, s: S.player.s, ts: Date.now(), weaponBalance: 2,
       P: {
         level: P.level, exp: P.exp, next: P.next, hp: P.hp, maxhp: P.maxhp,
         mp: P.mp, maxmp: P.maxmp, attack: P.attack, defence: P.defence,
@@ -4417,6 +4417,14 @@ function loadSave() {
     }
     // v8.46: stone (type 19) is removed; drop a legacy equipped stone from old saves.
     if (P.equip && P.equip.arm && Number(P.equip.arm.type) === 19) P.equip.arm = null;
+    // v8.46: bows were doubled in the new item table. Upgrade a bow stored in
+    // an older save once, before the next save writes weaponBalance: 2.
+    if (!data.weaponBalance) {
+      for (const slot of Object.keys(P.equip || {})) {
+        const it = P.equip[slot];
+        if (it && Number(it.type) === 4) it.attack = (Number(it.attack) || 0) * 2;
+      }
+    }
     recalcPlayerStats();
     P.pets = (data.P.pets || []).map(pet => {
       const p = Object.assign({}, cleanPetState(pet), {
