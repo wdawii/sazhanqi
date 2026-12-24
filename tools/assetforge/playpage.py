@@ -1049,6 +1049,34 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 .ui2-side { pointer-events:none !important; }
 #cmPanel, #bagPanel, #petPanel { pointer-events:auto !important; }
 </style>
+<style id="ui2dhd-traits-tooltip">
+/* 打开面板时 Dock 保持清晰，不再叠加模糊 */
+#classicMenu, #classicMenu.on { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+
+/* 特性标签：名称 + 效果同为一个 tag */
+.ui2-trait-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; }
+.ui2-trait-tag { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:3px 6px; max-width:100%; padding:2px 8px; border-radius:8px; background:rgba(255,255,255,.48); border:1px solid rgba(54,92,114,.20); color:#3f5e71; font-size:10px; line-height:1.45; box-shadow:inset 0 1px 0 rgba(255,255,255,.82); }
+.ui2-trait-tag b { color:#1d657d; font-weight:700; white-space:nowrap; }
+.ui2-trait-tag > span { color:#4f6b7c; overflow-wrap:anywhere; }
+.ui2-trait-tag.weapon { background:rgba(255,239,207,.68); border-color:rgba(188,129,46,.36); }
+.ui2-trait-tag.weapon b { color:#895115; }
+.ui2-trait-tag.weapon > span { color:#6d5a3e; }
+.ui2-trait-label { display:inline-block; flex:none; margin-right:2px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.54); color:#5d7889; font-size:9.5px; font-weight:700; letter-spacing:.08em; }
+.ui2-trait-section { display:flex; align-items:flex-start; gap:5px; margin:0 0 6px; }
+.ui2-trait-section .ui2-trait-tags { flex:1; min-width:0; }
+.ui2-trait-none { font-size:10px; color:#7e919d; }
+.ui2-detail-traits { margin:0 0 7px; padding:6px 7px; border-radius:8px; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.52); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+.ui2-detail-section { margin-bottom:3px; font-size:10px; font-weight:700; letter-spacing:.07em; color:#28516a; }
+
+/* 战斗单位悬停 Tooltip */
+.ui2-unit-tooltip { position:fixed; z-index:96; width:max-content; max-width:300px; padding:8px 10px; border-radius:12px; background:radial-gradient(120% 95% at 10% 0%,rgba(255,255,255,.96),rgba(255,255,255,.26) 48%,rgba(255,255,255,0) 74%),linear-gradient(145deg,rgba(248,252,254,.93),rgba(219,235,245,.82)); border:1px solid rgba(255,255,255,.94); box-shadow:0 14px 36px rgba(8,28,42,.28),inset 0 1px 0 rgba(255,255,255,.97); backdrop-filter:blur(18px) saturate(1.32); color:#223846; font:11px/1.45 var(--ui2-font); text-shadow:none; pointer-events:none; }
+.ui2-unit-tooltip[hidden] { display:none !important; }
+.ui2-tip-title { font-size:13px; font-weight:700; color:#1f4054; line-height:1.3; }
+.ui2-tip-sub { margin:2px 0 5px; font-size:10px; color:#5d7787; }
+.ui2-unit-tooltip .ui2-trait-tags { flex-direction:column; align-items:flex-start; gap:4px; }
+.ui2-unit-tooltip .ui2-trait-tag { width:100%; box-sizing:border-box; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1111,8 +1139,8 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
   </div>
 </div>
 <div id="classicMenu">
-  <div class="ui2-side ui2-left"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
-  <div class="ui2-side ui2-right"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
+  <div class="ui2-side ui2-left"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
+  <div class="ui2-side ui2-right"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
 </div>
 <div id="menu">
   <div class="mcard">
@@ -2492,6 +2520,18 @@ const COUNTER_ATTACK_COEF = 0.0003;
 const COUNTER_AGILITY_COEF = 0.0005;
 const THROW_AXE_PARALYSIS_CHANCE = 0.25;
 const ADJACENT_RANGED_HIT_PENALTY = 0.20;
+// v8.48: human-readable weapon type traits shown in the bag, player panel and battle tooltip.
+const WEAPON_TRAIT_DEFS = {
+  0: { name: "三段连击", desc: "每次攻击连续打出 3 段，每段 40% 伤害（合计 120%）" },
+  1: { name: "斧 · 命中", desc: "命中率 +5%" },
+  2: { name: "棒 · 破甲", desc: "无视目标 10% 防御" },
+  3: { name: "枪 · 反击", desc: "反击率 +5%" },
+  4: { name: "弓 · 远射", desc: "射程 1～5；暴击率 +7%；相邻目标命中 -20%；远程攻击不触发反击" },
+  17: { name: "回旋镖 · 范围", desc: "战棋固定 3×2 范围 AOE，每个目标 50% 伤害；远程攻击不触发反击" },
+  18: { name: "投掷斧 · 麻痹", desc: "射程 1～5；相邻目标命中 -20%；25% 概率麻痹 1 回合；远程攻击不触发反击" }
+};
+function weaponTraitForType(type) { const t = Number(type); return Number.isFinite(t) ? (WEAPON_TRAIT_DEFS[t] || null) : null; }
+function weaponTraitForItem(item) { return item ? weaponTraitForType(item.type) : null; }
 const TAC_CARDINAL_FACES = [
   { e: 0, s: -1 }, // north
   { e: 1, s: 0 },  // east
@@ -3374,6 +3414,7 @@ async function defeat() {
 }
 
 function endBattle() {
+  hideUnitTooltip(); B.hoverBoxes = [];
   document.body.classList.remove('inbattle');
   AU.bgm(bgmForMap(S.mapId));
   B.active = false;
@@ -4549,6 +4590,13 @@ function drawBattle() {
     }
   }
 
+  B.hoverBoxes = units.map(u => {
+    const w = u.fr ? u.fr.im.width * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
+    const h = u.fr ? u.fr.im.height * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
+    const unit = u.kind === "enemy" ? u.e : (u.kind === "player" ? P : P.pets[0]);
+    return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h };
+  });
+
   // v8.44: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
@@ -4724,6 +4772,22 @@ cv.addEventListener('click', ev => {
   const path = findPath(e, s, origin.e, origin.s);
   if (path) { S.path = path; continuePath(); }
 });
+
+// Battle unit hover tooltip: pet → its family traits; player → current weapon traits; enemies → family traits.
+cv.addEventListener('mousemove', ev => {
+  if (!B.active) { hideUnitTooltip(); return; }
+  const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
+  const boxes = B.hoverBoxes || [];
+  let hit = null;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 20 && y <= b.y + b.h + 8) { hit = b; break; }
+  }
+  if (!hit) { hideUnitTooltip(); return; }
+  showUnitTooltip(hit, ev.clientX, ev.clientY);
+});
+cv.addEventListener('mouseleave', hideUnitTooltip);
+document.addEventListener('mousemove', ev => { if (B.active && ev.target !== cv) hideUnitTooltip(); });
 
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
@@ -5136,6 +5200,8 @@ function panelHost(tab) { return document.getElementById(MENU_PANEL_HOSTS[tab] |
 function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets); }
 function openMenu(tab) {
   tab = MENU_PANEL_HOSTS[tab] ? tab : 'char';
+  if (tab === 'char' && M.panels.pets) closeMenu('pets');
+  else if (tab === 'pets' && M.panels.char) closeMenu('char');
   M.panels[tab] = true; M.open = true; M.tab = tab;
   if (tab === 'items') CM.sel = null;
   else if (tab === 'pets') { CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0; }
@@ -5215,6 +5281,52 @@ function cmIcon(host, src, x, y, w, h) {
 function ui2Esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function ui2TraitTagHtml(t, cls) {
+  if (!t) return "";
+  const name = t.name || t.id || "特性";
+  const desc = t.description || t.desc || "";
+  return `<span class="ui2-trait-tag${cls ? " " + cls : ""}"><b>${ui2Esc(name)}</b>${desc ? `<span>${ui2Esc(desc)}</span>` : ""}</span>`;
+}
+function ui2TraitTagsHtml(list, cls) {
+  if (!list || !list.length) return "";
+  return `<div class="ui2-trait-tags">` + list.map(t => ui2TraitTagHtml(t, cls)).join("") + `</div>`;
+}
+function unitTooltipData(hit) {
+  if (!hit || !hit.unit) return null;
+  if (hit.kind === "player") {
+    const arm = P.equip && P.equip.arm;
+    const wt = arm ? weaponTraitForType(arm.type) : null;
+    return { title: "你", sub: arm ? ("当前武器：" + (arm.name || "武器")) : "当前武器：无", traits: wt ? [wt] : [], cls: "weapon" };
+  }
+  const u = hit.unit;
+  const fam = familyForAnim(u.anim);
+  const traits = fam && Array.isArray(fam.traits) ? fam.traits : [];
+  if (hit.kind === "pet") return { title: u.name || "宠物", sub: fam ? ("族：" + fam.name) : "宠物", traits: traits, cls: "" };
+  return { title: u.name || "敌方单位", sub: "Lv" + (u.level || 1) + (fam ? " · " + fam.name : ""), traits: traits, cls: "" };
+}
+function ensureUnitTooltip() {
+  let tip = document.getElementById("unitTooltip");
+  if (!tip) {
+    tip = document.createElement("div"); tip.id = "unitTooltip"; tip.className = "ui2-unit-tooltip"; tip.hidden = true;
+    document.body.appendChild(tip);
+  }
+  return tip;
+}
+function hideUnitTooltip() { const tip = document.getElementById("unitTooltip"); if (tip && !tip.hidden) tip.hidden = true; }
+function showUnitTooltip(hit, clientX, clientY) {
+  const data = unitTooltipData(hit);
+  if (!data) { hideUnitTooltip(); return; }
+  const tip = ensureUnitTooltip();
+  const tags = data.traits && data.traits.length ? ui2TraitTagsHtml(data.traits, data.cls) : `<span class="ui2-trait-none">无特性</span>`;
+  tip.innerHTML = `<div class="ui2-tip-title">${ui2Esc(data.title)}</div><div class="ui2-tip-sub">${ui2Esc(data.sub)}</div>` + tags;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = clientX + 16, y = clientY + 16;
+  if (x + r.width > innerWidth - 10) x = clientX - r.width - 14;
+  if (y + r.height > innerHeight - 10) y = clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
 function ui2Shell(o) {
   return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
     `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
@@ -5223,6 +5335,7 @@ function ui2Shell(o) {
   `</div></div>`;
 }
 function ui2SyncDock() {
+  document.body.classList.toggle('ui-panels-open', menuAnyOpen());
   const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets' };
   Object.keys(panelBtn).forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('on', !!M.panels[panelBtn[id]]); });
   const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
@@ -5335,9 +5448,12 @@ async function renderClassicItems(host, sc) {
     if (meta.mp) addStat("气力", (meta.mp > 0 ? "+" : "") + meta.mp);
     if (price > 0) addStat("售价", price + " G");
     const slotLabel = equipSlot === "decoration" ? "饰品" : (equipSlot ? equipSlotLabel(equipSlot) : "");
+    const weaponTrait = equipSlot === "arm" ? weaponTraitForItem(meta) : null;
+    const weaponTraitHtml = weaponTrait ? `<div class="ui2-detail-traits"><div class="ui2-detail-section">武器特性</div>${ui2TraitTagsHtml([weaponTrait], "weapon")}</div>` : "";
     detail = `<div class="ui2-detail">` +
       `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
       `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
+      weaponTraitHtml +
       (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
       `<div class="ui2-grow"></div><div class="ui2-detail-actions">${actions}<span class="ui2-grow"></span><button class="ui2-btn ghost" data-ui-close>关闭</button></div>` +
     `</div>`;
@@ -5345,7 +5461,9 @@ async function renderClassicItems(host, sc) {
   const equipSlots = EQUIP_SLOTS.map(([key, label]) => {
     const it = P.equip && P.equip[key];
     const nm = it ? (it.name || ("物品 " + it.id)) : "";
-    return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${it ? ui2Esc(label + "：" + nm) : label + "：未装备"}">` +
+    const wt = key === "arm" && it ? weaponTraitForType(it.type) : null;
+    const tip = it ? (label + "：" + nm + (wt ? " · " + wt.name + "：" + wt.desc : "")) : (label + "：未装备");
+    return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${ui2Esc(tip)}">` +
       `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png" alt="">` : ""}</span>` +
       `<span class="slot-label">${label}</span>` +
       `<span class="slot-name">${it ? ui2Esc(nm) : "未装备"}</span>` +
@@ -5493,8 +5611,8 @@ function renderClassicPetDetail(host) {
   const fam = familyForAnim(pet.anim);
   const ds = combatDerived(pet);
   const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-  const traitLine = fam ? (fam.traits || []).map(t => t.name).join('、') : '';
-  const familyLine = (fam ? '族：' + fam.name : '族：—') + (traitLine ? ' · 特性：' + traitLine : '');
+  const familyLine = fam ? ('族：' + fam.name) : '族：—';
+  const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
     ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["反击率", (ds.counter * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
@@ -5504,6 +5622,7 @@ function renderClassicPetDetail(host) {
     `<div class="ui2-pet-detail-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
       `<div class="ui2-subline">${ui2Esc(familyLine)}</div>` +
+      `<div class="ui2-trait-section"><span class="ui2-trait-label">特性</span>${familyTraits.length ? ui2TraitTagsHtml(familyTraits) : `<span class="ui2-trait-none">无</span>`}</div>` +
       `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
       `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
       `<div class="ui2-stat-grid">${statsHtml}</div>` +
