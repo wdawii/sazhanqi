@@ -1,0 +1,86 @@
+{
+  "prototype": "CINE-1 (offline still, screen-space)",
+  "source": "world_frame map 1002, camera (15,15), 360x240 viewport @zoom2 -> 720x480; final Lanczos 2x -> 1440x960",
+  "not_runtime": true,
+  "original": {
+    "mean_rgb": [
+      0.615,
+      0.561,
+      0.464
+    ],
+    "luma_p5_p25_p50_p75_p95_p99": [
+      0.278,
+      0.454,
+      0.54,
+      0.685,
+      0.924,
+      0.98
+    ],
+    "mean_saturation": 0.29
+  },
+  "palette_only_balanced": {
+    "mean_rgb": [
+      0.633,
+      0.574,
+      0.455
+    ],
+    "luma_p5_p25_p50_p75_p95_p99": [
+      0.267,
+      0.463,
+      0.559,
+      0.711,
+      0.939,
+      0.985
+    ],
+    "mean_saturation": 0.331
+  },
+  "cinematic_cine1": {
+    "mean_rgb": [
+      0.467,
+      0.28,
+      0.289
+    ],
+    "luma_p5_p25_p50_p75_p95_p99": [
+      0.01,
+      0.082,
+      0.245,
+      0.513,
+      0.867,
+      1.0
+    ],
+    "mean_saturation": 0.641
+  },
+  "reference_target_user_supplied": {
+    "mean_rgb": [
+      0.379,
+      0.237,
+      0.251
+    ],
+    "luma_p5_p25_p50_p75_p95_p99": [
+      0.005,
+      0.059,
+      0.184,
+      0.438,
+      0.744,
+      0.879
+    ],
+    "mean_saturation": 0.58
+  },
+  "light_rig_is_hand_tuned_for_this_frame": true,
+  "pipeline": [
+    "luminance-gradient pseudo-relief (specular, k=18, amt=0.32)",
+    "5-light screen-space rig: 2 warm keys, small warm practical, warm fill, violet fill; violet ambient",
+    "ACES filmic + exposure 0.85",
+    "display gamma 2.62 (crush mid-tones), vibrance 1.06, highlight desat 0.75",
+    "split-tone: wine shadows, warm highlights, violet mid wash",
+    "soft-knee bloom 0.50 / strength 0.95 (3 radii 3/9/22 px, warm tint)",
+    "vignette 0.74, clarity 0.30, tilt-shift DOF sigma up to 4.5px, film grain 0.014",
+    "Lanczos 2x (classical, no AI upscaler)"
+  ],
+  "honest_limits": [
+    "not wired into the runtime; a per-frame GPU port is needed",
+    "screen-space lights are hand-tuned to this one indoor frame; other maps blow out or lose focus without a per-map light table",
+    "pixel grid is still visible: no non-AI upscaler was used here, and repainting/new 3D art is out of scope",
+    "reference is a different, much higher-resolution production; only the tonal/lighting language was targeted"
+  ]
+}
