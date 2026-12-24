@@ -17,11 +17,47 @@
   "fire": "火",
   "wind": "风"
  },
+ "bias_rule": {
+  "strength": 0.15,
+  "target": "growth",
+  "initial_changed": false,
+  "eligible": "is_original && pet_flag",
+  "mean_preserving": true,
+  "three_stat_zero_sum": true,
+  "matrix": {
+   "earth": {
+    "hp": 0.0,
+    "attack": -0.5,
+    "defence": 1.0,
+    "agility": -0.5
+   },
+   "water": {
+    "hp": 1.0,
+    "attack": 0.0,
+    "defence": 0.0,
+    "agility": 0.0
+   },
+   "fire": {
+    "hp": 0.0,
+    "attack": 1.0,
+    "defence": -0.5,
+    "agility": -0.5
+   },
+   "wind": {
+    "hp": 0.0,
+    "attack": -0.5,
+    "defence": -0.5,
+    "agility": 1.0
+   }
+  },
+  "note": "每项元素占比 × strength × matrix，再减去该族 eligible 宠物的均值；初始值不变。"
+ },
  "totals": {
   "families": 28,
   "members": 268,
   "pets": 153,
-  "unique_profiles": 131
+  "unique_profiles": 131,
+  "bias_eligible": 140
  },
  "families": [
   {
@@ -61,6 +97,7 @@
    "member_count": 13,
    "pet_count": 11,
    "original_member_count": 9,
+   "bias_eligible_count": 8,
    "unique_profile_count": 6,
    "profiles": [
     {
@@ -191,6 +228,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -198,7 +236,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": 0.01125,
+      "attack": -0.0478125,
+      "defence": 0.07875,
+      "agility": -0.0309375
+     },
+     "growth": {
+      "hp": 10.13125,
+      "attack": 1.6421875,
+      "defence": 1.80875,
+      "agility": 1.5490625
+     }
     },
     {
      "id": 2,
@@ -210,6 +260,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 40,
@@ -217,7 +268,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水40/火60"
+     "element_profile": "水40/火60",
+     "growth_bias": {
+      "hp": 0.04125,
+      "attack": 0.1021875,
+      "defence": -0.08625,
+      "agility": -0.0159375
+     },
+     "growth": {
+      "hp": 10.16125,
+      "attack": 1.7921875,
+      "defence": 1.64375,
+      "agility": 1.5640625
+     }
     },
     {
      "id": 3,
@@ -229,6 +292,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -236,7 +300,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.0628125,
+      "defence": 0.10875,
+      "agility": -0.0459375
+     },
+     "growth": {
+      "hp": 10.10125,
+      "attack": 1.6271875,
+      "defence": 1.83875,
+      "agility": 1.5340625
+     }
     },
     {
      "id": 4,
@@ -248,6 +324,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -255,7 +332,19 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "火70/风30"
+     "element_profile": "火70/风30",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": 0.0946875,
+      "defence": -0.11625,
+      "agility": 0.0215625
+     },
+     "growth": {
+      "hp": 10.10125,
+      "attack": 1.7846875,
+      "defence": 1.61375,
+      "agility": 1.6015625
+     }
     },
     {
      "id": 5,
@@ -267,6 +356,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 0,
@@ -274,7 +364,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "地50/风50"
+     "element_profile": "地50/风50",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.0628125,
+      "defence": -0.00375,
+      "agility": 0.0665625
+     },
+     "growth": {
+      "hp": 10.10125,
+      "attack": 1.6271875,
+      "defence": 1.72625,
+      "agility": 1.6465625
+     }
     },
     {
      "id": 6,
@@ -286,6 +388,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 0,
@@ -293,7 +396,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "地50/风50"
+     "element_profile": "地50/风50",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.0628125,
+      "defence": -0.00375,
+      "agility": 0.0665625
+     },
+     "growth": {
+      "hp": 10.10125,
+      "attack": 1.6271875,
+      "defence": 1.72625,
+      "agility": 1.6465625
+     }
     },
     {
      "id": 97,
@@ -305,6 +420,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -312,7 +428,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 586,
@@ -324,6 +442,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -331,7 +450,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.0628125,
+      "defence": 0.10875,
+      "agility": -0.0459375
+     },
+     "growth": {
+      "hp": 10.10125,
+      "attack": 1.6271875,
+      "defence": 1.83875,
+      "agility": 1.5340625
+     }
     },
     {
      "id": 678,
@@ -343,6 +474,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -350,7 +482,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 716,
@@ -362,6 +496,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -369,7 +504,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 717,
@@ -381,6 +518,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -388,7 +526,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 1061,
@@ -400,6 +540,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 40,
@@ -407,7 +548,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水40/火60"
+     "element_profile": "水40/火60",
+     "growth_bias": {
+      "hp": 0.04125,
+      "attack": 0.1021875,
+      "defence": -0.08625,
+      "agility": -0.0159375
+     },
+     "growth": {
+      "hp": 10.16125,
+      "attack": 1.7921875,
+      "defence": 1.64375,
+      "agility": 1.5640625
+     }
     },
     {
      "id": 1132,
@@ -419,6 +572,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -426,7 +580,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -469,6 +625,7 @@
    "member_count": 7,
    "pet_count": 6,
    "original_member_count": 7,
+   "bias_eligible_count": 6,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -572,6 +729,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -579,7 +737,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.03375,
+      "defence": 0.06,
+      "agility": -0.02625
+     },
+     "growth": {
+      "hp": 11.43,
+      "attack": 1.84625,
+      "defence": 1.86,
+      "agility": 1.25375
+     }
     },
     {
      "id": 12,
@@ -591,6 +761,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -598,7 +769,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": 0.01875,
+      "defence": -0.135,
+      "agility": 0.11625
+     },
+     "growth": {
+      "hp": 11.4,
+      "attack": 1.89875,
+      "defence": 1.665,
+      "agility": 1.39625
+     }
     },
     {
      "id": 13,
@@ -610,6 +793,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -617,7 +801,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": {
+      "hp": 0.03,
+      "attack": -0.01875,
+      "defence": 0.03,
+      "agility": -0.01125
+     },
+     "growth": {
+      "hp": 11.46,
+      "attack": 1.86125,
+      "defence": 1.83,
+      "agility": 1.26875
+     }
     },
     {
      "id": 14,
@@ -629,6 +825,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 40,
@@ -636,7 +833,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水40/火60"
+     "element_profile": "水40/火60",
+     "growth_bias": {
+      "hp": 0.03,
+      "attack": 0.11625,
+      "defence": -0.105,
+      "agility": -0.01125
+     },
+     "growth": {
+      "hp": 11.46,
+      "attack": 1.99625,
+      "defence": 1.695,
+      "agility": 1.26875
+     }
     },
     {
      "id": 15,
@@ -648,6 +857,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -655,7 +865,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": -0.04875,
+      "defence": 0.09,
+      "agility": -0.04125
+     },
+     "growth": {
+      "hp": 11.4,
+      "attack": 1.83125,
+      "defence": 1.89,
+      "agility": 1.23875
+     }
     },
     {
      "id": 587,
@@ -667,6 +889,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -674,7 +897,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.03375,
+      "defence": 0.06,
+      "agility": -0.02625
+     },
+     "growth": {
+      "hp": 11.43,
+      "attack": 1.84625,
+      "defence": 1.86,
+      "agility": 1.25375
+     }
     },
     {
      "id": 1115,
@@ -686,6 +921,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -693,7 +929,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -735,6 +973,7 @@
    "member_count": 8,
    "pet_count": 5,
    "original_member_count": 7,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -825,6 +1064,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -832,7 +1072,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.084375,
+      "defence": -0.028125,
+      "agility": -0.05625
+     },
+     "growth": {
+      "hp": 10.0,
+      "attack": 1.884375,
+      "defence": 1.571875,
+      "agility": 1.54375
+     }
     },
     {
      "id": 22,
@@ -844,6 +1096,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 0,
@@ -851,7 +1104,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "地50/风50"
+     "element_profile": "地50/风50",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.050625,
+      "defence": 0.084375,
+      "agility": -0.03375
+     },
+     "growth": {
+      "hp": 10.0,
+      "attack": 1.749375,
+      "defence": 1.684375,
+      "agility": 1.56625
+     }
     },
     {
      "id": 23,
@@ -863,6 +1128,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -870,7 +1136,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.050625,
+      "defence": -0.028125,
+      "agility": 0.07875
+     },
+     "growth": {
+      "hp": 10.0,
+      "attack": 1.749375,
+      "defence": 1.571875,
+      "agility": 1.67875
+     }
     },
     {
      "id": 24,
@@ -882,6 +1160,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -889,7 +1168,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.016875,
+      "defence": -0.028125,
+      "agility": 0.01125
+     },
+     "growth": {
+      "hp": 10.0,
+      "attack": 1.816875,
+      "defence": 1.571875,
+      "agility": 1.61125
+     }
     },
     {
      "id": 655,
@@ -901,6 +1192,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -908,7 +1200,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 665,
@@ -920,6 +1214,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -927,7 +1222,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 667,
@@ -939,6 +1236,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -946,7 +1244,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 721,
@@ -958,6 +1258,7 @@
      "rare": 0,
      "limit_level": 33,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -965,7 +1266,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -1007,6 +1310,7 @@
    "member_count": 6,
    "pet_count": 5,
    "original_member_count": 6,
+   "bias_eligible_count": 5,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -1093,6 +1397,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1100,7 +1405,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": -0.021,
+      "attack": -0.0375,
+      "defence": -0.024,
+      "agility": 0.0615
+     },
+     "growth": {
+      "hp": 9.499,
+      "attack": 1.7025,
+      "defence": 1.266,
+      "agility": 2.0915
+     }
     },
     {
      "id": 32,
@@ -1112,6 +1429,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -1119,7 +1437,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": {
+      "hp": -0.021,
+      "attack": 0.0975,
+      "defence": -0.0915,
+      "agility": -0.006
+     },
+     "growth": {
+      "hp": 9.499,
+      "attack": 1.8375,
+      "defence": 1.1985,
+      "agility": 2.024
+     }
     },
     {
      "id": 33,
@@ -1131,6 +1461,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -1138,7 +1469,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": {
+      "hp": 0.084,
+      "attack": 0.015,
+      "defence": 0.0285,
+      "agility": -0.0435
+     },
+     "growth": {
+      "hp": 9.604,
+      "attack": 1.755,
+      "defence": 1.3185,
+      "agility": 1.9865
+     }
     },
     {
      "id": 34,
@@ -1150,6 +1493,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -1157,7 +1501,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": {
+      "hp": -0.021,
+      "attack": -0.0375,
+      "defence": 0.0435,
+      "agility": -0.006
+     },
+     "growth": {
+      "hp": 9.499,
+      "attack": 1.7025,
+      "defence": 1.3335,
+      "agility": 2.024
+     }
     },
     {
      "id": 663,
@@ -1169,6 +1525,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1176,7 +1533,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 1064,
@@ -1188,6 +1547,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -1195,7 +1555,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": {
+      "hp": -0.021,
+      "attack": -0.0375,
+      "defence": 0.0435,
+      "agility": -0.006
+     },
+     "growth": {
+      "hp": 9.499,
+      "attack": 1.7025,
+      "defence": 1.3335,
+      "agility": 2.024
+     }
     }
    ]
   },
@@ -1237,6 +1609,7 @@
    "member_count": 9,
    "pet_count": 4,
    "original_member_count": 8,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -1329,6 +1702,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -1336,7 +1710,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": {
+      "hp": 0.06375,
+      "attack": -0.0075,
+      "defence": -0.024375,
+      "agility": 0.031875
+     },
+     "growth": {
+      "hp": 11.32375,
+      "attack": 1.6125,
+      "defence": 2.225625,
+      "agility": 1.051875
+     }
     },
     {
      "id": 42,
@@ -1348,6 +1734,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -1355,7 +1742,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": {
+      "hp": -0.04125,
+      "attack": -0.06,
+      "defence": 0.080625,
+      "agility": -0.020625
+     },
+     "growth": {
+      "hp": 11.21875,
+      "attack": 1.56,
+      "defence": 2.330625,
+      "agility": 0.999375
+     }
     },
     {
      "id": 43,
@@ -1367,6 +1766,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -1374,7 +1774,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": {
+      "hp": 0.01875,
+      "attack": -0.03,
+      "defence": 0.020625,
+      "agility": 0.009375
+     },
+     "growth": {
+      "hp": 11.27875,
+      "attack": 1.59,
+      "defence": 2.270625,
+      "agility": 1.029375
+     }
     },
     {
      "id": 44,
@@ -1386,6 +1798,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -1393,7 +1806,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": {
+      "hp": -0.04125,
+      "attack": 0.0975,
+      "defence": -0.076875,
+      "agility": -0.020625
+     },
+     "growth": {
+      "hp": 11.21875,
+      "attack": 1.7175,
+      "defence": 2.173125,
+      "agility": 0.999375
+     }
     },
     {
      "id": 506,
@@ -1405,6 +1830,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -1412,7 +1838,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 578,
@@ -1424,6 +1852,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -1431,7 +1860,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 656,
@@ -1443,6 +1874,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -1450,7 +1882,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 684,
@@ -1462,6 +1896,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -1469,7 +1904,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 685,
@@ -1481,6 +1918,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -1488,7 +1926,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -1530,6 +1970,7 @@
    "member_count": 14,
    "pet_count": 6,
    "original_member_count": 9,
+   "bias_eligible_count": 6,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -1647,6 +2088,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -1654,7 +2096,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 51,
@@ -1666,6 +2110,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1673,7 +2118,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.06,
+      "defence": -0.01125,
+      "agility": 0.07125
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.66,
+      "defence": 2.45875,
+      "agility": 0.85125
+     }
     },
     {
      "id": 52,
@@ -1685,6 +2142,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -1692,7 +2150,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.06,
+      "defence": 0.05625,
+      "agility": 0.00375
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.66,
+      "defence": 2.52625,
+      "agility": 0.78375
+     }
     },
     {
      "id": 53,
@@ -1704,6 +2174,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -1711,7 +2182,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.12,
+      "defence": -0.07875,
+      "agility": -0.04125
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.84,
+      "defence": 2.39125,
+      "agility": 0.73875
+     }
     },
     {
      "id": 54,
@@ -1723,6 +2206,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 90,
       "water": 0,
@@ -1730,7 +2214,19 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "地90/风10"
+     "element_profile": "地90/风10",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.06,
+      "defence": 0.12375,
+      "agility": -0.06375
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.66,
+      "defence": 2.59375,
+      "agility": 0.71625
+     }
     },
     {
      "id": 505,
@@ -1742,6 +2238,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1749,7 +2246,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 520,
@@ -1761,6 +2260,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 90,
       "water": 0,
@@ -1768,7 +2268,9 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "地90/风10"
+     "element_profile": "地90/风10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 555,
@@ -1780,6 +2282,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 90,
       "water": 0,
@@ -1787,7 +2290,9 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "地90/风10"
+     "element_profile": "地90/风10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 560,
@@ -1799,6 +2304,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1806,7 +2312,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.06,
+      "defence": -0.01125,
+      "agility": 0.07125
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.66,
+      "defence": 2.45875,
+      "agility": 0.85125
+     }
     },
     {
      "id": 579,
@@ -1818,6 +2336,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -1825,7 +2344,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 588,
@@ -1837,6 +2358,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -1844,7 +2366,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.12,
+      "defence": -0.07875,
+      "agility": -0.04125
+     },
+     "growth": {
+      "hp": 9.79,
+      "attack": 1.84,
+      "defence": 2.39125,
+      "agility": 0.73875
+     }
     },
     {
      "id": 652,
@@ -1856,6 +2390,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -1863,7 +2398,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 666,
@@ -1875,6 +2412,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -1882,7 +2420,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 934,
@@ -1894,6 +2434,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -1901,7 +2442,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -1942,6 +2485,7 @@
    "member_count": 8,
    "pet_count": 5,
    "original_member_count": 8,
+   "bias_eligible_count": 5,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -2047,6 +2591,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -2054,7 +2599,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": {
+      "hp": -0.006,
+      "attack": 0.105,
+      "defence": -0.0525,
+      "agility": -0.0525
+     },
+     "growth": {
+      "hp": 10.424,
+      "attack": 1.915,
+      "defence": 1.7275,
+      "agility": 1.1975
+     }
     },
     {
      "id": 62,
@@ -2066,6 +2623,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 40,
       "water": 60,
@@ -2073,7 +2631,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地40/水60"
+     "element_profile": "地40/水60",
+     "growth_bias": {
+      "hp": 0.039,
+      "attack": -0.03,
+      "defence": 0.06,
+      "agility": -0.03
+     },
+     "growth": {
+      "hp": 10.469,
+      "attack": 1.78,
+      "defence": 1.84,
+      "agility": 1.22
+     }
     },
     {
      "id": 63,
@@ -2085,6 +2655,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 0,
@@ -2092,7 +2663,19 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "地70/风30"
+     "element_profile": "地70/风30",
+     "growth_bias": {
+      "hp": -0.051,
+      "attack": -0.075,
+      "defence": 0.0825,
+      "agility": -0.0075
+     },
+     "growth": {
+      "hp": 10.379,
+      "attack": 1.735,
+      "defence": 1.8625,
+      "agility": 1.2425
+     }
     },
     {
      "id": 64,
@@ -2104,6 +2687,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -2111,7 +2695,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": {
+      "hp": 0.069,
+      "attack": 0.03,
+      "defence": -0.015,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 10.499,
+      "attack": 1.84,
+      "defence": 1.765,
+      "agility": 1.235
+     }
     },
     {
      "id": 65,
@@ -2123,6 +2719,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2130,7 +2727,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": {
+      "hp": -0.051,
+      "attack": -0.03,
+      "defence": -0.075,
+      "agility": 0.105
+     },
+     "growth": {
+      "hp": 10.379,
+      "attack": 1.78,
+      "defence": 1.705,
+      "agility": 1.355
+     }
     },
     {
      "id": 580,
@@ -2142,6 +2751,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 0,
@@ -2149,7 +2759,9 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "地70/风30"
+     "element_profile": "地70/风30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 657,
@@ -2161,6 +2773,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -2168,7 +2781,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 664,
@@ -2180,6 +2795,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2187,7 +2803,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -2229,6 +2847,7 @@
    "member_count": 13,
    "pet_count": 5,
    "original_member_count": 7,
+   "bias_eligible_count": 5,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -2329,6 +2948,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2336,7 +2956,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.108,
+      "defence": -0.072,
+      "agility": -0.036
+     },
+     "growth": {
+      "hp": 9.5,
+      "attack": 1.948,
+      "defence": 1.598,
+      "agility": 1.544
+     }
     },
     {
      "id": 72,
@@ -2348,6 +2980,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2355,7 +2988,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.018,
+      "defence": -0.072,
+      "agility": 0.054
+     },
+     "growth": {
+      "hp": 9.5,
+      "attack": 1.858,
+      "defence": 1.598,
+      "agility": 1.634
+     }
     },
     {
      "id": 73,
@@ -2367,6 +3012,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -2374,7 +3020,19 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.117,
+      "defence": 0.063,
+      "agility": 0.054
+     },
+     "growth": {
+      "hp": 9.5,
+      "attack": 1.723,
+      "defence": 1.733,
+      "agility": 1.634
+     }
     },
     {
      "id": 74,
@@ -2386,6 +3044,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -2393,7 +3052,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.117,
+      "defence": 0.153,
+      "agility": -0.036
+     },
+     "growth": {
+      "hp": 9.5,
+      "attack": 1.723,
+      "defence": 1.823,
+      "agility": 1.544
+     }
     },
     {
      "id": 99,
@@ -2405,6 +3076,7 @@
      "rare": 0,
      "limit_level": 20,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2412,7 +3084,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.108,
+      "defence": -0.072,
+      "agility": -0.036
+     },
+     "growth": {
+      "hp": 9.5,
+      "attack": 1.948,
+      "defence": 1.598,
+      "agility": 1.544
+     }
     },
     {
      "id": 501,
@@ -2424,6 +3108,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2431,7 +3116,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 512,
@@ -2443,6 +3130,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2450,7 +3138,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 513,
@@ -2462,6 +3152,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -2469,7 +3160,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 514,
@@ -2481,6 +3174,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2488,7 +3182,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 523,
@@ -2500,6 +3196,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2507,7 +3204,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "火60/风40"
+     "element_profile": "火60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 575,
@@ -2519,6 +3218,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -2526,7 +3226,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 598,
@@ -2538,6 +3240,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 60,
       "water": 0,
@@ -2545,7 +3248,9 @@
       "wind": 40
      },
      "element_total": 100,
-     "element_profile": "地60/风40"
+     "element_profile": "地60/风40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 659,
@@ -2557,6 +3262,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -2564,7 +3270,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -2610,6 +3318,7 @@
    "member_count": 10,
    "pet_count": 8,
    "original_member_count": 9,
+   "bias_eligible_count": 8,
    "unique_profile_count": 8,
    "profiles": [
     {
@@ -2764,6 +3473,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -2771,7 +3481,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": -0.0440625,
+      "defence": 0.1021875,
+      "agility": -0.058125
+     },
+     "growth": {
+      "hp": 10.418125,
+      "attack": 1.7559375,
+      "defence": 2.6321875,
+      "agility": 0.531875
+     }
     },
     {
      "id": 82,
@@ -2783,6 +3505,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -2790,7 +3513,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": -0.001875,
+      "attack": -0.0290625,
+      "defence": 0.0721875,
+      "agility": -0.043125
+     },
+     "growth": {
+      "hp": 10.448125,
+      "attack": 1.7709375,
+      "defence": 2.6021875,
+      "agility": 0.546875
+     }
     },
     {
      "id": 83,
@@ -2802,6 +3537,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 40,
@@ -2809,7 +3545,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水40/火60"
+     "element_profile": "水40/火60",
+     "growth_bias": {
+      "hp": 0.028125,
+      "attack": 0.1209375,
+      "defence": -0.0928125,
+      "agility": -0.028125
+     },
+     "growth": {
+      "hp": 10.478125,
+      "attack": 1.9209375,
+      "defence": 2.4371875,
+      "agility": 0.561875
+     }
     },
     {
      "id": 84,
@@ -2821,6 +3569,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 0,
@@ -2828,7 +3577,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "地80/风20"
+     "element_profile": "地80/风20",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": -0.0440625,
+      "defence": 0.0571875,
+      "agility": -0.013125
+     },
+     "growth": {
+      "hp": 10.418125,
+      "attack": 1.7559375,
+      "defence": 2.5871875,
+      "agility": 0.576875
+     }
     },
     {
      "id": 85,
@@ -2840,6 +3601,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 0,
@@ -2847,7 +3609,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "地50/风50"
+     "element_profile": "地50/风50",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": -0.0440625,
+      "defence": -0.0103125,
+      "agility": 0.054375
+     },
+     "growth": {
+      "hp": 10.418125,
+      "attack": 1.7559375,
+      "defence": 2.5196875,
+      "agility": 0.644375
+     }
     },
     {
      "id": 86,
@@ -2859,6 +3633,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -2866,7 +3641,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": {
+      "hp": 0.043125,
+      "attack": -0.0065625,
+      "defence": 0.0271875,
+      "agility": -0.020625
+     },
+     "growth": {
+      "hp": 10.493125,
+      "attack": 1.7934375,
+      "defence": 2.5571875,
+      "agility": 0.569375
+     }
     },
     {
      "id": 87,
@@ -2878,6 +3665,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 60,
@@ -2885,7 +3673,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水60/火40"
+     "element_profile": "水60/火40",
+     "growth_bias": {
+      "hp": 0.058125,
+      "attack": 0.0909375,
+      "defence": -0.0778125,
+      "agility": -0.013125
+     },
+     "growth": {
+      "hp": 10.508125,
+      "attack": 1.8909375,
+      "defence": 2.4521875,
+      "agility": 0.576875
+     }
     },
     {
      "id": 88,
@@ -2897,6 +3697,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -2904,7 +3705,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": -0.0440625,
+      "defence": -0.0778125,
+      "agility": 0.121875
+     },
+     "growth": {
+      "hp": 10.418125,
+      "attack": 1.7559375,
+      "defence": 2.4521875,
+      "agility": 0.711875
+     }
     },
     {
      "id": 581,
@@ -2916,6 +3729,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 80,
       "water": 0,
@@ -2923,7 +3737,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "地80/风20"
+     "element_profile": "地80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 697,
@@ -2935,6 +3751,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -2942,7 +3759,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -2985,6 +3804,7 @@
    "member_count": 22,
    "pet_count": 7,
    "original_member_count": 9,
+   "bias_eligible_count": 5,
    "unique_profile_count": 7,
    "profiles": [
     {
@@ -3148,6 +3968,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -3155,7 +3976,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.009,
+      "attack": -0.1125,
+      "defence": 0.1755,
+      "agility": -0.063
+     },
+     "growth": {
+      "hp": 10.291,
+      "attack": 2.2375,
+      "defence": 1.6355,
+      "agility": 1.227
+     }
     },
     {
      "id": 92,
@@ -3167,6 +4000,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -3174,7 +4008,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": {
+      "hp": 0.036,
+      "attack": 0.0675,
+      "defence": -0.027,
+      "agility": -0.0405
+     },
+     "growth": {
+      "hp": 10.336,
+      "attack": 2.4175,
+      "defence": 1.433,
+      "agility": 1.2495
+     }
     },
     {
      "id": 93,
@@ -3186,6 +4032,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3193,7 +4040,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": {
+      "hp": -0.009,
+      "attack": 0.0,
+      "defence": -0.0495,
+      "agility": 0.0495
+     },
+     "growth": {
+      "hp": 10.291,
+      "attack": 2.35,
+      "defence": 1.4105,
+      "agility": 1.3395
+     }
     },
     {
      "id": 94,
@@ -3205,6 +4064,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3212,7 +4072,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": {
+      "hp": -0.009,
+      "attack": 0.1125,
+      "defence": -0.0495,
+      "agility": -0.063
+     },
+     "growth": {
+      "hp": 10.291,
+      "attack": 2.4625,
+      "defence": 1.4105,
+      "agility": 1.227
+     }
     },
     {
      "id": 95,
@@ -3224,6 +4096,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3231,7 +4104,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": {
+      "hp": -0.009,
+      "attack": -0.0675,
+      "defence": -0.0495,
+      "agility": 0.117
+     },
+     "growth": {
+      "hp": 10.291,
+      "attack": 2.2825,
+      "defence": 1.4105,
+      "agility": 1.407
+     }
     },
     {
      "id": 540,
@@ -3243,6 +4128,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3250,7 +4136,9 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 546,
@@ -3262,6 +4150,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -3269,7 +4158,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 547,
@@ -3281,6 +4172,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -3288,7 +4180,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 548,
@@ -3300,6 +4194,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3307,7 +4202,9 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 549,
@@ -3319,6 +4216,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3326,7 +4224,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 550,
@@ -3338,6 +4238,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3345,7 +4246,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 582,
@@ -3357,6 +4260,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -3364,7 +4268,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 651,
@@ -3376,6 +4282,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3383,7 +4290,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 662,
@@ -3395,6 +4304,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3402,7 +4312,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 695,
@@ -3414,6 +4326,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3421,7 +4334,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 696,
@@ -3433,6 +4348,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3440,7 +4356,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 701,
@@ -3452,6 +4370,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3459,7 +4378,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 702,
@@ -3471,6 +4392,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3478,7 +4400,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 825,
@@ -3490,6 +4414,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -3497,7 +4422,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 826,
@@ -3509,6 +4436,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -3516,7 +4444,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 827,
@@ -3528,6 +4458,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3535,7 +4466,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 828,
@@ -3547,6 +4480,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3554,7 +4488,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -3596,6 +4532,7 @@
    "member_count": 9,
    "pet_count": 6,
    "original_member_count": 8,
+   "bias_eligible_count": 6,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -3703,6 +4640,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -3710,7 +4648,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": {
+      "hp": -0.035,
+      "attack": -0.0625,
+      "defence": 0.08,
+      "agility": -0.0175
+     },
+     "growth": {
+      "hp": 9.795,
+      "attack": 1.6175,
+      "defence": 1.8,
+      "agility": 1.5925
+     }
     },
     {
      "id": 102,
@@ -3722,6 +4672,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -3729,7 +4680,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": {
+      "hp": 0.01,
+      "attack": 0.0275,
+      "defence": -0.0325,
+      "agility": 0.005
+     },
+     "growth": {
+      "hp": 9.84,
+      "attack": 1.7075,
+      "defence": 1.6875,
+      "agility": 1.615
+     }
     },
     {
      "id": 103,
@@ -3741,6 +4704,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 40,
@@ -3748,7 +4712,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水40/火60"
+     "element_profile": "水40/火60",
+     "growth_bias": {
+      "hp": -0.035,
+      "attack": 0.0725,
+      "defence": -0.055,
+      "agility": -0.0175
+     },
+     "growth": {
+      "hp": 9.795,
+      "attack": 1.7525,
+      "defence": 1.665,
+      "agility": 1.5925
+     }
     },
     {
      "id": 104,
@@ -3760,6 +4736,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -3767,7 +4744,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.025,
+      "attack": -0.0325,
+      "defence": 0.02,
+      "agility": 0.0125
+     },
+     "growth": {
+      "hp": 9.855,
+      "attack": 1.6475,
+      "defence": 1.74,
+      "agility": 1.6225
+     }
     },
     {
      "id": 140,
@@ -3779,6 +4768,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 90,
@@ -3786,7 +4776,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水90/火10"
+     "element_profile": "水90/火10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 583,
@@ -3798,6 +4790,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -3805,7 +4798,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 589,
@@ -3817,6 +4812,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -3824,7 +4820,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.025,
+      "attack": -0.0325,
+      "defence": 0.02,
+      "agility": 0.0125
+     },
+     "growth": {
+      "hp": 9.855,
+      "attack": 1.6475,
+      "defence": 1.74,
+      "agility": 1.6225
+     }
     },
     {
      "id": 686,
@@ -3836,6 +4844,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -3843,7 +4852,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 1063,
@@ -3855,6 +4866,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -3862,7 +4874,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": {
+      "hp": 0.01,
+      "attack": 0.0275,
+      "defence": -0.0325,
+      "agility": 0.005
+     },
+     "growth": {
+      "hp": 9.84,
+      "attack": 1.7075,
+      "defence": 1.6875,
+      "agility": 1.615
+     }
     }
    ]
   },
@@ -3904,6 +4928,7 @@
    "member_count": 7,
    "pet_count": 5,
    "original_member_count": 7,
+   "bias_eligible_count": 5,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -3992,6 +5017,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -3999,7 +5025,19 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "火70/风30"
+     "element_profile": "火70/风30",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.1035,
+      "defence": -0.018,
+      "agility": -0.0855
+     },
+     "growth": {
+      "hp": 8.97,
+      "attack": 1.8235,
+      "defence": 1.602,
+      "agility": 1.6545
+     }
     },
     {
      "id": 112,
@@ -4011,6 +5049,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -4018,7 +5057,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.054,
+      "defence": 0.027,
+      "agility": 0.027
+     },
+     "growth": {
+      "hp": 8.97,
+      "attack": 1.666,
+      "defence": 1.647,
+      "agility": 1.767
+     }
     },
     {
      "id": 113,
@@ -4030,6 +5081,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4037,7 +5089,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.0585,
+      "defence": -0.018,
+      "agility": -0.0405
+     },
+     "growth": {
+      "hp": 8.97,
+      "attack": 1.7785,
+      "defence": 1.602,
+      "agility": 1.6995
+     }
     },
     {
      "id": 114,
@@ -4049,6 +5113,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4056,7 +5121,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.054,
+      "defence": -0.018,
+      "agility": 0.072
+     },
+     "growth": {
+      "hp": 8.97,
+      "attack": 1.666,
+      "defence": 1.602,
+      "agility": 1.812
+     }
     },
     {
      "id": 653,
@@ -4068,6 +5145,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4075,7 +5153,9 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "火70/风30"
+     "element_profile": "火70/风30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 668,
@@ -4087,6 +5167,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4094,7 +5175,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 1062,
@@ -4106,6 +5189,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -4113,7 +5197,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.054,
+      "defence": 0.027,
+      "agility": 0.027
+     },
+     "growth": {
+      "hp": 8.97,
+      "attack": 1.666,
+      "defence": 1.647,
+      "agility": 1.767
+     }
     }
    ]
   },
@@ -4155,6 +5251,7 @@
    "member_count": 5,
    "pet_count": 4,
    "original_member_count": 4,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -4239,6 +5336,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -4246,7 +5344,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.099375,
+      "defence": 0.114375,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 10.65125,
+      "attack": 1.950625,
+      "defence": 1.764375,
+      "agility": 1.195
+     }
     },
     {
      "id": 142,
@@ -4258,6 +5368,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -4265,7 +5376,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": 0.01125,
+      "attack": -0.084375,
+      "defence": 0.084375,
+      "agility": 0.0
+     },
+     "growth": {
+      "hp": 10.68125,
+      "attack": 1.965625,
+      "defence": 1.734375,
+      "agility": 1.21
+     }
     },
     {
      "id": 143,
@@ -4277,6 +5400,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -4284,7 +5408,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": {
+      "hp": 0.02625,
+      "attack": 0.080625,
+      "defence": -0.088125,
+      "agility": 0.0075
+     },
+     "growth": {
+      "hp": 10.69625,
+      "attack": 2.130625,
+      "defence": 1.561875,
+      "agility": 1.2175
+     }
     },
     {
      "id": 144,
@@ -4296,6 +5432,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4303,7 +5440,19 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "火90/风10"
+     "element_profile": "火90/风10",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": 0.103125,
+      "defence": -0.110625,
+      "agility": 0.0075
+     },
+     "growth": {
+      "hp": 10.65125,
+      "attack": 2.153125,
+      "defence": 1.539375,
+      "agility": 1.2175
+     }
     },
     {
      "id": 510,
@@ -4315,6 +5464,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -4322,7 +5472,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -4365,6 +5517,7 @@
    "member_count": 6,
    "pet_count": 5,
    "original_member_count": 6,
+   "bias_eligible_count": 5,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -4466,6 +5619,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 80,
       "water": 20,
@@ -4473,7 +5627,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地80/水20"
+     "element_profile": "地80/水20",
+     "growth_bias": {
+      "hp": -0.021,
+      "attack": -0.0825,
+      "defence": 0.12,
+      "agility": -0.0375
+     },
+     "growth": {
+      "hp": 10.299,
+      "attack": 1.8375,
+      "defence": 2.02,
+      "agility": 1.0525
+     }
     },
     {
      "id": 172,
@@ -4485,6 +5651,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -4492,7 +5659,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": {
+      "hp": 0.054,
+      "attack": -0.045,
+      "defence": 0.045,
+      "agility": 0.0
+     },
+     "growth": {
+      "hp": 10.374,
+      "attack": 1.875,
+      "defence": 1.945,
+      "agility": 1.09
+     }
     },
     {
      "id": 173,
@@ -4504,6 +5683,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -4511,7 +5691,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": 0.024,
+      "attack": 0.0525,
+      "defence": -0.0375,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 10.344,
+      "attack": 1.9725,
+      "defence": 1.8625,
+      "agility": 1.075
+     }
     },
     {
      "id": 174,
@@ -4523,6 +5715,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -4530,7 +5723,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": {
+      "hp": -0.006,
+      "attack": 0.0825,
+      "defence": -0.0525,
+      "agility": -0.03
+     },
+     "growth": {
+      "hp": 10.314,
+      "attack": 2.0025,
+      "defence": 1.8475,
+      "agility": 1.06
+     }
     },
     {
      "id": 175,
@@ -4542,6 +5747,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4549,7 +5755,19 @@
       "wind": 60
      },
      "element_total": 100,
-     "element_profile": "火40/风60"
+     "element_profile": "火40/风60",
+     "growth_bias": {
+      "hp": -0.051,
+      "attack": -0.0075,
+      "defence": -0.075,
+      "agility": 0.0825
+     },
+     "growth": {
+      "hp": 10.269,
+      "attack": 1.9125,
+      "defence": 1.825,
+      "agility": 1.1725
+     }
     },
     {
      "id": 658,
@@ -4561,6 +5779,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 30,
@@ -4568,7 +5787,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水30/火70"
+     "element_profile": "水30/火70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -4610,6 +5831,7 @@
    "member_count": 8,
    "pet_count": 4,
    "original_member_count": 7,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -4700,6 +5922,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -4707,7 +5930,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": {
+      "hp": 0.07875,
+      "attack": 0.016875,
+      "defence": 0.039375,
+      "agility": -0.05625
+     },
+     "growth": {
+      "hp": 9.19875,
+      "attack": 1.846875,
+      "defence": 1.679375,
+      "agility": 1.60375
+     }
     },
     {
      "id": 182,
@@ -4719,6 +5954,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -4726,7 +5962,19 @@
       "wind": 60
      },
      "element_total": 100,
-     "element_profile": "火40/风60"
+     "element_profile": "火40/风60",
+     "growth_bias": {
+      "hp": -0.02625,
+      "attack": 0.054375,
+      "defence": -0.080625,
+      "agility": 0.02625
+     },
+     "growth": {
+      "hp": 9.09375,
+      "attack": 1.884375,
+      "defence": 1.559375,
+      "agility": 1.68625
+     }
     },
     {
      "id": 183,
@@ -4738,6 +5986,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -4745,7 +5994,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": {
+      "hp": -0.02625,
+      "attack": -0.035625,
+      "defence": -0.035625,
+      "agility": 0.07125
+     },
+     "growth": {
+      "hp": 9.09375,
+      "attack": 1.794375,
+      "defence": 1.604375,
+      "agility": 1.73125
+     }
     },
     {
      "id": 184,
@@ -4757,6 +6018,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 0,
@@ -4764,7 +6026,19 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "地70/风30"
+     "element_profile": "地70/风30",
+     "growth_bias": {
+      "hp": -0.02625,
+      "attack": -0.035625,
+      "defence": 0.076875,
+      "agility": -0.04125
+     },
+     "growth": {
+      "hp": 9.09375,
+      "attack": 1.794375,
+      "defence": 1.716875,
+      "agility": 1.61875
+     }
     },
     {
      "id": 508,
@@ -4776,6 +6050,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -4783,7 +6058,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 584,
@@ -4795,6 +6072,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 0,
@@ -4802,7 +6080,9 @@
       "wind": 30
      },
      "element_total": 100,
-     "element_profile": "地70/风30"
+     "element_profile": "地70/风30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 670,
@@ -4814,6 +6094,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -4821,7 +6102,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 687,
@@ -4833,6 +6116,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -4840,7 +6124,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -4880,6 +6166,7 @@
    "member_count": 15,
    "pet_count": 9,
    "original_member_count": 6,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -4984,6 +6271,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -4991,7 +6279,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 162,
@@ -5003,6 +6293,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5010,7 +6301,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 163,
@@ -5022,6 +6315,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5029,7 +6323,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 164,
@@ -5041,6 +6337,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -5048,7 +6345,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 191,
@@ -5060,6 +6359,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -5067,7 +6367,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": {
+      "hp": 0.045,
+      "attack": -0.039375,
+      "defence": 0.106875,
+      "agility": -0.0675
+     },
+     "growth": {
+      "hp": 9.715,
+      "attack": 2.050625,
+      "defence": 1.436875,
+      "agility": 1.6125
+     }
     },
     {
      "id": 192,
@@ -5079,6 +6391,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5086,7 +6399,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": -0.001875,
+      "defence": -0.058125,
+      "agility": 0.06
+     },
+     "growth": {
+      "hp": 9.655,
+      "attack": 2.088125,
+      "defence": 1.271875,
+      "agility": 1.74
+     }
     },
     {
      "id": 193,
@@ -5098,6 +6423,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5105,7 +6431,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": 0.110625,
+      "defence": -0.058125,
+      "agility": -0.0525
+     },
+     "growth": {
+      "hp": 9.655,
+      "attack": 2.200625,
+      "defence": 1.271875,
+      "agility": 1.6275
+     }
     },
     {
      "id": 194,
@@ -5117,6 +6455,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -5124,7 +6463,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": -0.069375,
+      "defence": 0.009375,
+      "agility": 0.06
+     },
+     "growth": {
+      "hp": 9.655,
+      "attack": 2.020625,
+      "defence": 1.339375,
+      "agility": 1.74
+     }
     },
     {
      "id": 518,
@@ -5136,6 +6487,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -5143,7 +6495,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 524,
@@ -5155,6 +6509,7 @@
      "rare": -100,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5162,7 +6517,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 536,
@@ -5174,6 +6531,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5181,7 +6539,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 551,
@@ -5193,6 +6553,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5200,7 +6561,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 554,
@@ -5212,6 +6575,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5219,7 +6583,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 660,
@@ -5231,6 +6597,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5238,7 +6605,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 671,
@@ -5250,6 +6619,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5257,7 +6627,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -5298,6 +6670,7 @@
    "member_count": 8,
    "pet_count": 4,
    "original_member_count": 6,
+   "bias_eligible_count": 3,
    "unique_profile_count": 3,
    "profiles": [
     {
@@ -5373,6 +6746,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -5380,7 +6754,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.065,
+      "attack": 0.0325,
+      "defence": -0.065,
+      "agility": 0.0325
+     },
+     "growth": {
+      "hp": 11.125,
+      "attack": 1.8125,
+      "defence": 2.135,
+      "agility": 0.9125
+     }
     },
     {
      "id": 213,
@@ -5392,6 +6778,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -5399,7 +6786,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": {
+      "hp": -0.01,
+      "attack": -0.005,
+      "defence": 0.01,
+      "agility": -0.005
+     },
+     "growth": {
+      "hp": 11.05,
+      "attack": 1.775,
+      "defence": 2.21,
+      "agility": 0.875
+     }
     },
     {
      "id": 214,
@@ -5411,6 +6810,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -5418,7 +6818,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": {
+      "hp": -0.055,
+      "attack": -0.0275,
+      "defence": 0.055,
+      "agility": -0.0275
+     },
+     "growth": {
+      "hp": 11.005,
+      "attack": 1.7525,
+      "defence": 2.255,
+      "agility": 0.8525
+     }
     },
     {
      "id": 576,
@@ -5430,6 +6842,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -5437,7 +6850,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 585,
@@ -5449,6 +6864,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -5456,7 +6872,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 692,
@@ -5468,6 +6886,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -5475,7 +6894,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 693,
@@ -5487,6 +6908,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -5494,7 +6916,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 699,
@@ -5506,6 +6930,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 100,
       "water": 0,
@@ -5513,7 +6938,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地100"
+     "element_profile": "地100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -5555,6 +6982,7 @@
    "member_count": 8,
    "pet_count": 4,
    "original_member_count": 6,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -5645,6 +7073,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 40,
       "water": 60,
@@ -5652,7 +7081,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地40/水60"
+     "element_profile": "地40/水60",
+     "growth_bias": {
+      "hp": -0.01875,
+      "attack": -0.0375,
+      "defence": 0.046875,
+      "agility": -0.009375
+     },
+     "growth": {
+      "hp": 11.38125,
+      "attack": 2.1025,
+      "defence": 1.646875,
+      "agility": 1.130625
+     }
     },
     {
      "id": 222,
@@ -5664,6 +7105,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -5671,7 +7113,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": -0.03375,
+      "attack": 0.0675,
+      "defence": -0.050625,
+      "agility": -0.016875
+     },
+     "growth": {
+      "hp": 11.36625,
+      "attack": 2.2075,
+      "defence": 1.549375,
+      "agility": 1.123125
+     }
     },
     {
      "id": 223,
@@ -5683,6 +7137,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -5690,7 +7145,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": {
+      "hp": 0.04125,
+      "attack": -0.0075,
+      "defence": -0.013125,
+      "agility": 0.020625
+     },
+     "growth": {
+      "hp": 11.44125,
+      "attack": 2.1325,
+      "defence": 1.586875,
+      "agility": 1.160625
+     }
     },
     {
      "id": 224,
@@ -5702,6 +7169,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -5709,7 +7177,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.01125,
+      "attack": -0.0225,
+      "defence": 0.016875,
+      "agility": 0.005625
+     },
+     "growth": {
+      "hp": 11.41125,
+      "attack": 2.1175,
+      "defence": 1.616875,
+      "agility": 1.145625
+     }
     },
     {
      "id": 519,
@@ -5721,6 +7201,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -5728,7 +7209,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 535,
@@ -5740,6 +7223,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -5747,7 +7231,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 679,
@@ -5759,6 +7245,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -5766,7 +7253,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 691,
@@ -5778,6 +7267,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -5785,7 +7275,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -5827,6 +7319,7 @@
    "member_count": 8,
    "pet_count": 4,
    "original_member_count": 7,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -5917,6 +7410,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -5924,7 +7418,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": -0.076875,
+      "defence": 0.013125,
+      "agility": 0.06375
+     },
+     "growth": {
+      "hp": 10.9,
+      "attack": 1.983125,
+      "defence": 2.063125,
+      "agility": 0.96375
+     }
     },
     {
      "id": 232,
@@ -5936,6 +7442,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 40,
       "water": 60,
@@ -5943,7 +7450,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地40/水60"
+     "element_profile": "地40/水60",
+     "growth_bias": {
+      "hp": 0.06,
+      "attack": -0.031875,
+      "defence": 0.080625,
+      "agility": -0.04875
+     },
+     "growth": {
+      "hp": 10.99,
+      "attack": 2.028125,
+      "defence": 2.130625,
+      "agility": 0.85125
+     }
     },
     {
      "id": 233,
@@ -5955,6 +7474,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -5962,7 +7482,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": -0.009375,
+      "defence": -0.054375,
+      "agility": 0.06375
+     },
+     "growth": {
+      "hp": 10.9,
+      "attack": 2.050625,
+      "defence": 1.995625,
+      "agility": 0.96375
+     }
     },
     {
      "id": 234,
@@ -5974,6 +7506,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -5981,7 +7514,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.118125,
+      "defence": -0.039375,
+      "agility": -0.07875
+     },
+     "growth": {
+      "hp": 10.93,
+      "attack": 2.178125,
+      "defence": 2.010625,
+      "agility": 0.82125
+     }
     },
     {
      "id": 561,
@@ -5993,6 +7538,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -6000,7 +7546,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 562,
@@ -6012,6 +7560,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -6019,7 +7568,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 661,
@@ -6031,6 +7582,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -6038,7 +7590,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 706,
@@ -6050,6 +7604,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -6057,7 +7612,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -6099,6 +7656,7 @@
    "member_count": 6,
    "pet_count": 4,
    "original_member_count": 5,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -6185,6 +7743,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -6192,7 +7751,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": {
+      "hp": 0.00375,
+      "attack": 0.0075,
+      "defence": -0.009375,
+      "agility": 0.001875
+     },
+     "growth": {
+      "hp": 12.04375,
+      "attack": 1.8075,
+      "defence": 2.060625,
+      "agility": 0.971875
+     }
     },
     {
      "id": 242,
@@ -6204,6 +7775,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -6211,7 +7783,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": {
+      "hp": 0.03375,
+      "attack": -0.0225,
+      "defence": 0.005625,
+      "agility": 0.016875
+     },
+     "growth": {
+      "hp": 12.07375,
+      "attack": 1.7775,
+      "defence": 2.075625,
+      "agility": 0.986875
+     }
     },
     {
      "id": 243,
@@ -6223,6 +7807,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -6230,7 +7815,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.00375,
+      "attack": -0.0375,
+      "defence": 0.035625,
+      "agility": 0.001875
+     },
+     "growth": {
+      "hp": 12.04375,
+      "attack": 1.7625,
+      "defence": 2.105625,
+      "agility": 0.971875
+     }
     },
     {
      "id": 244,
@@ -6242,6 +7839,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -6249,7 +7847,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": -0.04125,
+      "attack": 0.0525,
+      "defence": -0.031875,
+      "agility": -0.020625
+     },
+     "growth": {
+      "hp": 11.99875,
+      "attack": 1.8525,
+      "defence": 2.038125,
+      "agility": 0.949375
+     }
     },
     {
      "id": 690,
@@ -6261,6 +7871,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -6268,7 +7879,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 1137,
@@ -6280,6 +7893,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -6287,7 +7901,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -6330,6 +7946,7 @@
    "member_count": 7,
    "pet_count": 5,
    "original_member_count": 6,
+   "bias_eligible_count": 5,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -6433,6 +8050,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 90,
       "water": 10,
@@ -6440,7 +8058,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地90/水10"
+     "element_profile": "地90/水10",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": -0.06,
+      "defence": 0.111,
+      "agility": -0.051
+     },
+     "growth": {
+      "hp": 12.01,
+      "attack": 2.02,
+      "defence": 2.271,
+      "agility": 0.669
+     }
     },
     {
      "id": 252,
@@ -6452,6 +8082,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 70,
@@ -6459,7 +8090,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地30/水70"
+     "element_profile": "地30/水70",
+     "growth_bias": {
+      "hp": 0.06,
+      "attack": -0.015,
+      "defence": 0.021,
+      "agility": -0.006
+     },
+     "growth": {
+      "hp": 12.1,
+      "attack": 2.065,
+      "defence": 2.181,
+      "agility": 0.714
+     }
     },
     {
      "id": 253,
@@ -6471,6 +8114,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -6478,7 +8122,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": 0.1275,
+      "defence": -0.084,
+      "agility": -0.0435
+     },
+     "growth": {
+      "hp": 12.025,
+      "attack": 2.2075,
+      "defence": 2.076,
+      "agility": 0.6765
+     }
     },
     {
      "id": 254,
@@ -6490,6 +8146,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -6497,7 +8154,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": {
+      "hp": 0.03,
+      "attack": -0.03,
+      "defence": 0.051,
+      "agility": -0.021
+     },
+     "growth": {
+      "hp": 12.07,
+      "attack": 2.05,
+      "defence": 2.211,
+      "agility": 0.699
+     }
     },
     {
      "id": 255,
@@ -6509,6 +8178,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -6516,7 +8186,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": {
+      "hp": -0.045,
+      "attack": -0.0225,
+      "defence": -0.099,
+      "agility": 0.1215
+     },
+     "growth": {
+      "hp": 11.995,
+      "attack": 2.0575,
+      "defence": 2.061,
+      "agility": 0.8415
+     }
     },
     {
      "id": 577,
@@ -6528,6 +8210,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 90,
       "water": 10,
@@ -6535,7 +8218,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地90/水10"
+     "element_profile": "地90/水10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 703,
@@ -6547,6 +8232,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 90,
       "water": 10,
@@ -6554,7 +8240,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地90/水10"
+     "element_profile": "地90/水10",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -6596,6 +8284,7 @@
    "member_count": 6,
    "pet_count": 4,
    "original_member_count": 5,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -6682,6 +8371,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 90,
       "water": 10,
@@ -6689,7 +8379,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地90/水10"
+     "element_profile": "地90/水10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 261,
@@ -6701,6 +8393,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 90,
       "water": 10,
@@ -6708,7 +8401,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地90/水10"
+     "element_profile": "地90/水10",
+     "growth_bias": {
+      "hp": -0.02625,
+      "attack": -0.08625,
+      "defence": 0.099375,
+      "agility": -0.013125
+     },
+     "growth": {
+      "hp": 14.12375,
+      "attack": 1.88375,
+      "defence": 1.839375,
+      "agility": 0.726875
+     }
     },
     {
      "id": 262,
@@ -6720,6 +8425,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -6727,7 +8433,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": {
+      "hp": -0.01125,
+      "attack": 0.10125,
+      "defence": -0.095625,
+      "agility": -0.005625
+     },
+     "growth": {
+      "hp": 14.13875,
+      "attack": 2.07125,
+      "defence": 1.644375,
+      "agility": 0.734375
+     }
     },
     {
      "id": 263,
@@ -6739,6 +8457,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -6746,7 +8465,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": {
+      "hp": 0.00375,
+      "attack": -0.07125,
+      "defence": 0.069375,
+      "agility": 0.001875
+     },
+     "growth": {
+      "hp": 14.15375,
+      "attack": 1.89875,
+      "defence": 1.809375,
+      "agility": 0.741875
+     }
     },
     {
      "id": 264,
@@ -6758,6 +8489,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -6765,7 +8497,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": 0.03375,
+      "attack": 0.05625,
+      "defence": -0.073125,
+      "agility": 0.016875
+     },
+     "growth": {
+      "hp": 14.18375,
+      "attack": 2.02625,
+      "defence": 1.666875,
+      "agility": 0.756875
+     }
     },
     {
      "id": 681,
@@ -6777,6 +8521,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -6784,7 +8529,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -6824,6 +8571,7 @@
    "member_count": 5,
    "pet_count": 4,
    "original_member_count": 5,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -6908,6 +8656,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -6915,7 +8664,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "火20/风80"
+     "element_profile": "火20/风80",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.01125,
+      "defence": -0.028125,
+      "agility": 0.039375
+     },
+     "growth": {
+      "hp": 9.9,
+      "attack": 1.96875,
+      "defence": 1.651875,
+      "agility": 1.489375
+     }
     },
     {
      "id": 272,
@@ -6927,6 +8688,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -6934,7 +8696,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.12375,
+      "defence": -0.028125,
+      "agility": -0.095625
+     },
+     "growth": {
+      "hp": 9.9,
+      "attack": 2.10375,
+      "defence": 1.651875,
+      "agility": 1.354375
+     }
     },
     {
      "id": 273,
@@ -6946,6 +8720,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 0,
@@ -6953,7 +8728,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "地50/风50"
+     "element_profile": "地50/风50",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.05625,
+      "defence": 0.084375,
+      "agility": -0.028125
+     },
+     "growth": {
+      "hp": 9.9,
+      "attack": 1.92375,
+      "defence": 1.764375,
+      "agility": 1.421875
+     }
     },
     {
      "id": 274,
@@ -6965,6 +8752,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -6972,7 +8760,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.05625,
+      "defence": -0.028125,
+      "agility": 0.084375
+     },
+     "growth": {
+      "hp": 9.9,
+      "attack": 1.92375,
+      "defence": 1.651875,
+      "agility": 1.534375
+     }
     },
     {
      "id": 275,
@@ -6984,6 +8784,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -6991,7 +8792,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -7033,6 +8836,7 @@
    "member_count": 14,
    "pet_count": 6,
    "original_member_count": 12,
+   "bias_eligible_count": 6,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -7150,6 +8954,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7157,7 +8962,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "火100"
+     "element_profile": "火100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 291,
@@ -7169,6 +8976,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7176,7 +8984,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.02625,
+      "defence": -0.01125,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.76625,
+      "defence": 1.24875,
+      "agility": 2.125
+     }
     },
     {
      "id": 292,
@@ -7188,6 +9008,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7195,7 +9016,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.04125,
+      "defence": -0.01125,
+      "agility": 0.0525
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.69875,
+      "defence": 1.24875,
+      "agility": 2.1925
+     }
     },
     {
      "id": 293,
@@ -7207,6 +9040,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -7214,7 +9048,19 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.04125,
+      "defence": 0.05625,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.69875,
+      "defence": 1.31625,
+      "agility": 2.125
+     }
     },
     {
      "id": 294,
@@ -7226,6 +9072,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7233,7 +9080,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.13875,
+      "defence": -0.01125,
+      "agility": -0.1275
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.87875,
+      "defence": 1.24875,
+      "agility": 2.0125
+     }
     },
     {
      "id": 553,
@@ -7245,6 +9104,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7252,7 +9112,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 558,
@@ -7264,6 +9126,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7271,7 +9134,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.04125,
+      "defence": -0.01125,
+      "agility": 0.0525
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.69875,
+      "defence": 1.24875,
+      "agility": 2.1925
+     }
     },
     {
      "id": 590,
@@ -7283,6 +9158,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7290,7 +9166,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": -0.04125,
+      "defence": -0.01125,
+      "agility": 0.0525
+     },
+     "growth": {
+      "hp": 9.56,
+      "attack": 1.69875,
+      "defence": 1.24875,
+      "agility": 2.1925
+     }
     },
     {
      "id": 591,
@@ -7302,6 +9190,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7309,7 +9198,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 592,
@@ -7321,6 +9212,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7328,7 +9220,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 593,
@@ -7340,6 +9234,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 30,
       "water": 0,
@@ -7347,7 +9242,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "地30/风70"
+     "element_profile": "地30/风70",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 594,
@@ -7359,6 +9256,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7366,7 +9264,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 669,
@@ -7378,6 +9278,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7385,7 +9286,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 680,
@@ -7397,6 +9300,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7404,7 +9308,9 @@
       "wind": 70
      },
      "element_total": 100,
-     "element_profile": "火30/风70"
+     "element_profile": "火30/风70",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -7444,6 +9350,7 @@
    "member_count": 15,
    "pet_count": 8,
    "original_member_count": 12,
+   "bias_eligible_count": 8,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -7563,6 +9470,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -7570,7 +9478,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": {
+      "hp": -0.001875,
+      "attack": -0.0853125,
+      "defence": 0.1003125,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 10.258125,
+      "attack": 2.1546875,
+      "defence": 1.8003125,
+      "agility": 1.295
+     }
     },
     {
      "id": 105,
@@ -7582,6 +9502,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -7589,7 +9510,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": {
+      "hp": 0.058125,
+      "attack": -0.0103125,
+      "defence": -0.0046875,
+      "agility": 0.015
+     },
+     "growth": {
+      "hp": 10.318125,
+      "attack": 2.2296875,
+      "defence": 1.6953125,
+      "agility": 1.325
+     }
     },
     {
      "id": 106,
@@ -7601,6 +9534,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -7608,7 +9542,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": 0.0796875,
+      "defence": -0.0496875,
+      "agility": -0.03
+     },
+     "growth": {
+      "hp": 10.228125,
+      "attack": 2.3196875,
+      "defence": 1.6503125,
+      "agility": 1.28
+     }
     },
     {
      "id": 301,
@@ -7620,6 +9566,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 60,
       "water": 40,
@@ -7627,7 +9574,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地60/水40"
+     "element_profile": "地60/水40",
+     "growth_bias": {
+      "hp": -0.001875,
+      "attack": -0.0853125,
+      "defence": 0.1003125,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 10.258125,
+      "attack": 2.1546875,
+      "defence": 1.8003125,
+      "agility": 1.295
+     }
     },
     {
      "id": 302,
@@ -7639,6 +9598,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -7646,7 +9606,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": {
+      "hp": 0.058125,
+      "attack": -0.0103125,
+      "defence": -0.0046875,
+      "agility": 0.015
+     },
+     "growth": {
+      "hp": 10.318125,
+      "attack": 2.2296875,
+      "defence": 1.6953125,
+      "agility": 1.325
+     }
     },
     {
      "id": 303,
@@ -7658,6 +9630,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -7665,7 +9638,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": {
+      "hp": -0.031875,
+      "attack": 0.0796875,
+      "defence": -0.0496875,
+      "agility": -0.03
+     },
+     "growth": {
+      "hp": 10.228125,
+      "attack": 2.3196875,
+      "defence": 1.6503125,
+      "agility": 1.28
+     }
     },
     {
      "id": 304,
@@ -7677,6 +9662,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7684,7 +9670,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": {
+      "hp": -0.061875,
+      "attack": -0.0028125,
+      "defence": -0.0646875,
+      "agility": 0.0675
+     },
+     "growth": {
+      "hp": 10.198125,
+      "attack": 2.2371875,
+      "defence": 1.6353125,
+      "agility": 1.3775
+     }
     },
     {
      "id": 650,
@@ -7696,6 +9694,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -7703,7 +9702,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 682,
@@ -7715,6 +9716,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -7722,7 +9724,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 698,
@@ -7734,6 +9738,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7741,7 +9746,9 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 704,
@@ -7753,6 +9760,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 80,
@@ -7760,7 +9768,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水80/火20"
+     "element_profile": "水80/火20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 705,
@@ -7772,6 +9782,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -7779,7 +9790,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 715,
@@ -7791,6 +9804,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 20,
@@ -7798,7 +9812,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水20/火80"
+     "element_profile": "水20/火80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 724,
@@ -7810,6 +9826,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -7817,7 +9834,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": 0.013125,
+      "attack": 0.0346875,
+      "defence": -0.0271875,
+      "agility": -0.0075
+     },
+     "growth": {
+      "hp": 10.273125,
+      "attack": 2.2746875,
+      "defence": 1.6728125,
+      "agility": 1.3025
+     }
     },
     {
      "id": 967,
@@ -7829,6 +9858,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -7836,7 +9866,9 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -7879,6 +9911,7 @@
    "member_count": 11,
    "pet_count": 5,
    "original_member_count": 11,
+   "bias_eligible_count": 5,
    "unique_profile_count": 6,
    "profiles": [
     {
@@ -8005,6 +10038,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -8012,7 +10046,19 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": -0.066,
+      "defence": 0.006,
+      "agility": 0.06
+     },
+     "growth": {
+      "hp": 9.505,
+      "attack": 1.674,
+      "defence": 1.716,
+      "agility": 1.79
+     }
     },
     {
      "id": 312,
@@ -8024,6 +10070,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8031,7 +10078,19 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": -0.066,
+      "defence": -0.039,
+      "agility": 0.105
+     },
+     "growth": {
+      "hp": 9.505,
+      "attack": 1.674,
+      "defence": 1.671,
+      "agility": 1.835
+     }
     },
     {
      "id": 313,
@@ -8043,6 +10102,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8050,7 +10110,19 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": 0.114,
+      "defence": -0.039,
+      "agility": -0.075
+     },
+     "growth": {
+      "hp": 9.505,
+      "attack": 1.854,
+      "defence": 1.671,
+      "agility": 1.655
+     }
     },
     {
      "id": 314,
@@ -8062,6 +10134,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -8069,7 +10142,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": {
+      "hp": 0.06,
+      "attack": -0.0285,
+      "defence": 0.111,
+      "agility": -0.0825
+     },
+     "growth": {
+      "hp": 9.58,
+      "attack": 1.7115,
+      "defence": 1.821,
+      "agility": 1.6475
+     }
     },
     {
      "id": 315,
@@ -8081,6 +10166,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8088,7 +10174,19 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": 0.0465,
+      "defence": -0.039,
+      "agility": -0.0075
+     },
+     "growth": {
+      "hp": 9.505,
+      "attack": 1.7865,
+      "defence": 1.671,
+      "agility": 1.7225
+     }
     },
     {
      "id": 623,
@@ -8100,6 +10198,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8107,7 +10206,9 @@
       "wind": 0
      },
      "element_total": 0,
-     "element_profile": "无"
+     "element_profile": "无",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 707,
@@ -8119,6 +10220,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 0,
@@ -8126,7 +10228,9 @@
       "wind": 80
      },
      "element_total": 100,
-     "element_profile": "地20/风80"
+     "element_profile": "地20/风80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 708,
@@ -8138,6 +10242,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8145,7 +10250,9 @@
       "wind": 100
      },
      "element_total": 100,
-     "element_profile": "风100"
+     "element_profile": "风100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 709,
@@ -8157,6 +10264,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8164,7 +10272,9 @@
       "wind": 20
      },
      "element_total": 100,
-     "element_profile": "火80/风20"
+     "element_profile": "火80/风20",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 710,
@@ -8176,6 +10286,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -8183,7 +10294,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 711,
@@ -8195,6 +10308,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8202,7 +10316,9 @@
       "wind": 50
      },
      "element_total": 100,
-     "element_profile": "火50/风50"
+     "element_profile": "火50/风50",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -8245,6 +10361,7 @@
    "member_count": 11,
    "pet_count": 6,
    "original_member_count": 8,
+   "bias_eligible_count": 5,
    "unique_profile_count": 5,
    "profiles": [
     {
@@ -8356,6 +10473,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -8363,7 +10481,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": {
+      "hp": 0.015,
+      "attack": -0.0285,
+      "defence": 0.021,
+      "agility": 0.0075
+     },
+     "growth": {
+      "hp": 11.525,
+      "attack": 1.7115,
+      "defence": 1.781,
+      "agility": 1.2175
+     }
     },
     {
      "id": 322,
@@ -8375,6 +10505,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -8382,7 +10513,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": {
+      "hp": 0.045,
+      "attack": -0.0135,
+      "defence": -0.009,
+      "agility": 0.0225
+     },
+     "growth": {
+      "hp": 11.555,
+      "attack": 1.7265,
+      "defence": 1.751,
+      "agility": 1.2325
+     }
     },
     {
      "id": 323,
@@ -8394,6 +10537,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -8401,7 +10545,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": -0.051,
+      "defence": 0.066,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 11.48,
+      "attack": 1.689,
+      "defence": 1.826,
+      "agility": 1.195
+     }
     },
     {
      "id": 324,
@@ -8413,6 +10569,7 @@
      "rare": 1,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 50,
@@ -8420,7 +10577,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水50/火50"
+     "element_profile": "水50/火50",
+     "growth_bias": {
+      "hp": -0.03,
+      "attack": 0.0615,
+      "defence": -0.0465,
+      "agility": -0.015
+     },
+     "growth": {
+      "hp": 11.48,
+      "attack": 1.8015,
+      "defence": 1.7135,
+      "agility": 1.195
+     }
     },
     {
      "id": 325,
@@ -8432,6 +10601,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -8439,7 +10609,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": {
+      "hp": 0.0,
+      "attack": 0.0315,
+      "defence": -0.0315,
+      "agility": 0.0
+     },
+     "growth": {
+      "hp": 11.51,
+      "attack": 1.7715,
+      "defence": 1.7285,
+      "agility": 1.21
+     }
     },
     {
      "id": 538,
@@ -8451,6 +10633,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 50,
       "water": 50,
@@ -8458,7 +10641,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地50/水50"
+     "element_profile": "地50/水50",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 552,
@@ -8470,6 +10655,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -8477,7 +10663,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 683,
@@ -8489,6 +10677,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -8496,7 +10685,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 688,
@@ -8508,6 +10699,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 20,
       "water": 80,
@@ -8515,7 +10707,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地20/水80"
+     "element_profile": "地20/水80",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 694,
@@ -8527,6 +10721,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -8534,7 +10729,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 700,
@@ -8546,6 +10743,7 @@
      "rare": 2,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 100,
@@ -8553,7 +10751,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水100"
+     "element_profile": "水100",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   },
@@ -8595,6 +10795,7 @@
    "member_count": 9,
    "pet_count": 4,
    "original_member_count": 6,
+   "bias_eligible_count": 4,
    "unique_profile_count": 4,
    "profiles": [
     {
@@ -8687,6 +10888,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 40,
       "water": 60,
@@ -8694,7 +10896,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地40/水60"
+     "element_profile": "地40/水60",
+     "growth_bias": {
+      "hp": 0.03,
+      "attack": -0.0525,
+      "defence": 0.043125,
+      "agility": 0.009375
+     },
+     "growth": {
+      "hp": 10.33,
+      "attack": 1.7475,
+      "defence": 1.753125,
+      "agility": 1.399375
+     }
     },
     {
      "id": 332,
@@ -8706,6 +10920,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -8713,7 +10928,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": {
+      "hp": 0.045,
+      "attack": 0.0225,
+      "defence": -0.039375,
+      "agility": 0.016875
+     },
+     "growth": {
+      "hp": 10.345,
+      "attack": 1.8225,
+      "defence": 1.670625,
+      "agility": 1.406875
+     }
     },
     {
      "id": 333,
@@ -8725,6 +10952,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -8732,7 +10960,19 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": {
+      "hp": -0.015,
+      "attack": -0.075,
+      "defence": 0.088125,
+      "agility": -0.013125
+     },
+     "growth": {
+      "hp": 10.285,
+      "attack": 1.725,
+      "defence": 1.798125,
+      "agility": 1.376875
+     }
     },
     {
      "id": 334,
@@ -8744,6 +10984,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": true,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8751,7 +10992,19 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "火90/风10"
+     "element_profile": "火90/风10",
+     "growth_bias": {
+      "hp": -0.06,
+      "attack": 0.105,
+      "defence": -0.091875,
+      "agility": -0.013125
+     },
+     "growth": {
+      "hp": 10.24,
+      "attack": 1.905,
+      "defence": 1.618125,
+      "agility": 1.376875
+     }
     },
     {
      "id": 525,
@@ -8763,6 +11016,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 40,
       "water": 60,
@@ -8770,7 +11024,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地40/水60"
+     "element_profile": "地40/水60",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 526,
@@ -8782,6 +11038,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -8789,7 +11046,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 527,
@@ -8801,6 +11060,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": false,
+     "bias_eligible": false,
      "elements": {
       "earth": 70,
       "water": 30,
@@ -8808,7 +11068,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "地70/水30"
+     "element_profile": "地70/水30",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 654,
@@ -8820,6 +11082,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 0,
@@ -8827,7 +11090,9 @@
       "wind": 10
      },
      "element_total": 100,
-     "element_profile": "火90/风10"
+     "element_profile": "火90/风10",
+     "growth_bias": null,
+     "growth": null
     },
     {
      "id": 689,
@@ -8839,6 +11104,7 @@
      "rare": 0,
      "limit_level": 0,
      "is_original": true,
+     "bias_eligible": false,
      "elements": {
       "earth": 0,
       "water": 70,
@@ -8846,7 +11112,9 @@
       "wind": 0
      },
      "element_total": 100,
-     "element_profile": "水70/火30"
+     "element_profile": "水70/火30",
+     "growth_bias": null,
+     "growth": null
     }
    ]
   }

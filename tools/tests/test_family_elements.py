@@ -30,6 +30,33 @@ class FamilyElementTests(unittest.TestCase):
                 self.assertEqual(member["element_total"], sum(values))
                 self.assertTrue(all(0 <= value <= 100 for value in values))
 
+    def test_bias_applies_only_to_original_pets(self):
+        self.assertEqual(self.db["totals"]["bias_eligible"], 140)
+        for fam in self.families:
+            eligible = [m for m in fam["members"] if m["bias_eligible"]]
+            self.assertEqual(fam["bias_eligible_count"], len(eligible))
+            for member in fam["members"]:
+                if member["is_original"] and member["pet_flag"]:
+                    self.assertTrue(member["bias_eligible"])
+                    self.assertIsNotNone(member["growth"])
+                    self.assertIsNotNone(member["growth_bias"])
+                else:
+                    self.assertFalse(member["bias_eligible"])
+                    self.assertIsNone(member["growth"])
+
+    def test_family_mean_and_three_stat_sum_preserved(self):
+        for fam in self.families:
+            eligible = [m for m in fam["members"] if m["bias_eligible"]]
+            base = fam["baseline"]["growth"]
+            for stat in ("hp", "attack", "defence", "agility"):
+                mean = sum(m["growth"][stat] for m in eligible) / len(eligible)
+                self.assertAlmostEqual(mean, base[stat], places=6, msg=(fam["name"], stat))
+            for member in eligible:
+                g = member["growth"]
+                total = g["attack"] + g["defence"] + g["agility"]
+                expected = base["attack"] + base["defence"] + base["agility"]
+                self.assertAlmostEqual(total, expected, places=6, msg=(fam["name"], member["id"]))
+
     def test_profile_groups_match_members(self):
         for fam in self.families:
             member_ids = {m["id"] for m in fam["members"]}

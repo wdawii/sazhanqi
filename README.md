@@ -86,7 +86,7 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 战斗（v8.48 武器特性）：13×13 等距战棋，逐单位 1 移动 + 1 行动；武器类型特性（斧、棒、枪、弓、回旋镖、投斧等）、反击率、连击、反击公式；说明见 [战棋内核](docs/battle/tactics-v830/README.md)、[战斗数值](docs/battle-formulas.md)、[武器类型特性](docs/weapon-effects.md)、[合成武器模板](docs/weapon-templates.md)。
 - 自动战斗：系统菜单「自动战斗：开 / 关」可在战斗外设置也可在战斗内切换，选择会保存到 localStorage；进入战斗后我方默认自动靠近敌人、相邻后攻击。
 - 武器商店：出生城镇出现「武器商人」；底部「商店」按钮或 `B` 键可打开固定模板武器商店（七类各 20 档，支持类型/档位筛选和测试补给），见[武器商店](docs/weapon-shop.md)。
-- 家族元素：28 族的 268 条成员记录（含事件/NPC 变体）已建立逐只宠物的地/水/火/风属性数据库，见[族内宠物元素属性数据库](docs/family-elements.md)；族均值与成长见[怪物族](docs/monster-families.md)。
+- 家族元素：28 族的 268 条成员记录（含事件/NPC 变体）已建立逐只宠物的地/水/火/风属性数据库，见[族内宠物元素属性数据库](docs/family-elements.md)与[原版宠物元素成长偏向](docs/family-element-bias.md)；族均值与成长见[怪物族](docs/monster-families.md)。
 - 人物：原版主属性、升级加点、装备槽与[装备清单](docs/equipment-catalog.html)，见[人物属性与装备](docs/character-system.md)；换武器后人物贴图随武器类型切换（原版五套姿态：空手 100020 / 斧 100021 / 棒 100022 / 枪 100023 / 弓 100024；回旋镖沿用弓姿态，投掷斧沿用斧姿态）。
 - 光影：WebGL 屏幕后处理（bloom、调色、暗角、昼夜色温），见[ENB 风格屏幕后处理](docs/ENB-postfx-v833.md)。
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。

@@ -62,6 +62,19 @@ class FamilyTests(unittest.TestCase):
             for trait in traits:
                 self.assertIn(trait, defs, f"{fam['name']} references missing trait {trait}")
 
+    def test_per_pet_growth_override(self):
+        data = load_families()
+        fam = next(f for f in data["families"] if f["id"] == "wuli")
+        self.assertIn("pet_growth", fam)
+        self.assertIn("pet_profiles", fam)
+        override = fam["pet_growth"]["1"]
+        baseline = stats_at_level(fam, 50)
+        biased = stats_at_level(fam, 50, override)
+        self.assertEqual(stats_at_level(fam, 50), baseline)
+        self.assertNotEqual(biased, baseline)
+        self.assertEqual(stats_at_level(fam, 50, fam["growth"]), baseline)
+        self.assertIn("1", family_public(fam)["pet_growth"])
+
     def test_trait_sets_are_unique(self):
         families = load_families()["families"]
         sets = [tuple(sorted(f.get("traits", []))) for f in families]

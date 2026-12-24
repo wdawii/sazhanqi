@@ -318,3 +318,5 @@
 \* `pet_flag=0` 的事件/NPC 变体。
 
 数据库完整结构见 `assets-build/family-elements.json`。
+
+元素成长偏向规则与结果见 [原版宠物元素成长偏向](family-element-bias.md)。
