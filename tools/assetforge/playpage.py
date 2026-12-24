@@ -101,6 +101,13 @@ button.act2{background:linear-gradient(#372917,#150f08);border:1px solid #7a5a2c
   border:1px solid #5a4527;border-radius:3px;padding:8px 10px;font:600 13px/1.2 "Microsoft YaHei";cursor:pointer;
   color:#dccba6}
 .dlg .shop button:hover{border-color:#c9a25a;color:#ffe9a8;background:#332714}
+.dlg .shoptools{display:flex;gap:6px;position:sticky;top:0;z-index:1;padding:0 0 6px;background:linear-gradient(#1b140c,#1b140c)}
+.dlg .shoptools select{flex:1;min-width:0;background:#19150f;color:#ffe6b1;border:1px solid #5a4527;border-radius:3px;padding:6px 8px;font:12px "Microsoft YaHei"}
+.dlg .shop button.weapon{align-items:center}
+.dlg .shop button.weapon .wname{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.dlg .shop button.weapon .wname small{color:#b9a888;font-size:11px;font-weight:400}
+.dlg .shop .shstat{padding:10px;color:#b9a888;font-size:12px;text-align:center}
+
 .dlg .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .dlg .actions button{background:linear-gradient(#3a2c18,#171009);border:1px solid #7a5a2c;color:#e8c87a;
   border-radius:3px;padding:9px 16px;font:700 13px/1 "Microsoft YaHei";cursor:pointer;letter-spacing:.08em}
@@ -568,6 +575,20 @@ a{color:#c9a25a}
 .ui2-equip-row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff0d0; }
 .ui2-equip-row .ui2-equip-icon { width:26px; height:26px; }
 .ui2-equip-row .ui2-equip-icon img { width:24px; height:24px; }
+.ui2-shop-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.ui2-shop-bar select { background:#19150f; color:#ffe6b1; border:1px solid rgba(255,225,170,.32); border-radius:3px; padding:5px 8px; font:12px var(--ui2-font); }
+.ui2-shop-bar .ui2-gold { color:#e7b856; font-size:12px; }
+.ui2-shop-msg { color:#ffd76a; font-size:12px; margin:4px 0 8px; }
+.ui2-shop-list { display:flex; flex-direction:column; gap:5px; max-height:390px; overflow:auto; padding-right:4px; }
+.ui2-shop-row { display:grid; grid-template-columns:36px minmax(0,1fr) 150px 90px 66px; align-items:center; gap:8px; padding:6px 8px; border:1px solid rgba(255,225,170,.12); background:rgba(0,0,0,.16); border-radius:4px; }
+.ui2-shop-row img { width:32px; height:32px; object-fit:contain; }
+.ui2-shop-info .name { color:#fff0d0; font-weight:700; font-size:12px; }
+.ui2-shop-info .trait { color:#b9a888; font-size:11px; margin-top:2px; }
+.ui2-shop-stats { color:#d9c9aa; font-size:11px; text-align:right; white-space:nowrap; }
+.ui2-shop-price { color:#e7b856; font-size:12px; text-align:right; white-space:nowrap; }
+.ui2-shop-row .ui2-btn { min-height:24px; padding:2px 10px; font-size:11px; }
+.ui2-shop-empty { padding:24px; text-align:center; color:#b9a888; }
+
 
 .ui2-chip { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid rgba(255,225,170,.28); border-radius:2px; background:rgba(255,230,180,.065); color:#e0d1b2; font-size:10px; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.62); }
 .ui2-chip.gold { color:#ffe19c; background:rgba(235,175,75,.16); border-color:rgba(255,217,140,.5); text-shadow:0 0 9px rgba(255,191,82,.38); }
@@ -1029,8 +1050,8 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 #classicMenu.on { display:flex; }
 .ui2-side { display:flex; flex-direction:column; gap:12px; align-items:flex-start; pointer-events:auto; min-width:0; max-width:calc(100vw - 28px); }
 .ui2-side.ui2-right { margin-left:auto; align-items:flex-end; }
-#cmPanel, #bagPanel, #petPanel { position:relative; left:auto; top:auto; margin:0; max-width:calc(100vw - 28px); pointer-events:auto; }
-#cmPanel[hidden], #bagPanel[hidden], #petPanel[hidden] { display:none !important; }
+#cmPanel, #bagPanel, #petPanel, #shopPanel { position:relative; left:auto; top:auto; margin:0; max-width:calc(100vw - 28px); pointer-events:auto; }
+#cmPanel[hidden], #bagPanel[hidden], #petPanel[hidden], #shopPanel[hidden] { display:none !important; }
 @media (min-width:1001px) and (max-width:1360px) {
   .ui2-side .ui2-win { width:min(var(--ui2-w,640px), calc(50vw - 22px)); }
 }
@@ -1040,14 +1061,14 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 }
 @media (max-width:820px) {
   #classicMenu { padding:10px; } .ui2-side { max-width:calc(100vw - 20px); }
-  #cmPanel, #bagPanel, #petPanel { max-width:calc(100vw - 20px); }
+  #cmPanel, #bagPanel, #petPanel, #shopPanel { max-width:calc(100vw - 20px); }
 }
 </style>
 <style id="ui2dhd-dock-clickthrough">
 /* 面板外的空白区域不拦截点击：底部 Dock 始终可点；点击世界画布仍会关闭面板 */
 #classicMenu, #classicMenu.on { pointer-events:none !important; }
 .ui2-side { pointer-events:none !important; }
-#cmPanel, #bagPanel, #petPanel { pointer-events:auto !important; }
+#cmPanel, #bagPanel, #petPanel, #shopPanel { pointer-events:auto !important; }
 </style>
 <style id="ui2dhd-traits-tooltip">
 /* 打开面板时 Dock 保持清晰，不再叠加模糊 */
@@ -1082,6 +1103,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ui2-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-4.6 2.9-6.8 6.5-6.8s6 2.2 6.5 6.8"/></symbol>
   <symbol id="ui2-i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 12.5h5"/></symbol>
+  <symbol id="ui2-i-shop" viewBox="0 0 24 24"><path d="M4 10h16v10H4z"/><path d="M3 10l2-5h14l2 5"/><path d="M9 20v-5h6v5"/><path d="M4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M9.6 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M14.4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5"/></symbol>
   <symbol id="ui2-i-paw" viewBox="0 0 24 24"><circle cx="6.3" cy="12.5" r="1.8"/><circle cx="17.7" cy="12.5" r="1.8"/><circle cx="9.3" cy="8.2" r="1.9"/><circle cx="14.7" cy="8.2" r="1.9"/><path d="M12 12.4c-2.1 0-5 2.2-5 4.7 0 1.3 1 2.2 2.3 2.2.9 0 1.8-.5 2.7-.5s1.8.5 2.7.5c1.3 0 2.3-.9 2.3-2.2 0-2.5-2.9-4.7-5-4.7Z"/></symbol>
   <symbol id="ui2-i-map" viewBox="0 0 24 24"><path d="M3.5 6.3l5.5-2 6 2 5.5-2v13.4l-5.5 2-6-2-5.5 2V6.3Z"/><path d="M9 4.3v13.4M15 6.3v13.4"/></symbol>
   <symbol id="ui2-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></symbol>
@@ -1093,6 +1115,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <button class="obtn dock-btn" id="menuBtn" title="人物 (E)"><svg viewBox="0 0 24 24"><use href="#ui2-i-user"/></svg><span>人物</span><kbd>E</kbd></button>
   <button class="obtn dock-btn" id="itemsBtn" title="背包 (I)"><svg viewBox="0 0 24 24"><use href="#ui2-i-bag"/></svg><span>背包</span><kbd>I</kbd></button>
   <button class="obtn dock-btn" id="petsBtn" title="宠物 (P)"><svg viewBox="0 0 24 24"><use href="#ui2-i-paw"/></svg><span>宠物</span><kbd>P</kbd></button>
+  <button class="obtn dock-btn" id="shopBtn" title="武器商店 (B)"><svg viewBox="0 0 24 24"><use href="#ui2-i-shop"/></svg><span>商店</span><kbd>B</kbd></button>
   <span class="dock-sep"></span>
   <button class="obtn dock-btn" id="mapBtn" title="地图 (M)"><svg viewBox="0 0 24 24"><use href="#ui2-i-map"/></svg><span>地图</span><kbd>M</kbd></button>
   <span class="dock-sep"></span>
@@ -1140,7 +1163,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div>
 <div id="classicMenu">
   <div class="ui2-side ui2-left"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
-  <div class="ui2-side ui2-right"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
+  <div class="ui2-side ui2-right"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div><div id="shopPanel" class="ui2-host" data-tab="shop" hidden></div></div>
 </div>
 <div id="menu">
   <div class="mcard">
@@ -2552,8 +2575,10 @@ function isPlayerThrowAxe() { return playerWeaponType() === WEAPON_TYPE_THROW_AX
 function isPlayerRangedWeapon() {
   return isPlayerBow() || isPlayerBoomerang() || isPlayerThrowAxe();
 }
-function combatDerived(unit) {
-  const mods = familyCombatMods(unitFamily(unit));
+function combatDerived(unit, options) {
+  // 宠物面板需要显示“加特性前”的面板值；战斗计算默认仍包含家族特性。
+  const includeFamilyTraits = !options || options.includeFamilyTraits !== false;
+  const mods = includeFamilyTraits ? familyCombatMods(unitFamily(unit)) : Object.assign({}, NO_FAMILY_MODS);
   const agi = Math.max(0, Number(unit && unit.agility) || 0);
   const atk = Math.max(0, Number(unit && unit.attack) || 0);
   const weaponHit = unit === P && isPlayerAxe() ? AXE_HIT_BONUS : 0;
@@ -4385,16 +4410,141 @@ function tacticsBegin() {
   tacticsNextTurn();
 }
 
+function canvasRoundRectPath(x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+// Light frosted-glass canvas pill used by battle nameplates, status tags and feedback.
+function drawFrostedPlate(x, y, w, h, r, topColor, bottomColor) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(9,28,42,.24)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, topColor || 'rgba(255,255,255,.96)');
+  g.addColorStop(1, bottomColor || 'rgba(221,237,246,.88)');
+  canvasRoundRectPath(x, y, w, h, r);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.stroke();
+  ctx.restore();
+}
+function drawUnitPlate(u, name, level, hp, maxHp, options) {
+  options = options || {};
+  const isPlayer = !!options.player;
+  const label = (name || '') + ' Lv' + (level || 1);
+  ctx.save();
+  ctx.font = '700 11px "Microsoft YaHei",sans-serif';
+  const tw = ctx.measureText(label).width;
+  const w = Math.max(74, Math.ceil(tw) + 22);
+  const h = isPlayer ? 31 : 28;
+  const x = Math.round(u.cx - w / 2);
+  const y = Math.round(u.dy - h - 5);
+  drawFrostedPlate(x, y, w, h, 10);
+  ctx.save();
+  canvasRoundRectPath(x + 8, y + 1, w - 16, 1.6, .8);
+  ctx.fillStyle = options.tone === 'enemy' ? 'rgba(214,104,84,.58)' : (options.tone === 'pet' ? 'rgba(83,163,115,.54)' : 'rgba(213,153,65,.64)');
+  ctx.fill();
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 11px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = options.tone === 'enemy' ? '#5b342d' : (options.tone === 'pet' ? '#22503f' : '#1f4054');
+  ctx.fillText(label, x + w / 2, y + (isPlayer ? 9 : 9.5));
+  const bx = x + 8, bw = w - 16, by = y + (isPlayer ? 17 : 18), bh = 4.4;
+  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
+  ctx.fillStyle = 'rgba(30,61,80,.20)'; ctx.fill();
+  const pct = Math.max(0, Math.min(1, (Number(hp) || 0) / Math.max(1, Number(maxHp) || 1)));
+  if (pct > 0) {
+    const fw = Math.max(bh, bw * pct);
+    const g = ctx.createLinearGradient(0, by, 0, by + bh);
+    if (options.tone === 'enemy') { g.addColorStop(0, '#f09a85'); g.addColorStop(1, '#d25f50'); }
+    else if (pct < 0.3) { g.addColorStop(0, '#f2b56d'); g.addColorStop(1, '#d77c45'); }
+    else { g.addColorStop(0, '#8edb8a'); g.addColorStop(1, '#4ca869'); }
+    canvasRoundRectPath(bx, by, fw, bh, bh / 2);
+    ctx.fillStyle = g; ctx.fill();
+  }
+  if (isPlayer) {
+    const my = by + bh + 2.2, mh = 3;
+    const mpct = Math.max(0, Math.min(1, (Number(options.mp) || 0) / Math.max(1, Number(options.maxmp) || 1)));
+    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.fillStyle = 'rgba(30,61,80,.16)'; ctx.fill();
+    if (mpct > 0) { canvasRoundRectPath(bx, my, Math.max(mh, bw * mpct), mh, mh / 2); ctx.fillStyle = '#56b4d6'; ctx.fill(); }
+  }
+  ctx.restore();
+  return { x: x, y: y, w: w, h: h };
+}
 function drawUnitStatusText(u, x, y) {
   if (!u || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
   ctx.save();
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 10px "Microsoft YaHei",sans-serif';
-  ctx.lineWidth = 2.8;
-  ctx.strokeStyle = 'rgba(0,0,0,.78)';
-  ctx.fillStyle = '#ffd76a';
-  ctx.strokeText('麻痹', x, y);
-  ctx.fillText('麻痹', x, y);
+  ctx.font = '700 10px "Microsoft YaHei",sans-serif';
+  const tw = ctx.measureText('麻痹').width;
+  const w = Math.ceil(tw) + 18, h = 17;
+  drawFrostedPlate(x - w / 2, y - h / 2, w, h, 8.5, 'rgba(255,252,239,.97)', 'rgba(255,233,184,.94)');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#94580f'; ctx.fillText('麻痹', x, y + 0.5);
+  ctx.restore();
+}
+function floatToneInfo(text) {
+  const raw = String(text == null ? '' : text);
+  if (/^MISS$/i.test(raw)) return { main: 'MISS', tag: '', tone: 'miss' };
+  const m = raw.match(/^([+-]\d+)\s*(.*)$/);
+  if (m) {
+    const tag = m[2] || '';
+    if (m[1].charAt(0) === '+') return { main: m[1], tag: tag, tone: 'heal' };
+    return { main: m[1], tag: tag, tone: /暴击/.test(tag) ? 'crit' : 'damage' };
+  }
+  if (/反击/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'counter' };
+  if (/麻痹/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'status' };
+  if (/捕捉/.test(raw)) return { main: raw.replace(/[!！]+$/, ''), tag: '', tone: 'capture' };
+  return { main: raw, tag: '', tone: 'neutral' };
+}
+function drawCombatFloat(f) {
+  const info = floatToneInfo(f.text);
+  const alpha = Math.max(0, Math.min(1, f.life / 0.35));
+  const age = Math.max(0, 1 - f.life / 1.1);
+  const pop = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, age / 0.30));
+  const palette = {
+    damage: { top: 'rgba(255,248,244,.97)', bottom: 'rgba(255,225,215,.94)', line: 'rgba(202,102,82,.72)', ink: '#b53d2b', tagBg: 'rgba(214,150,57,.20)', tagInk: '#8e5512' },
+    crit: { top: 'rgba(255,252,238,.98)', bottom: 'rgba(255,233,186,.95)', line: 'rgba(205,140,48,.82)', ink: '#b23a1d', tagBg: 'rgba(222,157,55,.26)', tagInk: '#844b0d' },
+    heal: { top: 'rgba(248,255,250,.97)', bottom: 'rgba(220,246,230,.94)', line: 'rgba(84,162,116,.70)', ink: '#24774c', tagBg: 'rgba(91,170,125,.18)', tagInk: '#206b45' },
+    miss: { top: 'rgba(251,254,255,.97)', bottom: 'rgba(225,240,248,.94)', line: 'rgba(99,142,169,.72)', ink: '#446a80', tagBg: 'rgba(94,138,166,.16)', tagInk: '#3e6177' },
+    counter: { top: 'rgba(255,249,241,.97)', bottom: 'rgba(255,232,207,.94)', line: 'rgba(205,131,60,.76)', ink: '#a04720', tagBg: 'rgba(210,140,63,.20)', tagInk: '#864a14' },
+    status: { top: 'rgba(255,252,237,.97)', bottom: 'rgba(255,239,195,.95)', line: 'rgba(200,145,54,.76)', ink: '#90570f', tagBg: 'rgba(208,151,57,.20)', tagInk: '#844f0d' },
+    capture: { top: 'rgba(246,255,255,.97)', bottom: 'rgba(214,244,245,.95)', line: 'rgba(82,158,166,.74)', ink: '#1e6e77', tagBg: 'rgba(82,160,168,.18)', tagInk: '#1b666e' },
+    neutral: { top: 'rgba(255,255,255,.97)', bottom: 'rgba(226,240,248,.94)', line: 'rgba(105,146,171,.66)', ink: '#35586d', tagBg: 'rgba(94,138,166,.16)', tagInk: '#3e6177' }
+  };
+  const p = palette[info.tone] || palette.neutral;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(Math.round(f.x), Math.round(f.y));
+  ctx.scale(pop, pop);
+  const mainFont = info.tone === 'miss' ? 'italic 800 13px "Microsoft YaHei",sans-serif' : '800 15px "Microsoft YaHei",sans-serif';
+  ctx.font = mainFont;
+  const mainW = ctx.measureText(info.main).width;
+  let tagW = 0;
+  if (info.tag) { ctx.font = '700 9px "Microsoft YaHei",sans-serif'; tagW = ctx.measureText(info.tag).width; }
+  const padX = info.tone === 'miss' ? 11 : 9;
+  const gap = info.tag ? 5 : 0;
+  const tagPad = info.tag ? 12 : 0;
+  const w = Math.ceil(padX * 2 + mainW + (info.tag ? gap + tagW + tagPad : 0));
+  const h = info.tone === 'miss' ? 23 : (info.tag ? 27 : 25);
+  const x = -w / 2, y = -h / 2;
+  drawFrostedPlate(x, y, w, h, h / 2, p.top, p.bottom);
+  canvasRoundRectPath(x, y, w, h, h / 2);
+  ctx.lineWidth = 1.2; ctx.strokeStyle = p.line; ctx.stroke();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = mainFont; ctx.fillStyle = p.ink;
+  ctx.fillText(info.main, x + padX, 0.5);
+  if (info.tag) {
+    const tx = x + padX + mainW + gap, th = 16, tw = tagW + tagPad;
+    canvasRoundRectPath(tx, -th / 2, tw, th, th / 2);
+    ctx.fillStyle = p.tagBg; ctx.fill();
+    ctx.font = '700 9px "Microsoft YaHei",sans-serif'; ctx.fillStyle = p.tagInk; ctx.textAlign = 'center';
+    ctx.fillText(info.tag, tx + tw / 2, 0.5);
+  }
   ctx.restore();
 }
 
@@ -4547,32 +4697,18 @@ function drawBattle() {
         ctx.fillStyle = 'rgba(230,210,170,.35)';
         ctx.fillRect(u.dx + 10, u.dy + 12, 32, 50);
       }
-      ctx.fillStyle = '#efe3c8';
-      ctx.font = '11px "Microsoft YaHei",sans-serif';
-      ctx.fillText(e.name + ' Lv' + e.level, u.cx, u.dy - 10);
-      const w = 56, h = 5, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#d3745c';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max_hp)), h);
-      drawUnitStatusText(e, u.cx, u.dy - 23);
+      const plate = drawUnitPlate(u, e.name, e.level, e.hp, e.max_hp, { tone: 'enemy' });
+      drawUnitStatusText(e, u.cx, plate.y - 10);
       if (!B.tac && !e.dead && u.i === B.target) {
-        ctx.fillStyle = '#e7b856';
+        ctx.fillStyle = '#d29231';
         ctx.beginPath();
-        ctx.moveTo(u.cx - 6, u.dy - 22); ctx.lineTo(u.cx + 6, u.dy - 22); ctx.lineTo(u.cx, u.dy - 14);
+        ctx.moveTo(u.cx - 5, plate.y - 8); ctx.lineTo(u.cx + 5, plate.y - 8); ctx.lineTo(u.cx, plate.y - 1);
         ctx.closePath(); ctx.fill();
       }
     } else if (u.kind === 'player') {
       blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
-      ctx.fillStyle = '#efe3c8';
-      ctx.font = '11px "Microsoft YaHei",sans-serif';
-      ctx.fillText('你 Lv' + P.level, u.cx, u.dy - 10);
-      const w = 64, h = 6, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#8fbf6a';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * P.hp / P.maxhp)), h);
-      ctx.fillStyle = '#4e9eb5';
-      ctx.fillRect(bx, by + h + 2, Math.max(0, Math.round(w * P.mp / P.maxmp)), 3);
-      drawUnitStatusText(P, u.cx, u.dy - 23);
+      const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
+      drawUnitStatusText(P, u.cx, plate.y - 10);
     } else {
       const pt = P.pets[0];
       if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
@@ -4580,13 +4716,8 @@ function drawBattle() {
         ctx.fillStyle = 'rgba(130,100,70,.85)';
         ctx.fillRect(u.dx, u.dy, 40, 52);
       }
-      ctx.fillStyle = '#efe3c8';
-      ctx.fillText(pt.name + ' Lv' + pt.level, u.cx, u.dy - 10);
-      const w = 50, h = 4, bx = u.cx - w / 2, by = u.dy - 6;
-      ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
-      ctx.fillStyle = '#8fbf6a';
-      ctx.fillRect(bx, by, Math.max(0, Math.round(w * pt.hp / pt.max_hp)), h);
-      drawUnitStatusText(pt, u.cx, u.dy - 23);
+      const plate = drawUnitPlate(u, pt.name, pt.level, pt.hp, pt.max_hp, { tone: 'pet' });
+      drawUnitStatusText(pt, u.cx, plate.y - 10);
     }
   }
 
@@ -4601,9 +4732,7 @@ function drawBattle() {
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
-    ctx.fillStyle = 'rgba(255,210,95,' + Math.max(0, Math.min(1, f.life)) + ')';
-    ctx.font = 'bold 15px "Microsoft YaHei",sans-serif';
-    ctx.fillText(f.text, f.x, f.y);
+    drawCombatFloat(f);
     f.y -= 0.8;
     f.life -= 0.012;
     if (f.life <= 0) B.floats.splice(i, 1);
@@ -4639,10 +4768,16 @@ function drawBattle() {
     ctx.stroke();
   }
   drawBoomerangEffect();
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#9c8d72';
-  ctx.font = '11px "Microsoft YaHei",sans-serif';
-  ctx.fillText(B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标', 16, 24);
+  {
+    const tip = B.tac ? '战棋模式 · 棋盘内可活动 · 蓝色格 = 可移动 · 红色格 = 可攻击 · Esc 取消目标' : '点击敌人可切换目标';
+    ctx.save();
+    ctx.font = '600 10.5px "Microsoft YaHei",sans-serif';
+    const tw = ctx.measureText(tip).width;
+    drawFrostedPlate(12, 12, Math.ceil(tw) + 20, 24, 9);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3a5a6d';
+    ctx.fillText(tip, 22, 24.5);
+    ctx.restore();
+  }
 }
 
 async function beginEncounter() {
@@ -4698,6 +4833,7 @@ document.getElementById('healBtn').addEventListener('click', () => {
 document.getElementById('menuBtn').addEventListener('click', () => toggleMenu('char'));
 document.getElementById('itemsBtn').addEventListener('click', () => toggleMenu('items'));
 document.getElementById('petsBtn').addEventListener('click', () => toggleMenu('pets'));
+document.getElementById('shopBtn').addEventListener('click', () => toggleMenu('shop'));
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
@@ -5194,14 +5330,18 @@ if (document.addEventListener) document.addEventListener('DOMContentLoaded', fun
   if (bg) bg.addEventListener('click', function (ev) { if (ev.target === bg) closeBigMap(); });
 });
 /* ---------------- character / items / pets panel ---------------- */
-const M = { open: false, tab: 'char', items: null, panels: { char: false, items: false, pets: false } };
-const MENU_PANEL_HOSTS = { char: 'cmPanel', items: 'bagPanel', pets: 'petPanel' };
+const M = { open: false, tab: 'char', items: null, panels: { char: false, items: false, pets: false, shop: false }, shopStock: null, shopType: '', shopTier: '', shopMsg: '' };
+const MENU_PANEL_HOSTS = { char: 'cmPanel', items: 'bagPanel', pets: 'petPanel', shop: 'shopPanel' };
 function panelHost(tab) { return document.getElementById(MENU_PANEL_HOSTS[tab] || ''); }
-function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets); }
+function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets || M.panels.shop); }
 function openMenu(tab) {
   tab = MENU_PANEL_HOSTS[tab] ? tab : 'char';
-  if (tab === 'char' && M.panels.pets) closeMenu('pets');
-  else if (tab === 'pets' && M.panels.char) closeMenu('char');
+  if (tab === 'char' || tab === 'pets' || tab === 'shop') {
+    for (const other of ['char', 'pets', 'shop']) {
+      if (other !== tab && M.panels[other]) closeMenu(other);
+    }
+  }
+  if (tab === 'shop') M.shopMsg = '';
   M.panels[tab] = true; M.open = true; M.tab = tab;
   if (tab === 'items') CM.sel = null;
   else if (tab === 'pets') { CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0; }
@@ -5212,7 +5352,7 @@ function openMenu(tab) {
 }
 function toggleMenu(tab) { if (M.panels[tab]) closeMenu(tab); else openMenu(tab); }
 function closeMenu(tab) {
-  const list = (tab && M.panels[tab] !== undefined) ? [tab] : ['char', 'items', 'pets'];
+  const list = (tab && M.panels[tab] !== undefined) ? [tab] : ['char', 'items', 'pets', 'shop'];
   for (const t of list) {
     M.panels[t] = false;
     const h = panelHost(t);
@@ -5328,6 +5468,7 @@ function showUnitTooltip(hit, clientX, clientY) {
   tip.style.top = Math.max(8, y) + "px";
 }
 function ui2Shell(o) {
+
   return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
     `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
     `<div class="ui2-body">${o.body || ""}</div>` +
@@ -5336,7 +5477,7 @@ function ui2Shell(o) {
 }
 function ui2SyncDock() {
   document.body.classList.toggle('ui-panels-open', menuAnyOpen());
-  const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets' };
+  const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets', shopBtn:'shop' };
   Object.keys(panelBtn).forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('on', !!M.panels[panelBtn[id]]); });
   const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
   if (mb) mb.classList.toggle("on", !!(bm && bm.classList.contains("on")));
@@ -5348,7 +5489,7 @@ function setSysOpen(on) {
   m.classList.toggle("on", !!on); ui2SyncDock();
 }
 async function renderMenu(animate, onlyTab) {
-  const tabs = onlyTab ? [onlyTab] : ["char", "items", "pets"];
+  const tabs = onlyTab ? [onlyTab] : ["char", "items", "pets", "shop"];
   for (const tab of tabs) {
     if (!M.panels[tab]) continue;
     const host = panelHost(tab);
@@ -5367,6 +5508,7 @@ async function renderMenu(animate, onlyTab) {
     if (tab === "char") renderClassicStatus(host);
     else if (tab === "pets") renderClassicPets(host);
     else if (tab === "items") await renderClassicItems(host);
+    else if (tab === "shop") await renderClassicShop(host);
     if (!M.panels[tab]) { host.innerHTML = ""; host.hidden = true; continue; }
     host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", () => closeMenu(tab)));
     const nextBody = host.querySelector(".ui2-body");
@@ -5490,6 +5632,93 @@ async function renderClassicItems(host, sc) {
   }));
 }
 
+function weaponTraitLabel(type) {
+  const map = {
+    0: '三段连击 120% · 每段独立命中/暴击/反击',
+    1: '命中率 +5%',
+    2: '破甲：无视 10% 防御',
+    3: '反击率 +5%',
+    4: '射程 1~5 · 暴击 +7% · 相邻命中 -20%',
+    17: '3×2 AOE · 每目标 50%',
+    18: '射程 1~5 · 麻痹 25% · 相邻命中 -20%'
+  };
+  return map[Number(type)] || '';
+}
+function shopBuyItem(id) {
+  const item = (M.shopStock || []).find(it => it.id === id);
+  if (!item) return;
+  if (P.gold < item.price) {
+    M.shopMsg = '金币不够。';
+    renderMenu();
+    return;
+  }
+  P.gold -= item.price;
+  if (!Array.isArray(P.inventory)) P.inventory = [];
+  const entry = P.inventory.find(e => e && e.id === item.id);
+  if (entry) entry.count += 1;
+  else P.inventory.push({ id: item.id, count: 1 });
+  if (!M.items) M.items = {};
+  M.items[item.id] = Object.assign({}, item);
+  M.shopMsg = '买下了 ' + item.name + '。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+function shopGrantTestGold() {
+  P.gold += 1000000;
+  M.shopMsg = '测试补给：金币 +1,000,000。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+async function renderClassicShop(host) {
+  if (!M.shopStock) {
+    try {
+      const d = await getJSON('/api/play/weapon-shop');
+      M.shopStock = (d && d.items) || [];
+    } catch (e) {
+      M.shopStock = [];
+      M.shopMsg = '商店载入失败。';
+    }
+  }
+  const stock = M.shopStock || [];
+  const typeLabels = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const typeVal = String(M.shopType || '');
+  const tierVal = String(M.shopTier || '');
+  const filtered = stock.filter(it =>
+    (!typeVal || String(it.type) === typeVal) &&
+    (!tierVal || String(it.tier) === tierVal));
+  const typeOpts = '<option value="">全部武器</option>' + typeLabels.map(([v, label]) =>
+    `<option value="${v}"${String(v) === typeVal ? ' selected' : ''}>${label}</option>`).join('');
+  const tierOpts = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    `<option value="${t}"${String(t) === tierVal ? ' selected' : ''}>第 ${t} 档</option>`).join('');
+  const rows = filtered.map(it =>
+    `<div class="ui2-shop-row">` +
+      `<img src="/api/play/item/${it.id}.png" alt="">` +
+      `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)} <span class="ui2-chip">第${it.tier}档</span></div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
+      `<div class="ui2-shop-stats">攻 ${it.attack} / 防 ${it.defence} / 敏 ${it.agility}</div>` +
+      `<div class="ui2-shop-price">${it.price} G</div>` +
+      `<button class="ui2-btn primary" data-buy="${it.id}"${P.gold >= it.price ? '' : ' disabled'}>购买</button>` +
+    `</div>`).join('') || `<div class="ui2-shop-empty">当前筛选没有商品。</div>`;
+  const body = `<div class="ui2-shop-bar">` +
+      `<span class="ui2-gold">金币：<b>${P.gold}</b></span>` +
+      `<select data-shop-type>${typeOpts}</select>` +
+      `<select data-shop-tier>${tierOpts}</select>` +
+      `<span class="ui2-grow"></span>` +
+      `<button class="ui2-btn ghost" data-shop-gold title="测试用">测试补给 +1,000,000 G</button>` +
+    `</div>` +
+    (M.shopMsg ? `<div class="ui2-shop-msg">${ui2Esc(M.shopMsg)}</div>` : '') +
+    `<div class="ui2-shop-list">${rows}</div>`;
+  host.innerHTML = ui2Shell({
+    title: "武器商店", sub: "固定标准数值 · 购买后到背包装备", width: 760, body,
+    foot: `<span class="ui2-foot-note">当前为固定模板商店 · 武器特性按类型生效</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
+  });
+  host.querySelector('[data-shop-type]').addEventListener('change', ev => { M.shopType = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-tier]').addEventListener('change', ev => { M.shopTier = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-gold]').addEventListener('click', shopGrantTestGold);
+  host.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => shopBuyItem(+b.dataset.buy)));
+}
+
 async function ensureItemMeta(ids) {
   if (!M.items) M.items = {};
   const missing = ids.filter(id => !M.items[id]);
@@ -5609,7 +5838,8 @@ function renderClassicPetDetail(host) {
   const petMax = pet.max_hp || Math.max(1, pet.hp || 1);
   const hpPct = Math.max(0, Math.min(100, (pet.hp || 0) / petMax * 100));
   const fam = familyForAnim(pet.anim);
-  const ds = combatDerived(pet);
+  // 面板数值展示加特性前的基础派生值；特性与效果在下方单独以 tag 说明。
+  const ds = combatDerived(pet, { includeFamilyTraits: false });
   const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
   const familyLine = fam ? ('族：' + fam.name) : '族：—';
   const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
@@ -5671,6 +5901,45 @@ async function openNpc(npc) {
     showDialog(data);
   } catch (e) { /* no script at this cell */ }
 }
+function renderNpcWeaponShop(data, typeVal, tierVal) {
+  const host = document.getElementById('dlgShop');
+  host.innerHTML = '';
+  const types = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const tools = document.createElement('div');
+  tools.className = 'shoptools';
+  const tsel = document.createElement('select');
+  tsel.innerHTML = '<option value="">全部武器</option>' + types.map(([v, label]) =>
+    '<option value="' + v + '">' + label + '</option>').join('');
+  const tierSel = document.createElement('select');
+  tierSel.innerHTML = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    '<option value="' + t + '">第 ' + t + ' 档</option>').join('');
+  tsel.value = typeVal || '';
+  tierSel.value = tierVal || '';
+  tools.appendChild(tsel);
+  tools.appendChild(tierSel);
+  host.appendChild(tools);
+  const filtered = (data.shop || []).filter(it =>
+    (!typeVal || String(it.type) === String(typeVal)) &&
+    (!tierVal || String(it.tier) === String(tierVal)));
+  filtered.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'weapon';
+    b.title = weaponTraitLabel(item.type);
+    b.innerHTML = '<span class="wname">' + ui2Esc(item.name) +
+      '<small>第' + item.tier + '档 · 攻 ' + item.attack + ' / 防 ' + item.defence + ' / 敏 ' + item.agility + '</small></span>' +
+      '<span>' + item.price + ' G</span>';
+    b.onclick = () => buyItem(item);
+    host.appendChild(b);
+  });
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'shstat';
+    empty.textContent = '没有符合条件的商品。';
+    host.appendChild(empty);
+  }
+  tsel.addEventListener('change', () => renderNpcWeaponShop(data, tsel.value, tierVal));
+  tierSel.addEventListener('change', () => renderNpcWeaponShop(data, typeVal, tierSel.value));
+}
 function showDialog(data) {
   document.getElementById('npcDialog').classList.add('on');
   const isWarp = !!data.warp;
@@ -5686,12 +5955,16 @@ function showDialog(data) {
   const actions = document.getElementById('dlgActions');
   actions.innerHTML = '';
   if (data.kind === 'shop' && data.shop.length) {
-    data.shop.forEach(item => {
-      const b = document.createElement('button');
-      b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
-      b.onclick = () => buyItem(item);
-      shop.appendChild(b);
-    });
+    if (data.shop.some(item => item.tier != null)) {
+      renderNpcWeaponShop(data, '', '');
+    } else {
+      data.shop.forEach(item => {
+        const b = document.createElement('button');
+        b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
+        b.onclick = () => buyItem(item);
+        shop.appendChild(b);
+      });
+    }
   }
   if (data.warp) {
     const b = document.createElement('button');
@@ -5709,6 +5982,18 @@ function showDialog(data) {
     b.onclick = () => {
       saveGame();
       document.getElementById('dlgBody').textContent = '已经记录了，之后也请加油喔！';
+    };
+    actions.appendChild(b);
+  }
+  if (data.test_gold) {
+    const b = document.createElement('button');
+    b.textContent = '测试补给 +1,000,000 G';
+    b.title = '测试用';
+    b.onclick = () => {
+      P.gold += 1000000;
+      updateHudState();
+      saveGame(true);
+      document.getElementById('dlgBody').textContent = '测试补给：金币 +1,000,000。';
     };
     actions.appendChild(b);
   }
@@ -5797,6 +6082,9 @@ window.addEventListener('keydown', function (ev) {
   } else if (k === 'p' && !B.active) {
     ev.preventDefault();
     toggleMenu('pets');
+  } else if (k === 'b' && !B.active) {
+    ev.preventDefault();
+    toggleMenu('shop');
   } else if (k === 'escape') {
     closeMenu();
     closeBigMap();

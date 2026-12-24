@@ -58,6 +58,7 @@ SHIM = r"""
       if ((m = p.match(/^\\/api\\/play\\/map\\/(\\d+)\\/layers\\.bin$/)))
         return '/api/play/layers/' + m[1] + '.bin';
       if (p === '/api/play/items') return '/api/play/items/all.json';
+      if (p === '/api/play/weapon-shop') return '/api/play/weapon-shop.json';
       if (p === '/api/play/skills') {
         var lv = Math.max(1, Math.min(30, parseInt(q.get('lv') || '1', 10) || 1));
         return '/api/play/skills/' + lv + '.json';
@@ -259,6 +260,17 @@ def main() -> int:
                             put(f"/api/play/image/{img}.png", fetch(base, f"/api/play/image/{img}.png"), "image/png")
                 except Exception:
                     pass
+
+    # Global test weapon shop (bottom-bar 商店 / B key): 7 types x 20 tiers.
+    shop_raw = fetch(base, "/api/play/weapon-shop")
+    if shop_raw:
+        put("/api/play/weapon-shop.json", shop_raw, "application/json")
+        try:
+            for it in json.loads(shop_raw).get("items", []):
+                if it.get("id") is not None:
+                    item_ids.add(int(it["id"]))
+        except Exception:
+            pass
 
     # items (metadata + icons)
     ids = sorted(item_ids)

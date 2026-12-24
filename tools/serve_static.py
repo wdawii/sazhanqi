@@ -49,6 +49,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return "/api/play/test-encounter/default.json"
         if path == "/api/play/items":
             return "/api/play/items/all.json"
+        if path == "/api/play/weapon-shop":
+            return "/api/play/weapon-shop.json"
         if path == "/api/play/skills":
             try:
                 lv = int(query.get("lv", ["1"])[0])

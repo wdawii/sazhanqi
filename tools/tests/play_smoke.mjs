@@ -19,7 +19,7 @@ function el(id) {
       appendChild() {},
       addEventListener() {},
       removeAttribute() {}, setAttribute() {}, getAttribute() { return null; },
-      querySelector() { return null; }, querySelectorAll() { return []; },
+      querySelector(sel) { return el(sel); }, querySelectorAll() { return []; },
       closest() { return null; },
       scrollTop: 0, scrollHeight: 0,
     });
@@ -52,6 +52,7 @@ const sandbox = {
   },
   document: {
     body: { classList: { add() {}, remove() {}, toggle() {} } },
+    addEventListener() {}, removeEventListener() {},
     getElementById: id => id === 'game'
       ? { getContext: () => ctx, width: 0, height: 0, style: {}, addEventListener() {} }
       : el(id),
@@ -315,6 +316,17 @@ if (!bought.includes('"id":2080') || vm.runInContext('P.gold', context) !== 85) 
   console.log('FAIL: shop purchase did not update inventory/gold');
   process.exit(1);
 }
+
+// Weapon shop: bottom-bar 商店 / B opens the fixed 7-type x 20-tier stock.
+vm.runInContext("openMenu('shop')", context);
+for (let i = 0; i < 50; i++) {
+  if (vm.runInContext('!!M.shopStock', context)) break;
+  await new Promise(r => setTimeout(r, 100));
+}
+const shopCount = vm.runInContext('M.shopStock ? M.shopStock.length : 0', context);
+console.log('weapon shop stock:', shopCount);
+if (shopCount !== 140) { console.log('FAIL: weapon shop did not load 140 items'); process.exit(1); }
+vm.runInContext("closeMenu('shop')", context);
 
 // v8.40: forced visual-test encounter using real data IDs (雷龙布洛多斯 + 大象玛恩摩)
 vm.runInContext("beginTestBattle('251,261')", context);

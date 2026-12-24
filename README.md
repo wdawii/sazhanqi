@@ -85,10 +85,11 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 世界：完整动态版覆盖 703 张 2.5 地图；便携静态版含 8 张经典 Demo 地图；WASD/点击寻路、传送、NPC、碰撞与遮挡。
 - 战斗（v8.48 武器特性）：13×13 等距战棋，逐单位 1 移动 + 1 行动；武器类型特性（斧、棒、枪、弓、回旋镖、投斧等）、反击率、连击、反击公式；说明见 [战棋内核](docs/battle/tactics-v830/README.md)、[战斗数值](docs/battle-formulas.md)、[武器类型特性](docs/weapon-effects.md)、[合成武器模板](docs/weapon-templates.md)。
 - 自动战斗：系统菜单「自动战斗：开 / 关」可在战斗外设置也可在战斗内切换，选择会保存到 localStorage；进入战斗后我方默认自动靠近敌人、相邻后攻击。
+- 武器商店：出生城镇出现「武器商人」；底部「商店」按钮或 `B` 键可打开固定模板武器商店（七类各 20 档，支持类型/档位筛选和测试补给），见[武器商店](docs/weapon-shop.md)。
 - 人物：原版主属性、升级加点、装备槽与[装备清单](docs/equipment-catalog.html)，见[人物属性与装备](docs/character-system.md)。
 - 光影：WebGL 屏幕后处理（bloom、调色、暗角、昼夜色温），见[ENB 风格屏幕后处理](docs/ENB-postfx-v833.md)。
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。
-- UI：人物/背包/宠物面板（E）、小地图/大地图、道具店、系统设定、音频开关。
+- UI：人物/背包/宠物独立面板（E/I/P，可同时打开；毛玻璃主题与武器/家族特性提示）、武器商店（B）、小地图/大地图、NPC 对话商店、系统设定、音频开关。
 - 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)。
 
 ## 声明
