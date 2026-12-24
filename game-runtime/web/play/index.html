@@ -97,6 +97,13 @@ button.act2{background:linear-gradient(#372917,#150f08);border:1px solid #7a5a2c
   border:1px solid #5a4527;border-radius:3px;padding:8px 10px;font:600 13px/1.2 "Microsoft YaHei";cursor:pointer;
   color:#dccba6}
 .dlg .shop button:hover{border-color:#c9a25a;color:#ffe9a8;background:#332714}
+.dlg .shoptools{display:flex;gap:6px;position:sticky;top:0;z-index:1;padding:0 0 6px;background:linear-gradient(#1b140c,#1b140c)}
+.dlg .shoptools select{flex:1;min-width:0;background:#19150f;color:#ffe6b1;border:1px solid #5a4527;border-radius:3px;padding:6px 8px;font:12px "Microsoft YaHei"}
+.dlg .shop button.weapon{align-items:center}
+.dlg .shop button.weapon .wname{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.dlg .shop button.weapon .wname small{color:#b9a888;font-size:11px;font-weight:400}
+.dlg .shop .shstat{padding:10px;color:#b9a888;font-size:12px;text-align:center}
+
 .dlg .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .dlg .actions button{background:linear-gradient(#3a2c18,#171009);border:1px solid #7a5a2c;color:#e8c87a;
   border-radius:3px;padding:9px 16px;font:700 13px/1 "Microsoft YaHei";cursor:pointer;letter-spacing:.08em}
@@ -564,6 +571,20 @@ a{color:#c9a25a}
 .ui2-equip-row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff0d0; }
 .ui2-equip-row .ui2-equip-icon { width:26px; height:26px; }
 .ui2-equip-row .ui2-equip-icon img { width:24px; height:24px; }
+.ui2-shop-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.ui2-shop-bar select { background:#19150f; color:#ffe6b1; border:1px solid rgba(255,225,170,.32); border-radius:3px; padding:5px 8px; font:12px var(--ui2-font); }
+.ui2-shop-bar .ui2-gold { color:#e7b856; font-size:12px; }
+.ui2-shop-msg { color:#ffd76a; font-size:12px; margin:4px 0 8px; }
+.ui2-shop-list { display:flex; flex-direction:column; gap:5px; max-height:390px; overflow:auto; padding-right:4px; }
+.ui2-shop-row { display:grid; grid-template-columns:36px minmax(0,1fr) 150px 90px 66px; align-items:center; gap:8px; padding:6px 8px; border:1px solid rgba(255,225,170,.12); background:rgba(0,0,0,.16); border-radius:4px; }
+.ui2-shop-row img { width:32px; height:32px; object-fit:contain; }
+.ui2-shop-info .name { color:#fff0d0; font-weight:700; font-size:12px; }
+.ui2-shop-info .trait { color:#b9a888; font-size:11px; margin-top:2px; }
+.ui2-shop-stats { color:#d9c9aa; font-size:11px; text-align:right; white-space:nowrap; }
+.ui2-shop-price { color:#e7b856; font-size:12px; text-align:right; white-space:nowrap; }
+.ui2-shop-row .ui2-btn { min-height:24px; padding:2px 10px; font-size:11px; }
+.ui2-shop-empty { padding:24px; text-align:center; color:#b9a888; }
+
 
 .ui2-chip { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid rgba(255,225,170,.28); border-radius:2px; background:rgba(255,230,180,.065); color:#e0d1b2; font-size:10px; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.62); }
 .ui2-chip.gold { color:#ffe19c; background:rgba(235,175,75,.16); border-color:rgba(255,217,140,.5); text-shadow:0 0 9px rgba(255,191,82,.38); }
@@ -1025,8 +1046,8 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 #classicMenu.on { display:flex; }
 .ui2-side { display:flex; flex-direction:column; gap:12px; align-items:flex-start; pointer-events:auto; min-width:0; max-width:calc(100vw - 28px); }
 .ui2-side.ui2-right { margin-left:auto; align-items:flex-end; }
-#cmPanel, #bagPanel, #petPanel { position:relative; left:auto; top:auto; margin:0; max-width:calc(100vw - 28px); pointer-events:auto; }
-#cmPanel[hidden], #bagPanel[hidden], #petPanel[hidden] { display:none !important; }
+#cmPanel, #bagPanel, #petPanel, #shopPanel { position:relative; left:auto; top:auto; margin:0; max-width:calc(100vw - 28px); pointer-events:auto; }
+#cmPanel[hidden], #bagPanel[hidden], #petPanel[hidden], #shopPanel[hidden] { display:none !important; }
 @media (min-width:1001px) and (max-width:1360px) {
   .ui2-side .ui2-win { width:min(var(--ui2-w,640px), calc(50vw - 22px)); }
 }
@@ -1036,14 +1057,42 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 }
 @media (max-width:820px) {
   #classicMenu { padding:10px; } .ui2-side { max-width:calc(100vw - 20px); }
-  #cmPanel, #bagPanel, #petPanel { max-width:calc(100vw - 20px); }
+  #cmPanel, #bagPanel, #petPanel, #shopPanel { max-width:calc(100vw - 20px); }
 }
 </style>
 <style id="ui2dhd-dock-clickthrough">
 /* 面板外的空白区域不拦截点击：底部 Dock 始终可点；点击世界画布仍会关闭面板 */
 #classicMenu, #classicMenu.on { pointer-events:none !important; }
 .ui2-side { pointer-events:none !important; }
-#cmPanel, #bagPanel, #petPanel { pointer-events:auto !important; }
+#cmPanel, #bagPanel, #petPanel, #shopPanel { pointer-events:auto !important; }
+</style>
+<style id="ui2dhd-traits-tooltip">
+/* 打开面板时 Dock 保持清晰，不再叠加模糊 */
+#classicMenu, #classicMenu.on { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+
+/* 特性标签：名称 + 效果同为一个 tag */
+.ui2-trait-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; }
+.ui2-trait-tag { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:3px 6px; max-width:100%; padding:2px 8px; border-radius:8px; background:rgba(255,255,255,.48); border:1px solid rgba(54,92,114,.20); color:#3f5e71; font-size:10px; line-height:1.45; box-shadow:inset 0 1px 0 rgba(255,255,255,.82); }
+.ui2-trait-tag b { color:#1d657d; font-weight:700; white-space:nowrap; }
+.ui2-trait-tag > span { color:#4f6b7c; overflow-wrap:anywhere; }
+.ui2-trait-tag.weapon { background:rgba(255,239,207,.68); border-color:rgba(188,129,46,.36); }
+.ui2-trait-tag.weapon b { color:#895115; }
+.ui2-trait-tag.weapon > span { color:#6d5a3e; }
+.ui2-trait-label { display:inline-block; flex:none; margin-right:2px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.54); color:#5d7889; font-size:9.5px; font-weight:700; letter-spacing:.08em; }
+.ui2-trait-section { display:flex; align-items:flex-start; gap:5px; margin:0 0 6px; }
+.ui2-trait-section .ui2-trait-tags { flex:1; min-width:0; }
+.ui2-trait-none { font-size:10px; color:#7e919d; }
+.ui2-detail-traits { margin:0 0 7px; padding:6px 7px; border-radius:8px; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.52); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+.ui2-detail-section { margin-bottom:3px; font-size:10px; font-weight:700; letter-spacing:.07em; color:#28516a; }
+
+/* 战斗单位悬停 Tooltip */
+.ui2-unit-tooltip { position:fixed; z-index:96; width:max-content; max-width:300px; padding:8px 10px; border-radius:12px; background:radial-gradient(120% 95% at 10% 0%,rgba(255,255,255,.96),rgba(255,255,255,.26) 48%,rgba(255,255,255,0) 74%),linear-gradient(145deg,rgba(248,252,254,.93),rgba(219,235,245,.82)); border:1px solid rgba(255,255,255,.94); box-shadow:0 14px 36px rgba(8,28,42,.28),inset 0 1px 0 rgba(255,255,255,.97); backdrop-filter:blur(18px) saturate(1.32); color:#223846; font:11px/1.45 var(--ui2-font); text-shadow:none; pointer-events:none; }
+.ui2-unit-tooltip[hidden] { display:none !important; }
+.ui2-tip-title { font-size:13px; font-weight:700; color:#1f4054; line-height:1.3; }
+.ui2-tip-sub { margin:2px 0 5px; font-size:10px; color:#5d7787; }
+.ui2-unit-tooltip .ui2-trait-tags { flex-direction:column; align-items:flex-start; gap:4px; }
+.ui2-unit-tooltip .ui2-trait-tag { width:100%; box-sizing:border-box; }
 </style>
 </head>
 <body>
@@ -1064,6 +1113,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
       if ((m = p.match(/^\\/api\\/play\\/map\\/(\\d+)\\/layers\\.bin$/)))
         return '/api/play/layers/' + m[1] + '.bin';
       if (p === '/api/play/items') return '/api/play/items/all.json';
+      if (p === '/api/play/weapon-shop') return '/api/play/weapon-shop.json';
       if (p === '/api/play/skills') {
         var lv = Math.max(1, Math.min(30, parseInt(q.get('lv') || '1', 10) || 1));
         return '/api/play/skills/' + lv + '.json';
@@ -1088,6 +1138,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="ui2-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-4.6 2.9-6.8 6.5-6.8s6 2.2 6.5 6.8"/></symbol>
   <symbol id="ui2-i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 12.5h5"/></symbol>
+  <symbol id="ui2-i-shop" viewBox="0 0 24 24"><path d="M4 10h16v10H4z"/><path d="M3 10l2-5h14l2 5"/><path d="M9 20v-5h6v5"/><path d="M4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M9.6 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5M14.4 10c0 1.4 1.3 2.5 2.8 2.5s2.8-1.1 2.8-2.5"/></symbol>
   <symbol id="ui2-i-paw" viewBox="0 0 24 24"><circle cx="6.3" cy="12.5" r="1.8"/><circle cx="17.7" cy="12.5" r="1.8"/><circle cx="9.3" cy="8.2" r="1.9"/><circle cx="14.7" cy="8.2" r="1.9"/><path d="M12 12.4c-2.1 0-5 2.2-5 4.7 0 1.3 1 2.2 2.3 2.2.9 0 1.8-.5 2.7-.5s1.8.5 2.7.5c1.3 0 2.3-.9 2.3-2.2 0-2.5-2.9-4.7-5-4.7Z"/></symbol>
   <symbol id="ui2-i-map" viewBox="0 0 24 24"><path d="M3.5 6.3l5.5-2 6 2 5.5-2v13.4l-5.5 2-6-2-5.5 2V6.3Z"/><path d="M9 4.3v13.4M15 6.3v13.4"/></symbol>
   <symbol id="ui2-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.7v3M12 18.3v3M2.7 12h3M18.3 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M18.6 5.4l-2.1 2.1M7.5 16.5l-2.1 2.1"/></symbol>
@@ -1099,6 +1150,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
   <button class="obtn dock-btn" id="menuBtn" title="人物 (E)"><svg viewBox="0 0 24 24"><use href="#ui2-i-user"/></svg><span>人物</span><kbd>E</kbd></button>
   <button class="obtn dock-btn" id="itemsBtn" title="背包 (I)"><svg viewBox="0 0 24 24"><use href="#ui2-i-bag"/></svg><span>背包</span><kbd>I</kbd></button>
   <button class="obtn dock-btn" id="petsBtn" title="宠物 (P)"><svg viewBox="0 0 24 24"><use href="#ui2-i-paw"/></svg><span>宠物</span><kbd>P</kbd></button>
+  <button class="obtn dock-btn" id="shopBtn" title="武器商店 (B)"><svg viewBox="0 0 24 24"><use href="#ui2-i-shop"/></svg><span>商店</span><kbd>B</kbd></button>
   <span class="dock-sep"></span>
   <button class="obtn dock-btn" id="mapBtn" title="地图 (M)"><svg viewBox="0 0 24 24"><use href="#ui2-i-map"/></svg><span>地图</span><kbd>M</kbd></button>
   <span class="dock-sep"></span>
@@ -1129,7 +1181,7 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.44</h3>
+    <h3>系统 · 石器时代 2.5 v8.49</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1138,14 +1190,15 @@ button.ui2-slot:hover { border-color:rgba(190,132,48,.58); background:rgba(255,2
       <button id="encTest" hidden>遇敌</button>
       <button id="muteBtn" title="声音开关">♪ 声音开关</button>
       <button id="enbBtn" title="屏幕后处理光影（不改素材，可开关）">光影：开</button>
+      <button id="autoSysBtn" title="进入战斗后自动靠近敌人并攻击（与战斗内自动开关共用）">自动战斗：开</button>
     </div>
     <span id="zoomBox" title="画面缩放固定为 1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1×</span><button id="zoomIn" disabled>＋</button></span>
     <button id="sysClose" class="close">关闭</button>
   </div>
 </div>
 <div id="classicMenu">
-  <div class="ui2-side ui2-left"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
-  <div class="ui2-side ui2-right"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
+  <div class="ui2-side ui2-left"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
+  <div class="ui2-side ui2-right"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div><div id="shopPanel" class="ui2-host" data-tab="shop" hidden></div></div>
 </div>
 <div id="menu">
   <div class="mcard">
@@ -2525,6 +2578,18 @@ const COUNTER_ATTACK_COEF = 0.0003;
 const COUNTER_AGILITY_COEF = 0.0005;
 const THROW_AXE_PARALYSIS_CHANCE = 0.25;
 const ADJACENT_RANGED_HIT_PENALTY = 0.20;
+// v8.48: human-readable weapon type traits shown in the bag, player panel and battle tooltip.
+const WEAPON_TRAIT_DEFS = {
+  0: { name: "三段连击", desc: "每次攻击连续打出 3 段，每段 40% 伤害（合计 120%）" },
+  1: { name: "斧 · 命中", desc: "命中率 +5%" },
+  2: { name: "棒 · 破甲", desc: "无视目标 10% 防御" },
+  3: { name: "枪 · 反击", desc: "反击率 +5%" },
+  4: { name: "弓 · 远射", desc: "射程 1～5；暴击率 +7%；相邻目标命中 -20%；远程攻击不触发反击" },
+  17: { name: "回旋镖 · 范围", desc: "战棋固定 3×2 范围 AOE，每个目标 50% 伤害；远程攻击不触发反击" },
+  18: { name: "投掷斧 · 麻痹", desc: "射程 1～5；相邻目标命中 -20%；25% 概率麻痹 1 回合；远程攻击不触发反击" }
+};
+function weaponTraitForType(type) { const t = Number(type); return Number.isFinite(t) ? (WEAPON_TRAIT_DEFS[t] || null) : null; }
+function weaponTraitForItem(item) { return item ? weaponTraitForType(item.type) : null; }
 const TAC_CARDINAL_FACES = [
   { e: 0, s: -1 }, // north
   { e: 1, s: 0 },  // east
@@ -2545,8 +2610,10 @@ function isPlayerThrowAxe() { return playerWeaponType() === WEAPON_TYPE_THROW_AX
 function isPlayerRangedWeapon() {
   return isPlayerBow() || isPlayerBoomerang() || isPlayerThrowAxe();
 }
-function combatDerived(unit) {
-  const mods = familyCombatMods(unitFamily(unit));
+function combatDerived(unit, options) {
+  // 宠物面板需要显示“加特性前”的面板值；战斗计算默认仍包含家族特性。
+  const includeFamilyTraits = !options || options.includeFamilyTraits !== false;
+  const mods = includeFamilyTraits ? familyCombatMods(unitFamily(unit)) : Object.assign({}, NO_FAMILY_MODS);
   const agi = Math.max(0, Number(unit && unit.agility) || 0);
   const atk = Math.max(0, Number(unit && unit.attack) || 0);
   const weaponHit = unit === P && isPlayerAxe() ? AXE_HIT_BONUS : 0;
@@ -3407,6 +3474,7 @@ async function defeat() {
 }
 
 function endBattle() {
+  hideUnitTooltip(); B.hoverBoxes = [];
   document.body.classList.remove('inbattle');
   AU.bgm(bgmForMap(S.mapId));
   B.active = false;
@@ -3573,7 +3641,8 @@ function drawBattleCellNumbers() {
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TAC_MOV = 4;
-let AUTO_BATTLE = true; // v8.44: auto-play ally turns by default; toggle via tacAutoBtn
+let AUTO_BATTLE = true; // v8.49: persisted default, shared by the system-menu and in-battle switch
+try { if (localStorage.getItem('sa_auto_battle') === '0') AUTO_BATTLE = false; } catch (e) {}
 const TAC_CRS_DIR = [4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4];
 const BATTLE_SET_CACHE = new Map();
 
@@ -3838,6 +3907,7 @@ function drawTacticsOverlay() {
 }
 function updateTacUI() {
   const t = B.tac;
+  syncAutoBattleUI();
   const el = document.getElementById('tacOrder');
   if (!el) return;
   if (!B.active || !t) { el.textContent = ''; return; }
@@ -3857,8 +3927,6 @@ function updateTacUI() {
   el.innerHTML = html;
   const attackBtn = document.querySelector('#tacCmd button[data-t="attack"]');
   if (attackBtn) attackBtn.textContent = t.phase === 'target' ? '取消' : '攻击';
-  const autoBtn = document.getElementById('tacAutoBtn');
-  if (autoBtn) autoBtn.textContent = AUTO_BATTLE ? '自动：开' : '自动：关';
   const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
   document.querySelectorAll('#tacCmd button').forEach(b => {
     if (b.dataset.t === 'auto') { b.disabled = t.phase === 'over'; return; }
@@ -4327,8 +4395,17 @@ function tacAutoStartCurrent() {
   return true;
 }
 
+function syncAutoBattleUI() {
+  const battleBtn = document.getElementById('tacAutoBtn');
+  if (battleBtn) battleBtn.textContent = AUTO_BATTLE ? '自动：开' : '自动：关';
+  const sysBtn = document.getElementById('autoSysBtn');
+  if (sysBtn) sysBtn.textContent = AUTO_BATTLE ? '自动战斗：开' : '自动战斗：关';
+}
+
 function toggleAutoBattle() {
   AUTO_BATTLE = !AUTO_BATTLE;
+  try { localStorage.setItem('sa_auto_battle', AUTO_BATTLE ? '1' : '0'); } catch (e) {}
+  syncAutoBattleUI();
   const t = B.tac;
   if (!AUTO_BATTLE) {
     if (t && t.phase === 'target') {
@@ -4573,6 +4650,13 @@ function drawBattle() {
     }
   }
 
+  B.hoverBoxes = units.map(u => {
+    const w = u.fr ? u.fr.im.width * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
+    const h = u.fr ? u.fr.im.height * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
+    const unit = u.kind === "enemy" ? u.e : (u.kind === "player" ? P : P.pets[0]);
+    return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h };
+  });
+
   // v8.44: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
@@ -4674,9 +4758,11 @@ document.getElementById('healBtn').addEventListener('click', () => {
 document.getElementById('menuBtn').addEventListener('click', () => toggleMenu('char'));
 document.getElementById('itemsBtn').addEventListener('click', () => toggleMenu('items'));
 document.getElementById('petsBtn').addEventListener('click', () => toggleMenu('pets'));
+document.getElementById('shopBtn').addEventListener('click', () => toggleMenu('shop'));
 document.getElementById('mapBtn').addEventListener('click', () => openBigMap());
 document.getElementById('muteBtn').addEventListener('click', () => AU.toggle());
 document.getElementById('enbBtn').addEventListener('click', toggleENB);
+document.getElementById('autoSysBtn').addEventListener('click', toggleAutoBattle);
 document.getElementById('travelBtn').addEventListener('click', () => openTowns());
 document.getElementById('sysBtn').addEventListener('click', () => setSysOpen(!document.getElementById('sysMenu').classList.contains('on')));
 cv.addEventListener('click', ev => {
@@ -4747,6 +4833,22 @@ cv.addEventListener('click', ev => {
   const path = findPath(e, s, origin.e, origin.s);
   if (path) { S.path = path; continuePath(); }
 });
+
+// Battle unit hover tooltip: pet → its family traits; player → current weapon traits; enemies → family traits.
+cv.addEventListener('mousemove', ev => {
+  if (!B.active) { hideUnitTooltip(); return; }
+  const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
+  const boxes = B.hoverBoxes || [];
+  let hit = null;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 20 && y <= b.y + b.h + 8) { hit = b; break; }
+  }
+  if (!hit) { hideUnitTooltip(); return; }
+  showUnitTooltip(hit, ev.clientX, ev.clientY);
+});
+cv.addEventListener('mouseleave', hideUnitTooltip);
+document.addEventListener('mousemove', ev => { if (B.active && ev.target !== cv) hideUnitTooltip(); });
 
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
@@ -5153,12 +5255,18 @@ if (document.addEventListener) document.addEventListener('DOMContentLoaded', fun
   if (bg) bg.addEventListener('click', function (ev) { if (ev.target === bg) closeBigMap(); });
 });
 /* ---------------- character / items / pets panel ---------------- */
-const M = { open: false, tab: 'char', items: null, panels: { char: false, items: false, pets: false } };
-const MENU_PANEL_HOSTS = { char: 'cmPanel', items: 'bagPanel', pets: 'petPanel' };
+const M = { open: false, tab: 'char', items: null, panels: { char: false, items: false, pets: false, shop: false }, shopStock: null, shopType: '', shopTier: '', shopMsg: '' };
+const MENU_PANEL_HOSTS = { char: 'cmPanel', items: 'bagPanel', pets: 'petPanel', shop: 'shopPanel' };
 function panelHost(tab) { return document.getElementById(MENU_PANEL_HOSTS[tab] || ''); }
-function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets); }
+function menuAnyOpen() { return !!(M.panels.char || M.panels.items || M.panels.pets || M.panels.shop); }
 function openMenu(tab) {
   tab = MENU_PANEL_HOSTS[tab] ? tab : 'char';
+  if (tab === 'char' || tab === 'pets' || tab === 'shop') {
+    for (const other of ['char', 'pets', 'shop']) {
+      if (other !== tab && M.panels[other]) closeMenu(other);
+    }
+  }
+  if (tab === 'shop') M.shopMsg = '';
   M.panels[tab] = true; M.open = true; M.tab = tab;
   if (tab === 'items') CM.sel = null;
   else if (tab === 'pets') { CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0; }
@@ -5169,7 +5277,7 @@ function openMenu(tab) {
 }
 function toggleMenu(tab) { if (M.panels[tab]) closeMenu(tab); else openMenu(tab); }
 function closeMenu(tab) {
-  const list = (tab && M.panels[tab] !== undefined) ? [tab] : ['char', 'items', 'pets'];
+  const list = (tab && M.panels[tab] !== undefined) ? [tab] : ['char', 'items', 'pets', 'shop'];
   for (const t of list) {
     M.panels[t] = false;
     const h = panelHost(t);
@@ -5238,7 +5346,54 @@ function cmIcon(host, src, x, y, w, h) {
 function ui2Esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function ui2TraitTagHtml(t, cls) {
+  if (!t) return "";
+  const name = t.name || t.id || "特性";
+  const desc = t.description || t.desc || "";
+  return `<span class="ui2-trait-tag${cls ? " " + cls : ""}"><b>${ui2Esc(name)}</b>${desc ? `<span>${ui2Esc(desc)}</span>` : ""}</span>`;
+}
+function ui2TraitTagsHtml(list, cls) {
+  if (!list || !list.length) return "";
+  return `<div class="ui2-trait-tags">` + list.map(t => ui2TraitTagHtml(t, cls)).join("") + `</div>`;
+}
+function unitTooltipData(hit) {
+  if (!hit || !hit.unit) return null;
+  if (hit.kind === "player") {
+    const arm = P.equip && P.equip.arm;
+    const wt = arm ? weaponTraitForType(arm.type) : null;
+    return { title: "你", sub: arm ? ("当前武器：" + (arm.name || "武器")) : "当前武器：无", traits: wt ? [wt] : [], cls: "weapon" };
+  }
+  const u = hit.unit;
+  const fam = familyForAnim(u.anim);
+  const traits = fam && Array.isArray(fam.traits) ? fam.traits : [];
+  if (hit.kind === "pet") return { title: u.name || "宠物", sub: fam ? ("族：" + fam.name) : "宠物", traits: traits, cls: "" };
+  return { title: u.name || "敌方单位", sub: "Lv" + (u.level || 1) + (fam ? " · " + fam.name : ""), traits: traits, cls: "" };
+}
+function ensureUnitTooltip() {
+  let tip = document.getElementById("unitTooltip");
+  if (!tip) {
+    tip = document.createElement("div"); tip.id = "unitTooltip"; tip.className = "ui2-unit-tooltip"; tip.hidden = true;
+    document.body.appendChild(tip);
+  }
+  return tip;
+}
+function hideUnitTooltip() { const tip = document.getElementById("unitTooltip"); if (tip && !tip.hidden) tip.hidden = true; }
+function showUnitTooltip(hit, clientX, clientY) {
+  const data = unitTooltipData(hit);
+  if (!data) { hideUnitTooltip(); return; }
+  const tip = ensureUnitTooltip();
+  const tags = data.traits && data.traits.length ? ui2TraitTagsHtml(data.traits, data.cls) : `<span class="ui2-trait-none">无特性</span>`;
+  tip.innerHTML = `<div class="ui2-tip-title">${ui2Esc(data.title)}</div><div class="ui2-tip-sub">${ui2Esc(data.sub)}</div>` + tags;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = clientX + 16, y = clientY + 16;
+  if (x + r.width > innerWidth - 10) x = clientX - r.width - 14;
+  if (y + r.height > innerHeight - 10) y = clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
 function ui2Shell(o) {
+
   return `<div class="ui2-win" style="--ui2-w:${o.width || 640}px"><div class="ui2-paper">` +
     `<div class="ui2-head"><span class="ui2-title">${ui2Esc(o.title || "")}</span><span class="ui2-sub">${ui2Esc(o.sub || "")}</span><button class="ui2-close" data-ui-close aria-label="关闭">×</button></div>` +
     `<div class="ui2-body">${o.body || ""}</div>` +
@@ -5246,7 +5401,8 @@ function ui2Shell(o) {
   `</div></div>`;
 }
 function ui2SyncDock() {
-  const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets' };
+  document.body.classList.toggle('ui-panels-open', menuAnyOpen());
+  const panelBtn = { menuBtn:'char', itemsBtn:'items', petsBtn:'pets', shopBtn:'shop' };
   Object.keys(panelBtn).forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('on', !!M.panels[panelBtn[id]]); });
   const bm = document.getElementById("bigmap"), mb = document.getElementById("mapBtn");
   if (mb) mb.classList.toggle("on", !!(bm && bm.classList.contains("on")));
@@ -5258,7 +5414,7 @@ function setSysOpen(on) {
   m.classList.toggle("on", !!on); ui2SyncDock();
 }
 async function renderMenu(animate, onlyTab) {
-  const tabs = onlyTab ? [onlyTab] : ["char", "items", "pets"];
+  const tabs = onlyTab ? [onlyTab] : ["char", "items", "pets", "shop"];
   for (const tab of tabs) {
     if (!M.panels[tab]) continue;
     const host = panelHost(tab);
@@ -5277,6 +5433,7 @@ async function renderMenu(animate, onlyTab) {
     if (tab === "char") renderClassicStatus(host);
     else if (tab === "pets") renderClassicPets(host);
     else if (tab === "items") await renderClassicItems(host);
+    else if (tab === "shop") await renderClassicShop(host);
     if (!M.panels[tab]) { host.innerHTML = ""; host.hidden = true; continue; }
     host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", () => closeMenu(tab)));
     const nextBody = host.querySelector(".ui2-body");
@@ -5358,9 +5515,12 @@ async function renderClassicItems(host, sc) {
     if (meta.mp) addStat("气力", (meta.mp > 0 ? "+" : "") + meta.mp);
     if (price > 0) addStat("售价", price + " G");
     const slotLabel = equipSlot === "decoration" ? "饰品" : (equipSlot ? equipSlotLabel(equipSlot) : "");
+    const weaponTrait = equipSlot === "arm" ? weaponTraitForItem(meta) : null;
+    const weaponTraitHtml = weaponTrait ? `<div class="ui2-detail-traits"><div class="ui2-detail-section">武器特性</div>${ui2TraitTagsHtml([weaponTrait], "weapon")}</div>` : "";
     detail = `<div class="ui2-detail">` +
       `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
       `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
+      weaponTraitHtml +
       (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
       `<div class="ui2-grow"></div><div class="ui2-detail-actions">${actions}<span class="ui2-grow"></span><button class="ui2-btn ghost" data-ui-close>关闭</button></div>` +
     `</div>`;
@@ -5368,7 +5528,9 @@ async function renderClassicItems(host, sc) {
   const equipSlots = EQUIP_SLOTS.map(([key, label]) => {
     const it = P.equip && P.equip[key];
     const nm = it ? (it.name || ("物品 " + it.id)) : "";
-    return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${it ? ui2Esc(label + "：" + nm) : label + "：未装备"}">` +
+    const wt = key === "arm" && it ? weaponTraitForType(it.type) : null;
+    const tip = it ? (label + "：" + nm + (wt ? " · " + wt.name + "：" + wt.desc : "")) : (label + "：未装备");
+    return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${ui2Esc(tip)}">` +
       `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png" alt="">` : ""}</span>` +
       `<span class="slot-label">${label}</span>` +
       `<span class="slot-name">${it ? ui2Esc(nm) : "未装备"}</span>` +
@@ -5393,6 +5555,93 @@ async function renderClassicItems(host, sc) {
     else if (a === "equip") equipItem(sel.id, meta);
     else if (a === "sell") sellItem(sel.id, meta);
   }));
+}
+
+function weaponTraitLabel(type) {
+  const map = {
+    0: '三段连击 120% · 每段独立命中/暴击/反击',
+    1: '命中率 +5%',
+    2: '破甲：无视 10% 防御',
+    3: '反击率 +5%',
+    4: '射程 1~5 · 暴击 +7% · 相邻命中 -20%',
+    17: '3×2 AOE · 每目标 50%',
+    18: '射程 1~5 · 麻痹 25% · 相邻命中 -20%'
+  };
+  return map[Number(type)] || '';
+}
+function shopBuyItem(id) {
+  const item = (M.shopStock || []).find(it => it.id === id);
+  if (!item) return;
+  if (P.gold < item.price) {
+    M.shopMsg = '金币不够。';
+    renderMenu();
+    return;
+  }
+  P.gold -= item.price;
+  if (!Array.isArray(P.inventory)) P.inventory = [];
+  const entry = P.inventory.find(e => e && e.id === item.id);
+  if (entry) entry.count += 1;
+  else P.inventory.push({ id: item.id, count: 1 });
+  if (!M.items) M.items = {};
+  M.items[item.id] = Object.assign({}, item);
+  M.shopMsg = '买下了 ' + item.name + '。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+function shopGrantTestGold() {
+  P.gold += 1000000;
+  M.shopMsg = '测试补给：金币 +1,000,000。';
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+async function renderClassicShop(host) {
+  if (!M.shopStock) {
+    try {
+      const d = await getJSON('/api/play/weapon-shop');
+      M.shopStock = (d && d.items) || [];
+    } catch (e) {
+      M.shopStock = [];
+      M.shopMsg = '商店载入失败。';
+    }
+  }
+  const stock = M.shopStock || [];
+  const typeLabels = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const typeVal = String(M.shopType || '');
+  const tierVal = String(M.shopTier || '');
+  const filtered = stock.filter(it =>
+    (!typeVal || String(it.type) === typeVal) &&
+    (!tierVal || String(it.tier) === tierVal));
+  const typeOpts = '<option value="">全部武器</option>' + typeLabels.map(([v, label]) =>
+    `<option value="${v}"${String(v) === typeVal ? ' selected' : ''}>${label}</option>`).join('');
+  const tierOpts = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    `<option value="${t}"${String(t) === tierVal ? ' selected' : ''}>第 ${t} 档</option>`).join('');
+  const rows = filtered.map(it =>
+    `<div class="ui2-shop-row">` +
+      `<img src="/api/play/item/${it.id}.png" alt="">` +
+      `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)} <span class="ui2-chip">第${it.tier}档</span></div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
+      `<div class="ui2-shop-stats">攻 ${it.attack} / 防 ${it.defence} / 敏 ${it.agility}</div>` +
+      `<div class="ui2-shop-price">${it.price} G</div>` +
+      `<button class="ui2-btn primary" data-buy="${it.id}"${P.gold >= it.price ? '' : ' disabled'}>购买</button>` +
+    `</div>`).join('') || `<div class="ui2-shop-empty">当前筛选没有商品。</div>`;
+  const body = `<div class="ui2-shop-bar">` +
+      `<span class="ui2-gold">金币：<b>${P.gold}</b></span>` +
+      `<select data-shop-type>${typeOpts}</select>` +
+      `<select data-shop-tier>${tierOpts}</select>` +
+      `<span class="ui2-grow"></span>` +
+      `<button class="ui2-btn ghost" data-shop-gold title="测试用">测试补给 +1,000,000 G</button>` +
+    `</div>` +
+    (M.shopMsg ? `<div class="ui2-shop-msg">${ui2Esc(M.shopMsg)}</div>` : '') +
+    `<div class="ui2-shop-list">${rows}</div>`;
+  host.innerHTML = ui2Shell({
+    title: "武器商店", sub: "固定标准数值 · 购买后到背包装备", width: 760, body,
+    foot: `<span class="ui2-foot-note">当前为固定模板商店 · 武器特性按类型生效</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
+  });
+  host.querySelector('[data-shop-type]').addEventListener('change', ev => { M.shopType = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-tier]').addEventListener('change', ev => { M.shopTier = ev.target.value; M.shopMsg = ''; renderMenu(); });
+  host.querySelector('[data-shop-gold]').addEventListener('click', shopGrantTestGold);
+  host.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => shopBuyItem(+b.dataset.buy)));
 }
 
 async function ensureItemMeta(ids) {
@@ -5514,10 +5763,11 @@ function renderClassicPetDetail(host) {
   const petMax = pet.max_hp || Math.max(1, pet.hp || 1);
   const hpPct = Math.max(0, Math.min(100, (pet.hp || 0) / petMax * 100));
   const fam = familyForAnim(pet.anim);
-  const ds = combatDerived(pet);
+  // 面板数值展示加特性前的基础派生值；特性与效果在下方单独以 tag 说明。
+  const ds = combatDerived(pet, { includeFamilyTraits: false });
   const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-  const traitLine = fam ? (fam.traits || []).map(t => t.name).join('、') : '';
-  const familyLine = (fam ? '族：' + fam.name : '族：—') + (traitLine ? ' · 特性：' + traitLine : '');
+  const familyLine = fam ? ('族：' + fam.name) : '族：—';
+  const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
     ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["反击率", (ds.counter * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
@@ -5527,6 +5777,7 @@ function renderClassicPetDetail(host) {
     `<div class="ui2-pet-detail-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
       `<div class="ui2-subline">${ui2Esc(familyLine)}</div>` +
+      `<div class="ui2-trait-section"><span class="ui2-trait-label">特性</span>${familyTraits.length ? ui2TraitTagsHtml(familyTraits) : `<span class="ui2-trait-none">无</span>`}</div>` +
       `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
       `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
       `<div class="ui2-stat-grid">${statsHtml}</div>` +
@@ -5575,6 +5826,45 @@ async function openNpc(npc) {
     showDialog(data);
   } catch (e) { /* no script at this cell */ }
 }
+function renderNpcWeaponShop(data, typeVal, tierVal) {
+  const host = document.getElementById('dlgShop');
+  host.innerHTML = '';
+  const types = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const tools = document.createElement('div');
+  tools.className = 'shoptools';
+  const tsel = document.createElement('select');
+  tsel.innerHTML = '<option value="">全部武器</option>' + types.map(([v, label]) =>
+    '<option value="' + v + '">' + label + '</option>').join('');
+  const tierSel = document.createElement('select');
+  tierSel.innerHTML = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    '<option value="' + t + '">第 ' + t + ' 档</option>').join('');
+  tsel.value = typeVal || '';
+  tierSel.value = tierVal || '';
+  tools.appendChild(tsel);
+  tools.appendChild(tierSel);
+  host.appendChild(tools);
+  const filtered = (data.shop || []).filter(it =>
+    (!typeVal || String(it.type) === String(typeVal)) &&
+    (!tierVal || String(it.tier) === String(tierVal)));
+  filtered.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'weapon';
+    b.title = weaponTraitLabel(item.type);
+    b.innerHTML = '<span class="wname">' + ui2Esc(item.name) +
+      '<small>第' + item.tier + '档 · 攻 ' + item.attack + ' / 防 ' + item.defence + ' / 敏 ' + item.agility + '</small></span>' +
+      '<span>' + item.price + ' G</span>';
+    b.onclick = () => buyItem(item);
+    host.appendChild(b);
+  });
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'shstat';
+    empty.textContent = '没有符合条件的商品。';
+    host.appendChild(empty);
+  }
+  tsel.addEventListener('change', () => renderNpcWeaponShop(data, tsel.value, tierVal));
+  tierSel.addEventListener('change', () => renderNpcWeaponShop(data, typeVal, tierSel.value));
+}
 function showDialog(data) {
   document.getElementById('npcDialog').classList.add('on');
   const isWarp = !!data.warp;
@@ -5590,12 +5880,16 @@ function showDialog(data) {
   const actions = document.getElementById('dlgActions');
   actions.innerHTML = '';
   if (data.kind === 'shop' && data.shop.length) {
-    data.shop.forEach(item => {
-      const b = document.createElement('button');
-      b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
-      b.onclick = () => buyItem(item);
-      shop.appendChild(b);
-    });
+    if (data.shop.some(item => item.tier != null)) {
+      renderNpcWeaponShop(data, '', '');
+    } else {
+      data.shop.forEach(item => {
+        const b = document.createElement('button');
+        b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
+        b.onclick = () => buyItem(item);
+        shop.appendChild(b);
+      });
+    }
   }
   if (data.warp) {
     const b = document.createElement('button');
@@ -5613,6 +5907,18 @@ function showDialog(data) {
     b.onclick = () => {
       saveGame();
       document.getElementById('dlgBody').textContent = '已经记录了，之后也请加油喔！';
+    };
+    actions.appendChild(b);
+  }
+  if (data.test_gold) {
+    const b = document.createElement('button');
+    b.textContent = '测试补给 +1,000,000 G';
+    b.title = '测试用';
+    b.onclick = () => {
+      P.gold += 1000000;
+      updateHudState();
+      saveGame(true);
+      document.getElementById('dlgBody').textContent = '测试补给：金币 +1,000,000。';
     };
     actions.appendChild(b);
   }
@@ -5701,6 +6007,9 @@ window.addEventListener('keydown', function (ev) {
   } else if (k === 'p' && !B.active) {
     ev.preventDefault();
     toggleMenu('pets');
+  } else if (k === 'b' && !B.active) {
+    ev.preventDefault();
+    toggleMenu('shop');
   } else if (k === 'escape') {
     closeMenu();
     closeBigMap();
@@ -5739,6 +6048,7 @@ window.addEventListener('blur', function () { S.keys = {}; });
 })();
 resize();
 requestAnimationFrame(tick);
+syncAutoBattleUI();
 const saved = loadSave();
 if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
 loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)

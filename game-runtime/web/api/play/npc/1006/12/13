@@ -1,1 +1,1 @@
-{"name": "占卜师", "kind": "talk", "text": "想要我帮你占卜今日运势的话\n%8dS是少不了的...。", "shop": [], "warp": null, "graphic": 16021}
+{"name": "占卜师", "kind": "talk", "text": "想要我帮你占卜今日运势的话\n%8dS是少不了的...。", "shop": [], "test_gold": false, "warp": null, "graphic": 16021}

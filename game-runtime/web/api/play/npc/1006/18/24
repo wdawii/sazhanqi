@@ -1,1 +1,1 @@
-{"name": "家族管理员", "kind": "talk", "text": "conff:family/familyman.conf", "shop": [], "warp": null, "graphic": 16065}
+{"name": "家族管理员", "kind": "talk", "text": "conff:family/familyman.conf", "shop": [], "test_gold": false, "warp": null, "graphic": 16065}
