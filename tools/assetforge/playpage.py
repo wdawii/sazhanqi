@@ -728,6 +728,53 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 .ui2-stat .split .mx { color:#d8c8a9; }
 #actionBar button.obtn:focus-visible, .ui2-btn:focus-visible, .ui2-tab:focus-visible, .ui2-close:focus-visible { outline:2px solid #ffe4a0; outline-offset:2px; box-shadow:0 0 18px rgba(255,200,100,.45); }
 </style>
+<style id="ui2dhd-panel-equip">
+/* 面板重绘时不再重复播放入场动画；只在真正打开窗口时播放 */
+.ui2-win { animation:none; }
+.ui2-host.is-entering .ui2-win { animation:ui2WinIn .18s ease-out; }
+.ui2-alloc-sheet { margin-top:14px; }
+
+/* 道具面板中的装备栏 */
+.ui2-equip-bar {
+  grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px;
+  padding:9px 11px; background:rgba(7,9,15,.22); border:1px solid rgba(255,225,170,.16); border-radius:3px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.18);
+}
+.ui2-equip-bar-title {
+  padding-right:12px; border-right:1px solid rgba(255,225,170,.16);
+  font-family:var(--ui2-title); font-size:13px; font-weight:700; letter-spacing:.14em; color:#ffe1a1;
+  text-shadow:0 0 11px rgba(255,191,82,.38),0 1px 0 #000; white-space:nowrap;
+}
+.ui2-equip-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; min-width:0; }
+.ui2-equip-slot {
+  position:relative; min-width:0; min-height:48px; display:grid; grid-template-columns:34px minmax(0,1fr); grid-template-rows:auto auto;
+  align-items:center; column-gap:7px; padding:5px 7px;
+  background:rgba(255,230,180,.03); border:1px solid rgba(255,225,170,.13); border-radius:3px;
+}
+.ui2-equip-slot.filled {
+  border-color:rgba(255,223,158,.4); background:linear-gradient(180deg,rgba(255,216,138,.12),rgba(160,105,35,.045));
+  box-shadow:0 0 14px rgba(240,180,84,.08),inset 0 1px 0 rgba(255,244,216,.08);
+}
+.ui2-equip-slot .ui2-equip-icon { grid-column:1; grid-row:1 / 3; width:34px; height:34px; margin:0; }
+.ui2-equip-slot .ui2-equip-icon img { width:30px; height:30px; object-fit:contain; image-rendering:pixelated; }
+.ui2-equip-slot:not(.filled) .ui2-equip-icon { opacity:.32; }
+.ui2-equip-slot .slot-label { grid-column:2; align-self:end; font-size:9px; line-height:1; letter-spacing:.12em; color:#bfae90; white-space:nowrap; }
+.ui2-equip-slot .slot-name { grid-column:2; align-self:start; margin-top:3px; font-size:11px; font-weight:700; color:#fff0d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 0 8px rgba(255,205,120,.2),0 1px 0 #000; }
+.ui2-equip-slot:not(.filled) .slot-name { color:#8e806b; font-weight:400; text-shadow:none; }
+.ui2-equip-slot .ui2-unequip-btn {
+  position:absolute; right:3px; top:3px; width:17px; height:17px; display:grid; place-items:center; padding:0;
+  border:1px solid rgba(255,225,170,.24); border-radius:2px; background:rgba(7,10,15,.56); color:#d8c8aa;
+  font:700 11px/1 var(--ui2-font); cursor:pointer;
+}
+.ui2-equip-slot .ui2-unequip-btn:hover { color:#ffd9c0; border-color:rgba(255,160,130,.68); background:rgba(160,70,50,.34); box-shadow:0 0 10px rgba(230,100,70,.26); }
+.ui2-bag-top { align-items:center; justify-content:space-between; }
+.ui2-bag-caption { font-family:var(--ui2-title); font-size:13px; font-weight:700; letter-spacing:.14em; color:#ffe1a1; text-shadow:0 0 11px rgba(255,191,82,.38),0 1px 0 #000; }
+@media (max-width:820px) {
+  .ui2-equip-bar { grid-template-columns:1fr; gap:8px; }
+  .ui2-equip-bar-title { padding:0 0 6px; border-right:0; border-bottom:1px solid rgba(255,225,170,.16); }
+  .ui2-equip-grid { grid-template-columns:repeat(5,minmax(108px,1fr)); overflow-x:auto; padding-bottom:3px; }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -4767,7 +4814,7 @@ function openMenu(tab) {
   CM.sel = null; CM.petView = 'list'; CM.petIdx = 0; CM.petPage = 0; CM.petFacing = 1; CM.petFrame = 0;
   document.getElementById('classicMenu').classList.add('on');
   ui2SyncDock();
-  renderMenu();
+  renderMenu(true);
 }
 function closeMenu() {
   M.open = false;
@@ -4854,20 +4901,24 @@ function setSysOpen(on) {
   const m = document.getElementById("sysMenu"); if (!m) return;
   m.classList.toggle("on", !!on); ui2SyncDock();
 }
-async function renderMenu() {
+async function renderMenu(animate) {
   const host = document.getElementById("cmPanel");
   const cm = document.getElementById("classicMenu");
   if (!host || !cm) return;
   if (CM.petTimer) { clearInterval(CM.petTimer); CM.petTimer = null; }
   CM.petSeq = (CM.petSeq || 0) + 1;
+  const prevBody = host.querySelector(".ui2-body");
+  const prevScroll = prevBody ? prevBody.scrollTop : 0;
   host.innerHTML = "";
-  host.className = "ui2-host";
+  host.className = animate === true ? "ui2-host is-entering" : "ui2-host";
   host.removeAttribute("style");
   if (M.tab === "char") renderClassicStatus(host);
   else if (M.tab === "pets") renderClassicPets(host);
   else if (M.tab === "items") await renderClassicItems(host);
   host.querySelectorAll("[data-ui-close]").forEach(b => b.addEventListener("click", closeMenu));
   host.querySelectorAll("[data-ui-tab]").forEach(b => b.addEventListener("click", () => setMenuTab(b.dataset.uiTab)));
+  const nextBody = host.querySelector(".ui2-body");
+  if (nextBody && animate !== true) nextBody.scrollTop = prevScroll;
 }
 
 function cmPairHtml(a, b) {
@@ -4883,14 +4934,6 @@ function renderClassicStatus(host) {
   const allocRows = [["vital", "体力"], ["str", "腕力"], ["tough", "耐力"], ["dex", "速度"]].map(([key, label]) =>
     `<div class="ui2-alloc-row"><span class="k">${label}</span><span class="v">${Number(P[key]) || 0}<button class="ui2-btn ghost ui2-alloc-btn" data-alloc="${key}"${(P.points || 0) > 0 ? "" : " disabled"}>+1</button></span></div>`
   ).join("");
-  const equipRows = EQUIP_SLOTS.map(([key, label]) => {
-    const it = P.equip && P.equip[key];
-    return `<div class="ui2-equip-row"><span class="ui2-muted">${label}</span>` +
-      (it ? `<span class="ui2-equip-icon"><img src="/api/play/item/${it.id}.png" alt=""></span>` : "") +
-      `<span class="name">${it ? ui2Esc(it.name || ("物品 " + it.id)) : "未装备"}</span>` +
-      (it ? `<button class="ui2-btn ghost ui2-alloc-btn" data-unequip="${key}">卸下</button>` : "") +
-    `</div>`;
-  }).join("");
   const body = `<div class="ui2-hero">` +
     `<div class="ui2-portrait"><img src="/api/play/uiart/face-100020-0.png?v=84" alt=""></div>` +
     `<div class="ui2-hero-main">` +
@@ -4911,21 +4954,15 @@ function renderClassicStatus(host) {
       stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("石币", P.gold) +
     `</div>` +
   `</div>` +
-  `<div class="ui2-cols">` +
-    `<div class="ui2-sheet"><div class="ui2-sheet-title">能力分配</div>` +
-      `<div class="ui2-subline">可分配点数：${P.points || 0}　·　初始 20 点，每升一级 +3 点</div>` +
-      allocRows +
-    `</div>` +
-    `<div class="ui2-sheet"><div class="ui2-sheet-title">装备</div>` +
-      equipRows +
-    `</div>` +
+  `<div class="ui2-sheet ui2-alloc-sheet"><div class="ui2-sheet-title">能力分配</div>` +
+    `<div class="ui2-subline">可分配点数：${P.points || 0}　·　初始 20 点，每升一级 +3 点</div>` +
+    allocRows +
   `</div>`;
   host.innerHTML = ui2Shell({
     title:"人物", sub:"状态与属性", width:660, body,
     foot:`<span class="ui2-foot-note">E 键关闭 · 初始 20 点 / 每级 3 点，在面板中分配</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
   });
   host.querySelectorAll('[data-alloc]').forEach(b => b.addEventListener('click', () => allocatePlayerPoint(b.dataset.alloc)));
-  host.querySelectorAll('[data-unequip]').forEach(b => b.addEventListener('click', () => unequipPlayerSlot(b.dataset.unequip)));
 }
 
 async function renderClassicItems(host, sc) {
@@ -4968,15 +5005,27 @@ async function renderClassicItems(host, sc) {
       `<div class="ui2-grow"></div><div class="ui2-detail-actions">${actions}<span class="ui2-grow"></span><button class="ui2-btn ghost" data-ui-close>关闭</button></div>` +
     `</div>`;
   }
-  const equip = P.weaponItem != null ? `<span class="ui2-equip-icon"><img src="/api/play/item/${P.weaponItem}.png" alt=""></span>` : "";
-  const body = `<div class="ui2-bag"><div class="ui2-bag-main">` +
-    `<div class="ui2-bag-top"><div class="ui2-equip"><span class="ui2-muted">武器</span>${equip}<span class="ui2-equip-name">${ui2Esc(P.weapon || "无")}</span></div>` +
-    `<div class="ui2-gold"><span class="ui2-muted">Stone</span><b>${P.gold}</b></div></div>` +
-    `<div class="ui2-grid">${slots}</div>` +
-    `<div class="ui2-bag-note">物品格、详情卡和货币区共用同一套组件，后续可加入筛选与分页。</div>` +
-  `</div>${detail}</div>`;
+  const equipSlots = EQUIP_SLOTS.map(([key, label]) => {
+    const it = P.equip && P.equip[key];
+    const nm = it ? (it.name || ("物品 " + it.id)) : "";
+    return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${it ? ui2Esc(label + "：" + nm) : label + "：未装备"}">` +
+      `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png" alt="">` : ""}</span>` +
+      `<span class="slot-label">${label}</span>` +
+      `<span class="slot-name">${it ? ui2Esc(nm) : "未装备"}</span>` +
+      (it ? `<button class="ui2-unequip-btn" data-unequip="${key}" title="卸下${ui2Esc(nm)}">×</button>` : "") +
+    `</div>`;
+  }).join("");
+  const body = `<div class="ui2-bag">` +
+    `<div class="ui2-equip-bar"><div class="ui2-equip-bar-title">装备栏</div><div class="ui2-equip-grid">${equipSlots}</div></div>` +
+    `<div class="ui2-bag-main">` +
+      `<div class="ui2-bag-top"><span class="ui2-bag-caption">物品</span>` +
+      `<div class="ui2-gold"><span class="ui2-muted">Stone</span><b>${P.gold}</b></div></div>` +
+      `<div class="ui2-grid">${slots}</div>` +
+      `<div class="ui2-bag-note">点击物品查看详情；装备可从上方装备栏卸下。</div>` +
+    `</div>${detail}</div>`;
   host.innerHTML = ui2Shell({ title:"背包", sub:"装备、消耗品与材料", width:720, body });
   host.querySelectorAll(".ui2-slot[data-id]").forEach(el => el.addEventListener("click", () => { CM.sel = +el.dataset.id; renderMenu(); }));
+  host.querySelectorAll("[data-unequip]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); unequipPlayerSlot(b.dataset.unequip); }));
   host.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.act;
     const meta = sel ? (M.items[sel.id] || {}) : null;
