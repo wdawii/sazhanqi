@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const BASE = process.env.SA_BASE || 'http://127.0.0.1:8777';
 
-const html = await fetch(BASE + '/play').then(r => r.text());
+const html = await fetch(BASE + '/play?noauto=1').then(r => r.text());
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const script = blocks.sort((a, b) => b.length - a.length)[0];
 
@@ -70,6 +70,7 @@ const sandbox = {
   },
   requestAnimationFrame: cb => { rafCb = cb; return 1; },
   innerWidth: 1280, innerHeight: 800,
+  location: { search: '?noauto=1' },
 };
 sandbox.globalThis = sandbox;
 const context = vm.createContext(sandbox);
@@ -90,6 +91,11 @@ if (!ok) {
   console.log(vm.runInContext('document.getElementById("loadTxt").textContent', context));
   process.exit(1);
 }
+// v8.45: human starts with 20 primary points; allocate a balanced test build.
+const primary = vm.runInContext('JSON.stringify({vital:P.vital,str:P.str,tough:P.tough,dex:P.dex,points:P.points})', context);
+console.log('primary', primary);
+vm.runInContext("P.vital=5;P.str=5;P.tough=5;P.dex=5;P.points=0;recalcPlayerStats({fullHeal:true});closeMenu();", context);
+console.log('player derived', vm.runInContext("JSON.stringify({hp:P.maxhp,atk:P.attack,def:P.defence,agi:P.agility,arm:P.equip&&P.equip.arm&&P.equip.arm.name})", context));
 
 const dims = vm.runInContext('[S.W,S.H,S.mapId,Object.keys(S.tiles).length,S.npcs.length,S.warps.length]', context);
 console.log('map', dims);

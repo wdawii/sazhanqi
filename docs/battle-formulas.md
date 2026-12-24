@@ -2,6 +2,8 @@
 
 ## 怪物 / 宠物属性
 
+人物属性的来源和装备槽位见 [人物属性与装备](character-system.md)。
+
 怪物的可见四维取自大族表 `assets-build/families.json`：
 
 ```text

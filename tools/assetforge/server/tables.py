@@ -99,6 +99,9 @@ class Item:
     attack: int
     defence: int
     agility: int
+    type: int = 0
+    hp: int = 0
+    mp: int = 0
     raw: list[str] = field(repr=False, default_factory=list)
 
 
@@ -245,6 +248,9 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             attack=_int(f[37]) if len(f) > 37 else 0,
             defence=_int(f[39]) if len(f) > 39 else 0,
             agility=_int(f[41]) if len(f) > 41 else 0,
+            type=_int(f[19]) if len(f) > 19 else 0,
+            hp=_int(f[43]) if len(f) > 43 else 0,
+            mp=_int(f[45]) if len(f) > 45 else 0,
             raw=f,
         )
     return out

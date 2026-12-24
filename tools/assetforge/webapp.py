@@ -525,7 +525,8 @@ class BrowserApp:
             "total": len(items),
             "items": [
                 {"id": i.id, "name": i.name, "price": i.price, "attack": i.attack,
-                 "defence": i.defence, "agility": i.agility}
+                 "defence": i.defence, "agility": i.agility, "type": i.type,
+                 "hp": i.hp, "mp": i.mp}
                 for i in page
             ],
         }
@@ -1002,6 +1003,7 @@ class BrowserApp:
                 "id": item.id, "name": item.name, "description": item.description,
                 "icon": item.icon, "price": item.price,
                 "attack": item.attack, "defence": item.defence, "agility": item.agility,
+                "type": item.type, "hp": item.hp, "mp": item.mp,
             })
         return out
 

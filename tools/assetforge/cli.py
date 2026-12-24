@@ -85,7 +85,8 @@ def cmd_export(args: argparse.Namespace) -> int:
             {
                 "id": i.id, "name": i.name, "description": i.description,
                 "icon": i.icon, "price": i.price, "attack": i.attack,
-                "defence": i.defence, "agility": i.agility,
+                "defence": i.defence, "agility": i.agility, "type": i.type,
+                "hp": i.hp, "mp": i.mp,
             }
             for i in (data.items[k] for k in sorted(data.items))
         ],

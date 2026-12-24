@@ -561,6 +561,14 @@ a{color:#c9a25a}
 .ui2-btn.danger { background:linear-gradient(180deg,rgba(181,80,59,.92),rgba(90,36,29,.95)); border-color:rgba(255,164,137,.62); color:#ffe8d7; text-shadow:0 0 10px rgba(255,126,96,.4),0 1px 1px #000; box-shadow:0 0 18px rgba(202,74,52,.21),inset 0 1px 0 rgba(255,222,202,.18); }
 .ui2-btn.ghost { background:rgba(255,235,190,.035); color:#e3d3b3; border-color:rgba(255,225,170,.25); box-shadow:none; text-shadow:0 0 8px rgba(255,221,165,.16),0 1px 0 #000; }
 .ui2-btn:disabled { opacity:.36; filter:grayscale(.35); box-shadow:none; cursor:default; }
+.ui2-alloc-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid rgba(255,225,170,.08); color:#d0c0a2; font-size:12px; }
+.ui2-alloc-row .v { display:flex; align-items:center; gap:6px; color:#fff0d0; font-weight:700; }
+.ui2-alloc-btn { min-height:22px !important; padding:1px 9px !important; font-size:11px !important; }
+.ui2-equip-row { display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid rgba(255,225,170,.08); min-height:34px; font-size:12px; }
+.ui2-equip-row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff0d0; }
+.ui2-equip-row .ui2-equip-icon { width:26px; height:26px; }
+.ui2-equip-row .ui2-equip-icon img { width:24px; height:24px; }
+
 .ui2-chip { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid rgba(255,225,170,.28); border-radius:2px; background:rgba(255,230,180,.065); color:#e0d1b2; font-size:10px; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.62); }
 .ui2-chip.gold { color:#ffe19c; background:rgba(235,175,75,.16); border-color:rgba(255,217,140,.5); text-shadow:0 0 9px rgba(255,191,82,.38); }
 .ui2-chip.green { color:#bce7a3; background:rgba(95,155,80,.16); border-color:rgba(152,207,132,.42); text-shadow:0 0 9px rgba(124,204,102,.32); }
@@ -2196,12 +2204,97 @@ function applyRoundRegen(units) {
   }
 }
 
+const EQUIP_SLOTS = [["arm", "武器"], ["head", "头部"], ["body", "身体"], ["decoration1", "饰品1"], ["decoration2", "饰品2"]];
+const STARTER_ARM = { id: 0, name: '小斧头', type: 1, attack: 9, defence: -3, agility: -3, hp: 0, mp: 0 };
+
+function equipSlotLabel(slot) {
+  const row = EQUIP_SLOTS.find(x => x[0] === slot);
+  return row ? row[1] : slot;
+}
+function equipSlotForItem(meta) {
+  if (!meta) return null;
+  const t = Number(meta.type);
+  if (Number.isFinite(t)) {
+    if (t === 6) return 'head';
+    if (t === 7) return 'body';
+    if ([0, 1, 2, 3, 4, 17, 18, 19].includes(t)) return 'arm';
+    if (t >= 8 && t <= 15) return 'decoration';
+  }
+  if (/斧|剑|刀|棍|棒|弓|枪|矛|锤/.test(meta.name || '')) return 'arm';
+  return null;
+}
+function chooseEquipSlot(meta) {
+  const base = equipSlotForItem(meta);
+  if (!base) return null;
+  if (base !== 'decoration') return base;
+  P.equip = P.equip || {};
+  if ((P.equip.decoration1 && P.equip.decoration1.id === meta.id) ||
+      (P.equip.decoration2 && P.equip.decoration2.id === meta.id)) return null;
+  if (!P.equip.decoration1) return 'decoration1';
+  if (!P.equip.decoration2) return 'decoration2';
+  return 'decoration1';
+}
+function isEquipped(id) {
+  return Object.values(P.equip || {}).some(it => it && Number(it.id) === Number(id));
+}
+function equipmentBonuses() {
+  const out = { hp: 0, attack: 0, defence: 0, agility: 0 };
+  for (const it of Object.values(P.equip || {})) {
+    if (!it) continue;
+    out.hp += Number(it.hp) || 0;
+    out.attack += Number(it.attack) || 0;
+    out.defence += Number(it.defence) || 0;
+    out.agility += Number(it.agility) || 0;
+  }
+  return out;
+}
+function recalcPlayerStats(opts) {
+  opts = opts || {};
+  const oldMax = Math.max(1, Number(P.maxhp) || 1);
+  const oldHp = P.hp == null ? oldMax : Number(P.hp);
+  const v = Math.max(0, Number(P.vital) || 0), str = Math.max(0, Number(P.str) || 0);
+  const t = Math.max(0, Number(P.tough) || 0), d = Math.max(0, Number(P.dex) || 0);
+  const eq = equipmentBonuses();
+  P.maxhp = Math.max(1, Math.floor(4 * v + str + t + d + eq.hp));
+  P.attack = Math.max(1, Math.floor(0.1 * v + str + 0.1 * t + 0.05 * d + eq.attack));
+  P.defence = Math.max(0, Math.floor(0.1 * v + 0.1 * str + t + 0.05 * d + eq.defence));
+  P.agility = Math.max(0, Math.floor(d + eq.agility));
+  if (opts.fullHeal || oldHp >= oldMax) P.hp = P.maxhp;
+  else P.hp = Math.max(1, Math.min(oldHp, P.maxhp));
+  if (P.maxmp == null) P.maxmp = 20;
+  P.mp = Math.max(0, Math.min(P.mp == null ? P.maxmp : P.mp, P.maxmp));
+  // Compatibility aliases for the existing inventory UI and older saves.
+  P.weaponItem = P.equip && P.equip.arm ? P.equip.arm.id : null;
+  P.weapon = P.equip && P.equip.arm ? P.equip.arm.name : '无';
+  P.weaponAttack = P.equip && P.equip.arm ? (Number(P.equip.arm.attack) || 0) : 0;
+  return P;
+}
+function allocatePlayerPoint(stat) {
+  if (!['vital', 'str', 'tough', 'dex'].includes(stat) || !(P.points > 0)) return;
+  P[stat] = (Number(P[stat]) || 0) + 1;
+  P.points -= 1;
+  recalcPlayerStats();
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+function unequipPlayerSlot(slot) {
+  if (!P.equip || !P.equip[slot]) return;
+  P.equip[slot] = null;
+  recalcPlayerStats();
+  updateHudState();
+  saveGame(true);
+  renderMenu();
+}
+
 const P = {
-  name: '你', level: 1, exp: 0, next: 10, hp: 80, maxhp: 80, mp: 20, maxmp: 20,
-  attack: 25, defence: 10, agility: 14, gold: 0, potions: 3, inventory: [],
-  weapon: '小斧头', weaponAttack: 9, weaponItem: 0,
+  name: '你', level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 20, maxmp: 20,
+  attack: 1, defence: 0, agility: 0, gold: 0, potions: 3, inventory: [],
+  vital: 0, str: 0, tough: 0, dex: 0, points: 20,
+  equip: { head: null, body: null, arm: STARTER_ARM, decoration1: null, decoration2: null },
   pets: [makePet('巴朵兰恩', 100373, 1)]
 };
+recalcPlayerStats();
 const B = {
   active: false, bg: null, enemies: [], target: 0, phase: 'idle',
   playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [],
@@ -2851,10 +2944,10 @@ async function victory() {
     P.exp -= P.next;
     P.level++;
     P.next = Math.round(P.next * 1.6);
-    P.maxhp += 8; P.hp = P.maxhp;
+    P.points = (P.points || 0) + 3;
     P.maxmp += 3; P.mp = P.maxmp;
-    P.attack += 2; P.defence += 1;
-    blog('升级！现在是 Lv' + P.level);
+    recalcPlayerStats({ fullHeal: true });
+    blog('升级！现在是 Lv' + P.level + '，获得 3 点属性点，可在人物面板分配');
   }
   document.getElementById('bBadge').textContent =
     'Lv' + P.level + ' · HP ' + P.hp + '/' + P.maxhp + ' · MP ' + P.mp + ' · 金币 ' + P.gold;
@@ -3827,6 +3920,8 @@ function saveGame(silent) {
         level: P.level, exp: P.exp, next: P.next, hp: P.hp, maxhp: P.maxhp,
         mp: P.mp, maxmp: P.maxmp, attack: P.attack, defence: P.defence,
         agility: P.agility, gold: P.gold, potions: P.potions,
+        vital: P.vital, str: P.str, tough: P.tough, dex: P.dex, points: P.points,
+        equip: P.equip,
         pets: (P.pets || []).map(cleanPetState), inventory: P.inventory
       }
     }));
@@ -3842,7 +3937,32 @@ function loadSave() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || !data.P) return null;
+    const hadPrimary = ['vital', 'str', 'tough', 'dex'].every(k => typeof data.P[k] === 'number');
+    const hadEquip = data.P.equip && typeof data.P.equip === 'object';
     Object.assign(P, data.P);
+    if (!hadPrimary) {
+      P.vital = 0; P.str = 0; P.tough = 0; P.dex = 0;
+      P.points = 20 + 3 * Math.max(0, (Number(P.level) || 1) - 1);
+    } else {
+      P.vital = Math.max(0, Number(P.vital) || 0);
+      P.str = Math.max(0, Number(P.str) || 0);
+      P.tough = Math.max(0, Number(P.tough) || 0);
+      P.dex = Math.max(0, Number(P.dex) || 0);
+      P.points = Math.max(0, Number(P.points) || 0);
+    }
+    if (!hadEquip) {
+      P.equip = { head: null, body: null, arm: null, decoration1: null, decoration2: null };
+      if (data.P.weaponItem != null) {
+        const wid = Number(data.P.weaponItem);
+        P.equip.arm = wid === 0 ? Object.assign({}, STARTER_ARM) : {
+          id: wid, name: data.P.weapon || '武器', type: 1,
+          attack: Number(data.P.weaponAttack) || 0, defence: 0, agility: 0, hp: 0, mp: 0
+        };
+      }
+    } else {
+      P.equip = Object.assign({ head: null, body: null, arm: null, decoration1: null, decoration2: null }, P.equip || {});
+    }
+    recalcPlayerStats();
     P.pets = (data.P.pets || []).map(pet => {
       const p = Object.assign({}, cleanPetState(pet), {
         anim: pet.anim || 100373,
@@ -3873,8 +3993,9 @@ function updateOrbs() {
 }
 function updateHudState() {
   updateOrbs();
+  const pointText = (P.points || 0) > 0 ? '  属性点 ' + P.points : '';
   document.getElementById('hudState').textContent =
-    '一般频道    ' + (S.mapName || '') + ' (' + (S.mapId || '') + ')  坐标 (' + ((S.player && S.player.e) || 0) + ', ' + ((S.player && S.player.s) || 0) + ')    Lv' + P.level + '  HP ' + P.hp + '/' + P.maxhp + '  MP ' + P.mp + '/' + P.maxmp + '  ' + P.gold + ' G';
+    '一般频道    ' + (S.mapName || '') + ' (' + (S.mapId || '') + ')  坐标 (' + ((S.player && S.player.e) || 0) + ', ' + ((S.player && S.player.s) || 0) + ')    Lv' + P.level + '  HP ' + P.hp + '/' + P.maxhp + '  MP ' + P.mp + '/' + P.maxmp + '  ' + P.gold + ' G' + pointText;
 }
 function closeDialog() {
   document.getElementById('npcDialog').classList.remove('on');
@@ -4296,6 +4417,17 @@ function renderClassicStatus(host) {
   const stat = (k, v) => `<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`;
   const pderived = combatDerived(P);
   const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  const allocRows = [["vital", "体力"], ["str", "腕力"], ["tough", "耐力"], ["dex", "速度"]].map(([key, label]) =>
+    `<div class="ui2-alloc-row"><span class="k">${label}</span><span class="v">${Number(P[key]) || 0}<button class="ui2-btn ghost ui2-alloc-btn" data-alloc="${key}"${(P.points || 0) > 0 ? "" : " disabled"}>+1</button></span></div>`
+  ).join("");
+  const equipRows = EQUIP_SLOTS.map(([key, label]) => {
+    const it = P.equip && P.equip[key];
+    return `<div class="ui2-equip-row"><span class="ui2-muted">${label}</span>` +
+      (it ? `<span class="ui2-equip-icon"><img src="/api/play/item/${it.id}.png" alt=""></span>` : "") +
+      `<span class="name">${it ? ui2Esc(it.name || ("物品 " + it.id)) : "未装备"}</span>` +
+      (it ? `<button class="ui2-btn ghost ui2-alloc-btn" data-unequip="${key}">卸下</button>` : "") +
+    `</div>`;
+  }).join("");
   const body = `<div class="ui2-hero">` +
     `<div class="ui2-portrait"><img src="/api/play/uiart/face-100020-0.png?v=84" alt=""></div>` +
     `<div class="ui2-hero-main">` +
@@ -4313,13 +4445,24 @@ function renderClassicStatus(host) {
       stat("等级", P.level) + stat("经验值", P.exp) + stat("NEXT", Math.max(0, P.next - P.exp)) + stat("耐久力", P.hp + " / " + P.maxhp) + stat("气力", P.mp + " / " + P.maxmp) +
     `</div>` +
     `<div class="ui2-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
-      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("石币", P.gold) + stat("武器", ui2Esc(P.weapon || "无")) +
+      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("石币", P.gold) +
+    `</div>` +
+  `</div>` +
+  `<div class="ui2-cols">` +
+    `<div class="ui2-sheet"><div class="ui2-sheet-title">能力分配</div>` +
+      `<div class="ui2-subline">可分配点数：${P.points || 0}　·　初始 20 点，每升一级 +3 点</div>` +
+      allocRows +
+    `</div>` +
+    `<div class="ui2-sheet"><div class="ui2-sheet-title">装备</div>` +
+      equipRows +
     `</div>` +
   `</div>`;
   host.innerHTML = ui2Shell({
     title:"人物", sub:"状态与属性", width:660, body,
-    foot:`<span class="ui2-foot-note">E 键关闭 · 人物与宠物状态只在面板中展示</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
+    foot:`<span class="ui2-foot-note">E 键关闭 · 初始 20 点 / 每级 3 点，在面板中分配</span><span class="ui2-grow"></span><button class="ui2-btn primary" data-ui-close>关闭</button>`
   });
+  host.querySelectorAll('[data-alloc]').forEach(b => b.addEventListener('click', () => allocatePlayerPoint(b.dataset.alloc)));
+  host.querySelectorAll('[data-unequip]').forEach(b => b.addEventListener('click', () => unequipPlayerSlot(b.dataset.unequip)));
 }
 
 async function renderClassicItems(host, sc) {
@@ -4340,19 +4483,23 @@ async function renderClassicItems(host, sc) {
     const meta = M.items[sel.id] || { name: "物品 " + sel.id, description: "" };
     const price = Number(meta.price) || 0;
     const isHerb = /药草/.test(meta.name || "");
-    const weaponLike = /斧|剑|刀|棍|棒|弓|枪|矛|锤/.test(meta.name || "");
+    const equipSlot = equipSlotForItem(meta);
+    const equipped = isEquipped(sel.id);
     let actions = "";
     if (isHerb) actions += `<button class="ui2-btn primary" data-act="use">使用</button>`;
-    else if (weaponLike) actions += `<button class="ui2-btn primary" data-act="equip"${sel.id === P.weaponItem ? " disabled" : ""}>${sel.id === P.weaponItem ? "已装备" : "装备"}</button>`;
-    if (price > 0) actions += `<button class="ui2-btn danger" data-act="sell">卖出 ${Math.floor(price / 2)} G</button>`;
+    else if (equipSlot) actions += `<button class="ui2-btn primary" data-act="equip"${equipped ? " disabled" : ""}>${equipped ? "已装备" : "装备"}</button>`;
+    if (price > 0 && !(equipped && sel.count <= 1)) actions += `<button class="ui2-btn danger" data-act="sell">卖出 ${Math.floor(price / 2)} G</button>`;
     const statRows = [];
     const addStat = (k, v) => statRows.push(`<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`);
     if (meta.attack) addStat("攻击", (meta.attack > 0 ? "+" : "") + meta.attack);
     if (meta.defence) addStat("防御", (meta.defence > 0 ? "+" : "") + meta.defence);
     if (meta.agility) addStat("敏捷", (meta.agility > 0 ? "+" : "") + meta.agility);
+    if (meta.hp) addStat("耐久", (meta.hp > 0 ? "+" : "") + meta.hp);
+    if (meta.mp) addStat("气力", (meta.mp > 0 ? "+" : "") + meta.mp);
     if (price > 0) addStat("售价", price + " G");
+    const slotLabel = equipSlot === "decoration" ? "饰品" : (equipSlot ? equipSlotLabel(equipSlot) : "");
     detail = `<div class="ui2-detail">` +
-      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${sel.id === P.weaponItem ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
+      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
       `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
       (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
       `<div class="ui2-grow"></div><div class="ui2-detail-actions">${actions}<span class="ui2-grow"></span><button class="ui2-btn ghost" data-ui-close>关闭</button></div>` +
@@ -4387,11 +4534,11 @@ async function ensureItemMeta(ids) {
   return M.items;
 }
 function equipItem(id, meta) {
-  const gain = (meta.attack || 0) - (P.weaponAttack || 0);
-  P.weaponItem = id;
-  P.weapon = meta.name;
-  P.weaponAttack = meta.attack || 0;
-  P.attack = Math.max(1, P.attack + gain);
+  const slot = chooseEquipSlot(Object.assign({}, meta, { id: id }));
+  if (!slot) return;
+  P.equip = P.equip || { head: null, body: null, arm: null, decoration1: null, decoration2: null };
+  P.equip[slot] = Object.assign({}, meta, { id: id });
+  recalcPlayerStats();
   updateHudState();
   saveGame(true);
   renderMenu();
@@ -4399,6 +4546,7 @@ function equipItem(id, meta) {
 function sellItem(id, meta) {
   const entry = (P.inventory || []).find(e => e.id === id);
   if (!entry || entry.count <= 0) return;
+  if (isEquipped(id) && entry.count <= 1) return;
   entry.count -= 1;
   P.gold += Math.max(1, Math.floor((meta.price || 0) / 2));
   if (entry.count <= 0) P.inventory = P.inventory.filter(e => e.id !== id);
@@ -4696,6 +4844,12 @@ const saved = loadSave();
 if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
 loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)
   .then(() => {
+    // First start (or an old-save migration): all primary points are still unspent.
+    if (!/[?&](?:battle=1|testbattle=|noauto=1)/.test(location.search) &&
+        (P.points || 0) > 0 &&
+        ((P.vital || 0) + (P.str || 0) + (P.tough || 0) + (P.dex || 0)) === 0) {
+      setTimeout(() => openMenu('char'), 700);
+    }
     // dev shortcut: /play?battle=1 jumps straight into an encounter
     if (/[?&]battle=1/.test(location.search)) setTimeout(() => beginEncounter(), 700);
     const tb = /[?&]testbattle=([0-9]+(?:,[0-9]+)*)/.exec(location.search);
