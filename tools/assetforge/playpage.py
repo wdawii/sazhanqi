@@ -2154,8 +2154,9 @@ const WEAPON_TYPE_BOW = 4;
 const WEAPON_TYPE_BOOMERANG = 17;
 const WEAPON_TYPE_THROW_AXE = 18;
 // 弓承接投斧的“单体/会心”定位；投斧原本的高攻来自物品攻击力，不在这里整体重排武器数值。
-const BOW_CRIT_BONUS = 0.03;
+const BOW_CRIT_BONUS = 0.07;
 const THROW_AXE_PARALYSIS_CHANCE = 0.25;
+const ADJACENT_RANGED_HIT_PENALTY = 0.20;
 const TAC_CARDINAL_FACES = [
   { e: 0, s: -1 }, // north
   { e: 1, s: 0 },  // east
@@ -2184,7 +2185,13 @@ function combatDerived(unit) {
 }
 function attackChance(attacker, defender) {
   const a = combatDerived(attacker), d = combatDerived(defender);
-  return clampValue(1 + a.hitBonus - d.dodge, 0.05, 0.99);
+  let penalty = 0;
+  if (attacker === P && (isPlayerBow() || isPlayerThrowAxe()) &&
+      attacker.ge != null && defender.ge != null &&
+      Math.abs(attacker.ge - defender.ge) + Math.abs(attacker.gs - defender.gs) === 1) {
+    penalty = ADJACENT_RANGED_HIT_PENALTY;
+  }
+  return clampValue(1 + a.hitBonus - d.dodge - penalty, 0.05, 0.99);
 }
 function damageOf(attacker, defender, mult) {
   const K = 2.5 * combatLevel(attacker);
@@ -3298,8 +3305,15 @@ async function tacWalkPath(u, steps) {
   }
   u.walk = null;
 }
+function tacAttackRange(u) {
+  return u === P && (isPlayerBow() || isPlayerThrowAxe()) ? 5 : 1;
+}
+function tacInAttackRange(u, target) {
+  const d = Math.abs(target.ge - u.ge) + Math.abs(target.gs - u.gs);
+  return d >= 1 && d <= tacAttackRange(u);
+}
 function tacAttackTargets(u) {
-  return B.enemies.filter(e => !e.dead && Math.abs(e.ge - u.ge) + Math.abs(e.gs - u.gs) === 1);
+  return B.enemies.filter(e => !e.dead && tacInAttackRange(u, e));
 }
 function tacFaceForUnit(u) {
   const f = u && u.face;
@@ -3318,8 +3332,8 @@ function tacFaceDir(face) {
   return 6;
 }
 // v8.46: 回旋镖固定打击人物前方 3×2 区域。
-// 以面朝方向为纵深，取前方第 2、3 行，左右各 1 格（共 3 列）。
-const TAC_BOOMERANG_DEPTHS = [2, 3];
+// 从人物面前第 3 格开始算：前方第 3、4 行，左右各 1 格（共 3 列），中间隔两个格子。
+const TAC_BOOMERANG_DEPTHS = [3, 4];
 const TAC_BOOMERANG_WIDTHS = [-1, 0, 1];
 function tacBoomerangCellsAt(ge, gs, face) {
   const f = face || { e: 0, s: -1 };
@@ -3448,7 +3462,7 @@ function updateTacUI() {
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
   else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
-  else if (t.phase === 'target' && t.unit) msg = t.boomArea ? '回旋镖：点击前方 3×2 范围内任意格确认 · Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回';
+  else if (t.phase === 'target' && t.unit) msg = t.boomArea ? '回旋镖：点击前方 3×2 范围内任意格确认 · Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
   else msg = '第' + t.round + '轮';
@@ -3551,7 +3565,11 @@ function tacPlayerCommand(kind) {
       return;
     }
     const targets = tacAttackTargets(u);
-    if (!targets.length) { setHint('没有相邻的敌人：先点蓝色格移动靠近（射程 1）'); return; }
+    if (!targets.length) {
+      const range = tacAttackRange(u);
+      setHint(range > 1 ? ('射程 ' + range + ' 格内没有敌人：先移动靠近') : '没有相邻的敌人：先点蓝色格移动靠近（射程 1）');
+      return;
+    }
     t.targets = targets;
     t.phase = 'target';
     updateTacUI();
@@ -3599,8 +3617,9 @@ function tacCellClick(e, s) {
       return;
     }
     const tgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
-    if (tgt && Math.abs(tgt.ge - u.ge) + Math.abs(tgt.gs - u.gs) === 1) { tacPerformAttack(tgt); return; }
-    setHint('射程 1：只能攻击与 ' + tacName(u) + ' 上下左右相邻的敌人');
+    if (tgt && (t.targets || []).includes(tgt) && tacInAttackRange(u, tgt)) { tacPerformAttack(tgt); return; }
+    const range = tacAttackRange(u);
+    setHint(range > 1 ? ('射程 ' + range + '：选择范围内的敌人（相邻目标命中 -20%）') : '射程 1：只能攻击与 ' + tacName(u) + ' 上下左右相邻的敌人');
   }
 }
 async function tacPerformAttack(target) {
@@ -3608,7 +3627,7 @@ async function tacPerformAttack(target) {
   if (!t || !B.active) return;
   const u = t.unit;
   if (!u || !tacIsAlly(u) || !target || target.dead) return;
-  if (Math.abs(target.ge - u.ge) + Math.abs(target.gs - u.gs) !== 1) return;
+  if (!tacInAttackRange(u, target)) return;
   t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomArea = null;
   updateTacUI();
   await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
@@ -3776,6 +3795,87 @@ async function tacAutoBoomerangAct(u) {
   if (B.tac !== t || !B.active) return;
   await tacAutoBoomerangAdvance(u);
 }
+function tacPickRangedTargetAt(cell, targets) {
+  const dist = e => Math.abs(cell.e - e.ge) + Math.abs(cell.s - e.gs);
+  return targets.slice().sort((a, b) => {
+    const da = dist(a), db = dist(b);
+    const pa = da === 1 ? 1 : 0, pb = db === 1 ? 1 : 0;
+    return pa - pb ||
+      ((a.hp / tacMaxHp(a)) - (b.hp / tacMaxHp(b))) ||
+      (da - db) ||
+      ((a._tid || 0) - (b._tid || 0));
+  })[0];
+}
+function tacAutoRangedPlan(u) {
+  const positions = [{ e: u.ge, s: u.gs, cost: 0 }].concat(tacReachable(u));
+  let best = null;
+  for (const c of positions) {
+    const targets = B.enemies.filter(e => {
+      if (e.dead) return false;
+      const d = Math.abs(c.e - e.ge) + Math.abs(c.s - e.gs);
+      return d >= 1 && d <= 5;
+    });
+    if (!targets.length) continue;
+    const target = tacPickRangedTargetAt(c, targets);
+    const d = Math.abs(c.e - target.ge) + Math.abs(c.s - target.gs);
+    const penalty = d === 1 ? 1 : 0;
+    const hpScore = target.hp / tacMaxHp(target);
+    if (!best ||
+        penalty < best.penalty ||
+        (penalty === best.penalty && c.cost < best.cell.cost) ||
+        (penalty === best.penalty && c.cost === best.cell.cost && hpScore < best.hpScore)) {
+      best = { cell: c, target: target, penalty: penalty, hpScore: hpScore };
+    }
+  }
+  return best;
+}
+async function tacAutoRangedAdvance(u) {
+  const enemies = B.enemies.filter(e => !e.dead);
+  if (!enemies.length) return;
+  const cells = [{ e: u.ge, s: u.gs, cost: 0 }].concat(tacReachable(u));
+  let best = null;
+  for (const c of cells) {
+    let dmin = Infinity;
+    for (const e of enemies) {
+      const d = Math.abs(c.e - e.ge) + Math.abs(c.s - e.gs);
+      if (d < dmin) dmin = d;
+    }
+    if (!best || dmin < best.dmin || (dmin === best.dmin && c.cost < best.cell.cost)) {
+      best = { cell: c, dmin: dmin };
+    }
+  }
+  if (!best || (best.cell.e === u.ge && best.cell.s === u.gs)) return;
+  const t = B.tac;
+  const path = tacPathTo(u, best.cell.e, best.cell.s);
+  if (!path || !path.length) return;
+  t.moved = true; t.moveCells = []; updateTacUI();
+  await tacWalkPath(u, path);
+}
+async function tacAutoRangedAct(u) {
+  const t = B.tac;
+  if (!t || !B.active) return;
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
+  updateTacUI();
+  const plan = tacAutoRangedPlan(u);
+  if (plan) {
+    if (plan.cell.cost > 0) {
+      const path = tacPathTo(u, plan.cell.e, plan.cell.s);
+      if (path && path.length) {
+        t.moved = true;
+        await tacWalkPath(u, path);
+        if (B.tac !== t || !B.active) return;
+      }
+    }
+    if (u.ge === plan.cell.e && u.gs === plan.cell.s && plan.target && !plan.target.dead) {
+      await hitEnemy(u, plan.target, tacName(u), 1, { noCounter: true });
+      if (B.tac !== t || !B.active) return;
+      tacCheckEnd();
+      return;
+    }
+  }
+  if (B.tac !== t || !B.active) return;
+  await tacAutoRangedAdvance(u);
+}
 async function tacAutoAllyAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
@@ -3785,6 +3885,10 @@ async function tacAutoAllyAct(u) {
   if (B.tac !== t || !B.active) return;
   if (u === P && isPlayerBoomerang()) {
     await tacAutoBoomerangAct(u);
+    return;
+  }
+  if (u === P && (isPlayerBow() || isPlayerThrowAxe())) {
+    await tacAutoRangedAct(u);
     return;
   }
   await tacEnemyAct(u, tacUnits().filter(x => !tacIsAlly(x)));
