@@ -240,6 +240,10 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
         if iid < 0:
             continue
         icon = _int(f[17], 0) or None
+        item_type = _int(f[19]) if len(f) > 19 else 0
+        # 投石（type 19）已从本作彻底删除；原版数据仍可能包含该类型。
+        if item_type == 19:
+            continue
         out[iid] = Item(
             id=iid,
             name=f[0].strip(),
@@ -249,7 +253,7 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             attack=_int(f[37]) if len(f) > 37 else 0,
             defence=_int(f[39]) if len(f) > 39 else 0,
             agility=_int(f[41]) if len(f) > 41 else 0,
-            type=_int(f[19]) if len(f) > 19 else 0,
+            type=item_type,
             hp=_int(f[43]) if len(f) > 43 else 0,
             mp=_int(f[45]) if len(f) > 45 else 0,
             level=_int(f[22]) if len(f) > 22 else 0,

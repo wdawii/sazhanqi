@@ -2149,13 +2149,36 @@ function combatLevel(unit) {
 function unitMaxHp(unit) {
   return unit === P ? (P.maxhp || 1) : (unit.max_hp || unit.maxhp || 1);
 }
+// v8.46: ranged weapon roles. Stone (type 19) is removed from this game.
+const WEAPON_TYPE_BOW = 4;
+const WEAPON_TYPE_BOOMERANG = 17;
+const WEAPON_TYPE_THROW_AXE = 18;
+// 弓承接投斧的“单体/会心”定位；投斧原本的高攻来自物品攻击力，不在这里整体重排武器数值。
+const BOW_CRIT_BONUS = 0.03;
+const THROW_AXE_PARALYSIS_CHANCE = 0.25;
+const TAC_CARDINAL_FACES = [
+  { e: 0, s: -1 }, // north
+  { e: 1, s: 0 },  // east
+  { e: 0, s: 1 },  // south
+  { e: -1, s: 0 }  // west
+];
+function playerWeaponType() {
+  const arm = P && P.equip && P.equip.arm;
+  return arm ? Number(arm.type) : null;
+}
+function isPlayerBow() { return playerWeaponType() === WEAPON_TYPE_BOW; }
+function isPlayerBoomerang() { return playerWeaponType() === WEAPON_TYPE_BOOMERANG; }
+function isPlayerThrowAxe() { return playerWeaponType() === WEAPON_TYPE_THROW_AXE; }
+function isPlayerRangedWeapon() {
+  return isPlayerBow() || isPlayerBoomerang() || isPlayerThrowAxe();
+}
 function combatDerived(unit) {
   const mods = familyCombatMods(unitFamily(unit));
   const agi = Math.max(0, Number(unit && unit.agility) || 0);
   return {
     hitBonus: agi * 0.0005 + mods.hit,
     dodge: clampValue(0.10 + agi * 0.0010 + mods.dodge, 0, 0.95),
-    crit: clampValue(0.08 + agi * 0.0010 + mods.crit, 0, 1),
+    crit: clampValue(0.08 + agi * 0.0010 + mods.crit + (unit === P && isPlayerBow() ? BOW_CRIT_BONUS : 0), 0, 1),
     mods: mods
   };
 }
@@ -2217,7 +2240,7 @@ function equipSlotForItem(meta) {
   if (Number.isFinite(t)) {
     if (t === 6) return 'head';
     if (t === 7) return 'body';
-    if ([0, 1, 2, 3, 4, 17, 18, 19].includes(t)) return 'arm';
+    if ([0, 1, 2, 3, 4, 17, 18].includes(t)) return 'arm';
     if (t >= 8 && t <= 15) return 'decoration';
   }
   if (/斧|剑|刀|棍|棒|弓|枪|矛|锤/.test(meta.name || '')) return 'arm';
@@ -2526,10 +2549,11 @@ async function startBattle(data) {
   B.floats = [];
   B.hits = [];
   B.slashes = [];
+  B.boom = null;
   B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false; B.tac = null;
   document.getElementById('battle').classList.remove('tactics');
-  delete P.downAt; if (P.react) P.react = null;
-  (P.pets || []).forEach(p => { delete p.downAt; if (p.react) p.react = null; });
+  delete P.downAt; P.paralysis = 0; P.face = { e: 0, s: -1 }; if (P.react) P.react = null;
+  (P.pets || []).forEach(p => { delete p.downAt; p.paralysis = 0; p.face = { e: 0, s: -1 }; if (p.react) p.react = null; });
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
   document.getElementById('battle').classList.add('on');
@@ -2620,21 +2644,29 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     // Face the target and turn the victim toward its attacker (original damageAng + 4), loading that direction's sprite set on demand.
     if (attacker && attacker.ge != null && target.ge != null) {
       const fd = tacDirBetween(attacker, target);
-      await ensureTacDir(attacker, fd);
+      if (!opts.keepAttackerFacing) {
+        await ensureTacDir(attacker, fd);
+        const de = Math.sign(target.ge - attacker.ge), ds = Math.sign(target.gs - attacker.gs);
+        if (Math.abs(de) + Math.abs(ds) === 1) attacker.face = { e: de, s: ds };
+      }
       await ensureTacDir(target, (fd + 4) % 8);
+      const tde = Math.sign(attacker.ge - target.ge), tds = Math.sign(attacker.gs - target.gs);
+      if (Math.abs(tde) + Math.abs(tds) === 1) target.face = { e: tde, s: tds };
       B.lastStrike = { attacker: tacName(attacker), target: (target === P ? '你' : target.name), dir: fd, targetDir: (fd + 4) % 8 };
     }
     // Tactical melee is already adjacent: play the attack clip in place instead of running up and back.
-    if (attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
-  } else if (target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
-  await sleep(560);
+    if (!opts.noAttackAnim && attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) {
+      attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
+    }
+  } else if (!opts.noAttackAnim && target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
+  await sleep(opts.quick ? 170 : 560);
 
   const tname = target === P ? '你' : target.name;
   const res = rollAttack(attacker, target, mult);
   if (res.miss) {
     addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, 'MISS');
     blog(label + ' 的攻击被 ' + tname + ' 闪避了');
-    await sleep(230);
+    await sleep(opts.quick ? 80 : 230);
     return;
   }
 
@@ -2664,6 +2696,15 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     setReact(target, 'guard', null);
   } else setReact(target, 'hurt', 380);
 
+  // 投掷斧（type 18）：继承原投石的麻痹控制；25% 概率令目标下回合无法行动。
+  if (!opts.noWeaponEffect && target.hp > 0 && attacker === P && isPlayerThrowAxe()) {
+    if (Math.random() < THROW_AXE_PARALYSIS_CHANCE) {
+      target.paralysis = Math.max(1, Number(target.paralysis) || 0);
+      addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '麻痹!');
+      blog(tname + ' 被麻痹了，本回合无法行动');
+    }
+  }
+
   if (!opts.noCounter && target.hp > 0 && attacker && (attacker.hp || 0) > 0) {
     const mods = combatDerived(target).mods;
     if (mods.counter > 0 && Math.random() < mods.counter) {
@@ -2673,7 +2714,7 @@ async function hitEnemy(attacker, target, label, mult, opts) {
       await hitEnemy(target, attacker, tname, 1, { noCounter: true, counter: true });
     }
   }
-  await sleep(230);
+  await sleep(opts.quick ? 80 : 230);
 }
 
 function checkVictory() {
@@ -2969,10 +3010,10 @@ function endBattle() {
   document.body.classList.remove('inbattle');
   AU.bgm(bgmForMap(S.mapId));
   B.active = false;
-  P.hp = P.maxhp; P.mp = P.maxmp;
-  (P.pets || []).forEach(pet => { pet.hp = pet.max_hp; delete pet.downAt; if (pet.react) pet.react = null; });
+  P.hp = P.maxhp; P.mp = P.maxmp; P.paralysis = 0;
+  (P.pets || []).forEach(pet => { pet.hp = pet.max_hp; delete pet.downAt; pet.paralysis = 0; if (pet.react) pet.react = null; });
   delete P.downAt; if (P.react) P.react = null;
-  B.floats = [];
+  B.floats = []; B.boom = null;
   document.getElementById('battle').classList.remove('on');
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
@@ -3246,6 +3287,8 @@ async function tacWalkPath(u, steps) {
   for (const p of steps) {
     const fx = u.ge, fy = u.gs;
     const wd = tacDirBetween({ ge: fx, gs: fy }, { ge: p.e, gs: p.s });
+    const de = p.e - fx, ds = p.s - fy;
+    if (Math.abs(de) + Math.abs(ds) === 1) u.face = { e: de, s: ds };
     await ensureTacDir(u, wd);
     if (!u.set) return;
     u.walk = { fx: fx, fy: fy, tx: p.e, ty: p.s, start: performance.now(), dur: 115 };
@@ -3257,6 +3300,63 @@ async function tacWalkPath(u, steps) {
 }
 function tacAttackTargets(u) {
   return B.enemies.filter(e => !e.dead && Math.abs(e.ge - u.ge) + Math.abs(e.gs - u.gs) === 1);
+}
+function tacFaceForUnit(u) {
+  const f = u && u.face;
+  if (f && Math.abs(f.e) + Math.abs(f.s) === 1) return f;
+  const d = u && u.dir;
+  if (d === 0 || d === 1) return { e: 0, s: 1 };
+  if (d === 2 || d === 3) return { e: -1, s: 0 };
+  if (d === 4 || d === 5) return { e: 0, s: -1 };
+  if (d === 6 || d === 7) return { e: 1, s: 0 };
+  return { e: 0, s: -1 };
+}
+function tacFaceDir(face) {
+  if (face.s > 0) return 0;
+  if (face.e < 0) return 2;
+  if (face.s < 0) return 4;
+  return 6;
+}
+// v8.46: 回旋镖固定打击人物前方 3×2 区域。
+// 以面朝方向为纵深，取前方第 2、3 行，左右各 1 格（共 3 列）。
+const TAC_BOOMERANG_DEPTHS = [2, 3];
+const TAC_BOOMERANG_WIDTHS = [-1, 0, 1];
+function tacBoomerangCellsAt(ge, gs, face) {
+  const f = face || { e: 0, s: -1 };
+  const side = { e: -f.s, s: f.e };
+  const cells = [];
+  for (const d of TAC_BOOMERANG_DEPTHS) {
+    for (const w of TAC_BOOMERANG_WIDTHS) {
+      const e = ge + f.e * d + side.e * w;
+      const s = gs + f.s * d + side.s * w;
+      if (Math.abs(e) > BATTLE_BOARD_R || Math.abs(s) > BATTLE_BOARD_R) continue;
+      cells.push({ e: e, s: s });
+    }
+  }
+  return cells;
+}
+function tacBoomerangArea(u, face) {
+  return tacBoomerangCellsAt(u.ge, u.gs, face || tacFaceForUnit(u));
+}
+function tacBoomerangTargets(area) {
+  return B.enemies.filter(en => !en.dead && area.some(c => c.e === en.ge && c.s === en.gs));
+}
+function tacBoomerangEllipse(area) {
+  if (!area || !area.length) return null;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const c of area) {
+    const p = battleGridAnchor(c.e, c.s);
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  return {
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    rx: (maxX - minX) / 2 + HALF_W * BATTLE_GRID_SCALE,
+    ry: (maxY - minY) / 2 + HALF_H * BATTLE_GRID_SCALE
+  };
 }
 function tacCheckEnd() {
   const t = B.tac;
@@ -3282,6 +3382,22 @@ function drawTacticsOverlay() {
     for (const c of t.moveCells) {
       const p = battleGridAnchor(c.e, c.s);
       tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (t.phase === 'target' && t.boomArea) {
+    ctx.fillStyle = 'rgba(255,170,60,0.18)';
+    ctx.strokeStyle = 'rgba(255,215,120,0.78)';
+    for (const c of t.boomArea) {
+      const p = battleGridAnchor(c.e, c.s);
+      tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+    const ell = tacBoomerangEllipse(t.boomArea);
+    if (ell) {
+      ctx.strokeStyle = 'rgba(255,220,140,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(ell.cx, ell.cy, ell.rx, ell.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
   if (t.phase === 'target' && t.targets) {
@@ -3332,7 +3448,7 @@ function updateTacUI() {
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
   else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
-  else if (t.phase === 'target' && t.unit) msg = '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回';
+  else if (t.phase === 'target' && t.unit) msg = t.boomArea ? '回旋镖：点击前方 3×2 范围内任意格确认 · Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回';
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
   else msg = '第' + t.round + '轮';
@@ -3348,7 +3464,7 @@ function tacticsStartRound() {
     ((tacIsAlly(a) ? 0 : 1) - (tacIsAlly(b) ? 0 : 1)) ||
     ((a._tid || 0) - (b._tid || 0)));
   t.round++;
-  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = [];
+  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomArea = null;
   updateTacUI();
 }
 async function tacticsNextTurn() {
@@ -3362,9 +3478,19 @@ async function tacticsNextTurn() {
     }
     const u = t.order[t.at++];
     if (!tacUnitAlive(u)) continue;
-    t.unit = u; t.moved = false; t.targets = []; t.moveCells = [];
+    t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomArea = null;
     if (u.defending) u.defending = false; // defend lasts until the start of its next own turn
     if (u.react) u.react = null;
+    if (u.paralysis > 0) {
+      t.phase = 'busy';
+      u.paralysis = Math.max(0, u.paralysis - 1);
+      updateTacUI();
+      blog(tacName(u) + ' 处于麻痹状态，本回合无法行动');
+      if (u.ax != null && u.ay != null) addFloat(u.ax, u.ay - 50, '麻痹');
+      await sleep(620);
+      if (B.tac !== t || !B.active) return;
+      continue;
+    }
     if (tacIsAlly(u)) {
       if (AUTO_BATTLE) {
         await tacAutoAllyAct(u);
@@ -3390,6 +3516,7 @@ function tacCancelTarget() {
   const t = B.tac; if (!t || t.phase !== 'target') return;
   t.phase = t.moved ? 'action' : 'move';
   t.targets = [];
+  t.boomArea = null;
   updateTacUI();
 }
 function tacFinishAction() {
@@ -3408,6 +3535,21 @@ function tacPlayerCommand(kind) {
   if (kind === 'attack') {
     if (t.phase === 'target') { tacCancelTarget(); return; }
     if (t.phase !== 'move' && t.phase !== 'action') return;
+    if (u === P && isPlayerBoomerang()) {
+      const area = tacBoomerangArea(u);
+      const targets = tacBoomerangTargets(area);
+      if (!targets.length) {
+        setHint('回旋镖前方 3×2 范围内没有敌人：先移动调整面向和位置');
+        return;
+      }
+      t.targets = targets;
+      t.boomArea = area;
+      t.phase = 'target';
+      // Show the character facing the area while previewing the fixed AOE.
+      ensureTacDir(u, tacFaceDir(tacFaceForUnit(u))).catch(() => {});
+      updateTacUI();
+      return;
+    }
     const targets = tacAttackTargets(u);
     if (!targets.length) { setHint('没有相邻的敌人：先点蓝色格移动靠近（射程 1）'); return; }
     t.targets = targets;
@@ -3451,6 +3593,11 @@ function tacCellClick(e, s) {
     return;
   }
   if (t.phase === 'target') {
+    if (t.boomArea) {
+      if (t.boomArea.some(c => c.e === e && c.s === s)) { tacExecuteBoomerang(t); return; }
+      setHint('回旋镖：点击前方 3×2 范围内任意格确认，Esc 取消');
+      return;
+    }
     const tgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
     if (tgt && Math.abs(tgt.ge - u.ge) + Math.abs(tgt.gs - u.gs) === 1) { tacPerformAttack(tgt); return; }
     setHint('射程 1：只能攻击与 ' + tacName(u) + ' 上下左右相邻的敌人');
@@ -3462,12 +3609,57 @@ async function tacPerformAttack(target) {
   const u = t.unit;
   if (!u || !tacIsAlly(u) || !target || target.dead) return;
   if (Math.abs(target.ge - u.ge) + Math.abs(target.gs - u.gs) !== 1) return;
-  t.phase = 'busy'; t.targets = []; t.moveCells = [];
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomArea = null;
   updateTacUI();
-  await hitEnemy(u, target, tacName(u), 1);
+  await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
   if (B.tac !== t || !B.active) return;
   if (tacCheckEnd()) return;
   await sleep(250);
+  await tacticsNextTurn();
+}
+async function tacBoomerangAttack(u, area) {
+  const t = B.tac;
+  if (!t || !B.active || !u || !area) return false;
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomArea = null;
+  updateTacUI();
+  const targets = tacBoomerangTargets(area);
+  if (!targets.length) return false;
+  const face = tacFaceForUnit(u);
+  u.face = { e: face.e, s: face.s };
+  await ensureTacDir(u, tacFaceDir(face));
+  if (u.set && u.set.attack && u.set.attack.length) u.atkAnim = { elapsed: 0, total: 680, strike: true };
+  let img = null;
+  try {
+    const arm = P.equip && P.equip.arm;
+    if (arm && arm.id != null) img = await loadImage('/api/play/item/' + arm.id + '.png');
+  } catch (e) { img = null; }
+  const ell = tacBoomerangEllipse(area);
+  if (ell) {
+    B.boom = { area: area, targets: targets, img: img, start: performance.now(), dur: 1100,
+      cx: ell.cx, cy: ell.cy, rx: ell.rx, ry: ell.ry };
+  }
+  AU.sfx('sap_02');
+  await sleep(120);
+  for (const target of targets) {
+    if (!tacUnitAlive(target)) continue;
+    await hitEnemy(u, target, '你·回旋镖', 0.5, {
+      noCounter: true, quick: true, keepAttackerFacing: true, noAttackAnim: true, noWeaponEffect: true
+    });
+    if (B.tac !== t || !B.active) { B.boom = null; return false; }
+    if (tacCheckEnd()) { B.boom = null; return false; }
+    await sleep(70);
+  }
+  B.boom = null;
+  await sleep(140);
+  return true;
+}
+async function tacExecuteBoomerang(t) {
+  const u = t && t.unit;
+  if (!t || !u || !t.boomArea) return;
+  const area = t.boomArea;
+  await tacBoomerangAttack(u, area);
+  if (B.tac !== t || !B.active || t.phase === 'over') return;
+  await sleep(160);
   await tacticsNextTurn();
 }
 async function tacEnemyAct(u, targets) {
@@ -3513,7 +3705,7 @@ async function tacEnemyAct(u, targets) {
     }
   }
   if (adjacent) {
-    await hitEnemy(u, target, tacName(u), 1);
+    await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
     if (B.tac !== t || !B.active || t.phase === 'over') return;
     tacCheckEnd();
   }
@@ -3521,13 +3713,80 @@ async function tacEnemyAct(u, targets) {
 
 // v8.44: auto-battle for ally turns. Reuse the enemy AI with the opposite target list:
 // walk toward the nearest enemy (or a reachable tile next to it), then attack when adjacent.
+function tacAutoBoomerangPlan(u) {
+  const positions = [{ e: u.ge, s: u.gs, cost: 0 }].concat(tacReachable(u));
+  let best = null;
+  for (const c of positions) {
+    for (const face of TAC_CARDINAL_FACES) {
+      const area = tacBoomerangCellsAt(c.e, c.s, face);
+      const targets = tacBoomerangTargets(area);
+      if (!targets.length) continue;
+      const score = targets.length;
+      if (!best || score > best.score || (score === best.score && c.cost < best.cell.cost)) {
+        best = { cell: c, face: face, area: area, targets: targets, score: score };
+      }
+    }
+  }
+  return best;
+}
+async function tacAutoBoomerangAdvance(u) {
+  const enemies = B.enemies.filter(e => !e.dead);
+  if (!enemies.length) return;
+  const cells = [{ e: u.ge, s: u.gs, cost: 0 }].concat(tacReachable(u));
+  let best = null;
+  for (const c of cells) {
+    let dmin = Infinity;
+    for (const e of enemies) {
+      const d = Math.abs(c.e - e.ge) + Math.abs(c.s - e.gs);
+      if (d < dmin) dmin = d;
+    }
+    const pref = dmin >= 2 ? Math.abs(dmin - 2) : 10 + (2 - dmin);
+    if (!best || pref < best.pref || (pref === best.pref && c.cost < best.cell.cost)) {
+      best = { cell: c, pref: pref };
+    }
+  }
+  if (!best || (best.cell.e === u.ge && best.cell.s === u.gs)) return;
+  const t = B.tac;
+  const path = tacPathTo(u, best.cell.e, best.cell.s);
+  if (!path || !path.length) return;
+  t.moved = true; t.moveCells = []; updateTacUI();
+  await tacWalkPath(u, path);
+}
+async function tacAutoBoomerangAct(u) {
+  const t = B.tac;
+  if (!t || !B.active) return;
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
+  updateTacUI();
+  const plan = tacAutoBoomerangPlan(u);
+  if (plan) {
+    if (plan.cell.cost > 0) {
+      const path = tacPathTo(u, plan.cell.e, plan.cell.s);
+      if (path && path.length) {
+        t.moved = true;
+        await tacWalkPath(u, path);
+        if (B.tac !== t || !B.active) return;
+      }
+    }
+    if (plan.targets.some(e => !e.dead) && u.ge === plan.cell.e && u.gs === plan.cell.s) {
+      u.face = { e: plan.face.e, s: plan.face.s };
+      const acted = await tacBoomerangAttack(u, plan.area);
+      if (acted || !B.active || B.tac !== t || t.phase === 'over') return;
+    }
+  }
+  if (B.tac !== t || !B.active) return;
+  await tacAutoBoomerangAdvance(u);
+}
 async function tacAutoAllyAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
-  t.phase = 'busy'; t.moveCells = []; t.targets = [];
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomArea = null;
   updateTacUI();
   await sleep(160);
   if (B.tac !== t || !B.active) return;
+  if (u === P && isPlayerBoomerang()) {
+    await tacAutoBoomerangAct(u);
+    return;
+  }
   await tacEnemyAct(u, tacUnits().filter(x => !tacIsAlly(x)));
 }
 
@@ -3568,23 +3827,86 @@ function tacticsBegin() {
   B.enemies.forEach((e, i) => {
     const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
     e.ge = pos.e; e.gs = pos.s; e.mov = combatMovement(e); e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
+    e.paralysis = 0; e.face = { e: 0, s: 1 };
     delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
   });
   P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = combatMovement(P);
-  P.defending = false; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
-  P.set = B.playerSet; P.dir = 3;
+  P.defending = false; P.paralysis = 0; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
+  P.set = B.playerSet; P.dir = 3; P.face = { e: 0, s: -1 };
   const pet = P.pets[0];
   if (pet) {
     pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = combatMovement(pet);
-    pet.defending = false; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
-    pet.set = B.petSet; pet.dir = 3;
+    pet.defending = false; pet.paralysis = 0; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
+    pet.set = B.petSet; pet.dir = 3; pet.face = { e: 0, s: -1 };
   }
-  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [] };
+  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomArea: null };
+  B.boom = null;
   document.getElementById('battle').classList.add('tactics');
   B.phase = 'tactics';
   blog('战棋模式：按速度排队行动，每轮可移动 ' + TAC_MOV + ' 格并行动 1 次');
   tacticsStartRound();
   tacticsNextTurn();
+}
+
+function drawUnitStatusText(u, x, y) {
+  if (!u || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 10px "Microsoft YaHei",sans-serif';
+  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = 'rgba(0,0,0,.78)';
+  ctx.fillStyle = '#ffd76a';
+  ctx.strokeText('麻痹', x, y);
+  ctx.fillText('麻痹', x, y);
+  ctx.restore();
+}
+
+function drawBoomerangEffect() {
+  const b = B.boom;
+  if (!b) return;
+  const age = (performance.now() - b.start) / Math.max(1, b.dur);
+  if (age >= 1) { B.boom = null; return; }
+  const cx = b.cx, cy = b.cy, rx = b.rx, ry = b.ry;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,215,120,' + (0.46 * (1 - age)) + ')';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  const ang = -Math.PI / 2 + age * Math.PI * 2;
+  ctx.strokeStyle = 'rgba(255,240,190,' + (0.80 * (1 - age)) + ')';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, Math.max(0, ang - Math.PI / 5), ang);
+  ctx.stroke();
+  const bx = cx + Math.cos(ang) * rx;
+  const by = cy + Math.sin(ang) * ry;
+  if (b.img && b.img.width) {
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang + age * Math.PI * 2);
+    ctx.globalAlpha = Math.max(0.2, 1 - age * 0.25);
+    const size = 38;
+    ctx.drawImage(b.img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang + age * Math.PI * 2);
+    ctx.fillStyle = '#f6d77a';
+    ctx.strokeStyle = '#9d6a24';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-16, -2);
+    ctx.quadraticCurveTo(-1, -19, 18, -7);
+    ctx.quadraticCurveTo(2, -8, 6, 10);
+    ctx.quadraticCurveTo(-8, 2, -16, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawBattle() {
@@ -3695,6 +4017,7 @@ function drawBattle() {
       ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
       ctx.fillStyle = '#d3745c';
       ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max_hp)), h);
+      drawUnitStatusText(e, u.cx, u.dy - 23);
       if (!B.tac && !e.dead && u.i === B.target) {
         ctx.fillStyle = '#e7b856';
         ctx.beginPath();
@@ -3712,6 +4035,7 @@ function drawBattle() {
       ctx.fillRect(bx, by, Math.max(0, Math.round(w * P.hp / P.maxhp)), h);
       ctx.fillStyle = '#4e9eb5';
       ctx.fillRect(bx, by + h + 2, Math.max(0, Math.round(w * P.mp / P.maxmp)), 3);
+      drawUnitStatusText(P, u.cx, u.dy - 23);
     } else {
       const pt = P.pets[0];
       if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
@@ -3725,6 +4049,7 @@ function drawBattle() {
       ctx.fillStyle = '#3a2f21'; ctx.fillRect(bx, by, w, h);
       ctx.fillStyle = '#8fbf6a';
       ctx.fillRect(bx, by, Math.max(0, Math.round(w * pt.hp / pt.max_hp)), h);
+      drawUnitStatusText(pt, u.cx, u.dy - 23);
     }
   }
 
@@ -3769,6 +4094,7 @@ function drawBattle() {
     ctx.arc(sl.x, sl.y, 16 + age * 16, -0.9 + age * 1.3, 0.7 + age * 1.3);
     ctx.stroke();
   }
+  drawBoomerangEffect();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#9c8d72';
   ctx.font = '11px "Microsoft YaHei",sans-serif';
@@ -3905,7 +4231,7 @@ cv.addEventListener('click', ev => {
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
 // into plain {} and the next battle would pass them to drawImage.
-const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","shakeUntil","_tid"];
+const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","shakeUntil","_tid"];
 function cleanPetState(pet) {
   const out = Object.assign({}, pet);
   for (const k of PET_RUNTIME_KEYS) delete out[k];
@@ -3962,6 +4288,8 @@ function loadSave() {
     } else {
       P.equip = Object.assign({ head: null, body: null, arm: null, decoration1: null, decoration2: null }, P.equip || {});
     }
+    // v8.46: stone (type 19) is removed; drop a legacy equipped stone from old saves.
+    if (P.equip && P.equip.arm && Number(P.equip.arm.type) === 19) P.equip.arm = null;
     recalcPlayerStats();
     P.pets = (data.P.pets || []).map(pet => {
       const p = Object.assign({}, cleanPetState(pet), {

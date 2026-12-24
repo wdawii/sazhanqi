@@ -27,7 +27,7 @@ let drawCalls = 0;
 const ctx = {
   imageSmoothingEnabled: true, textAlign: 'left', font: '', fillStyle: '',
   setTransform() {}, scale() {}, clearRect() {}, fillRect() {}, save() {}, restore() {},
-  translate() {}, rotate() {}, stroke() {}, arc() {},
+  translate() {}, rotate() {}, stroke() {}, arc() {}, ellipse() {}, quadraticCurveTo() {},
   drawImage() { drawCalls++; },
   fillText() {}, strokeText() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
   createLinearGradient() { return { addColorStop() {} }; },
