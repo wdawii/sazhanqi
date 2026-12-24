@@ -6,6 +6,7 @@ import json
 import os
 import re
 import threading
+from collections import deque
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -23,7 +24,7 @@ from .render import (
     render_map_thumbnail,
     render_sab_background,
 )
-from .server.tables import decode_text, load_server_data, _craft_tier
+from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier
 
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -400,6 +401,57 @@ class BrowserApp:
         self._unique_frames = len({
             fid for anim in self.cat.sprite.anims.values() for a in anim for fid in a.frames
         })
+        self._install_weapon_merchant()
+
+    def _install_weapon_merchant(self) -> None:
+        """Place a weapon merchant near the existing starting-town shop."""
+        map_id = 1000
+        marker = "npcgen_weaponshop"
+        if map_id not in self.map_set:
+            return
+        if any(n.floor == map_id and n.enemy_file == marker for n in self.data.npcs):
+            return
+        data = self.map_data(map_id)
+        if data is None:
+            return
+        npc_cells = {(n.x, n.y) for n in self.data.npcs if n.floor == map_id}
+        warp_cells = set()
+        for w in self.data.warps:
+            if w.src_map == map_id:
+                warp_cells.add((w.src_x, w.src_y))
+            if w.dst_map == map_id:
+                warp_cells.add((w.dst_x, w.dst_y))
+        spawn = self._play_spawn(map_id, data, npc_cells)
+        start = (spawn["e"], spawn["s"])
+        shop_cells = [
+            (n.x, n.y) for n in self.data.npcs
+            if n.floor == map_id and n.enemy_file and n.enemy_file.startswith("npcgen_shop")
+        ]
+        anchor = shop_cells[0] if shop_cells else (94, 101)
+        reachable = {start}
+        queue = deque([start])
+        while queue:
+            e, s = queue.popleft()
+            for de, ds in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ne, ns = e + de, s + ds
+                if (ne, ns) in reachable or (ne, ns) in npc_cells:
+                    continue
+                if not self._play_walkable(data, ne, ns):
+                    continue
+                reachable.add((ne, ns))
+                queue.append((ne, ns))
+        candidates = [
+            p for p in reachable
+            if p != start and p not in npc_cells and p not in warp_cells
+        ]
+        if not candidates:
+            return
+        e, s = min(candidates, key=lambda p: (abs(p[0] - anchor[0]) + abs(p[1] - anchor[1]), p[1], p[0]))
+        self.data.npcs.append(NpcSpawn(
+            source="custom:weapon-shop",
+            floor=map_id, x=e, y=s, graphic=16039,
+            name="武器商人", enemy_file=marker, raw={"custom": "weapon-shop"},
+        ))
 
     def _scan_valid_maps(self) -> list[int]:
         """Maps that can be rendered from this 2.5 client.
@@ -1099,6 +1151,8 @@ class BrowserApp:
             text = "要传送到哪里呢？"
         elif enemy.startswith("npcgen_shop"):
             kind = "shop"
+        elif enemy.startswith("npcgen_weaponshop"):
+            kind = "shop"
         elif enemy.startswith("npcgen_savepoint"):
             kind = "save"
         elif enemy.startswith("npcgen_signboard"):
@@ -1141,6 +1195,12 @@ class BrowserApp:
             if kind == "shop" and item_list:
                 shop = self._shop_items(item_list)
 
+        test_gold = False
+        if enemy.startswith("npcgen_weaponshop"):
+            kind = "shop"
+            text = "要买点武器吗？"
+            shop = self.play_weapon_shop()
+            test_gold = True
         text = text.replace("\\n", "\n")
         for token in ("%s", "%4d", "%d"):
             text = text.replace(token, "")
@@ -1149,6 +1209,7 @@ class BrowserApp:
             "kind": kind,
             "text": text.strip(),
             "shop": shop,
+            "test_gold": test_gold,
             "warp": warp,
             "graphic": npc.graphic,
         }

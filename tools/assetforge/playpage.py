@@ -101,6 +101,13 @@ button.act2{background:linear-gradient(#372917,#150f08);border:1px solid #7a5a2c
   border:1px solid #5a4527;border-radius:3px;padding:8px 10px;font:600 13px/1.2 "Microsoft YaHei";cursor:pointer;
   color:#dccba6}
 .dlg .shop button:hover{border-color:#c9a25a;color:#ffe9a8;background:#332714}
+.dlg .shoptools{display:flex;gap:6px;position:sticky;top:0;z-index:1;padding:0 0 6px;background:linear-gradient(#1b140c,#1b140c)}
+.dlg .shoptools select{flex:1;min-width:0;background:#19150f;color:#ffe6b1;border:1px solid #5a4527;border-radius:3px;padding:6px 8px;font:12px "Microsoft YaHei"}
+.dlg .shop button.weapon{align-items:center}
+.dlg .shop button.weapon .wname{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.dlg .shop button.weapon .wname small{color:#b9a888;font-size:11px;font-weight:400}
+.dlg .shop .shstat{padding:10px;color:#b9a888;font-size:12px;text-align:center}
+
 .dlg .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .dlg .actions button{background:linear-gradient(#3a2c18,#171009);border:1px solid #7a5a2c;color:#e8c87a;
   border-radius:3px;padding:9px 16px;font:700 13px/1 "Microsoft YaHei";cursor:pointer;letter-spacing:.08em}
@@ -5356,6 +5363,45 @@ async function openNpc(npc) {
     showDialog(data);
   } catch (e) { /* no script at this cell */ }
 }
+function renderNpcWeaponShop(data, typeVal, tierVal) {
+  const host = document.getElementById('dlgShop');
+  host.innerHTML = '';
+  const types = [[0, '拳套'], [1, '斧'], [2, '棒'], [3, '枪'], [4, '弓'], [17, '回旋镖'], [18, '投掷斧']];
+  const tools = document.createElement('div');
+  tools.className = 'shoptools';
+  const tsel = document.createElement('select');
+  tsel.innerHTML = '<option value="">全部武器</option>' + types.map(([v, label]) =>
+    '<option value="' + v + '">' + label + '</option>').join('');
+  const tierSel = document.createElement('select');
+  tierSel.innerHTML = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
+    '<option value="' + t + '">第 ' + t + ' 档</option>').join('');
+  tsel.value = typeVal || '';
+  tierSel.value = tierVal || '';
+  tools.appendChild(tsel);
+  tools.appendChild(tierSel);
+  host.appendChild(tools);
+  const filtered = (data.shop || []).filter(it =>
+    (!typeVal || String(it.type) === String(typeVal)) &&
+    (!tierVal || String(it.tier) === String(tierVal)));
+  filtered.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'weapon';
+    b.title = weaponTraitLabel(item.type);
+    b.innerHTML = '<span class="wname">' + ui2Esc(item.name) +
+      '<small>第' + item.tier + '档 · 攻 ' + item.attack + ' / 防 ' + item.defence + ' / 敏 ' + item.agility + '</small></span>' +
+      '<span>' + item.price + ' G</span>';
+    b.onclick = () => buyItem(item);
+    host.appendChild(b);
+  });
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'shstat';
+    empty.textContent = '没有符合条件的商品。';
+    host.appendChild(empty);
+  }
+  tsel.addEventListener('change', () => renderNpcWeaponShop(data, tsel.value, tierVal));
+  tierSel.addEventListener('change', () => renderNpcWeaponShop(data, typeVal, tierSel.value));
+}
 function showDialog(data) {
   document.getElementById('npcDialog').classList.add('on');
   const isWarp = !!data.warp;
@@ -5371,12 +5417,16 @@ function showDialog(data) {
   const actions = document.getElementById('dlgActions');
   actions.innerHTML = '';
   if (data.kind === 'shop' && data.shop.length) {
-    data.shop.forEach(item => {
-      const b = document.createElement('button');
-      b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
-      b.onclick = () => buyItem(item);
-      shop.appendChild(b);
-    });
+    if (data.shop.some(item => item.tier != null)) {
+      renderNpcWeaponShop(data, '', '');
+    } else {
+      data.shop.forEach(item => {
+        const b = document.createElement('button');
+        b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
+        b.onclick = () => buyItem(item);
+        shop.appendChild(b);
+      });
+    }
   }
   if (data.warp) {
     const b = document.createElement('button');
@@ -5394,6 +5444,18 @@ function showDialog(data) {
     b.onclick = () => {
       saveGame();
       document.getElementById('dlgBody').textContent = '已经记录了，之后也请加油喔！';
+    };
+    actions.appendChild(b);
+  }
+  if (data.test_gold) {
+    const b = document.createElement('button');
+    b.textContent = '测试补给 +1,000,000 G';
+    b.title = '测试用';
+    b.onclick = () => {
+      P.gold += 1000000;
+      updateHudState();
+      saveGame(true);
+      document.getElementById('dlgBody').textContent = '测试补给：金币 +1,000,000。';
     };
     actions.appendChild(b);
   }
