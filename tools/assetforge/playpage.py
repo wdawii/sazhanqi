@@ -2149,12 +2149,22 @@ function combatLevel(unit) {
 function unitMaxHp(unit) {
   return unit === P ? (P.maxhp || 1) : (unit.max_hp || unit.maxhp || 1);
 }
-// v8.46: ranged weapon roles. Stone (type 19) is removed from this game.
+// v8.48: weapon type traits. Stone (type 19) is removed from this game.
+const WEAPON_TYPE_FIST = 0;
+const WEAPON_TYPE_AXE = 1;
+const WEAPON_TYPE_CLUB = 2;
+const WEAPON_TYPE_SPEAR = 3;
 const WEAPON_TYPE_BOW = 4;
 const WEAPON_TYPE_BOOMERANG = 17;
 const WEAPON_TYPE_THROW_AXE = 18;
-// 弓承接投斧的“单体/会心”定位；投斧原本的高攻来自物品攻击力，不在这里整体重排武器数值。
 const BOW_CRIT_BONUS = 0.07;
+const AXE_HIT_BONUS = 0.05;
+const SPEAR_COUNTER_BONUS = 0.05;
+const CLUB_ARMOR_PENETRATION = 0.10;
+const FIST_COMBO_HITS = 3;
+const FIST_COMBO_MULT = 0.4;
+const COUNTER_ATTACK_COEF = 0.0003;
+const COUNTER_AGILITY_COEF = 0.0005;
 const THROW_AXE_PARALYSIS_CHANCE = 0.25;
 const ADJACENT_RANGED_HIT_PENALTY = 0.20;
 const TAC_CARDINAL_FACES = [
@@ -2167,6 +2177,10 @@ function playerWeaponType() {
   const arm = P && P.equip && P.equip.arm;
   return arm ? Number(arm.type) : null;
 }
+function isPlayerFist() { return playerWeaponType() === WEAPON_TYPE_FIST; }
+function isPlayerAxe() { return playerWeaponType() === WEAPON_TYPE_AXE; }
+function isPlayerClub() { return playerWeaponType() === WEAPON_TYPE_CLUB; }
+function isPlayerSpear() { return playerWeaponType() === WEAPON_TYPE_SPEAR; }
 function isPlayerBow() { return playerWeaponType() === WEAPON_TYPE_BOW; }
 function isPlayerBoomerang() { return playerWeaponType() === WEAPON_TYPE_BOOMERANG; }
 function isPlayerThrowAxe() { return playerWeaponType() === WEAPON_TYPE_THROW_AXE; }
@@ -2176,10 +2190,14 @@ function isPlayerRangedWeapon() {
 function combatDerived(unit) {
   const mods = familyCombatMods(unitFamily(unit));
   const agi = Math.max(0, Number(unit && unit.agility) || 0);
+  const atk = Math.max(0, Number(unit && unit.attack) || 0);
+  const weaponHit = unit === P && isPlayerAxe() ? AXE_HIT_BONUS : 0;
+  const weaponCounter = unit === P && isPlayerSpear() ? SPEAR_COUNTER_BONUS : 0;
   return {
-    hitBonus: agi * 0.0005 + mods.hit,
+    hitBonus: agi * 0.0005 + mods.hit + weaponHit,
     dodge: clampValue(0.10 + agi * 0.0010 + mods.dodge, 0, 0.95),
     crit: clampValue(0.08 + agi * 0.0010 + mods.crit + (unit === P && isPlayerBow() ? BOW_CRIT_BONUS : 0), 0, 1),
+    counter: clampValue(atk * COUNTER_ATTACK_COEF + agi * COUNTER_AGILITY_COEF + mods.counter + weaponCounter, 0, 1),
     mods: mods
   };
 }
@@ -2196,7 +2214,8 @@ function attackChance(attacker, defender) {
 function damageOf(attacker, defender, mult) {
   const K = 2.5 * combatLevel(attacker);
   const atk = Math.max(1, Number(attacker.attack) || 1);
-  const def = Math.max(0, Number(defender.defence) || 0);
+  let def = Math.max(0, Number(defender.defence) || 0);
+  if (attacker === P && isPlayerClub()) def *= (1 - CLUB_ARMOR_PENETRATION);
   const base = atk * K / (K + def);
   return Math.max(1, Math.round(base * (1 + combatDerived(attacker).mods.outgoing) * (1 + combatDerived(defender).mods.incoming) * (mult || 1)));
 }
@@ -2643,9 +2662,25 @@ function shakeOff(o) {
   return Math.sin(performance.now() / 16) * 4;
 }
 
+async function hitEnemyFistCombo(attacker, target, label, mult, opts) {
+  const baseMult = Number(mult) || 1;
+  for (let i = 1; i <= FIST_COMBO_HITS; i++) {
+    if (!target || target.dead) break;
+    if (!attacker || (attacker.hp || 0) <= 0) break;
+    await hitEnemy(attacker, target, label + '·连击' + i, FIST_COMBO_MULT * baseMult,
+      Object.assign({}, opts, { comboPart: true, quick: true, attackAnimMs: 220 }));
+    if (!target || target.dead) break;
+    if (!attacker || (attacker.hp || 0) <= 0) break;
+  }
+}
+
 async function hitEnemy(attacker, target, label, mult, opts) {
   opts = opts || {};
   if (!target || target.dead) return;
+  if (!opts.comboPart && attacker === P && isPlayerFist()) {
+    await hitEnemyFistCombo(attacker, target, label, mult, opts);
+    return;
+  }
   AU.sfx('sap_02');
   if (B.tac) {
     // Face the target and turn the victim toward its attacker (original damageAng + 4), loading that direction's sprite set on demand.
@@ -2663,7 +2698,7 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     }
     // Tactical melee is already adjacent: play the attack clip in place instead of running up and back.
     if (!opts.noAttackAnim && attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) {
-      attacker.atkAnim = { elapsed: 0, total: 560, strike: true };
+      attacker.atkAnim = { elapsed: 0, total: opts.attackAnimMs || 560, strike: true };
     }
   } else if (!opts.noAttackAnim && target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
   await sleep(opts.quick ? 170 : 560);
@@ -2713,8 +2748,8 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   }
 
   if (!opts.noCounter && target.hp > 0 && attacker && (attacker.hp || 0) > 0) {
-    const mods = combatDerived(target).mods;
-    if (mods.counter > 0 && Math.random() < mods.counter) {
+    const counterRate = combatDerived(target).counter;
+    if (counterRate > 0 && Math.random() < counterRate) {
       addFloat(target.ax || S.vw * 0.6, (target.ay || S.vh * 0.4) - 50, '反击！');
       blog(tname + ' 触发反击！');
       await sleep(180);
@@ -4908,7 +4943,7 @@ function renderClassicStatus(host) {
       stat("等级", P.level) + stat("经验值", P.exp) + stat("NEXT", Math.max(0, P.next - P.exp)) + stat("耐久力", P.hp + " / " + P.maxhp) + stat("气力", P.mp + " / " + P.maxmp) +
     `</div>` +
     `<div class="ui2-sheet"><div class="ui2-sheet-title">战斗与资源</div>` +
-      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("石币", P.gold) +
+      stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("反击率", (pderived.counter * 100).toFixed(1) + "%") + stat("石币", P.gold) +
     `</div>` +
   `</div>` +
   `<div class="ui2-cols">` +
@@ -4995,6 +5030,33 @@ async function ensureItemMeta(ids) {
     (d.items || []).forEach(it => { M.items[it.id] = it; });
   } catch (e) { /* keep names from save */ }
   return M.items;
+}
+async function refreshEquippedItemMeta() {
+  const eq = P.equip || {};
+  const ids = [];
+  for (const it of Object.values(eq)) {
+    if (it && it.id != null) ids.push(it.id);
+  }
+  if (!ids.length) return;
+  await ensureItemMeta(Array.from(new Set(ids)));
+  let changed = false;
+  for (const slot of Object.keys(eq)) {
+    const cur = eq[slot];
+    if (!cur || cur.roll) continue;
+    const meta = M.items && M.items[cur.id];
+    if (!meta) continue;
+    const next = Object.assign({}, cur, meta, { id: cur.id });
+    if (cur.uid) next.uid = cur.uid;
+    if (next.attack !== cur.attack || next.defence !== cur.defence || next.agility !== cur.agility ||
+        next.hp !== cur.hp || next.mp !== cur.mp || next.type !== cur.type) changed = true;
+    eq[slot] = next;
+  }
+  if (changed) {
+    recalcPlayerStats();
+    updateHudState();
+    saveGame(true);
+    if (M.open) renderMenu();
+  }
 }
 function equipItem(id, meta) {
   const slot = chooseEquipSlot(Object.assign({}, meta, { id: id }));
@@ -5084,7 +5146,7 @@ function renderClassicPetDetail(host) {
   const familyLine = (fam ? '族：' + fam.name : '族：—') + (traitLine ? ' · 特性：' + traitLine : '');
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
-    ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
+    ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["反击率", (ds.counter * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
   const statsHtml = rows.map(r => `<div class="ui2-stat"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("");
   const body = `<div class="ui2-pet-detail">` +
     `<div class="ui2-pet-stage"><img id="cmPetPortrait" alt="${ui2Esc(pet.name)}" title="点击转换方向"></div>` +
@@ -5307,6 +5369,7 @@ const saved = loadSave();
 if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
 loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)
   .then(() => {
+    refreshEquippedItemMeta();
     // First start (or an old-save migration): all primary points are still unspent.
     if (!/[?&](?:battle=1|testbattle=|noauto=1)/.test(location.search) &&
         (P.points || 0) > 0 &&

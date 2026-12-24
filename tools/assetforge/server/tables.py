@@ -6,6 +6,7 @@ importers keep the raw field list and expose the columns we have verified.
 """
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -236,13 +237,66 @@ def _parse_monsters(rows: list[list[str]]) -> dict[int, Monster]:
 # top throwing axe (62), instead of being much lower as in the original table.
 _BOW_ATTACK_MULTIPLIER = 2
 _ATTACK_TEXT_RE = re.compile(r"(攻\s*)[+-]?\s*\d+")
+_DEFENCE_TEXT_RE = re.compile(r"(防\s*)[+-]?\s*\d+")
+_AGILITY_TEXT_RE = re.compile(r"(敏\s*)[+-]?\s*\d+")
+
+# v8.47: standard crafted-weapon tiers. Each tier has one fixed standard
+# value; shop/quest items do not use this generator. Endpoints are
+# (attack, defence, agility).
+_CRAFT_WEAPON_ENDPOINTS: dict[int, tuple[tuple[int, int, int], tuple[int, int, int]]] = {
+    0: ((2, 0, 1), (50, 0, 15)),    # 拳套
+    1: ((5, -2, -2), (100, -30, -30)),  # 斧
+    2: ((3, 0, 0), (60, 0, 0)),     # 棒
+    3: ((4, 0, -2), (80, 0, -30)),  # 枪
+    4: ((3, -1, 0), (70, -20, 0)),  # 弓
+    17: ((3, 0, 0), (60, 0, 0)),    # 回旋镖（与棒相同）
+    18: ((3, 0, -1), (60, 0, -10)), # 投掷斧
+}
+_CRAFT_WEAPON_PREFIX = {
+    0: "合成爪",
+    1: "合成斧头",
+    2: "合成棍棒",
+    3: "合成枪",
+    4: "合成弓箭",
+    17: "合成回旋标",
+    18: "合成投掷斧头",
+}
+
+
+def _round_half_away(value: float) -> int:
+    return math.floor(value + 0.5) if value >= 0 else math.ceil(value - 0.5)
+
+
+def _craft_tier(item_type: int, name: str) -> int | None:
+    prefix = _CRAFT_WEAPON_PREFIX.get(item_type)
+    if not prefix or not name.startswith(prefix):
+        return None
+    rest = name[len(prefix):].strip()
+    match = re.match(r"(\d+)", rest)
+    if not match:
+        return None
+    tier = int(match.group(1))
+    return tier if 1 <= tier <= 20 else None
+
+
+def _craft_weapon_stats(item_type: int, tier: int) -> tuple[int, int, int] | None:
+    endpoints = _CRAFT_WEAPON_ENDPOINTS.get(item_type)
+    if not endpoints or not 1 <= tier <= 20:
+        return None
+    start, end = endpoints
+    ratio = (tier - 1) / 19
+    return tuple(_round_half_away(start[i] + (end[i] - start[i]) * ratio) for i in range(3))
+
+
+def _set_stat_text(description: str, regex: re.Pattern[str], value: int) -> str:
+    def repl(match: re.Match[str]) -> str:
+        sign = "+" if value > 0 else ""
+        return match.group(1) + sign + str(value)
+    return regex.sub(repl, description)
 
 
 def _bow_attack_text(description: str, attack: int) -> str:
-    def repl(match: re.Match[str]) -> str:
-        sign = "+" if attack > 0 else ""
-        return match.group(1) + sign + str(attack)
-    return _ATTACK_TEXT_RE.sub(repl, description)
+    return _set_stat_text(description, _ATTACK_TEXT_RE, attack)
 
 
 def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
@@ -260,18 +314,29 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             continue
         description = f[2].strip() if len(f) > 2 else ""
         attack = _int(f[37]) if len(f) > 37 else 0
+        defence = _int(f[39]) if len(f) > 39 else 0
+        agility = _int(f[41]) if len(f) > 41 else 0
+        name = f[0].strip()
         if item_type == 4:
             attack *= _BOW_ATTACK_MULTIPLIER
             description = _bow_attack_text(description, attack)
+        tier = _craft_tier(item_type, name)
+        if tier is not None:
+            stats = _craft_weapon_stats(item_type, tier)
+            if stats:
+                attack, defence, agility = stats
+                description = _set_stat_text(description, _ATTACK_TEXT_RE, attack)
+                description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
+                description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
         out[iid] = Item(
             id=iid,
-            name=f[0].strip(),
+            name=name,
             description=description,
             icon=icon,
             price=_int(f[18]),
             attack=attack,
-            defence=_int(f[39]) if len(f) > 39 else 0,
-            agility=_int(f[41]) if len(f) > 41 else 0,
+            defence=defence,
+            agility=agility,
             type=item_type,
             hp=_int(f[43]) if len(f) > 43 else 0,
             mp=_int(f[45]) if len(f) > 45 else 0,
