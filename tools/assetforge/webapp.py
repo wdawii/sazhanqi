@@ -15,7 +15,7 @@ from PIL import Image
 
 from . import config
 from .formats.client import ClientCatalog, load_map, load_sab, map_ids
-from .families import family_brief, family_for_anim, family_public, stats_at_level
+from .families import family_brief, family_for_anim, family_public, pet_growth_for_monster, stats_at_level
 from .playpage import PLAY_HTML
 from .render import (
     render_action_strip,
@@ -1371,7 +1371,8 @@ class BrowserApp:
             monster = self.data.monsters[picked]
             level = random.randint(low, high)
             family = family_for_anim(monster.anim_id)
-            fam_stats = stats_at_level(family, level) if family else None
+            fam_growth = pet_growth_for_monster(family, monster.id)
+            fam_stats = stats_at_level(family, level, fam_growth) if family else None
             if fam_stats:
                 hp = max(5, fam_stats["hp"])
                 attack = max(1, fam_stats["attack"])
@@ -1421,7 +1422,8 @@ class BrowserApp:
         enemies = []
         for monster in picked:
             family = family_for_anim(monster.anim_id)
-            fam_stats = stats_at_level(family, level) if family else None
+            fam_growth = pet_growth_for_monster(family, monster.id)
+            fam_stats = stats_at_level(family, level, fam_growth) if family else None
             if fam_stats:
                 hp = max(5, fam_stats["hp"])
                 attack = max(1, fam_stats["attack"])

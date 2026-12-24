@@ -1,6 +1,6 @@
 import json
 
-from .families import family_public, load_families
+from .families import family_public, load_families, pet_id_by_name_anim
 
 PLAY_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -2520,9 +2520,13 @@ function familyCombatMods(fam) {
   fam._combatMods = m;
   return m;
 }
-function familyStatsAtLevel(fam, level) {
+function petGrowthFor(fam, monsterId) {
+  if (!fam || monsterId == null || !fam.pet_growth) return null;
+  return fam.pet_growth[String(monsterId)] || null;
+}
+function familyStatsAtLevel(fam, level, monsterId) {
   if (!fam) return null;
-  const init = fam.initial || {}, growth = fam.growth || {}, lv = Math.max(1, Number(level) || 1);
+  const init = fam.initial || {}, growth = petGrowthFor(fam, monsterId) || fam.growth || {}, lv = Math.max(1, Number(level) || 1);
   return {
     hp: Math.round((init.hp || 0) + (lv - 1) * (growth.hp || 0)),
     attack: Math.round((init.attack || 0) + (lv - 1) * (growth.attack || 0)),
@@ -2534,7 +2538,7 @@ function applyFamilyStats(pet, fullHeal) {
   if (!pet) return pet;
   const fam = familyForAnim(pet.anim);
   if (!fam) return pet;
-  const s = familyStatsAtLevel(fam, pet.level || 1);
+  const s = familyStatsAtLevel(fam, pet.level || 1, pet.monsterId);
   if (!s) return pet;
   pet.max_hp = s.hp;
   pet.attack = s.attack;
@@ -2544,8 +2548,8 @@ function applyFamilyStats(pet, fullHeal) {
   else pet.hp = Math.max(0, Math.min(pet.hp, pet.max_hp));
   return pet;
 }
-function makePet(name, anim, level) {
-  const pet = { name: name, anim: anim, level: level || 1 };
+function makePet(name, anim, level, monsterId) {
+  const pet = { name: name, anim: anim, level: level || 1, monsterId: monsterId == null ? null : monsterId };
   applyFamilyStats(pet, true);
   return pet;
 }
@@ -2765,7 +2769,7 @@ const P = {
   attack: 1, defence: 0, agility: 0, gold: 0, potions: 3, inventory: [],
   vital: 0, str: 0, tough: 0, dex: 0, points: 20,
   equip: { head: null, body: null, arm: STARTER_ARM, decoration1: null, decoration2: null },
-  pets: [makePet('巴朵兰恩', 100373, 1)]
+  pets: [makePet('巴朵兰恩', 100373, 1, 106)]
 };
 recalcPlayerStats();
 const B = {
@@ -3304,7 +3308,7 @@ async function tryCapture(target) {
   const chance = Math.min(0.9, 0.12 + ratio * 0.6 + (P.level - target.level) * 0.02);
   if (Math.random() < chance) {
     target.dead = true; target.captured = true;
-    const capturedPet = makePet(target.name, target.anim, target.level || 1);
+    const capturedPet = makePet(target.name, target.anim, target.level || 1, target.id);
     capturedPet.hp = Math.max(1, Math.min(target.hp || 1, capturedPet.max_hp));
     P.pets.push(capturedPet);
     const capSet = await loadBattleSet(target.anim, 3);
@@ -5193,11 +5197,16 @@ function loadSave() {
         hp: pet.hp == null ? pet.max_hp : pet.hp,
         max_hp: pet.max_hp || 42
       });
+      if (p.monsterId == null) {
+        const key = (p.name || '') + '|' + (p.anim || 100373);
+        const inferred = FAMILY_LIB.petIdByNameAnim ? FAMILY_LIB.petIdByNameAnim[key] : null;
+        if (inferred != null) p.monsterId = inferred;
+      }
       applyFamilyStats(p, false);
       if (p.hp == null || p.hp > p.max_hp) p.hp = p.max_hp;
       return p;
     });
-    const starterPet = makePet('巴朵兰恩', 100373, 1);
+    const starterPet = makePet('巴朵兰恩', 100373, 1, 106);
     P.pets = P.pets.map(pet => (pet.anim === 100250 || pet.name === '乌力') ? Object.assign({}, starterPet, { exp: pet.exp || 0 }) : pet);
     if (!P.pets.length) P.pets = [starterPet];
     P.inventory = (data.P.inventory || []).filter(e => e && typeof e === 'object' && typeof e.id === 'number');
@@ -6036,6 +6045,13 @@ function renderClassicPetDetail(host) {
   const fmtSignedPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
   const familyLine = fam ? ('族：' + fam.name) : '族：—';
   const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
+  const petElement = fam && fam.pet_profiles ? fam.pet_profiles[String(pet.monsterId)] : '';
+  const petGrowth = petGrowthFor(fam, pet.monsterId) || (fam && fam.growth) || null;
+  const petGrowthText = petGrowth ? ('成长 血+' + Math.round((Number(petGrowth.hp) || 0) * 1000) / 1000 +
+    ' / 攻+' + Math.round((Number(petGrowth.attack) || 0) * 1000) / 1000 +
+    ' / 防+' + Math.round((Number(petGrowth.defence) || 0) * 1000) / 1000 +
+    ' / 敏+' + Math.round((Number(petGrowth.agility) || 0) * 1000) / 1000) : '';
+  const petMetaLine = [petElement ? ('元素：' + petElement) : '', petGrowthText].filter(Boolean).join(' · ');
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
     ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["反击率", (ds.counter * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
@@ -6045,6 +6061,7 @@ function renderClassicPetDetail(host) {
     `<div class="ui2-pet-detail-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
       `<div class="ui2-subline">${ui2Esc(familyLine)}</div>` +
+      (petMetaLine ? `<div class="ui2-subline">${ui2Esc(petMetaLine)}</div>` : '') +
       `<div class="ui2-trait-section"><span class="ui2-trait-label">特性</span>${familyTraits.length ? ui2TraitTagsHtml(familyTraits) : `<span class="ui2-trait-none">无</span>`}</div>` +
       `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
       `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
@@ -6365,7 +6382,7 @@ def _family_library_json() -> str:
         by_id[public["id"]] = public
         for anim in family.get("anims", []):
             by_anim[str(anim)] = public["id"]
-    raw = json.dumps({"byId": by_id, "byAnim": by_anim}, ensure_ascii=False)
+    raw = json.dumps({"byId": by_id, "byAnim": by_anim, "petIdByNameAnim": pet_id_by_name_anim()}, ensure_ascii=False)
     return raw.replace("</", "<\\/")
 
 

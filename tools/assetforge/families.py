@@ -14,11 +14,58 @@ from . import config
 
 
 @lru_cache(maxsize=1)
+def load_family_elements() -> dict:
+    path = config.BUILD_ROOT / "family-elements.json"
+    if not path.exists():
+        return {"version": 0, "families": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
 def load_families() -> dict:
     path = config.BUILD_ROOT / "families.json"
     if not path.exists():
         return {"version": 0, "families": []}
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    by_family: dict[str, dict[int, dict]] = {}
+    for elem_family in load_family_elements().get("families", []):
+        members = {
+            int(m["id"]): m
+            for m in elem_family.get("members", [])
+            if m.get("bias_eligible")
+        }
+        if members:
+            by_family[str(elem_family.get("id"))] = members
+    for family in data.get("families", []):
+        members = by_family.get(str(family.get("id")), {})
+        family["pet_growth"] = {
+            str(mid): member["growth"]
+            for mid, member in members.items()
+            if member.get("growth")
+        }
+        family["pet_profiles"] = {
+            str(mid): member.get("element_profile")
+            for mid, member in members.items()
+            if member.get("element_profile")
+        }
+    return data
+
+
+@lru_cache(maxsize=1)
+def pet_id_by_name_anim() -> dict[str, int]:
+    """Resolve old-save pets that predate the per-monster id field.
+
+    Only original pets are eligible.  If the same name+animation has multiple
+    IDs, keep the first (lowest-id) one; new captures carry their exact id.
+    """
+    out: dict[str, int] = {}
+    for family in load_family_elements().get("families", []):
+        for member in family.get("members", []):
+            if not member.get("bias_eligible"):
+                continue
+            key = f"{member.get('name', '')}|{member.get('anim', '')}"
+            out.setdefault(key, int(member["id"]))
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -54,6 +101,8 @@ def family_public(family: dict | None) -> dict | None:
         "initial": family.get("initial", {}),
         "growth": family.get("growth", {}),
         "growth_total": family.get("growth_total"),
+        "pet_growth": family.get("pet_growth", {}),
+        "pet_profiles": family.get("pet_profiles", {}),
         "elements": family.get("elements", {}),
         "status_resist": family.get("status_resist", {}),
         "talent": family.get("talent"),
@@ -61,16 +110,26 @@ def family_public(family: dict | None) -> dict | None:
     }
 
 
-def stats_at_level(family: dict | None, level: int) -> dict[str, int]:
-    """Visible four stats at a level: initial + (level-1) * per-level growth."""
+def stats_at_level(family: dict | None, level: int, growth: dict | None = None) -> dict[str, int]:
+    """Visible four stats at a level: initial + (level-1) * per-level growth.
+
+    `growth` is an optional per-pet override from the element bias table.  When
+    omitted the family baseline growth is used.
+    """
     if not family:
         return {}
     initial = family.get("initial", {})
-    growth = family.get("growth", {})
+    g = growth or family.get("growth", {})
     return {
-        key: int(round(initial.get(key, 0) + (level - 1) * growth.get(key, 0)))
+        key: int(round(initial.get(key, 0) + (level - 1) * g.get(key, 0)))
         for key in ("hp", "attack", "defence", "agility")
     }
+
+
+def pet_growth_for_monster(family: dict | None, monster_id: int | None) -> dict | None:
+    if not family or monster_id is None:
+        return None
+    return (family.get("pet_growth") or {}).get(str(monster_id))
 
 
 def family_brief(family: dict | None) -> dict | None:

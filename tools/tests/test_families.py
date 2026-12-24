@@ -48,6 +48,10 @@ class FamilyTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in bird["traits"]}, {"精准", "脆弱", "灵巧"})
         flydragon = family_public(family_for_anim(100359))
         self.assertEqual({t["name"] for t in flydragon["traits"]}, {"复仇"})
+        fishdragon = family_public(family_for_anim(100379))
+        self.assertEqual({t["name"] for t in fishdragon["traits"]}, {"自愈", "复仇", "鲁莽"})
+        dragon = family_public(family_for_anim(100384))
+        self.assertEqual({t["name"] for t in dragon["traits"]}, {"强力", "精准", "淡泊"})
 
     def test_all_families_have_traits_1_or_3(self):
         data = load_families()
@@ -57,6 +61,19 @@ class FamilyTests(unittest.TestCase):
             self.assertIn(len(traits), (1, 3), fam["name"])
             for trait in traits:
                 self.assertIn(trait, defs, f"{fam['name']} references missing trait {trait}")
+
+    def test_per_pet_growth_override(self):
+        data = load_families()
+        fam = next(f for f in data["families"] if f["id"] == "wuli")
+        self.assertIn("pet_growth", fam)
+        self.assertIn("pet_profiles", fam)
+        override = fam["pet_growth"]["1"]
+        baseline = stats_at_level(fam, 50)
+        biased = stats_at_level(fam, 50, override)
+        self.assertEqual(stats_at_level(fam, 50), baseline)
+        self.assertNotEqual(biased, baseline)
+        self.assertEqual(stats_at_level(fam, 50, fam["growth"]), baseline)
+        self.assertIn("1", family_public(fam)["pet_growth"])
 
     def test_trait_sets_are_unique(self):
         families = load_families()["families"]
