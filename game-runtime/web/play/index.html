@@ -5006,11 +5006,27 @@ function drawBattle() {
   }
 }
 
+// Wild encounters are slightly weaker than their family-table stats.
+// This is applied only when an encounter is rolled; testbattle/dev battles
+// keep their exact values.
+function scaleWildEncounter(data) {
+  if (!data || !Array.isArray(data.enemies)) return data;
+  for (const e of data.enemies) {
+    const f = 0.75 + Math.random() * 0.10;
+    e.hp = Math.max(5, Math.round(e.hp * f));
+    e.max_hp = e.hp;
+    e.attack = Math.max(1, Math.round(e.attack * f));
+    e.defence = Math.max(0, Math.round(e.defence * f));
+    e.agility = Math.max(1, Math.round(e.agility * f));
+  }
+  return data;
+}
+
 async function beginEncounter() {
   if (B.active || !S.map || !S.map.has_encounters) return;
   try {
     const d = await getJSON('/api/play/encounter/' + S.mapId + '/' + S.player.e + '/' + S.player.s + '?lv=' + P.level);
-    if (d && d.enemies && d.enemies.length) await startBattle(d);
+    if (d && d.enemies && d.enemies.length) await startBattle(scaleWildEncounter(d));
   } catch (e) { /* no zone here */ }
 }
 
