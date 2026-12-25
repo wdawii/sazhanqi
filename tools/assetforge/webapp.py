@@ -15,8 +15,9 @@ from PIL import Image
 
 from . import config
 from .formats.client import ClientCatalog, load_map, load_sab, map_ids
-from .families import family_brief, family_for_anim, family_public, pet_growth_for_monster, stats_at_level
+from .families import family_brief, family_for_anim, family_public
 from .playpage import PLAY_HTML
+from .pet_growth import roll_pet_profile, stats_from_growth
 from .render import (
     render_action_strip,
     render_anim_strip,
@@ -1471,19 +1472,12 @@ class BrowserApp:
             high = max(low, min(hi, player_level + 1))
             level = random.randint(low, high)
             family = family_for_anim(monster.anim_id)
-            fam_growth = pet_growth_for_monster(family, monster.id)
-            fam_stats = stats_at_level(family, level, fam_growth) if family else None
-            if fam_stats:
-                hp = max(5, fam_stats["hp"])
-                attack = max(1, fam_stats["attack"])
-                defence = max(0, fam_stats["defence"])
-                agility = max(1, fam_stats["agility"])
-            else:
-                scale = 0.55 + 0.07 * level
-                hp = max(5, int(monster.hp * scale))
-                attack = max(1, int(monster.attack * scale * 0.6))
-                defence = max(0, int(monster.defence * scale))
-                agility = max(1, int(monster.agility * scale))
+            profile = roll_pet_profile(family, monster, random.getrandbits(32))
+            raw_stats = stats_from_growth(profile["initial"], profile["growth"], level)
+            hp = max(5, raw_stats["hp"])
+            attack = max(1, raw_stats["attack"])
+            defence = max(0, raw_stats["defence"])
+            agility = max(1, raw_stats["agility"])
             enemies.append({
                 "id": monster.id,
                 "name": monster.name,
@@ -1495,6 +1489,7 @@ class BrowserApp:
                 "defence": defence,
                 "agility": agility,
                 "family": family_brief(family),
+                **profile,
             })
         background = 3  # grass battlefield; the map -> battle-map table is still unresolved
         return {
@@ -1508,6 +1503,8 @@ class BrowserApp:
 
     def play_test_encounter(self, monster_ids: str, player_level: int = 1) -> dict | None:
         """Dev-only: fixed enemy roster for visual battle tests (not a random zone roll)."""
+        import random
+
         picked = []
         for token in str(monster_ids or "").split(",")[:6]:
             if not token.strip().isdigit():
@@ -1518,22 +1515,15 @@ class BrowserApp:
         if not picked:
             return None
         level = max(1, int(player_level or 1))
-        scale = 0.55 + 0.07 * level
         enemies = []
         for monster in picked:
             family = family_for_anim(monster.anim_id)
-            fam_growth = pet_growth_for_monster(family, monster.id)
-            fam_stats = stats_at_level(family, level, fam_growth) if family else None
-            if fam_stats:
-                hp = max(5, fam_stats["hp"])
-                attack = max(1, fam_stats["attack"])
-                defence = max(0, fam_stats["defence"])
-                agility = max(1, fam_stats["agility"])
-            else:
-                hp = max(5, int(monster.hp * scale))
-                attack = max(1, int(monster.attack * scale * 0.6))
-                defence = max(0, int(monster.defence * scale))
-                agility = max(1, int(monster.agility * scale))
+            profile = roll_pet_profile(family, monster, random.getrandbits(32))
+            raw_stats = stats_from_growth(profile["initial"], profile["growth"], level)
+            hp = max(5, raw_stats["hp"])
+            attack = max(1, raw_stats["attack"])
+            defence = max(0, raw_stats["defence"])
+            agility = max(1, raw_stats["agility"])
             enemies.append({
                 "id": monster.id,
                 "name": monster.name,
@@ -1545,6 +1535,7 @@ class BrowserApp:
                 "defence": defence,
                 "agility": agility,
                 "family": family_brief(family),
+                **profile,
             })
         return {"background": 3, "zone": None, "enemies": enemies}
 

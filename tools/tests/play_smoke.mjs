@@ -201,6 +201,45 @@ if (sellProbe.gold !== 486 || sellProbe.mode !== 'sell' ||
   console.log('FAIL: merchant must buy every sellable item type and refuse zero-cost quest items'); process.exit(1);
 }
 vm.runInContext(`closeDialog(); P.gold=__savedForTrade.gold; P.inventory=__savedForTrade.inventory; M.items=__savedForTrade.items; P.equip=__savedForTrade.equip; P.potions=__savedForTrade.potions;`, context);
+const petGrowthProbe = JSON.parse(vm.runInContext(`(() => {
+  const fam = familyForAnim(100250);
+  const mean = petGrowthFor(fam, 1) || fam.growth;
+  const growth = rollPetGrowth(mean, 12345, PET_GROWTH_VARIATION.normal);
+  const p = makePet('随机成长测试', 100250, 10, 1, {
+    growth, initial:{hp:29,attack:5,defence:4,agility:3}, growthSeed:12345,
+    growthVersion:PET_GROWTH_VERSION, growthSource:'family'
+  });
+  const frozen = JSON.stringify(p.growth);
+  for (let i = 0; i < 8; i++) applyFamilyStats(p, true);
+  const q = makePet('捕获保留测试', 100250, 10, 1, {growth:p.growth, initial:p.initial, growthSeed:p.growthSeed,
+    growthVersion:p.growthVersion, growthSource:p.growthSource});
+  return JSON.stringify({growth, stats:{max_hp:p.max_hp,attack:p.attack,defence:p.defence,agility:p.agility},
+    uid:!!p.uid, uidDistinct:p.uid !== q.uid, stable:frozen === JSON.stringify(p.growth),
+    captureKeepsGrowth:JSON.stringify(q.growth) === JSON.stringify(p.growth), captureKeepsSeed:q.growthSeed === 12345,
+    differentSeed:JSON.stringify(rollPetGrowth(mean, 12346, PET_GROWTH_VARIATION.normal)) !== JSON.stringify(growth)});
+})()`, context));
+console.log('random pet growth:', JSON.stringify(petGrowthProbe));
+if (petGrowthProbe.growth.hp !== 9.066 || petGrowthProbe.growth.attack !== 1.4594 || petGrowthProbe.growth.defence !== 1.5981 || petGrowthProbe.growth.agility !== 1.3874 ||
+    JSON.stringify(petGrowthProbe.stats) !== JSON.stringify({max_hp:111,attack:18,defence:18,agility:15}) ||
+    !petGrowthProbe.uid || !petGrowthProbe.uidDistinct || !petGrowthProbe.stable || !petGrowthProbe.captureKeepsGrowth || !petGrowthProbe.captureKeepsSeed || !petGrowthProbe.differentSeed) {
+  console.log('FAIL: per-pet growth roll is not deterministic/stable or capture rerolled it'); process.exit(1);
+}
+const legacyPetProbe = JSON.parse(vm.runInContext(`(() => {
+  const fam = familyForAnim(100250), mean = petGrowthFor(fam, 1);
+  const legacy = {name:'旧存档乌力', anim:100250, monsterId:1, level:7, hp:22};
+  ensurePetGrowth(legacy); applyFamilyStats(legacy, false);
+  const locked = JSON.stringify(legacy.growth), uid = legacy.uid;
+  ensurePetGrowth(legacy); applyFamilyStats(legacy, false);
+  return JSON.stringify({sameMean: PET_GROWTH_KEYS.every(k => legacy.growth[k] === mean[k]),
+    source:legacy.growthSource, seed:legacy.growthSeed, uidStable:!!uid && uid === legacy.uid,
+    locked:locked === JSON.stringify(legacy.growth), attack:legacy.attack,
+    expected:petStatsAtLevel(legacy.initial, legacy.growth, 7).attack});
+})()`, context));
+console.log('legacy pet growth lock:', JSON.stringify(legacyPetProbe));
+if (!legacyPetProbe.sameMean || legacyPetProbe.source !== 'legacy-mean' || legacyPetProbe.seed !== 0 || !legacyPetProbe.uidStable ||
+    !legacyPetProbe.locked || legacyPetProbe.attack !== legacyPetProbe.expected) {
+  console.log('FAIL: old-save pets must lock their mean growth without rerolling'); process.exit(1);
+}
 
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.

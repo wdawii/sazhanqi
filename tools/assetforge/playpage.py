@@ -2583,6 +2583,56 @@ function petGrowthFor(fam, monsterId) {
   if (!fam || monsterId == null || !fam.pet_growth) return null;
   return fam.pet_growth[String(monsterId)] || null;
 }
+const PET_GROWTH_VERSION = 1;
+const PET_GROWTH_KEYS = ["hp", "attack", "defence", "agility"];
+// Mirrored in assetforge/pet_growth.py (same seed => same vector).
+const PET_GROWTH_VARIATION = {
+  normal: { totalSigma: 0.06, statSigma: 0.04, totalMin: 0.82, totalMax: 1.18, statMin: 0.80, statMax: 1.20 },
+  rare: { totalSigma: 0.05, statSigma: 0.032, totalMin: 0.82, totalMax: 1.18, statMin: 0.80, statMax: 1.20 }
+};
+function validPetGrowthObject(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  let sum = 0;
+  for (const k of PET_GROWTH_KEYS) {
+    const v = Number(obj[k]);
+    if (!Number.isFinite(v) || v < 0) return false;
+    sum += v;
+  }
+  return sum > 0;
+}
+function petGrowthRng(seed) {
+  let state = (Number(seed) >>> 0);
+  return function () {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+function rollPetGrowth(mean, seed, variation) {
+  const policy = variation || PET_GROWTH_VARIATION.normal;
+  const rnd = petGrowthRng(seed);
+  const zTotal = 2 * (rnd() + rnd() + rnd() - 1.5);
+  const quality = Math.max(policy.totalMin, Math.min(policy.totalMax, 1 + policy.totalSigma * zTotal));
+  const raw = {}, sumMean = {}, sumRaw = {};
+  let sumM = 0, sumR = 0;
+  for (const k of PET_GROWTH_KEYS) {
+    const z = 2 * (rnd() + rnd() + rnd() - 1.5);
+    const factor = Math.max(policy.statMin, Math.min(policy.statMax, 1 + policy.statSigma * z));
+    sumMean[k] = Number(mean && mean[k]) || 0;
+    raw[k] = sumMean[k] * factor;
+    sumM += sumMean[k];
+    sumR += raw[k];
+  }
+  if (!(sumR > 0 && sumM > 0)) return null;
+  const scale = quality * sumM / sumR;
+  const growth = {};
+  for (const k of PET_GROWTH_KEYS) growth[k] = Math.round(raw[k] * scale * 10000) / 10000;
+  return growth;
+}
+let PET_UID_SEQ = 0;
+function nextPetUid() {
+  PET_UID_SEQ += 1;
+  return "pet-" + Date.now().toString(36) + "-" + PET_UID_SEQ.toString(36) + "-" + Math.floor(Math.random() * 0x100000000).toString(36);
+}
 function familyStatsAtLevel(fam, level, monsterId) {
   if (!fam) return null;
   const init = fam.initial || {}, growth = petGrowthFor(fam, monsterId) || fam.growth || {}, lv = Math.max(1, Number(level) || 1);
@@ -2593,12 +2643,17 @@ function familyStatsAtLevel(fam, level, monsterId) {
     agility: Math.round((init.agility || 0) + (lv - 1) * (growth.agility || 0))
   };
 }
+function petStatsAtLevel(initial, growth, level) {
+  const lv = Math.max(1, Number(level) || 1);
+  const out = {};
+  for (const k of PET_GROWTH_KEYS) out[k] = Math.round((Number(initial && initial[k]) || 0) + (lv - 1) * (Number(growth && growth[k]) || 0));
+  return out;
+}
 function applyFamilyStats(pet, fullHeal) {
   if (!pet) return pet;
-  const fam = familyForAnim(pet.anim);
-  if (!fam) return pet;
-  const s = familyStatsAtLevel(fam, pet.level || 1, pet.monsterId);
-  if (!s) return pet;
+  // Per-individual initial/growth is fixed at acquisition.  Never reroll here.
+  if (!validPetGrowthObject(pet.growth) || !pet.initial) return pet;
+  const s = petStatsAtLevel(pet.initial, pet.growth, pet.level || 1);
   pet.max_hp = s.hp;
   pet.attack = s.attack;
   pet.defence = s.defence;
@@ -2638,9 +2693,56 @@ function elementBarsHtml(profile) {
       `<span class="ui2-elem-val">${value}</span></div>`;
   }).join('') + '</div>';
 }
-function makePet(name, anim, level, monsterId) {
-  const pet = { name: name, anim: anim, level: level || 1, monsterId: monsterId == null ? null : monsterId };
+function makePet(name, anim, level, monsterId, profile) {
+  const fam = familyForAnim(anim);
+  const source = profile || {};
+  const seed = Number.isFinite(Number(source.growthSeed)) ? (Number(source.growthSeed) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+  let growth = source.growth, initial = source.initial, growthSource = source.growthSource || "family";
+  if (!validPetGrowthObject(growth) || !initial) {
+    if (fam) {
+      const mean = petGrowthFor(fam, monsterId) || fam.growth || fam.initial || {};
+      growth = rollPetGrowth(mean, seed, PET_GROWTH_VARIATION.normal);
+      initial = Object.assign({}, fam.initial || {});
+      growthSource = petGrowthFor(fam, monsterId) ? "family" : "family-fallback";
+    } else {
+      // Mostly for old/unknown event species.  Captures of wild no-family pets
+      // arrive with a server-rolled profile derived from their raw enemy stats.
+      growth = rollPetGrowth({ hp: 4, attack: 1, defence: 1, agility: 1 }, seed, PET_GROWTH_VARIATION.normal);
+      initial = { hp: 20, attack: 10, defence: 10, agility: 10 };
+      growthSource = "generic-fallback";
+    }
+  }
+  const pet = {
+    uid: profile && profile.uid ? profile.uid : nextPetUid(),
+    name: name, anim: anim, level: level || 1,
+    monsterId: monsterId == null ? null : monsterId,
+    growth: Object.assign({}, growth),
+    initial: Object.assign({}, initial),
+    growthSeed: seed, growthVersion: PET_GROWTH_VERSION, growthSource: growthSource
+  };
   applyFamilyStats(pet, true);
+  return pet;
+}
+function ensurePetGrowth(pet) {
+  // Migration: old saves predate individual rolls.  Lock their existing
+  // species-mean curve (seed 0) so upgrading never rerolls an owned pet.
+  if (!pet) return pet;
+  if (!pet.uid) pet.uid = nextPetUid();
+  if (!validPetGrowthObject(pet.growth) || !pet.initial) {
+    const fam = familyForAnim(pet.anim);
+    const lockSeed = Number.isFinite(Number(pet.growthSeed)) ? (Number(pet.growthSeed) >>> 0) : 0;
+    if (fam) {
+      pet.growth = Object.assign({}, petGrowthFor(fam, pet.monsterId) || fam.growth || {});
+      pet.initial = Object.assign({}, fam.initial || {});
+      pet.growthSource = 'legacy-mean';
+    } else {
+      pet.growth = rollPetGrowth({hp:4, attack:1, defence:1, agility:1}, lockSeed, PET_GROWTH_VARIATION.normal);
+      pet.initial = {hp:20, attack:10, defence:10, agility:10};
+      pet.growthSource = 'legacy-generic-mean';
+    }
+    pet.growthSeed = lockSeed;
+    pet.growthVersion = pet.growthVersion || PET_GROWTH_VERSION;
+  }
   return pet;
 }
 function clampValue(value, lo, hi) {
@@ -3404,7 +3506,8 @@ async function tryCapture(target) {
   const chance = Math.min(0.9, 0.12 + ratio * 0.6 + (P.level - target.level) * 0.02);
   if (Math.random() < chance) {
     target.dead = true; target.captured = true;
-    const capturedPet = makePet(target.name, target.anim, target.level || 1, target.id);
+    // Keep the wild individual's already-rolled growth (no capture reroll).
+    const capturedPet = makePet(target.name, target.anim, target.level || 1, target.id, target);
     capturedPet.hp = Math.max(1, Math.min(target.hp || 1, capturedPet.max_hp));
     P.pets.push(capturedPet);
     const capSet = await loadBattleSet(target.anim, 3);
@@ -5316,6 +5419,7 @@ function loadSave() {
         const inferred = FAMILY_LIB.petIdByNameAnim ? FAMILY_LIB.petIdByNameAnim[key] : null;
         if (inferred != null) p.monsterId = inferred;
       }
+      ensurePetGrowth(p);
       applyFamilyStats(p, false);
       if (p.hp == null || p.hp > p.max_hp) p.hp = p.max_hp;
       return p;
@@ -6249,7 +6353,9 @@ function renderClassicPetDetail(host) {
   const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
   const petElement = fam && fam.pet_profiles ? fam.pet_profiles[String(pet.monsterId)] : '';
   const petLevel = Math.max(1, Number(pet.level) || 1);
-  const initialTriple = fam ? familyStatsAtLevel(fam, 1, pet.monsterId) : null;
+  const initialTriple = (pet.initial && validPetGrowthObject(pet.growth))
+    ? Object.assign({}, pet.initial)
+    : (fam ? familyStatsAtLevel(fam, 1, pet.monsterId) : null);
   const tripleDefs = [["attack", "攻击力"], ["defence", "防御力"], ["agility", "敏捷力"]];
   let growthRows = "", growthTotal = 0;
   if (initialTriple) {
@@ -6268,7 +6374,7 @@ function renderClassicPetDetail(host) {
       `<div class="ui2-sheet-title">三围与成长 <span class="ui2-growth-formula">(当前 − 初始) ÷ (Lv − 1)</span></div>` +
       `<div class="ui2-growth-grid ui2-growth-head"><span>属性</span><span>初始</span><span>当前 Lv.${petLevel}</span><span>成长 / 级</span></div>` +
       growthRows +
-      `<div class="ui2-growth-foot">${petLevel > 1 ? ('三围成长合计 <b>' + (growthTotal >= 0 ? '+' : '') + growthTotal.toFixed(2) + ' / 级</b> · 按当前实际三围反推，保留两位小数。') : 'Lv.1 尚无成长；升到 2 级后按当前实际三围自动反推。'}</div>` +
+      `<div class="ui2-growth-foot">${petLevel > 1 ? ('三围成长合计 <b>' + (growthTotal >= 0 ? '+' : '') + growthTotal.toFixed(2) + ' / 级</b> · 每只宠物的成长在获得时已固定；这里按当前实际三围反推，保留两位小数。') : 'Lv.1 尚无成长；每只宠物出生时已固定自己的成长，升到 2 级后可按实际三围反推。'}</div>` +
     `</div>` : '';
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
