@@ -43,3 +43,30 @@
 - `assets/shadow-lab/battle-cool.jpg`
 - `assets/shadow-lab/battle-soft.jpg`
 - `assets/shadow-lab/battle-none.jpg`
+
+## 原始 1x 贴图复测
+
+上一组用的是当前运行的 HD/4x 单位帧；而 OpenSA HD 的完整覆盖只有 60 个动画集合，其余大量单位是程序补帧。为排除 HD 帧本身的干扰，我又用 **原始 2.5 的 1x 单位帧** 重做了同一组战斗测试：
+
+- 玩家、巴朵兰恩、布洛多斯、玛恩摩全部换回原始 1x 帧；
+- 临时把单位缩放恢复到 1x，画面其余部分仍保持当前运行环境；
+- 原始帧的脚下阴影是 **纯黑不透明**，比 HD 帧里的深棕半透明阴影更明显。
+
+![原始 1x 局部对比](assets/shadow-lab/orig-shadow-crops.jpg)
+
+![原始 1x 完整战斗对比](assets/shadow-lab/orig-contact-sheet.jpg)
+
+原始 1x 版本下：
+
+- **浅棕** 看起来最自然，黑色影子被换成暖棕色，但仍能压住角色脚底；
+- **冷灰蓝** 更偏冷，和环境中的草地有点冲突；
+- **浅棕半透明** 最接近淡淡落影，适合想大幅弱化黑色块的方向；
+- 去除阴影的对照组最干净，但角色会显得有点悬浮。
+
+原始 1x 完整图：
+
+- `assets/shadow-lab/orig-battle-base.jpg`
+- `assets/shadow-lab/orig-battle-warm.jpg`
+- `assets/shadow-lab/orig-battle-cool.jpg`
+- `assets/shadow-lab/orig-battle-soft.jpg`
+- `assets/shadow-lab/orig-battle-none.jpg`
