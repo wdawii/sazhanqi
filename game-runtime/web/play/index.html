@@ -5007,11 +5007,12 @@ function drawBattle() {
 }
 
 // Wild encounters are slightly weaker than their family-table stats.
-// This is applied only when an encounter is rolled; testbattle/dev battles
-// keep their exact values.
+// Level-1 monsters keep their exact capture/training stats, so they are never
+// scaled. Testbattle/dev battles keep their exact values too.
 function scaleWildEncounter(data) {
   if (!data || !Array.isArray(data.enemies)) return data;
   for (const e of data.enemies) {
+    if ((Number(e.level) || 1) <= 1) continue;
     const f = 0.75 + Math.random() * 0.10;
     e.hp = Math.max(5, Math.round(e.hp * f));
     e.max_hp = e.hp;
