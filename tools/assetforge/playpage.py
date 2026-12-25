@@ -1233,6 +1233,13 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 .title-element-btn small { display:block; font-size:9px; color:#607987; }
 .title-element-btn:hover { background:#fff; }
 .title-element-btn.on { border-color:var(--tone); background:rgba(255,255,255,.82); box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 30%,transparent); }
+.title-elem-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.title-elem-row { display:grid; grid-template-columns:minmax(0,1fr) 27px 24px 27px; gap:5px; align-items:center; padding:5px 7px; border:1px solid rgba(48,84,104,.15); border-radius:9px; background:rgba(255,255,255,.36); }
+.title-elem-row.on { border-color:var(--tone); background:rgba(255,255,255,.70); box-shadow:inset 3px 0 0 var(--tone); }
+.title-elem-label { color:var(--tone); font-size:12px; font-weight:700; }
+.title-elem-label small { display:block; margin-top:1px; color:#6b8391; font-size:9px; font-weight:400; }
+.title-elem-val { text-align:center; color:#1c3e52; font-weight:700; font-variant-numeric:tabular-nums; }
+.title-field-note b { color:#8a5415; }
 .title-attr-row { display:grid; grid-template-columns:minmax(0,1fr) 27px 27px 27px; gap:5px; align-items:center; padding:2px 0; }
 .title-attr-name { color:#315368; font-size:12px; font-weight:700; }
 .title-attr-name small { display:block; margin-top:1px; color:#6e8491; font-size:9px; font-weight:400; }
@@ -1319,7 +1326,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.51</h3>
+    <h3>系统 · 石器时代 2.5 v8.52</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -7184,10 +7191,24 @@ let TITLE_BUSY = false;
 let TITLE_ERROR = '';
 let NEW_CHAR = null;
 const NEW_CHAR_POINTS = 20;
+const NEW_CHAR_ELEMENT_POINTS = 10;
+const ELEMENT_CONFLICTS = { earth: 'fire', fire: 'earth', water: 'wind', wind: 'water' };
+function newCharElementTotal(elements) {
+  const vals = elementProfileValues(elements);
+  return ['earth', 'water', 'fire', 'wind'].reduce((n, k) => n + (Number(vals[k]) || 0), 0);
+}
+function newCharElementCanAdd(key, elements) {
+  const vals = elementProfileValues(elements);
+  if ((Number(vals[key]) || 0) >= NEW_CHAR_ELEMENT_POINTS) return false;
+  if (newCharElementTotal(vals) >= NEW_CHAR_ELEMENT_POINTS) return false;
+  const opp = ELEMENT_CONFLICTS[key];
+  return !(opp && (Number(vals[opp]) || 0) > 0);
+}
 
 function resetNewCharDraft() {
   NEW_CHAR = {
-    name: '阿金', appearance: PLAYER_APPEARANCE_DEFAULT, element: 'earth',
+    name: '阿金', appearance: PLAYER_APPEARANCE_DEFAULT,
+    elements: { earth: 0, water: 0, fire: 0, wind: 0 },
     attrs: { vital: 5, str: 5, tough: 5, dex: 5 }, village: STARTER_VILLAGES[0].id
   };
   TITLE_ERROR = '';
@@ -7212,7 +7233,7 @@ function titleHomeHtml() {
       `<div class="title-eyebrow">A NEW JOURNEY ON THE ORIGINAL ISLE</div>` +
       `<h2>你要从哪一座村庄，<br>开始这场冒险？</h2>` +
       `<p>创建一位新人物，选择属于你的形象、名字、元素、四维属性与出生村庄；或者读取本机已保存的人物，从上次停下的地方继续。</p>` +
-      `<ul class="title-facts"><li>20 种原版人物形象</li><li>地 · 水 · 火 · 风</li><li>四维属性 20 点</li><li>4 座出生村庄</li></ul>` +
+      `<ul class="title-facts"><li>20 种原版人物形象</li><li>元素 10 点可分配</li><li>四维属性 20 点</li><li>4 座出生村庄</li></ul>` +
     `</section>` +
     `<nav class="title-menu" aria-label="开始菜单">` +
       `<button type="button" class="title-menu-btn primary" data-taction="new"><span class="num">01</span><span><b>新建人物</b><small>选择形象、名字、元素、四维属性与出生村庄</small></span><span class="go">→</span></button>` +
@@ -7252,8 +7273,19 @@ function titleCreateHtml() {
   const looks = PLAYER_APPEARANCES.map(a =>
     `<button type="button" class="title-look${a.base === Number(d.appearance) ? ' on' : ''}" data-taction="look" data-value="${a.base}" title="${ui2Esc(a.name)}" aria-label="人物${ui2Esc(a.name)}" aria-pressed="${a.base === Number(d.appearance)}">` +
     `<img src="/api/play/image/${a.preview}.png" alt=""><span>${ui2Esc(a.name)}</span></button>`).join('');
-  const elements = ELEMENT_BAR_DEFS.map(([key, label, color]) =>
-    `<button type="button" class="title-element-btn${d.element === key ? ' on' : ''}" data-taction="element" data-value="${key}" style="--tone:${color}" aria-pressed="${d.element === key}"><b>${label}</b><small>${label}属性</small></button>`).join('');
+  const elementVals = elementProfileValues(d.elements);
+  const elemTotal = newCharElementTotal(elementVals);
+  const elemRemain = NEW_CHAR_ELEMENT_POINTS - elemTotal;
+  const elementBeats = { earth: '水', water: '火', fire: '风', wind: '地' };
+  const elements = ELEMENT_BAR_DEFS.map(([key, label, color]) => {
+    const val = Number(elementVals[key]) || 0;
+    const canAdd = newCharElementCanAdd(key, elementVals);
+    return `<div class="title-elem-row${val > 0 ? ' on' : ''}" data-element="${key}" data-value="${val}" style="--tone:${color}">` +
+      `<span class="title-elem-label">${label}属性<small>克${elementBeats[key]}</small></span>` +
+      `<button type="button" class="title-step" data-taction="elemMinus" data-element="${key}" aria-label="${label}元素减一点"${val <= 0 ? ' disabled' : ''}>−</button>` +
+      `<span class="title-elem-val">${val}</span>` +
+      `<button type="button" class="title-step" data-taction="elemPlus" data-element="${key}" aria-label="${label}元素加一点"${canAdd ? '' : ' disabled'}>+</button></div>`;
+  }).join('');
   const attrDefs = [['vital', '体力', '耐久力'], ['str', '腕力', '攻击力'], ['tough', '耐力', '防御力'], ['dex', '速度', '敏捷力']];
   const attrRows = attrDefs.map(([key, label, tip]) => {
     const val = Number(attrs[key]) || 0;
@@ -7273,7 +7305,10 @@ function titleCreateHtml() {
       `<div>` +
         `<div class="title-create-block"><h3>人物形象 <small>选择你的原版造型</small></h3><div class="title-look-grid">${looks}</div></div>` +
         `<div class="title-create-block" style="margin-top:10px"><h3>人物名字</h3><input id="newCharName" type="text" maxlength="16" value="${nameEsc}" placeholder="请输入名字" autocomplete="off" spellcheck="false" aria-label="人物名字"><p class="title-field-note">最多 16 个字，名字会显示在人物面板和存档卡上。</p></div>` +
-        `<div class="title-create-block" style="margin-top:10px"><h3>元素 <small>地克水 · 水克火 · 火克风 · 风克地</small></h3><div class="title-element-grid">${elements}</div></div>` +
+        `<div class="title-create-block" style="margin-top:10px"><h3>元素 <small>共 ${NEW_CHAR_ELEMENT_POINTS} 点 · 地克水 · 水克火 · 火克风 · 风克地</small></h3>` +
+        `<div class="title-points"><span>元素点数 已分配 <b>${elemTotal}</b> / ${NEW_CHAR_ELEMENT_POINTS} · 剩余 <b>${elemRemain}</b></span><button type="button" class="title-action" style="padding:3px 8px;font-size:10px" data-taction="elemsClear">清空重分</button></div>` +
+        `<div class="title-elem-grid">${elements}</div>` +
+        `<p class="title-field-note">一共 10 点，和宠物元素一样分配。<b>地元素与火元素冲突</b>、<b>水元素与风元素冲突</b>，冲突的两项不能同时分配；可全投一个属性，或分给相邻两项（如水3火7）。</p></div>` +
       `</div>` +
       `<div>` +
         `<div class="title-create-block"><h3>四维属性 <small>共 ${NEW_CHAR_POINTS} 点 · 也就是原版的思维属性</small></h3>` +
@@ -7314,7 +7349,18 @@ function onTitleAction(ev) {
   if (act === 'play') { startExistingCharacter(btn.getAttribute('data-charid')); return; }
   if (!NEW_CHAR) resetNewCharDraft();
   if (act === 'look') { NEW_CHAR.appearance = Number(btn.getAttribute('data-value')); TITLE_ERROR = ''; renderTitle('create'); return; }
-  if (act === 'element') { NEW_CHAR.element = btn.getAttribute('data-value'); TITLE_ERROR = ''; renderTitle('create'); return; }
+  if (act === 'elemPlus' || act === 'elemMinus') {
+    const key = btn.getAttribute('data-element');
+    if (ELEMENT_BAR_DEFS.some(def => def[0] === key)) {
+      const vals = elementProfileValues(NEW_CHAR.elements);
+      const cur = Number(vals[key]) || 0;
+      if (act === 'elemPlus' && newCharElementCanAdd(key, vals)) vals[key] = cur + 1;
+      else if (act === 'elemMinus' && cur > 0) vals[key] = cur - 1;
+      NEW_CHAR.elements = vals;
+    }
+    TITLE_ERROR = ''; renderTitle('create'); return;
+  }
+  if (act === 'elemsClear') { NEW_CHAR.elements = { earth: 0, water: 0, fire: 0, wind: 0 }; TITLE_ERROR = ''; renderTitle('create'); return; }
   if (act === 'village') { NEW_CHAR.village = Number(btn.getAttribute('data-value')); TITLE_ERROR = ''; renderTitle('create'); return; }
   if (act === 'attrPlus' || act === 'attrMinus') {
     const stat = btn.getAttribute('data-stat');
@@ -7381,15 +7427,21 @@ function validateNewCharacter() {
   const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(attrs[k]) || 0), 0);
   if (total !== NEW_CHAR_POINTS) return '四维属性需要正好分配 ' + NEW_CHAR_POINTS + ' 点（现在是 ' + total + ' 点）。';
   if (!PLAYER_APPEARANCES.some(a => a.base === Number(NEW_CHAR.appearance))) return '请选择人物形象。';
-  if (!ELEMENT_BAR_DEFS.some(e => e[0] === NEW_CHAR.element)) return '请选择元素。';
+  const ev = elementProfileValues(NEW_CHAR.elements);
+  for (const key of ['earth', 'water', 'fire', 'wind']) {
+    if (!Number.isInteger(ev[key]) || ev[key] < 0 || ev[key] > 10) return '元素点数必须是 0–10 的整数。';
+  }
+  const elemTotal = newCharElementTotal(ev);
+  if (elemTotal !== NEW_CHAR_ELEMENT_POINTS) return '元素需要正好分配 ' + NEW_CHAR_ELEMENT_POINTS + ' 点（现在是 ' + elemTotal + ' 点）。';
+  if (ev.earth > 0 && ev.fire > 0) return '地元素和火元素冲突，不能同时分配。';
+  if (ev.water > 0 && ev.wind > 0) return '水元素和风元素冲突，不能同时分配。';
   if (!STARTER_VILLAGES.some(v => v.id === Number(NEW_CHAR.village))) return '请选择出生村庄。';
   return '';
 }
 function resetPlayerForNewCharacter(d) {
   const attrs = d.attrs || {};
   const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(attrs[k]) || 0), 0);
-  const elements = { earth: 0, water: 0, fire: 0, wind: 0 };
-  elements[d.element] = 10;
+  const elements = elementProfileValues(d.elements);
   const pet = makePet('巴朵兰恩', 100373, 1, 106);
   for (const k of Object.keys(P)) delete P[k];
   Object.assign(P, {

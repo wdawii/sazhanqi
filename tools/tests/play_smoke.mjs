@@ -748,21 +748,38 @@ if (!titleHome.includes('新建人物') || !titleHome.includes('选择已有人�
 vm.runInContext("resetNewCharDraft(); showTitleScreen('create')", context);
 const createHtml = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
 const lookCount = (createHtml.match(/data-taction="look"/g) || []).length;
-const elementCount = (createHtml.match(/data-taction="element"/g) || []).length;
+const elementCount = (createHtml.match(/data-taction="elemPlus"/g) || []).length;
+const elementMinusCount = (createHtml.match(/data-taction="elemMinus"/g) || []).length;
 const villageCount = (createHtml.match(/data-taction="village"/g) || []).length;
 const attrsCount = (createHtml.match(/data-taction="attrPlus"/g) || []).length;
-console.log('title create', JSON.stringify({ looks: lookCount, elements: elementCount, villages: villageCount, attrs: attrsCount }));
+console.log('title create', JSON.stringify({ looks: lookCount, elementsPlus: elementCount, elementsMinus: elementMinusCount, villages: villageCount, attrs: attrsCount }));
 if (!titleHome.includes('四维') && !createHtml.includes('四维')) { console.log('FAIL: title/create flow does not mention 四维'); process.exit(1); }
-if (lookCount !== 20 || elementCount !== 4 || villageCount !== 4 || attrsCount !== 4) {
+if (lookCount !== 20 || elementCount !== 4 || elementMinusCount !== 4 || villageCount !== 4 || attrsCount !== 4) {
   console.log('FAIL: new-character options are incomplete'); process.exit(1);
 }
 if (!createHtml.includes('思维属性') || !createHtml.includes('newCharName')) { console.log('FAIL: name / 思维属性 field missing'); process.exit(1); }
+if (!createHtml.includes('共 10 点') || !createHtml.includes('地元素与火元素冲突') || !createHtml.includes('水元素与风元素冲突')) { console.log('FAIL: the element allocator does not explain its 10 points / conflict pairs'); process.exit(1); }
 // Edit the draft exactly through the same globals the title buttons write to.
-vm.runInContext("NEW_CHAR.name='测试新人物'; NEW_CHAR.appearance=100040; NEW_CHAR.element='water'; NEW_CHAR.attrs={vital:3,str:7,tough:1,dex:9}; NEW_CHAR.village=3000; renderTitle('create'); document.getElementById('newCharName').value='测试新人物'", context);
+vm.runInContext("NEW_CHAR.name='测试新人物'; NEW_CHAR.appearance=100040; NEW_CHAR.elements={earth:0,water:3,fire:7,wind:0}; NEW_CHAR.attrs={vital:3,str:7,tough:1,dex:9}; NEW_CHAR.village=3000; renderTitle('create'); document.getElementById('newCharName').value='测试新人物'", context);
 const chosenHtml = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
-if (!chosenHtml.includes('data-value="100040"') || !chosenHtml.includes('data-value="water"')) {
-  console.log('FAIL: selected appearance/element is not reflected in the creator markup'); process.exit(1);
+if (!chosenHtml.includes('data-value="100040"') || !chosenHtml.includes('data-element="water" data-value="3"') || !chosenHtml.includes('data-element="fire" data-value="7"')) {
+  console.log('FAIL: selected appearance/element allocation is not reflected in the creator markup'); process.exit(1);
 }
+// v8.52: element allocation follows the pet rule — 10 points total, but
+// opposing pairs (地+火 / 水+风) cannot coexist.
+vm.runInContext("NEW_CHAR.elements={earth:5,water:0,fire:5,wind:0}", context);
+const earthFireError = await vm.runInContext("validateNewCharacter()", context);
+if (!String(earthFireError).includes('地元素和火元素冲突')) { console.log('FAIL: conflicting 地+火 elements were not rejected'); process.exit(1); }
+vm.runInContext("NEW_CHAR.elements={earth:0,water:5,fire:0,wind:5}", context);
+const waterWindError = await vm.runInContext("validateNewCharacter()", context);
+if (!String(waterWindError).includes('水元素和风元素冲突')) { console.log('FAIL: conflicting 水+风 elements were not rejected'); process.exit(1); }
+vm.runInContext("NEW_CHAR.elements={earth:0,water:0,fire:0,wind:0}", context);
+const elementTotalError = await vm.runInContext("validateNewCharacter()", context);
+if (!String(elementTotalError).includes('元素需要正好分配 10 点')) { console.log('FAIL: element allocation with fewer than 10 points was not rejected'); process.exit(1); }
+const conflictGate = JSON.parse(vm.runInContext("JSON.stringify({earthFire:newCharElementCanAdd('fire',{earth:1,water:0,fire:0,wind:0}), waterWind:newCharElementCanAdd('water',{earth:0,water:0,fire:0,wind:1}), fresh:newCharElementCanAdd('earth',{earth:0,water:0,fire:0,wind:0}), full:newCharElementCanAdd('fire',{earth:0,water:10,fire:0,wind:0})})", context));
+if (conflictGate.earthFire || conflictGate.waterWind || !conflictGate.fresh || conflictGate.full) { console.log('FAIL: element + buttons did not respect remaining points / conflict pairs'); process.exit(1); }
+vm.runInContext("NEW_CHAR.elements={earth:0,water:3,fire:7,wind:0}", context);
+
 // The creator must reject an incomplete four-stat allocation.
 vm.runInContext("NEW_CHAR.attrs={vital:5,str:5,tough:5,dex:4}", context);
 const badDraftError = await vm.runInContext("validateNewCharacter()", context);
@@ -776,17 +793,18 @@ const createdInfo = JSON.parse(vm.runInContext(`JSON.stringify({
   rosterCount: JSON.parse(localStorage.getItem('sa_roster') || '{"characters":[]}').characters.length,
   savedName: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).name,
   savedMap: JSON.parse(localStorage.getItem('sa_save') || '{}').map,
-  savedAppearance: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).appearance
+  savedAppearance: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).appearance,
+  savedElements: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).elements
 })`, context));
 console.log('new character:', JSON.stringify({ name: createdInfo.name, appearance: createdInfo.appearance, village: createdInfo.village,
   map: createdInfo.map, anim: createdInfo.anim, elements: createdInfo.elements, attrs: [createdInfo.vital, createdInfo.str, createdInfo.tough, createdInfo.dex],
   points: createdInfo.points, rosterCount: createdInfo.rosterCount }));
 if (createdInfo.name !== '测试新人物' || createdInfo.appearance !== 100040 || createdInfo.village !== 3000 || createdInfo.map !== 3000 ||
-    createdInfo.anim !== 100041 || createdInfo.elements.water !== 10 || createdInfo.elements.earth !== 0 ||
+    createdInfo.anim !== 100041 || createdInfo.elements.water !== 3 || createdInfo.elements.fire !== 7 || createdInfo.elements.earth !== 0 || createdInfo.elements.wind !== 0 ||
     createdInfo.vital !== 3 || createdInfo.str !== 7 || createdInfo.tough !== 1 || createdInfo.dex !== 9 || createdInfo.points !== 0) {
   console.log('FAIL: new character was not built with the chosen name/appearance/element/attrs/village'); process.exit(1);
 }
-if (createdInfo.rosterCount !== 2 || createdInfo.savedName !== '测试新人物' || createdInfo.savedMap !== 3000 || createdInfo.savedAppearance !== 100040) {
+if (createdInfo.rosterCount !== 2 || createdInfo.savedName !== '测试新人物' || createdInfo.savedMap !== 3000 || createdInfo.savedAppearance !== 100040 || (createdInfo.savedElements || {}).water !== 3 || (createdInfo.savedElements || {}).fire !== 7) {
   console.log('FAIL: new character was not saved as a second roster entry'); process.exit(1);
 }
 vm.runInContext("showTitleScreen('select')", context);
