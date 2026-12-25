@@ -113,6 +113,25 @@ if (!ok) {
   console.log(vm.runInContext('document.getElementById("loadTxt").textContent', context));
   process.exit(1);
 }
+// v8.55: world map and battle share the fixed 1.1× view (+10% from the old 1× lock).
+const zoomInfo = JSON.parse(vm.runInContext("JSON.stringify({zoom:S.zoom, level:S.zoomLevel, levels:ZOOM_LEVELS, vw:S.vw, vh:S.vh, label:document.getElementById('zoomLabel').textContent, stored:localStorage.getItem('sa_zoom')})", context));
+console.log('zoom:', JSON.stringify(zoomInfo));
+if (Math.abs(zoomInfo.zoom - 1.1) > 1e-9 || Math.abs(zoomInfo.level - 1.1) > 1e-9 || zoomInfo.levels.length !== 1 || Math.abs(zoomInfo.levels[0] - 1.1) > 1e-9 ||
+    !zoomInfo.label.includes('1.1') || zoomInfo.stored !== '1.1' || !html.includes('title="画面缩放固定为 1.1×"')) {
+  console.log('FAIL: fixed 1.1x zoom is not applied to the view / zoom label / storage'); process.exit(1);
+}
+if (Math.abs(zoomInfo.vw * 1.1 - 1280) > 1e-6 || Math.abs(zoomInfo.vh * 1.1 - 800) > 1e-6) {
+  console.log('FAIL: zoomed viewport does not preserve the 1280x800 canvas mapping'); process.exit(1);
+}
+if (!/function draw\(\) \{[\s\S]{0,700}?const sc = S\.zoom \* S\.dpr;/.test(script) ||
+    !/function drawBattle\(\) \{[\s\S]{0,700}?const sc = S\.zoom \* S\.dpr;/.test(script)) {
+  console.log('FAIL: world draw and drawBattle must both use S.zoom * S.dpr'); process.exit(1);
+}
+vm.runInContext("zoomStep(1); zoomStep(-1);", context);
+const zoomLocked = JSON.parse(vm.runInContext("JSON.stringify({zoom:S.zoom, level:S.zoomLevel, label:document.getElementById('zoomLabel').textContent, stored:localStorage.getItem('sa_zoom')})", context));
+if (Math.abs(zoomLocked.zoom - 1.1) > 1e-9 || !zoomLocked.label.includes('1.1') || zoomLocked.stored !== '1.1') {
+  console.log('FAIL: zoom is not locked at 1.1x through buttons/wheel/+/-'); process.exit(1);
+}
 // v8.45: human starts with 20 primary points; allocate a balanced test build.
 const primary = vm.runInContext('JSON.stringify({vital:P.vital,str:P.str,tough:P.tough,dex:P.dex,points:P.points})', context);
 console.log('primary', primary);

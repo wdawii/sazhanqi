@@ -1343,7 +1343,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.54</h3>
+    <h3>系统 · 石器时代 2.5 v8.55</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1354,7 +1354,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
       <button id="enbBtn" title="屏幕后处理光影（不改素材，可开关）">光影：开</button>
       <button id="autoSysBtn" title="进入战斗后自动靠近敌人并攻击（与战斗内自动开关共用）">自动战斗：开</button>
     </div>
-    <span id="zoomBox" title="画面缩放固定为 1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1×</span><button id="zoomIn" disabled>＋</button></span>
+    <span id="zoomBox" title="画面缩放固定为 1.1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1.1×</span><button id="zoomIn" disabled>＋</button></span>
     <div id="saveStatus" style="font-size:11px;line-height:1.5;color:#8e836f;margin:5px 0">存档：准备中…</div>
     <button id="sysClose" class="close">关闭</button>
   </div>
@@ -1468,7 +1468,7 @@ const S = {
   tiles: {}, npcs: [], warps: [],
   player: null, dir: 0, moving: null, playerAnimId: null,
   anims: {},
-  zoom: 1, zoomLevel: 1, dpr: 1, vw: 0, vh: 0,
+  zoom: 1.1, zoomLevel: 1.1, dpr: 1, vw: 0, vh: 0,
   keys: {}, last: 0, ready: false, mapName: '', encCooldown: 0, dt: 16.7,
   path: [], camX: 0, camY: 0, walkPhase: 0, idlePhase: 0
 };
@@ -1483,18 +1483,18 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-// v8.44: lock the world/battle view scale at 1x (the level the user selected in the menu).
-// Older saved sa_zoom values (1.25 etc.) are intentionally ignored and overwritten.
-const ZOOM_LEVELS = [1];
+// v8.55: world map and battle share one fixed 1.1x view (+10% over the old 1x lock).
+// Older saved sa_zoom values are ignored and overwritten; zoom UI/wheel stays locked.
+const ZOOM_LEVELS = [1.1];
 function setZoom(level) {
-  S.zoomLevel = 1;
+  S.zoomLevel = ZOOM_LEVELS[0];
   resize();
   const label = document.getElementById('zoomLabel');
-  if (label) label.textContent = '1×';
-  try { localStorage.setItem('sa_zoom', '1'); } catch (e) {}
+  if (label) label.textContent = '1.1×';
+  try { localStorage.setItem('sa_zoom', '1.1'); } catch (e) {}
 }
 function zoomStep(direction) {
-  setZoom(1);
+  setZoom(ZOOM_LEVELS[0]);
 }
 resize();
 
