@@ -29,3 +29,20 @@ xBRZ 会把原始 1x 的 1px 黑描边直接映射成 4x 的 4px 描边，所以
 - 或者只对角色外轮廓做，不动阴影和内部黑色线稿。
 
 ![描边头部放大选项](assets/outline-lab/head-outline-options.jpg)
+
+## 最终选中效果
+
+按“选项 1”并同时给阴影上棕色：
+
+- **基础**：xBRZ 4x
+- **描边**：alpha erosion 1 个子像素，外轮廓改深棕 `RGB(90,70,50)`
+- **阴影**：从原始 1x 帧取出阴影蒙版再放大 4x，改成棕色 `RGB(120,98,70)`
+- 阴影和描边都做了同样的 1px 腐蚀
+
+![最终玩家效果](assets/outline-lab/player-final.jpg)
+
+![最终宠物效果](assets/outline-lab/pet-final.jpg)
+
+![最终战斗画面](assets/outline-lab/final-battle.jpg)
+
+这组图是临时替换帧截的最终样张，当前游戏运行时还没有全局替换为 xBRZ 版本。
