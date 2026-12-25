@@ -67,6 +67,19 @@ class WorldAtlasTests(unittest.TestCase):
         resolved = [(n, self.app.play_npc(n.floor, n.x, n.y) or {}) for n in warpmen]
         self.assertGreaterEqual(sum(1 for _n, d in resolved if d.get("warp")), 7)
 
+    def test_legacy_static_npcs_resolve_by_map_image_id(self):
+        # Raw scripts use graphicname=16017 etc.  Those are ADRN map image ids,
+        # not ADRN array indexes (index 16017 belongs to the player animation).
+        graphics = [16017, 16065, 16209, 16027, 16039, 16205, 16003, 16047, 16066, 16033]
+        images = []
+        for gid in graphics:
+            got = self.app.play_graphic(gid)
+            self.assertIsNotNone(got, gid)
+            self.assertEqual(got["image"], self.app.cat.adrn.by_map_id[gid])
+            images.append(got["image"])
+        self.assertGreaterEqual(len(set(images)), 9)
+        self.assertFalse(any(x in {16289, 16290, 16291, 16292, 16293, 16294, 16295} for x in images))
+
 
 if __name__ == "__main__":
     unittest.main()

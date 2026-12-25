@@ -131,6 +131,19 @@ const regionalEncounter = await (await fetch(BASE + '/api/play/encounter/100/600
 if (!regionalEncounter.enemies || !regionalEncounter.enemies.length || !regionalEncounter.enemies.every(e => atlas100.wild.some(w => w.id === e.id))) {
   console.log('FAIL: map 100 encounter is not drawn from its regional wild pool'); process.exit(1);
 }
+// Static NPC numbers below 100000 are map-image ids.  They must resolve through
+// the map-id index, not through the colliding animation-frame record index.
+const npcPictureIds = [];
+for (const gid of [16017, 16065, 16209, 16027, 16039]) {
+  const gr = await fetch(BASE + '/api/play/graphic/' + gid);
+  const gj = gr.ok ? await gr.json() : null;
+  if (!gj || !gj.image) { console.log('FAIL: legacy NPC graphic unresolved', gid); process.exit(1); }
+  npcPictureIds.push(gj.image);
+}
+console.log('legacy NPC pictures:', JSON.stringify(npcPictureIds));
+if (new Set(npcPictureIds).size < 5 || npcPictureIds.includes(16289)) {
+  console.log('FAIL: legacy NPCs collapsed onto the same player frame'); process.exit(1);
+}
 
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.
