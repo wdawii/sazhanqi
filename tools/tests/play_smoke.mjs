@@ -23,6 +23,23 @@ if (!cornersOk || !html.includes('id="panel-fixed-corners-v854"') || !html.inclu
   console.log('FAIL: character/pet must be in the top-left column and bag in the top-right column with pinned-corner CSS'); process.exit(1);
 }
 
+// v8.56: the elephant buses are animated NPCs (graphic 100355); their original
+// dir from bus.create must reach the direction-specific idle frame, not dir 0.
+const busMap = await fetch(BASE + '/api/play/map/200').then(r => r.json());
+const busNpcs = (busMap.npcs || []).filter(n => n.graphic === 100355 && Math.abs(n.e - 566) <= 2);
+const busDir0 = await fetch(BASE + '/api/play/graphic/100355?dir=0').then(r => r.json());
+const busDir6 = await fetch(BASE + '/api/play/graphic/100355?dir=6').then(r => r.json());
+console.log('elephant bus', JSON.stringify({ n: busNpcs.length, dirs: busNpcs.map(n => n.dir), dir0: busDir0 && busDir0.image, dir6: busDir6 && busDir6.image }));
+if (busNpcs.length < 2 || busNpcs.some(n => n.dir !== 6)) {
+  console.log('FAIL: map-200 elephant buses must carry their original dir=6 facing'); process.exit(1);
+}
+if (!busDir6 || !busDir6.image || !busDir0 || busDir6.image === busDir0.image) {
+  console.log('FAIL: animated bus graphic does not expose a distinct dir=6 idle frame'); process.exit(1);
+}
+if (!script.includes("'/api/play/graphic/' + x.graphic + '?dir=' + facing")) {
+  console.log('FAIL: world NPC sprite loader does not request the NPC’s original facing'); process.exit(1);
+}
+
 const handlers = {};
 const elements = new Map();
 function el(id) {

@@ -1343,7 +1343,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.55</h3>
+<h3>系统 · 石器时代 2.5 v8.56</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1753,7 +1753,8 @@ async function loadMap(id, spawn) {
   S.npcs = S.npcs.map(x => Object.assign({}, x, { sprite: null }));
   await pool(S.npcs.filter(x => x.graphic), 12, async x => {
     try {
-      const g = await getJSON('/api/play/graphic/' + x.graphic);
+      const facing = (Number.isInteger(Number(x.dir)) && Number(x.dir) >= 0 && Number(x.dir) <= 7) ? Number(x.dir) : 0;
+      const g = await getJSON('/api/play/graphic/' + x.graphic + '?dir=' + facing);
       const im = await loadImage('/api/play/image/' + g.image + '.png');
       if (im) x.sprite = { im, ox: g.ox, oy: g.oy };
     } catch (e) { /* missing static graphic */ }

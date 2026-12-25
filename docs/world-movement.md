@@ -31,3 +31,10 @@
 - 系统菜单缩放栏仍为禁用状态，标签显示「缩放（固定） 1.1×」；旧的 `localStorage.sa_zoom` 值会被忽略并改写为 `1.1`。
 - 浏览器 / 冒烟实测（1694×1003）：大地图视野与战棋格距/单位一起放大约 10%，13×13 棋盘和主要战斗单位仍在画面内。
 - `play_smoke.mjs` 断言 `S.zoom`、`ZOOM_LEVELS`、`sa_zoom`、1.1× 标签、`1280×800` 的 `vw/vh` 映射，并确认 `draw` 和 `drawBattle` 都使用 `S.zoom * S.dpr`。
+
+## 大象公交车与原版 NPC 朝向（v8.56）
+
+- 问题：`graphic=100355` 的长毛象公交是有多方向动画的 NPC，但大地图 NPC 精灵之前无论原数据是什么方向都只加载 direction 0，所以拉车的猛犸背对/朝向不对。
+- 现在 `play_map()` 把每条原始 NPC 记录的 `dir`（0–7）一并返回；客户端加载 `graphic` 时请求 `/api/play/graphic/<graphic>?dir=<dir>`，`play_graphic()` 选择对应 direction 的 action 0 帧，找不到对应方向/动作时回退到原来的 direction 0（再回退首条动画）。
+- 例如 map200 的 (566,386)、(566,389) 两只大象公交原 `dir=6`，现在显示侧向右的猛犸；同图 (311,602) 的公交 `dir=4`，各自使用自己的方向。原版静态村民图（如 `graphic=16065`）没有方向动画，仍按原来的 map image 显示，不受影响。
+- 回归：`test_world_atlas.py` 断言 map200 两只公交的 `dir=6`、另一站 `dir=4`，并验证 `100355` 的 dir6 idle 帧与 dir0 不同；`play_smoke.mjs` 同时检查地图接口的 dir、方向帧接口与客户端请求带 `?dir=`。共 58 个 Python 单元测试 + smoke 通过。

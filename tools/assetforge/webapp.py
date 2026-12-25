@@ -729,8 +729,16 @@ class BrowserApp:
             if n.floor != map_id:
                 continue
             script = self.play_npc(map_id, n.x, n.y) or {}
+            # v8.56: original NPC rows carry a facing (`dir`, 0-7).  Animated
+            # NPCs such as the mammoth buses must use that facing when their
+            # first graphic frame is selected; otherwise every NPC faces down.
+            mdir = re.match(r"\s*(\d+)", str((n.raw or {}).get("dir", "")))
+            facing = int(mdir.group(1)) if mdir else 0
+            if not 0 <= facing <= 7:
+                facing = 0
             npcs.append({"e": n.x, "s": n.y, "graphic": n.graphic,
                          "name": n.name, "kind": script.get("kind", "talk"),
+                         "dir": facing,
                          "warp": bool(script.get("warp")),
                          # Original no-graphic npcgen_warp markers are doors /
                          # cave transitions.  Keep them discoverable.
@@ -1146,14 +1154,21 @@ class BrowserApp:
         self._cache(key, value)
         return value
 
-    def play_graphic(self, graphic: int) -> dict | None:
+    def play_graphic(self, graphic: int, direction: int = 0) -> dict | None:
         anim = self.cat.sprite.anims.get(graphic)
         if anim:
             act = None
             for a in anim:
-                if a.direction == 0 and a.action == 0:
+                if a.direction == direction and a.action == 0:
                     act = a
                     break
+            # Keep the old down-facing default if the requested direction or
+            # idle action does not exist for this graphic.
+            if act is None:
+                for a in anim:
+                    if a.direction == 0 and a.action == 0:
+                        act = a
+                        break
             if act is None and anim:
                 act = anim[0]
             for fid in act.frames:
@@ -1748,7 +1763,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             m = re.fullmatch(r"/api/play/graphic/(\d+)", path)
             if m:
-                payload = self.app.play_graphic(int(m.group(1)))
+                try:
+                    facing = int(query.get("dir", 0))
+                except (TypeError, ValueError):
+                    facing = 0
+                if not 0 <= facing <= 7:
+                    facing = 0
+                payload = self.app.play_graphic(int(m.group(1)), facing)
                 if payload:
                     self._json(payload)
                 else:

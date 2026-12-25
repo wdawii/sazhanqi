@@ -97,6 +97,30 @@ class WorldAtlasTests(unittest.TestCase):
         self.assertGreaterEqual(len(set(images)), 9)
         self.assertFalse(any(x in {16289, 16290, 16291, 16292, 16293, 16294, 16295} for x in images))
 
+    def test_animated_mammoth_buses_use_original_facing_and_direction_frame(self):
+        # v8.56: the elephant buses (graphic 100355) are animated NPCs.  The
+        # original dir in chatroom/bus.create must reach their idle frame; they
+        # must not all fall back to direction 0 (the old down-facing default).
+        bus200 = [n for n in self.app.play_map(200)["npcs"]
+                  if n.get("graphic") == 100355 and abs(n["e"] - 566) <= 2]
+        self.assertGreaterEqual(len(bus200), 2)
+        self.assertTrue(all(n.get("dir") == 6 for n in bus200))
+        # The map's other mammoth station at (311,602) faces dir4; directions
+        # are per-NPC, not a single global constant for the graphic.
+        other = next(n for n in self.app.play_map(200)["npcs"] if n.get("e") == 311 and n.get("s") == 602)
+        self.assertEqual(other.get("graphic"), 100355)
+        self.assertEqual(other.get("dir"), 4)
+        bus100 = [n for n in self.app.play_map(100)["npcs"] if n.get("graphic") == 100355]
+        self.assertTrue(any(n.get("dir") == 4 for n in bus100))
+        down = self.app.play_graphic(100355, 0)
+        right = self.app.play_graphic(100355, 6)
+        self.assertIsNotNone(down)
+        self.assertIsNotNone(right)
+        self.assertNotEqual(down["image"], right["image"])
+        anc = next(a for a in self.app.cat.sprite.anims[100355] if a.direction == 6 and a.action == 0)
+        expected = next(fid for fid in anc.frames if fid != 0xFFFFFFFF)
+        self.assertEqual(right["image"], expected)
+
 
 if __name__ == "__main__":
     unittest.main()
