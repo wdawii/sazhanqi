@@ -1,4 +1,5 @@
 # Python 3.11+; used by tools/xbrz_finalize_units.py
 numpy>=1.26
 Pillow>=10
+scipy>=1.10
 scalerack==0.3.1
