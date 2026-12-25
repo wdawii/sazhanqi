@@ -1278,6 +1278,23 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 }
 </style>
 
+
+<style id="panel-fixed-corners-v854">
+/* v8.54：人物/宠物固定在左上，背包固定在右上；窄屏也保持左右顶角两列。 */
+#classicMenu, #classicMenu.on { flex-direction:row; align-items:flex-start; justify-content:space-between; }
+.ui2-side.ui2-left { margin-left:0; margin-right:auto; align-items:flex-start; }
+.ui2-side.ui2-right { margin-left:auto; margin-right:0; align-items:flex-end; }
+@media (max-width:1000px) {
+  #classicMenu, #classicMenu.on { flex-direction:row; gap:10px; }
+  .ui2-side { max-width:calc(50vw - 10px); }
+  .ui2-side.ui2-right { margin-left:auto; align-items:flex-end; }
+  .ui2-side .ui2-win { width:min(var(--ui2-w,640px), calc(50vw - 20px)); max-width:calc(50vw - 20px); }
+}
+@media (max-width:600px) {
+  #classicMenu { padding:8px; gap:8px; }
+  .ui2-side .ui2-win { width:calc(50vw - 15px); max-width:calc(50vw - 15px); }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1326,7 +1343,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.53</h3>
+    <h3>系统 · 石器时代 2.5 v8.54</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1343,8 +1360,8 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   </div>
 </div>
 <div id="classicMenu">
-  <div class="ui2-side ui2-left"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div></div>
-  <div class="ui2-side ui2-right"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div><div id="shopPanel" class="ui2-host" data-tab="shop" hidden></div></div>
+  <div class="ui2-side ui2-left"><div id="cmPanel" class="ui2-host" data-tab="char" hidden></div><div id="petPanel" class="ui2-host" data-tab="pets" hidden></div></div>
+  <div class="ui2-side ui2-right"><div id="bagPanel" class="ui2-host" data-tab="items" hidden></div><div id="shopPanel" class="ui2-host" data-tab="shop" hidden></div></div>
 </div>
 <div id="menu">
   <div class="mcard">

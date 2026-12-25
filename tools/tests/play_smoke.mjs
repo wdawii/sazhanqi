@@ -7,6 +7,21 @@ const BASE = process.env.SA_BASE || 'http://127.0.0.1:8777';
 const html = await fetch(BASE + '/play?noauto=1').then(r => r.text());
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const script = blocks.sort((a, b) => b.length - a.length)[0];
+// v8.54: character/pet columns are pinned top-left; bag is pinned top-right.
+const menuStart = html.indexOf('<div id="classicMenu">');
+const menuEnd = html.indexOf('<div id="menu">');
+const menuHtml = menuStart >= 0 && menuEnd > menuStart ? html.slice(menuStart, menuEnd) : '';
+const leftSide = menuHtml.indexOf('ui2-side ui2-left');
+const rightSide = menuHtml.indexOf('ui2-side ui2-right');
+const leftBlock = leftSide >= 0 && rightSide > leftSide ? menuHtml.slice(leftSide, rightSide) : '';
+const rightBlock = rightSide >= 0 ? menuHtml.slice(rightSide) : '';
+const cornersOk = menuHtml && leftBlock.includes('id="cmPanel"') && leftBlock.includes('id="petPanel"') &&
+  !leftBlock.includes('id="bagPanel"') && rightBlock.includes('id="bagPanel"') && !rightBlock.includes('id="cmPanel"');
+console.log('panel corners', JSON.stringify({ leftHasCharPet: leftBlock.includes('id="cmPanel"') && leftBlock.includes('id="petPanel"'),
+  rightHasBag: rightBlock.includes('id="bagPanel"'), pinnedCss: html.includes('id="panel-fixed-corners-v854"') }));
+if (!cornersOk || !html.includes('id="panel-fixed-corners-v854"') || !html.includes('flex-direction:row')) {
+  console.log('FAIL: character/pet must be in the top-left column and bag in the top-right column with pinned-corner CSS'); process.exit(1);
+}
 
 const handlers = {};
 const elements = new Map();
