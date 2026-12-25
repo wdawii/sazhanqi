@@ -62,3 +62,7 @@ python3 tools/paint_lab.py
 - INK & WASH：`battle-ink-wash.jpg`
 - TEMPERA / PLASTER：`battle-tempera.jpg`
 - CHALK PASTEL：`battle-pastel.jpg`
+
+## 另一组方向
+
+Low Poly 和颗粒感（胶片颗粒、印刷颗粒）见 [Low Poly / 颗粒感风格实验](texture-lab.md)。

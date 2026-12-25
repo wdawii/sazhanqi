@@ -57,3 +57,5 @@ python3 tools/style_lab.py
 ## 延伸：绘画媒介风格
 
 油画和水彩的更多相似方向（水粉、丙烯、厚涂、湿画水彩、水墨淡彩、蛋彩、粉彩）见 [绘画媒介风格实验](paint-lab.md)。
+
+Low Poly 与胶片/印刷颗粒感见 [Low Poly / 颗粒感风格实验](texture-lab.md)。
