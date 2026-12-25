@@ -35,11 +35,15 @@ xBRZ 会把原始 1x 的 1px 黑描边直接映射成 4x 的 4px 描边，所以
 按“选项 1”并同时给阴影上棕色：
 
 - **基础**：xBRZ 4x
-- **描边**：alpha erosion 1 个子像素，外轮廓改深棕 `RGB(90,70,50)`
+- **描边**：alpha erosion 1 个子像素，外轮廓改与阴影相同的深棕 `RGB(34,27,22)`
 - **阴影**：从原始 1x 帧取出阴影蒙版再放大 4x，改成 OpenSA HD 用的深棕 `RGB(34,27,22)`，alpha 约 209
 - 阴影和描边都做了同样的 1px 腐蚀
 
 ![最终玩家效果](assets/outline-lab/player-final.jpg)
+
+![描边与阴影统一为 HD 深棕](assets/outline-lab/player-outline-compare.jpg)
+
+![描边与阴影统一为 HD 深棕（宠物）](assets/outline-lab/pet-outline-compare.jpg)
 
 ![HD 阴影色调整对比](assets/outline-lab/player-compare.jpg)
 
