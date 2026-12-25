@@ -19,6 +19,7 @@
  },
  "bias_rule": {
   "strength": 0.15,
+  "hp_scale": 6.0,
   "target": "growth",
   "initial_changed": false,
   "eligible": "is_original && pet_flag",
@@ -50,7 +51,7 @@
     "agility": 1.0
    }
   },
-  "note": "每项元素占比 × strength × matrix，再减去该族 eligible 宠物的均值；初始值不变。"
+  "note": "每项元素占比 × strength × matrix；HP 额外乘 hp_scale，再减去该族 eligible 宠物的均值；初始值不变。"
  },
  "totals": {
   "families": 28,
@@ -238,13 +239,13 @@
      "element_total": 100,
      "element_profile": "地80/水20",
      "growth_bias": {
-      "hp": 0.01125,
+      "hp": 0.0675,
       "attack": -0.0478125,
       "defence": 0.07875,
       "agility": -0.0309375
      },
      "growth": {
-      "hp": 10.13125,
+      "hp": 10.1875,
       "attack": 1.6421875,
       "defence": 1.80875,
       "agility": 1.5490625
@@ -270,13 +271,13 @@
      "element_total": 100,
      "element_profile": "水40/火60",
      "growth_bias": {
-      "hp": 0.04125,
+      "hp": 0.2475,
       "attack": 0.1021875,
       "defence": -0.08625,
       "agility": -0.0159375
      },
      "growth": {
-      "hp": 10.16125,
+      "hp": 10.3675,
       "attack": 1.7921875,
       "defence": 1.64375,
       "agility": 1.5640625
@@ -302,13 +303,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.0628125,
       "defence": 0.10875,
       "agility": -0.0459375
      },
      "growth": {
-      "hp": 10.10125,
+      "hp": 10.0075,
       "attack": 1.6271875,
       "defence": 1.83875,
       "agility": 1.5340625
@@ -334,13 +335,13 @@
      "element_total": 100,
      "element_profile": "火70/风30",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": 0.0946875,
       "defence": -0.11625,
       "agility": 0.0215625
      },
      "growth": {
-      "hp": 10.10125,
+      "hp": 10.0075,
       "attack": 1.7846875,
       "defence": 1.61375,
       "agility": 1.6015625
@@ -366,13 +367,13 @@
      "element_total": 100,
      "element_profile": "地50/风50",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.0628125,
       "defence": -0.00375,
       "agility": 0.0665625
      },
      "growth": {
-      "hp": 10.10125,
+      "hp": 10.0075,
       "attack": 1.6271875,
       "defence": 1.72625,
       "agility": 1.6465625
@@ -398,13 +399,13 @@
      "element_total": 100,
      "element_profile": "地50/风50",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.0628125,
       "defence": -0.00375,
       "agility": 0.0665625
      },
      "growth": {
-      "hp": 10.10125,
+      "hp": 10.0075,
       "attack": 1.6271875,
       "defence": 1.72625,
       "agility": 1.6465625
@@ -452,13 +453,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.0628125,
       "defence": 0.10875,
       "agility": -0.0459375
      },
      "growth": {
-      "hp": 10.10125,
+      "hp": 10.0075,
       "attack": 1.6271875,
       "defence": 1.83875,
       "agility": 1.5340625
@@ -550,13 +551,13 @@
      "element_total": 100,
      "element_profile": "水40/火60",
      "growth_bias": {
-      "hp": 0.04125,
+      "hp": 0.2475,
       "attack": 0.1021875,
       "defence": -0.08625,
       "agility": -0.0159375
      },
      "growth": {
-      "hp": 10.16125,
+      "hp": 10.3675,
       "attack": 1.7921875,
       "defence": 1.64375,
       "agility": 1.5640625
@@ -771,13 +772,13 @@
      "element_total": 100,
      "element_profile": "火30/风70",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": 0.01875,
       "defence": -0.135,
       "agility": 0.11625
      },
      "growth": {
-      "hp": 11.4,
+      "hp": 11.25,
       "attack": 1.89875,
       "defence": 1.665,
       "agility": 1.39625
@@ -803,13 +804,13 @@
      "element_total": 100,
      "element_profile": "地60/水40",
      "growth_bias": {
-      "hp": 0.03,
+      "hp": 0.18,
       "attack": -0.01875,
       "defence": 0.03,
       "agility": -0.01125
      },
      "growth": {
-      "hp": 11.46,
+      "hp": 11.61,
       "attack": 1.86125,
       "defence": 1.83,
       "agility": 1.26875
@@ -835,13 +836,13 @@
      "element_total": 100,
      "element_profile": "水40/火60",
      "growth_bias": {
-      "hp": 0.03,
+      "hp": 0.18,
       "attack": 0.11625,
       "defence": -0.105,
       "agility": -0.01125
      },
      "growth": {
-      "hp": 11.46,
+      "hp": 11.61,
       "attack": 1.99625,
       "defence": 1.695,
       "agility": 1.26875
@@ -867,13 +868,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": -0.04875,
       "defence": 0.09,
       "agility": -0.04125
      },
      "growth": {
-      "hp": 11.4,
+      "hp": 11.25,
       "attack": 1.83125,
       "defence": 1.89,
       "agility": 1.23875
@@ -1407,13 +1408,13 @@
      "element_total": 100,
      "element_profile": "地30/风70",
      "growth_bias": {
-      "hp": -0.021,
+      "hp": -0.126,
       "attack": -0.0375,
       "defence": -0.024,
       "agility": 0.0615
      },
      "growth": {
-      "hp": 9.499,
+      "hp": 9.394,
       "attack": 1.7025,
       "defence": 1.266,
       "agility": 2.0915
@@ -1439,13 +1440,13 @@
      "element_total": 100,
      "element_profile": "火60/风40",
      "growth_bias": {
-      "hp": -0.021,
+      "hp": -0.126,
       "attack": 0.0975,
       "defence": -0.0915,
       "agility": -0.006
      },
      "growth": {
-      "hp": 9.499,
+      "hp": 9.394,
       "attack": 1.8375,
       "defence": 1.1985,
       "agility": 2.024
@@ -1471,13 +1472,13 @@
      "element_total": 100,
      "element_profile": "地30/水70",
      "growth_bias": {
-      "hp": 0.084,
+      "hp": 0.504,
       "attack": 0.015,
       "defence": 0.0285,
       "agility": -0.0435
      },
      "growth": {
-      "hp": 9.604,
+      "hp": 10.024,
       "attack": 1.755,
       "defence": 1.3185,
       "agility": 1.9865
@@ -1503,13 +1504,13 @@
      "element_total": 100,
      "element_profile": "地60/风40",
      "growth_bias": {
-      "hp": -0.021,
+      "hp": -0.126,
       "attack": -0.0375,
       "defence": 0.0435,
       "agility": -0.006
      },
      "growth": {
-      "hp": 9.499,
+      "hp": 9.394,
       "attack": 1.7025,
       "defence": 1.3335,
       "agility": 2.024
@@ -1557,13 +1558,13 @@
      "element_total": 100,
      "element_profile": "地60/风40",
      "growth_bias": {
-      "hp": -0.021,
+      "hp": -0.126,
       "attack": -0.0375,
       "defence": 0.0435,
       "agility": -0.006
      },
      "growth": {
-      "hp": 9.499,
+      "hp": 9.394,
       "attack": 1.7025,
       "defence": 1.3335,
       "agility": 2.024
@@ -1712,13 +1713,13 @@
      "element_total": 100,
      "element_profile": "水100",
      "growth_bias": {
-      "hp": 0.06375,
+      "hp": 0.3825,
       "attack": -0.0075,
       "defence": -0.024375,
       "agility": 0.031875
      },
      "growth": {
-      "hp": 11.32375,
+      "hp": 11.6425,
       "attack": 1.6125,
       "defence": 2.225625,
       "agility": 1.051875
@@ -1744,13 +1745,13 @@
      "element_total": 100,
      "element_profile": "地70/水30",
      "growth_bias": {
-      "hp": -0.04125,
+      "hp": -0.2475,
       "attack": -0.06,
       "defence": 0.080625,
       "agility": -0.020625
      },
      "growth": {
-      "hp": 11.21875,
+      "hp": 11.0125,
       "attack": 1.56,
       "defence": 2.330625,
       "agility": 0.999375
@@ -1776,13 +1777,13 @@
      "element_total": 100,
      "element_profile": "地30/水70",
      "growth_bias": {
-      "hp": 0.01875,
+      "hp": 0.1125,
       "attack": -0.03,
       "defence": 0.020625,
       "agility": 0.009375
      },
      "growth": {
-      "hp": 11.27875,
+      "hp": 11.3725,
       "attack": 1.59,
       "defence": 2.270625,
       "agility": 1.029375
@@ -1808,13 +1809,13 @@
      "element_total": 100,
      "element_profile": "水30/火70",
      "growth_bias": {
-      "hp": -0.04125,
+      "hp": -0.2475,
       "attack": 0.0975,
       "defence": -0.076875,
       "agility": -0.020625
      },
      "growth": {
-      "hp": 11.21875,
+      "hp": 11.0125,
       "attack": 1.7175,
       "defence": 2.173125,
       "agility": 0.999375
@@ -2601,13 +2602,13 @@
      "element_total": 100,
      "element_profile": "水30/火70",
      "growth_bias": {
-      "hp": -0.006,
+      "hp": -0.036,
       "attack": 0.105,
       "defence": -0.0525,
       "agility": -0.0525
      },
      "growth": {
-      "hp": 10.424,
+      "hp": 10.394,
       "attack": 1.915,
       "defence": 1.7275,
       "agility": 1.1975
@@ -2633,13 +2634,13 @@
      "element_total": 100,
      "element_profile": "地40/水60",
      "growth_bias": {
-      "hp": 0.039,
+      "hp": 0.234,
       "attack": -0.03,
       "defence": 0.06,
       "agility": -0.03
      },
      "growth": {
-      "hp": 10.469,
+      "hp": 10.664,
       "attack": 1.78,
       "defence": 1.84,
       "agility": 1.22
@@ -2665,13 +2666,13 @@
      "element_total": 100,
      "element_profile": "地70/风30",
      "growth_bias": {
-      "hp": -0.051,
+      "hp": -0.306,
       "attack": -0.075,
       "defence": 0.0825,
       "agility": -0.0075
      },
      "growth": {
-      "hp": 10.379,
+      "hp": 10.124,
       "attack": 1.735,
       "defence": 1.8625,
       "agility": 1.2425
@@ -2697,13 +2698,13 @@
      "element_total": 100,
      "element_profile": "水80/火20",
      "growth_bias": {
-      "hp": 0.069,
+      "hp": 0.414,
       "attack": 0.03,
       "defence": -0.015,
       "agility": -0.015
      },
      "growth": {
-      "hp": 10.499,
+      "hp": 10.844,
       "attack": 1.84,
       "defence": 1.765,
       "agility": 1.235
@@ -2729,13 +2730,13 @@
      "element_total": 100,
      "element_profile": "火20/风80",
      "growth_bias": {
-      "hp": -0.051,
+      "hp": -0.306,
       "attack": -0.03,
       "defence": -0.075,
       "agility": 0.105
      },
      "growth": {
-      "hp": 10.379,
+      "hp": 10.124,
       "attack": 1.78,
       "defence": 1.705,
       "agility": 1.355
@@ -3483,13 +3484,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": -0.0440625,
       "defence": 0.1021875,
       "agility": -0.058125
      },
      "growth": {
-      "hp": 10.418125,
+      "hp": 10.25875,
       "attack": 1.7559375,
       "defence": 2.6321875,
       "agility": 0.531875
@@ -3515,13 +3516,13 @@
      "element_total": 100,
      "element_profile": "地80/水20",
      "growth_bias": {
-      "hp": -0.001875,
+      "hp": -0.01125,
       "attack": -0.0290625,
       "defence": 0.0721875,
       "agility": -0.043125
      },
      "growth": {
-      "hp": 10.448125,
+      "hp": 10.43875,
       "attack": 1.7709375,
       "defence": 2.6021875,
       "agility": 0.546875
@@ -3547,13 +3548,13 @@
      "element_total": 100,
      "element_profile": "水40/火60",
      "growth_bias": {
-      "hp": 0.028125,
+      "hp": 0.16875,
       "attack": 0.1209375,
       "defence": -0.0928125,
       "agility": -0.028125
      },
      "growth": {
-      "hp": 10.478125,
+      "hp": 10.61875,
       "attack": 1.9209375,
       "defence": 2.4371875,
       "agility": 0.561875
@@ -3579,13 +3580,13 @@
      "element_total": 100,
      "element_profile": "地80/风20",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": -0.0440625,
       "defence": 0.0571875,
       "agility": -0.013125
      },
      "growth": {
-      "hp": 10.418125,
+      "hp": 10.25875,
       "attack": 1.7559375,
       "defence": 2.5871875,
       "agility": 0.576875
@@ -3611,13 +3612,13 @@
      "element_total": 100,
      "element_profile": "地50/风50",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": -0.0440625,
       "defence": -0.0103125,
       "agility": 0.054375
      },
      "growth": {
-      "hp": 10.418125,
+      "hp": 10.25875,
       "attack": 1.7559375,
       "defence": 2.5196875,
       "agility": 0.644375
@@ -3643,13 +3644,13 @@
      "element_total": 100,
      "element_profile": "地50/水50",
      "growth_bias": {
-      "hp": 0.043125,
+      "hp": 0.25875,
       "attack": -0.0065625,
       "defence": 0.0271875,
       "agility": -0.020625
      },
      "growth": {
-      "hp": 10.493125,
+      "hp": 10.70875,
       "attack": 1.7934375,
       "defence": 2.5571875,
       "agility": 0.569375
@@ -3675,13 +3676,13 @@
      "element_total": 100,
      "element_profile": "水60/火40",
      "growth_bias": {
-      "hp": 0.058125,
+      "hp": 0.34875,
       "attack": 0.0909375,
       "defence": -0.0778125,
       "agility": -0.013125
      },
      "growth": {
-      "hp": 10.508125,
+      "hp": 10.79875,
       "attack": 1.8909375,
       "defence": 2.4521875,
       "agility": 0.576875
@@ -3707,13 +3708,13 @@
      "element_total": 100,
      "element_profile": "地20/风80",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": -0.0440625,
       "defence": -0.0778125,
       "agility": 0.121875
      },
      "growth": {
-      "hp": 10.418125,
+      "hp": 10.25875,
       "attack": 1.7559375,
       "defence": 2.4521875,
       "agility": 0.711875
@@ -3978,13 +3979,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.009,
+      "hp": -0.054,
       "attack": -0.1125,
       "defence": 0.1755,
       "agility": -0.063
      },
      "growth": {
-      "hp": 10.291,
+      "hp": 10.246,
       "attack": 2.2375,
       "defence": 1.6355,
       "agility": 1.227
@@ -4010,13 +4011,13 @@
      "element_total": 100,
      "element_profile": "水30/火70",
      "growth_bias": {
-      "hp": 0.036,
+      "hp": 0.216,
       "attack": 0.0675,
       "defence": -0.027,
       "agility": -0.0405
      },
      "growth": {
-      "hp": 10.336,
+      "hp": 10.516,
       "attack": 2.4175,
       "defence": 1.433,
       "agility": 1.2495
@@ -4042,13 +4043,13 @@
      "element_total": 100,
      "element_profile": "火50/风50",
      "growth_bias": {
-      "hp": -0.009,
+      "hp": -0.054,
       "attack": 0.0,
       "defence": -0.0495,
       "agility": 0.0495
      },
      "growth": {
-      "hp": 10.291,
+      "hp": 10.246,
       "attack": 2.35,
       "defence": 1.4105,
       "agility": 1.3395
@@ -4074,13 +4075,13 @@
      "element_total": 100,
      "element_profile": "火100",
      "growth_bias": {
-      "hp": -0.009,
+      "hp": -0.054,
       "attack": 0.1125,
       "defence": -0.0495,
       "agility": -0.063
      },
      "growth": {
-      "hp": 10.291,
+      "hp": 10.246,
       "attack": 2.4625,
       "defence": 1.4105,
       "agility": 1.227
@@ -4106,13 +4107,13 @@
      "element_total": 100,
      "element_profile": "火20/风80",
      "growth_bias": {
-      "hp": -0.009,
+      "hp": -0.054,
       "attack": -0.0675,
       "defence": -0.0495,
       "agility": 0.117
      },
      "growth": {
-      "hp": 10.291,
+      "hp": 10.246,
       "attack": 2.2825,
       "defence": 1.4105,
       "agility": 1.407
@@ -4650,13 +4651,13 @@
      "element_total": 100,
      "element_profile": "地60/水40",
      "growth_bias": {
-      "hp": -0.035,
+      "hp": -0.21,
       "attack": -0.0625,
       "defence": 0.08,
       "agility": -0.0175
      },
      "growth": {
-      "hp": 9.795,
+      "hp": 9.62,
       "attack": 1.6175,
       "defence": 1.8,
       "agility": 1.5925
@@ -4682,13 +4683,13 @@
      "element_total": 100,
      "element_profile": "水70/火30",
      "growth_bias": {
-      "hp": 0.01,
+      "hp": 0.06,
       "attack": 0.0275,
       "defence": -0.0325,
       "agility": 0.005
      },
      "growth": {
-      "hp": 9.84,
+      "hp": 9.89,
       "attack": 1.7075,
       "defence": 1.6875,
       "agility": 1.615
@@ -4714,13 +4715,13 @@
      "element_total": 100,
      "element_profile": "水40/火60",
      "growth_bias": {
-      "hp": -0.035,
+      "hp": -0.21,
       "attack": 0.0725,
       "defence": -0.055,
       "agility": -0.0175
      },
      "growth": {
-      "hp": 9.795,
+      "hp": 9.62,
       "attack": 1.7525,
       "defence": 1.665,
       "agility": 1.5925
@@ -4746,13 +4747,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.025,
+      "hp": 0.15,
       "attack": -0.0325,
       "defence": 0.02,
       "agility": 0.0125
      },
      "growth": {
-      "hp": 9.855,
+      "hp": 9.98,
       "attack": 1.6475,
       "defence": 1.74,
       "agility": 1.6225
@@ -4822,13 +4823,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.025,
+      "hp": 0.15,
       "attack": -0.0325,
       "defence": 0.02,
       "agility": 0.0125
      },
      "growth": {
-      "hp": 9.855,
+      "hp": 9.98,
       "attack": 1.6475,
       "defence": 1.74,
       "agility": 1.6225
@@ -4876,13 +4877,13 @@
      "element_total": 100,
      "element_profile": "水70/火30",
      "growth_bias": {
-      "hp": 0.01,
+      "hp": 0.06,
       "attack": 0.0275,
       "defence": -0.0325,
       "agility": 0.005
      },
      "growth": {
-      "hp": 9.84,
+      "hp": 9.89,
       "attack": 1.7075,
       "defence": 1.6875,
       "agility": 1.615
@@ -5346,13 +5347,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.099375,
       "defence": 0.114375,
       "agility": -0.015
      },
      "growth": {
-      "hp": 10.65125,
+      "hp": 10.5575,
       "attack": 1.950625,
       "defence": 1.764375,
       "agility": 1.195
@@ -5378,13 +5379,13 @@
      "element_total": 100,
      "element_profile": "地80/水20",
      "growth_bias": {
-      "hp": 0.01125,
+      "hp": 0.0675,
       "attack": -0.084375,
       "defence": 0.084375,
       "agility": 0.0
      },
      "growth": {
-      "hp": 10.68125,
+      "hp": 10.7375,
       "attack": 1.965625,
       "defence": 1.734375,
       "agility": 1.21
@@ -5410,13 +5411,13 @@
      "element_total": 100,
      "element_profile": "水30/火70",
      "growth_bias": {
-      "hp": 0.02625,
+      "hp": 0.1575,
       "attack": 0.080625,
       "defence": -0.088125,
       "agility": 0.0075
      },
      "growth": {
-      "hp": 10.69625,
+      "hp": 10.8275,
       "attack": 2.130625,
       "defence": 1.561875,
       "agility": 1.2175
@@ -5442,13 +5443,13 @@
      "element_total": 100,
      "element_profile": "火90/风10",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": 0.103125,
       "defence": -0.110625,
       "agility": 0.0075
      },
      "growth": {
-      "hp": 10.65125,
+      "hp": 10.5575,
       "attack": 2.153125,
       "defence": 1.539375,
       "agility": 1.2175
@@ -5629,13 +5630,13 @@
      "element_total": 100,
      "element_profile": "地80/水20",
      "growth_bias": {
-      "hp": -0.021,
+      "hp": -0.126,
       "attack": -0.0825,
       "defence": 0.12,
       "agility": -0.0375
      },
      "growth": {
-      "hp": 10.299,
+      "hp": 10.194,
       "attack": 1.8375,
       "defence": 2.02,
       "agility": 1.0525
@@ -5661,13 +5662,13 @@
      "element_total": 100,
      "element_profile": "地30/水70",
      "growth_bias": {
-      "hp": 0.054,
+      "hp": 0.324,
       "attack": -0.045,
       "defence": 0.045,
       "agility": 0.0
      },
      "growth": {
-      "hp": 10.374,
+      "hp": 10.644,
       "attack": 1.875,
       "defence": 1.945,
       "agility": 1.09
@@ -5693,13 +5694,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": 0.024,
+      "hp": 0.144,
       "attack": 0.0525,
       "defence": -0.0375,
       "agility": -0.015
      },
      "growth": {
-      "hp": 10.344,
+      "hp": 10.464,
       "attack": 1.9725,
       "defence": 1.8625,
       "agility": 1.075
@@ -5725,13 +5726,13 @@
      "element_total": 100,
      "element_profile": "水30/火70",
      "growth_bias": {
-      "hp": -0.006,
+      "hp": -0.036,
       "attack": 0.0825,
       "defence": -0.0525,
       "agility": -0.03
      },
      "growth": {
-      "hp": 10.314,
+      "hp": 10.284,
       "attack": 2.0025,
       "defence": 1.8475,
       "agility": 1.06
@@ -5757,13 +5758,13 @@
      "element_total": 100,
      "element_profile": "火40/风60",
      "growth_bias": {
-      "hp": -0.051,
+      "hp": -0.306,
       "attack": -0.0075,
       "defence": -0.075,
       "agility": 0.0825
      },
      "growth": {
-      "hp": 10.269,
+      "hp": 10.014,
       "attack": 1.9125,
       "defence": 1.825,
       "agility": 1.1725
@@ -5932,13 +5933,13 @@
      "element_total": 100,
      "element_profile": "地30/水70",
      "growth_bias": {
-      "hp": 0.07875,
+      "hp": 0.4725,
       "attack": 0.016875,
       "defence": 0.039375,
       "agility": -0.05625
      },
      "growth": {
-      "hp": 9.19875,
+      "hp": 9.5925,
       "attack": 1.846875,
       "defence": 1.679375,
       "agility": 1.60375
@@ -5964,13 +5965,13 @@
      "element_total": 100,
      "element_profile": "火40/风60",
      "growth_bias": {
-      "hp": -0.02625,
+      "hp": -0.1575,
       "attack": 0.054375,
       "defence": -0.080625,
       "agility": 0.02625
      },
      "growth": {
-      "hp": 9.09375,
+      "hp": 8.9625,
       "attack": 1.884375,
       "defence": 1.559375,
       "agility": 1.68625
@@ -5996,13 +5997,13 @@
      "element_total": 100,
      "element_profile": "地20/风80",
      "growth_bias": {
-      "hp": -0.02625,
+      "hp": -0.1575,
       "attack": -0.035625,
       "defence": -0.035625,
       "agility": 0.07125
      },
      "growth": {
-      "hp": 9.09375,
+      "hp": 8.9625,
       "attack": 1.794375,
       "defence": 1.604375,
       "agility": 1.73125
@@ -6028,13 +6029,13 @@
      "element_total": 100,
      "element_profile": "地70/风30",
      "growth_bias": {
-      "hp": -0.02625,
+      "hp": -0.1575,
       "attack": -0.035625,
       "defence": 0.076875,
       "agility": -0.04125
      },
      "growth": {
-      "hp": 9.09375,
+      "hp": 8.9625,
       "attack": 1.794375,
       "defence": 1.716875,
       "agility": 1.61875
@@ -6369,13 +6370,13 @@
      "element_total": 100,
      "element_profile": "地60/水40",
      "growth_bias": {
-      "hp": 0.045,
+      "hp": 0.27,
       "attack": -0.039375,
       "defence": 0.106875,
       "agility": -0.0675
      },
      "growth": {
-      "hp": 9.715,
+      "hp": 9.94,
       "attack": 2.050625,
       "defence": 1.436875,
       "agility": 1.6125
@@ -6401,13 +6402,13 @@
      "element_total": 100,
      "element_profile": "火30/风70",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": -0.001875,
       "defence": -0.058125,
       "agility": 0.06
      },
      "growth": {
-      "hp": 9.655,
+      "hp": 9.58,
       "attack": 2.088125,
       "defence": 1.271875,
       "agility": 1.74
@@ -6433,13 +6434,13 @@
      "element_total": 100,
      "element_profile": "火80/风20",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": 0.110625,
       "defence": -0.058125,
       "agility": -0.0525
      },
      "growth": {
-      "hp": 9.655,
+      "hp": 9.58,
       "attack": 2.200625,
       "defence": 1.271875,
       "agility": 1.6275
@@ -6465,13 +6466,13 @@
      "element_total": 100,
      "element_profile": "地30/风70",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": -0.069375,
       "defence": 0.009375,
       "agility": 0.06
      },
      "growth": {
-      "hp": 9.655,
+      "hp": 9.58,
       "attack": 2.020625,
       "defence": 1.339375,
       "agility": 1.74
@@ -6756,13 +6757,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.065,
+      "hp": 0.39,
       "attack": 0.0325,
       "defence": -0.065,
       "agility": 0.0325
      },
      "growth": {
-      "hp": 11.125,
+      "hp": 11.45,
       "attack": 1.8125,
       "defence": 2.135,
       "agility": 0.9125
@@ -6788,13 +6789,13 @@
      "element_total": 100,
      "element_profile": "地70/水30",
      "growth_bias": {
-      "hp": -0.01,
+      "hp": -0.06,
       "attack": -0.005,
       "defence": 0.01,
       "agility": -0.005
      },
      "growth": {
-      "hp": 11.05,
+      "hp": 11.0,
       "attack": 1.775,
       "defence": 2.21,
       "agility": 0.875
@@ -6820,13 +6821,13 @@
      "element_total": 100,
      "element_profile": "地100",
      "growth_bias": {
-      "hp": -0.055,
+      "hp": -0.33,
       "attack": -0.0275,
       "defence": 0.055,
       "agility": -0.0275
      },
      "growth": {
-      "hp": 11.005,
+      "hp": 10.73,
       "attack": 1.7525,
       "defence": 2.255,
       "agility": 0.8525
@@ -7083,13 +7084,13 @@
      "element_total": 100,
      "element_profile": "地40/水60",
      "growth_bias": {
-      "hp": -0.01875,
+      "hp": -0.1125,
       "attack": -0.0375,
       "defence": 0.046875,
       "agility": -0.009375
      },
      "growth": {
-      "hp": 11.38125,
+      "hp": 11.2875,
       "attack": 2.1025,
       "defence": 1.646875,
       "agility": 1.130625
@@ -7115,13 +7116,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": -0.03375,
+      "hp": -0.2025,
       "attack": 0.0675,
       "defence": -0.050625,
       "agility": -0.016875
      },
      "growth": {
-      "hp": 11.36625,
+      "hp": 11.1975,
       "attack": 2.2075,
       "defence": 1.549375,
       "agility": 1.123125
@@ -7147,13 +7148,13 @@
      "element_total": 100,
      "element_profile": "水100",
      "growth_bias": {
-      "hp": 0.04125,
+      "hp": 0.2475,
       "attack": -0.0075,
       "defence": -0.013125,
       "agility": 0.020625
      },
      "growth": {
-      "hp": 11.44125,
+      "hp": 11.6475,
       "attack": 2.1325,
       "defence": 1.586875,
       "agility": 1.160625
@@ -7179,13 +7180,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.01125,
+      "hp": 0.0675,
       "attack": -0.0225,
       "defence": 0.016875,
       "agility": 0.005625
      },
      "growth": {
-      "hp": 11.41125,
+      "hp": 11.4675,
       "attack": 2.1175,
       "defence": 1.616875,
       "agility": 1.145625
@@ -7420,13 +7421,13 @@
      "element_total": 100,
      "element_profile": "地30/风70",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": -0.076875,
       "defence": 0.013125,
       "agility": 0.06375
      },
      "growth": {
-      "hp": 10.9,
+      "hp": 10.75,
       "attack": 1.983125,
       "defence": 2.063125,
       "agility": 0.96375
@@ -7452,13 +7453,13 @@
      "element_total": 100,
      "element_profile": "地40/水60",
      "growth_bias": {
-      "hp": 0.06,
+      "hp": 0.36,
       "attack": -0.031875,
       "defence": 0.080625,
       "agility": -0.04875
      },
      "growth": {
-      "hp": 10.99,
+      "hp": 11.29,
       "attack": 2.028125,
       "defence": 2.130625,
       "agility": 0.85125
@@ -7484,13 +7485,13 @@
      "element_total": 100,
      "element_profile": "火30/风70",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": -0.009375,
       "defence": -0.054375,
       "agility": 0.06375
      },
      "growth": {
-      "hp": 10.9,
+      "hp": 10.75,
       "attack": 2.050625,
       "defence": 1.995625,
       "agility": 0.96375
@@ -7753,13 +7754,13 @@
      "element_total": 100,
      "element_profile": "水80/火20",
      "growth_bias": {
-      "hp": 0.00375,
+      "hp": 0.0225,
       "attack": 0.0075,
       "defence": -0.009375,
       "agility": 0.001875
      },
      "growth": {
-      "hp": 12.04375,
+      "hp": 12.0625,
       "attack": 1.8075,
       "defence": 2.060625,
       "agility": 0.971875
@@ -7785,13 +7786,13 @@
      "element_total": 100,
      "element_profile": "水100",
      "growth_bias": {
-      "hp": 0.03375,
+      "hp": 0.2025,
       "attack": -0.0225,
       "defence": 0.005625,
       "agility": 0.016875
      },
      "growth": {
-      "hp": 12.07375,
+      "hp": 12.2425,
       "attack": 1.7775,
       "defence": 2.075625,
       "agility": 0.986875
@@ -7817,13 +7818,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.00375,
+      "hp": 0.0225,
       "attack": -0.0375,
       "defence": 0.035625,
       "agility": 0.001875
      },
      "growth": {
-      "hp": 12.04375,
+      "hp": 12.0625,
       "attack": 1.7625,
       "defence": 2.105625,
       "agility": 0.971875
@@ -7849,13 +7850,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": -0.04125,
+      "hp": -0.2475,
       "attack": 0.0525,
       "defence": -0.031875,
       "agility": -0.020625
      },
      "growth": {
-      "hp": 11.99875,
+      "hp": 11.7925,
       "attack": 1.8525,
       "defence": 2.038125,
       "agility": 0.949375
@@ -8060,13 +8061,13 @@
      "element_total": 100,
      "element_profile": "地90/水10",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": -0.06,
       "defence": 0.111,
       "agility": -0.051
      },
      "growth": {
-      "hp": 12.01,
+      "hp": 11.86,
       "attack": 2.02,
       "defence": 2.271,
       "agility": 0.669
@@ -8092,13 +8093,13 @@
      "element_total": 100,
      "element_profile": "地30/水70",
      "growth_bias": {
-      "hp": 0.06,
+      "hp": 0.36,
       "attack": -0.015,
       "defence": 0.021,
       "agility": -0.006
      },
      "growth": {
-      "hp": 12.1,
+      "hp": 12.4,
       "attack": 2.065,
       "defence": 2.181,
       "agility": 0.714
@@ -8124,13 +8125,13 @@
      "element_total": 100,
      "element_profile": "水20/火80",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": 0.1275,
       "defence": -0.084,
       "agility": -0.0435
      },
      "growth": {
-      "hp": 12.025,
+      "hp": 11.95,
       "attack": 2.2075,
       "defence": 2.076,
       "agility": 0.6765
@@ -8156,13 +8157,13 @@
      "element_total": 100,
      "element_profile": "地50/水50",
      "growth_bias": {
-      "hp": 0.03,
+      "hp": 0.18,
       "attack": -0.03,
       "defence": 0.051,
       "agility": -0.021
      },
      "growth": {
-      "hp": 12.07,
+      "hp": 12.22,
       "attack": 2.05,
       "defence": 2.211,
       "agility": 0.699
@@ -8188,13 +8189,13 @@
      "element_total": 100,
      "element_profile": "火20/风80",
      "growth_bias": {
-      "hp": -0.045,
+      "hp": -0.27,
       "attack": -0.0225,
       "defence": -0.099,
       "agility": 0.1215
      },
      "growth": {
-      "hp": 11.995,
+      "hp": 11.77,
       "attack": 2.0575,
       "defence": 2.061,
       "agility": 0.8415
@@ -8403,13 +8404,13 @@
      "element_total": 100,
      "element_profile": "地90/水10",
      "growth_bias": {
-      "hp": -0.02625,
+      "hp": -0.1575,
       "attack": -0.08625,
       "defence": 0.099375,
       "agility": -0.013125
      },
      "growth": {
-      "hp": 14.12375,
+      "hp": 13.9925,
       "attack": 1.88375,
       "defence": 1.839375,
       "agility": 0.726875
@@ -8435,13 +8436,13 @@
      "element_total": 100,
      "element_profile": "水20/火80",
      "growth_bias": {
-      "hp": -0.01125,
+      "hp": -0.0675,
       "attack": 0.10125,
       "defence": -0.095625,
       "agility": -0.005625
      },
      "growth": {
-      "hp": 14.13875,
+      "hp": 14.0825,
       "attack": 2.07125,
       "defence": 1.644375,
       "agility": 0.734375
@@ -8467,13 +8468,13 @@
      "element_total": 100,
      "element_profile": "地70/水30",
      "growth_bias": {
-      "hp": 0.00375,
+      "hp": 0.0225,
       "attack": -0.07125,
       "defence": 0.069375,
       "agility": 0.001875
      },
      "growth": {
-      "hp": 14.15375,
+      "hp": 14.1725,
       "attack": 1.89875,
       "defence": 1.809375,
       "agility": 0.741875
@@ -8499,13 +8500,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": 0.03375,
+      "hp": 0.2025,
       "attack": 0.05625,
       "defence": -0.073125,
       "agility": 0.016875
      },
      "growth": {
-      "hp": 14.18375,
+      "hp": 14.3525,
       "attack": 2.02625,
       "defence": 1.666875,
       "agility": 0.756875
@@ -9480,13 +9481,13 @@
      "element_total": 100,
      "element_profile": "地60/水40",
      "growth_bias": {
-      "hp": -0.001875,
+      "hp": -0.01125,
       "attack": -0.0853125,
       "defence": 0.1003125,
       "agility": -0.015
      },
      "growth": {
-      "hp": 10.258125,
+      "hp": 10.24875,
       "attack": 2.1546875,
       "defence": 1.8003125,
       "agility": 1.295
@@ -9512,13 +9513,13 @@
      "element_total": 100,
      "element_profile": "水80/火20",
      "growth_bias": {
-      "hp": 0.058125,
+      "hp": 0.34875,
       "attack": -0.0103125,
       "defence": -0.0046875,
       "agility": 0.015
      },
      "growth": {
-      "hp": 10.318125,
+      "hp": 10.60875,
       "attack": 2.2296875,
       "defence": 1.6953125,
       "agility": 1.325
@@ -9544,13 +9545,13 @@
      "element_total": 100,
      "element_profile": "水20/火80",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": 0.0796875,
       "defence": -0.0496875,
       "agility": -0.03
      },
      "growth": {
-      "hp": 10.228125,
+      "hp": 10.06875,
       "attack": 2.3196875,
       "defence": 1.6503125,
       "agility": 1.28
@@ -9576,13 +9577,13 @@
      "element_total": 100,
      "element_profile": "地60/水40",
      "growth_bias": {
-      "hp": -0.001875,
+      "hp": -0.01125,
       "attack": -0.0853125,
       "defence": 0.1003125,
       "agility": -0.015
      },
      "growth": {
-      "hp": 10.258125,
+      "hp": 10.24875,
       "attack": 2.1546875,
       "defence": 1.8003125,
       "agility": 1.295
@@ -9608,13 +9609,13 @@
      "element_total": 100,
      "element_profile": "水80/火20",
      "growth_bias": {
-      "hp": 0.058125,
+      "hp": 0.34875,
       "attack": -0.0103125,
       "defence": -0.0046875,
       "agility": 0.015
      },
      "growth": {
-      "hp": 10.318125,
+      "hp": 10.60875,
       "attack": 2.2296875,
       "defence": 1.6953125,
       "agility": 1.325
@@ -9640,13 +9641,13 @@
      "element_total": 100,
      "element_profile": "水20/火80",
      "growth_bias": {
-      "hp": -0.031875,
+      "hp": -0.19125,
       "attack": 0.0796875,
       "defence": -0.0496875,
       "agility": -0.03
      },
      "growth": {
-      "hp": 10.228125,
+      "hp": 10.06875,
       "attack": 2.3196875,
       "defence": 1.6503125,
       "agility": 1.28
@@ -9672,13 +9673,13 @@
      "element_total": 100,
      "element_profile": "火50/风50",
      "growth_bias": {
-      "hp": -0.061875,
+      "hp": -0.37125,
       "attack": -0.0028125,
       "defence": -0.0646875,
       "agility": 0.0675
      },
      "growth": {
-      "hp": 10.198125,
+      "hp": 9.88875,
       "attack": 2.2371875,
       "defence": 1.6353125,
       "agility": 1.3775
@@ -9836,13 +9837,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": 0.013125,
+      "hp": 0.07875,
       "attack": 0.0346875,
       "defence": -0.0271875,
       "agility": -0.0075
      },
      "growth": {
-      "hp": 10.273125,
+      "hp": 10.33875,
       "attack": 2.2746875,
       "defence": 1.6728125,
       "agility": 1.3025
@@ -10048,13 +10049,13 @@
      "element_total": 100,
      "element_profile": "地20/风80",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": -0.066,
       "defence": 0.006,
       "agility": 0.06
      },
      "growth": {
-      "hp": 9.505,
+      "hp": 9.43,
       "attack": 1.674,
       "defence": 1.716,
       "agility": 1.79
@@ -10080,13 +10081,13 @@
      "element_total": 100,
      "element_profile": "风100",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": -0.066,
       "defence": -0.039,
       "agility": 0.105
      },
      "growth": {
-      "hp": 9.505,
+      "hp": 9.43,
       "attack": 1.674,
       "defence": 1.671,
       "agility": 1.835
@@ -10112,13 +10113,13 @@
      "element_total": 100,
      "element_profile": "火80/风20",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": 0.114,
       "defence": -0.039,
       "agility": -0.075
      },
      "growth": {
-      "hp": 9.505,
+      "hp": 9.43,
       "attack": 1.854,
       "defence": 1.671,
       "agility": 1.655
@@ -10144,13 +10145,13 @@
      "element_total": 100,
      "element_profile": "地50/水50",
      "growth_bias": {
-      "hp": 0.06,
+      "hp": 0.36,
       "attack": -0.0285,
       "defence": 0.111,
       "agility": -0.0825
      },
      "growth": {
-      "hp": 9.58,
+      "hp": 9.88,
       "attack": 1.7115,
       "defence": 1.821,
       "agility": 1.6475
@@ -10176,13 +10177,13 @@
      "element_total": 100,
      "element_profile": "火50/风50",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": 0.0465,
       "defence": -0.039,
       "agility": -0.0075
      },
      "growth": {
-      "hp": 9.505,
+      "hp": 9.43,
       "attack": 1.7865,
       "defence": 1.671,
       "agility": 1.7225
@@ -10483,13 +10484,13 @@
      "element_total": 100,
      "element_profile": "地20/水80",
      "growth_bias": {
-      "hp": 0.015,
+      "hp": 0.09,
       "attack": -0.0285,
       "defence": 0.021,
       "agility": 0.0075
      },
      "growth": {
-      "hp": 11.525,
+      "hp": 11.6,
       "attack": 1.7115,
       "defence": 1.781,
       "agility": 1.2175
@@ -10515,13 +10516,13 @@
      "element_total": 100,
      "element_profile": "水100",
      "growth_bias": {
-      "hp": 0.045,
+      "hp": 0.27,
       "attack": -0.0135,
       "defence": -0.009,
       "agility": 0.0225
      },
      "growth": {
-      "hp": 11.555,
+      "hp": 11.78,
       "attack": 1.7265,
       "defence": 1.751,
       "agility": 1.2325
@@ -10547,13 +10548,13 @@
      "element_total": 100,
      "element_profile": "地50/水50",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": -0.051,
       "defence": 0.066,
       "agility": -0.015
      },
      "growth": {
-      "hp": 11.48,
+      "hp": 11.33,
       "attack": 1.689,
       "defence": 1.826,
       "agility": 1.195
@@ -10579,13 +10580,13 @@
      "element_total": 100,
      "element_profile": "水50/火50",
      "growth_bias": {
-      "hp": -0.03,
+      "hp": -0.18,
       "attack": 0.0615,
       "defence": -0.0465,
       "agility": -0.015
      },
      "growth": {
-      "hp": 11.48,
+      "hp": 11.33,
       "attack": 1.8015,
       "defence": 1.7135,
       "agility": 1.195
@@ -10898,13 +10899,13 @@
      "element_total": 100,
      "element_profile": "地40/水60",
      "growth_bias": {
-      "hp": 0.03,
+      "hp": 0.18,
       "attack": -0.0525,
       "defence": 0.043125,
       "agility": 0.009375
      },
      "growth": {
-      "hp": 10.33,
+      "hp": 10.48,
       "attack": 1.7475,
       "defence": 1.753125,
       "agility": 1.399375
@@ -10930,13 +10931,13 @@
      "element_total": 100,
      "element_profile": "水70/火30",
      "growth_bias": {
-      "hp": 0.045,
+      "hp": 0.27,
       "attack": 0.0225,
       "defence": -0.039375,
       "agility": 0.016875
      },
      "growth": {
-      "hp": 10.345,
+      "hp": 10.57,
       "attack": 1.8225,
       "defence": 1.670625,
       "agility": 1.406875
@@ -10962,13 +10963,13 @@
      "element_total": 100,
      "element_profile": "地70/水30",
      "growth_bias": {
-      "hp": -0.015,
+      "hp": -0.09,
       "attack": -0.075,
       "defence": 0.088125,
       "agility": -0.013125
      },
      "growth": {
-      "hp": 10.285,
+      "hp": 10.21,
       "attack": 1.725,
       "defence": 1.798125,
       "agility": 1.376875
@@ -10994,13 +10995,13 @@
      "element_total": 100,
      "element_profile": "火90/风10",
      "growth_bias": {
-      "hp": -0.06,
+      "hp": -0.36,
       "attack": 0.105,
       "defence": -0.091875,
       "agility": -0.013125
      },
      "growth": {
-      "hp": 10.24,
+      "hp": 9.94,
       "attack": 1.905,
       "defence": 1.618125,
       "agility": 1.376875

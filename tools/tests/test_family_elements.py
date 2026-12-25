@@ -57,6 +57,9 @@ class FamilyElementTests(unittest.TestCase):
                 expected = base["attack"] + base["defence"] + base["agility"]
                 self.assertAlmostEqual(total, expected, places=6, msg=(fam["name"], member["id"]))
 
+    def test_hp_compensation_scale(self):
+        self.assertEqual(self.db["bias_rule"]["hp_scale"], 6.0)
+
     def test_profile_groups_match_members(self):
         for fam in self.families:
             member_ids = {m["id"] for m in fam["members"]}
