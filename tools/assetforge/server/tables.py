@@ -271,6 +271,24 @@ _CRAFT_ARMOR_RENAME = {
     "合成防具": "合成帽",
 }
 
+# v8.49: 10-tier hand-ring (合成手环) branch templates. The original table
+# stores a min/max range for each stat; the descriptions show the midpoint.
+# Each tier has three branches (unique-sign stat in the original row) and
+# where two strength groups exist, the stronger midpoint group is used.
+_CRAFT_BRACER_PREFIX = "合成手环"
+_CRAFT_BRACER_TEMPLATES: dict[int, tuple[tuple[int, int, int], ...]] = {
+    1: ((-2, 2, 2), (2, -2, 2), (2, 2, -2)),
+    2: ((-4, 4, 4), (4, -4, 4), (4, 4, -4)),
+    3: ((-5, 5, 5), (5, -5, 5), (5, 5, -5)),
+    4: ((8, -2, -2), (-2, 8, -2), (-2, -2, 8)),
+    5: ((10, 0, 0), (0, 10, 0), (0, 0, 10)),
+    6: ((-15, 15, 15), (15, -15, 15), (15, 15, -15)),
+    7: ((-30, 30, 30), (30, -30, 30), (30, 30, -30)),
+    8: ((-37, 37, 37), (37, -37, 37), (37, 37, -37)),
+    9: ((60, -15, -15), (-15, 60, -15), (-15, -15, 60)),
+    10: ((75, 0, 0), (0, 75, 0), (0, 0, 75)),
+}
+
 
 def _round_half_away(value: float) -> int:
     return math.floor(value + 0.5) if value >= 0 else math.ceil(value - 0.5)
@@ -312,6 +330,30 @@ def _craft_armor_stats(name: str) -> tuple[int, int, int] | None:
         agility = _round_half_away(start[1] + (end[1] - start[1]) * ratio)
         return 0, defence, agility
     return None
+
+
+def _bracer_branch(attack: int, defence: int, agility: int) -> int | None:
+    """Return the branch index (0/1/2) by the stat whose sign is unique."""
+    values = (attack, defence, agility)
+    signs = [(1 if value > 0 else -1 if value < 0 else 0) for value in values]
+    for index, sign in enumerate(signs):
+        if sign == 0:
+            continue
+        other = [signs[j] for j in range(3) if j != index]
+        if all(sign != value for value in other):
+            return index
+    return None
+
+
+def _craft_bracer_stats(name: str, attack: int, defence: int, agility: int) -> tuple[int, int, int] | None:
+    """Return the standardized (attack, defence, agility) for a 合成手环."""
+    tier = _tier_from_prefix(name, _CRAFT_BRACER_PREFIX)
+    if tier is None or tier not in _CRAFT_BRACER_TEMPLATES:
+        return None
+    branch = _bracer_branch(attack, defence, agility)
+    if branch is None:
+        return None
+    return _CRAFT_BRACER_TEMPLATES[tier][branch]
 
 
 def _craft_weapon_stats(item_type: int, tier: int) -> tuple[int, int, int] | None:
@@ -367,6 +409,13 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             armor_stats = _craft_armor_stats(name)
             if armor_stats is not None:
                 attack, defence, agility = armor_stats
+                description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
+                description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
+        if item_type == 8:
+            bracer_stats = _craft_bracer_stats(name, attack, defence, agility)
+            if bracer_stats is not None:
+                attack, defence, agility = bracer_stats
+                description = _set_stat_text(description, _ATTACK_TEXT_RE, attack)
                 description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
                 description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
         out[iid] = Item(
