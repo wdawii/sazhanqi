@@ -1217,6 +1217,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
       <button id="autoSysBtn" title="进入战斗后自动靠近敌人并攻击（与战斗内自动开关共用）">自动战斗：开</button>
     </div>
     <span id="zoomBox" title="画面缩放固定为 1×">缩放（固定） <button id="zoomOut" disabled>−</button><span id="zoomLabel">1×</span><button id="zoomIn" disabled>＋</button></span>
+    <div id="saveStatus" style="font-size:11px;line-height:1.5;color:#8e836f;margin:5px 0">存档：准备中…</div>
     <button id="sysClose" class="close">关闭</button>
   </div>
 </div>
@@ -1607,6 +1608,9 @@ async function loadMap(id, spawn) {
   document.getElementById('hudPos').textContent = S.player.e + ',' + S.player.s;
   updateHudState();
   S.last = performance.now();
+  // Persist the mapped position immediately: this also freezes a newly rolled
+  // starter pet on a first-ever launch instead of waiting for the first battle.
+  scheduleAutoSave(250);
 }
 
 function ensureTile(tid) {
@@ -5282,6 +5286,8 @@ cv.addEventListener('wheel', ev => {
 }, { passive: false });
 setZoom(S.zoomLevel);
 window.addEventListener('beforeunload', () => saveGame(true));
+window.addEventListener('pagehide', () => saveGame(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(true); });
 cv.addEventListener('click', ev => {
   if (B.active) {
     const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
@@ -5346,7 +5352,27 @@ function cleanPetState(pet) {
   return out;
 }
 
+let AUTO_SAVE_TIMER = null;
+let LAST_SAVE_AT = 0;
+let LOADED_SAVE_AT = 0;
+let SAVE_ERROR = '';
+function updateSaveStatus() {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  if (SAVE_ERROR) { el.textContent = '存档失败：' + SAVE_ERROR; return; }
+  const stamp = v => new Date(v).toLocaleString('zh-CN', {hour12:false});
+  el.textContent = LAST_SAVE_AT ? ('已保存到本机浏览器 · ' + stamp(LAST_SAVE_AT))
+    : (LOADED_SAVE_AT ? ('已读取本机存档 · ' + stamp(LOADED_SAVE_AT)) : '新存档尚未保存');
+}
+function scheduleAutoSave(delay) {
+  if (AUTO_SAVE_TIMER) clearTimeout(AUTO_SAVE_TIMER);
+  AUTO_SAVE_TIMER = setTimeout(() => {
+    AUTO_SAVE_TIMER = null;
+    if (S.ready && !B.active) saveGame(true);
+  }, delay == null ? 900 : delay);
+}
 function saveGame(silent) {
+  if (!S.ready || !S.player) return;
   try {
     localStorage.setItem('sa_save', JSON.stringify({
       map: S.mapId, e: S.player.e, s: S.player.s, ts: Date.now(), weaponBalance: 2,
@@ -5359,11 +5385,17 @@ function saveGame(silent) {
         pets: (P.pets || []).map(cleanPetState), inventory: P.inventory
       }
     }));
+    LAST_SAVE_AT = Date.now();
+    SAVE_ERROR = '';
+    updateSaveStatus();
     if (silent === true) return;
     const el = document.getElementById('hudState');
     el.textContent = '已保存';
     setTimeout(updateHudState, 1200);
-  } catch (e) { /* storage disabled */ }
+  } catch (e) {
+    SAVE_ERROR = (e && e.message) || '浏览器存储不可用';
+    updateSaveStatus();
+  }
 }
 function loadSave() {
   try {
@@ -5429,6 +5461,8 @@ function loadSave() {
     if (!P.pets.length) P.pets = [starterPet];
     P.inventory = (data.P.inventory || []).filter(e => e && typeof e === 'object' && typeof e.id === 'number');
     if (!P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: P.potions || 3 }];
+    LOADED_SAVE_AT = Number(data.ts) || 0;
+    updateSaveStatus();
     return data;
   } catch (e) { return null; }
 }
@@ -6696,6 +6730,7 @@ function tick(now) {
         } else if (S.map && S.map.has_encounters && Math.random() < 0.10) {
           beginEncounter();
         }
+        scheduleAutoSave(900);
       } else {
         placePlayer();
       }
@@ -6775,6 +6810,11 @@ const saved = loadSave();
 if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
 loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)
   .then(() => {
+    const bootHud = document.getElementById('hudState');
+    if (bootHud) {
+      bootHud.textContent = saved ? ('已读取本机存档 · Lv' + P.level + ' · ' + (P.gold || 0) + ' G') : '已创建新存档，自动保存中…';
+      setTimeout(updateHudState, 2400);
+    }
     refreshEquippedItemMeta();
     // First start (or an old-save migration): all primary points are still unspent.
     if (!/[?&](?:battle=1|testbattle=|noauto=1)/.test(location.search) &&

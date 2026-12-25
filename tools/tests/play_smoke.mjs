@@ -112,6 +112,19 @@ rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
 
+// Startup autosave: a freshly rolled starter must be written immediately (not
+// only at the first battle / unload), otherwise each new launch rerolls it.
+await new Promise(r => setTimeout(r, 500));
+const firstAutosave = JSON.parse(vm.runInContext("localStorage.getItem('sa_save') || 'null'", context));
+const firstLivePet = JSON.parse(vm.runInContext("JSON.stringify(P.pets[0] || null)", context));
+console.log('startup autosave:', JSON.stringify(firstAutosave && {map:firstAutosave.map,pets:firstAutosave.P.pets.map(p=>({name:p.name,uid:p.uid,seed:p.growthSeed,source:p.growthSource}))}));
+if (!firstAutosave || !firstAutosave.P || !firstAutosave.P.pets || !firstAutosave.P.pets.length || !firstLivePet ||
+    !firstLivePet.uid || firstAutosave.P.pets[0].uid !== firstLivePet.uid ||
+    firstAutosave.P.pets[0].growthSeed !== firstLivePet.growthSeed ||
+    JSON.stringify(firstAutosave.P.pets[0].growth) !== JSON.stringify(firstLivePet.growth)) {
+  console.log('FAIL: refreshed/new starter was not frozen by startup autosave'); process.exit(1);
+}
+
 // Full world atlas: region names, NPC counts and wild-pet pools are actually
 // derived from the original group tables + matched regional metadata.
 const atlasResp = await fetch(BASE + '/api/play/world');
