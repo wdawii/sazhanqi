@@ -282,14 +282,14 @@ _CRAFT_BRACER_PREFIX = "合成手环"
 # single-stat bonus, so an "attack branch" actually increases attack.
 _CRAFT_BRACER_VALUES: dict[int, int] = {
     1: 1,
-    2: 2,
-    3: 2,
-    4: 3,
-    5: 4,
-    6: 6,
-    7: 12,
-    8: 15,
-    9: 24,
+    2: 4,
+    3: 7,
+    4: 11,
+    5: 14,
+    6: 17,
+    7: 20,
+    8: 24,
+    9: 27,
     10: 30,
 }
 _CRAFT_BRACER_TEMPLATES: dict[int, tuple[tuple[int, int, int], ...]] = {

@@ -16,7 +16,7 @@ class AccessoryTemplateTests(unittest.TestCase):
         self.assertEqual(_craft_bracer_stats("合成手环 1", -3, 1, 1), (1, 0, 0))
         self.assertEqual(_craft_bracer_stats("合成手环 1", 1, -3, 1), (0, 1, 0))
         self.assertEqual(_craft_bracer_stats("合成手环 1", 1, 1, -3), (0, 0, 1))
-        self.assertEqual(_craft_bracer_stats("合成手环 4", 6, -4, -4), (3, 0, 0))
+        self.assertEqual(_craft_bracer_stats("合成手环 4", 6, -4, -4), (11, 0, 0))
         # 10 档原范围 60~90，中值 +75
         self.assertEqual(_craft_bracer_stats("合成手环 10", 60, 0, 0), (30, 0, 0))
 
