@@ -613,7 +613,8 @@ const petPanelCheck = JSON.parse(vm.runInContext(`JSON.stringify((() => {
     initial, rows, elements, elementValues: elementProfileValues(profile), profile,
     hasFormula: html.includes('三围与成长') && html.includes('(当前 − 初始) ÷ (Lv − 1)'),
     hasGrowthSheet: html.includes('ui2-growth-sheet'),
-    hasBarFill: html.includes('class="ui2-elem-fill"') };
+    hasBarFill: html.includes('class="ui2-elem-fill"'),
+    barMaxes: [...html.matchAll(/data-element="([^"]+)" data-value="([^"]*)" data-max="([^"]*)"/g)].map(m => Number(m[3])) };
 })())`, context));
 console.log('pet panel v8.50', JSON.stringify({ level: petPanelCheck.level, initial: petPanelCheck.initial,
   rows: petPanelCheck.rows, elements: petPanelCheck.elements, profile: petPanelCheck.profile }));
@@ -624,6 +625,10 @@ if (!petPanelCheck.hasGrowthSheet || !petPanelCheck.hasFormula || !petPanelCheck
 }
 if (petPanelCheck.elements.length !== 4 || petPanelCheck.elements.map(x => x.key).join(',') !== 'earth,water,fire,wind') {
   console.log('FAIL: pet element bars are not the four original-style 地水火风 rows');
+  process.exit(1);
+}
+if (petPanelCheck.barMaxes.length !== 4 || petPanelCheck.barMaxes.some(x => x !== 100)) {
+  console.log('FAIL: pet element bars should still use the 0–100 original profile scale');
   process.exit(1);
 }
 for (const e of petPanelCheck.elements) {
@@ -648,13 +653,19 @@ for (const row of petPanelCheck.rows) {
   }
 }
 vm.runInContext("closeMenu('pets'); openMenu('char');", context);
+const previousElements = vm.runInContext('JSON.stringify(P.elements)', context);
+// v8.53 regression: a 5-point character element must draw a HALF bar
+// (5/10), not a 5/100 sliver. Pet bars stay on their 0–100 scale above.
+vm.runInContext("P.elements={earth:0,water:5,fire:5,wind:0}; renderMenu(true, 'char')", context);
 const charPanelCheck = JSON.parse(vm.runInContext(`JSON.stringify((() => {
   const html = panelHost('char').innerHTML;
   const elements = [...html.matchAll(/data-element="([^"]+)" data-value="([^"]*)"/g)]
     .map(m => ({ key: m[1], value: Number(m[2]) }));
-  return { html, elements, pElements: P.elements };
+  const bars = [...html.matchAll(/<div class="ui2-elem-row" data-element="([^"]+)" data-value="([^"]*)" data-max="([^"]*)"[^>]*>[\\s\\S]*?ui2-elem-fill" style="width:([0-9.]+)%/g)]
+    .map(m => ({ key: m[1], value: Number(m[2]), max: Number(m[3]), pct: Number(m[4]) }));
+  return { html, elements, pElements: P.elements, bars };
 })())`, context));
-console.log('char panel v8.50 elements', JSON.stringify(charPanelCheck.elements));
+console.log('char panel v8.50 elements', JSON.stringify(charPanelCheck.elements), 'bars', JSON.stringify(charPanelCheck.bars));
 if (charPanelCheck.elements.length !== 4 || charPanelCheck.elements.map(x => x.key).join(',') !== 'earth,water,fire,wind') {
   console.log('FAIL: character panel is missing the four original-style element bars');
   process.exit(1);
@@ -665,7 +676,14 @@ for (const e of charPanelCheck.elements) {
     process.exit(1);
   }
 }
-vm.runInContext("closeMenu('char');", context);
+const charBars = Object.fromEntries(charPanelCheck.bars.map(b => [b.key, b]));
+if (charPanelCheck.bars.length !== 4 || charPanelCheck.bars.some(b => b.max !== 10)) {
+  console.log('FAIL: character element bars are not using the 10-point max'); process.exit(1);
+}
+if (charBars.water.pct !== 50 || charBars.fire.pct !== 50 || charBars.earth.pct !== 0 || charBars.wind.pct !== 0) {
+  console.log('FAIL: character element 5/10 is not drawn as a 50% bar (got ' + JSON.stringify(charPanelCheck.bars) + ')'); process.exit(1);
+}
+vm.runInContext('P.elements=' + previousElements + '; renderMenu(true, \'char\'); closeMenu(\'char\')', context);
 
 // v8.50: a deterministic Lv.2 probe makes sure the growth column is not just
 // blank (Lv.1) and is truly derived from current stats minus initial stats.

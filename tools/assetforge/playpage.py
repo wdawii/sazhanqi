@@ -1326,7 +1326,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.52</h3>
+    <h3>系统 · 石器时代 2.5 v8.53</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -2839,12 +2839,14 @@ function elementProfileValues(profile) {
   }
   return out;
 }
-function elementBarsHtml(profile) {
+function elementBarsHtml(profile, maxValue) {
   const vals = elementProfileValues(profile);
+  const max = Math.max(1, Number(maxValue) || 100);
   return '<div class="ui2-elements">' + ELEMENT_BAR_DEFS.map(([key, label, color]) => {
     const value = Math.max(0, Math.min(100, Number(vals[key]) || 0));
-    return `<div class="ui2-elem-row" data-element="${key}" data-value="${value}" title="${label}属性 ${value}"><span class="ui2-elem-name">${label}属性</span>` +
-      `<span class="ui2-elem-track"><i class="ui2-elem-fill" style="width:${value}%;background:${color}"></i></span>` +
+    const pct = Math.max(0, Math.min(100, value / max * 100));
+    return `<div class="ui2-elem-row" data-element="${key}" data-value="${value}" data-max="${max}" title="${label}属性 ${value} / ${max}"><span class="ui2-elem-name">${label}属性</span>` +
+      `<span class="ui2-elem-track"><i class="ui2-elem-fill" style="width:${pct}%;background:${color}"></i></span>` +
       `<span class="ui2-elem-val">${value}</span></div>`;
   }).join('') + '</div>';
 }
@@ -6460,7 +6462,7 @@ function renderClassicStatus(host) {
       stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("反击率", (pderived.counter * 100).toFixed(1) + "%") + stat("石币", P.gold) +
     `</div>` +
   `</div>` +
-  `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性 <span class="ui2-elem-note">地水火风</span></div>${elementBarsHtml(P.elements)}</div>` +
+  `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性 <span class="ui2-elem-note">地水火风 · 10 点</span></div>${elementBarsHtml(P.elements, 10)}</div>` +
   `<div class="ui2-sheet ui2-alloc-sheet"><div class="ui2-sheet-title">能力分配</div>` +
     `<div class="ui2-subline">可分配点数：<b>${P.points || 0}</b>　·　初始 20 点，每升一级 +3 点</div>` +
     `<div class="ui2-alloc-grid">${allocRows}</div>` +
