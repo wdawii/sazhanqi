@@ -182,8 +182,8 @@ def watercolor(img):
     return normalize(shoulder(out, 0.88, 0.985))
 
 
-def oil_paint(img):
-    base = kuwahara(img, radius=5)
+def oil_paint(img, radius=5):
+    base = kuwahara(img, radius=radius)
     # thick paint / slight color simplification, then a restrained canvas relief
     lum = (base @ LUMA)[..., None]
     out = lum + (base - lum) * 1.08

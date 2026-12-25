@@ -3,8 +3,9 @@
 按当前确认的方向：
 
 1. xBRZ 4x
-2. alpha erosion 2px（4x 域，相当于 0.5 逻辑像素）
-3. 所有纯黑像素 `RGB(0,0,0)` 替换为深棕色 `RGB(34,27,22)`（保留原 alpha）
+2. Oil Paint，Kuwahara 半径 7（4x 域）
+3. alpha erosion 2px（4x 域，相当于 0.5 逻辑像素）
+4. 所有纯黑像素 `RGB(0,0,0)` 替换为深棕色 `RGB(34,27,22)`（保留原 alpha）
 
 注意：这条规则只替换“纯黑”，不是替换所有暗色；黑色眼睛、描边、阴影和黑色线稿都会一起变成深棕。
 
@@ -18,6 +19,17 @@
 ![人物](assets/new-unit-samples/characters.jpg)
 
 ![宠物](assets/new-unit-samples/pets.jpg)
+
+> 上面两张是加入 Oil R7 之前的 xBRZ 基础样张。当前管线增加了 Oil R7 步骤，见下面的新样张。
+
+## Oil R7 版宠物样张
+
+![xBRZ + Oil R7 宠物](assets/unit-oil-samples/pet-oil-contact-sheet.jpg)
+
+- 上排：xBRZ 4x → erosion → brown（旧版）
+- 下排：xBRZ 4x → Oil R7 → erosion → brown（当前版）
+
+单张输出在 `assets/unit-oil-samples/`。
 
 ## 全量处理耗时
 
@@ -73,7 +85,7 @@
 
 脚本已经进仓库：[`tools/xbrz_finalize_units.py`](../tools/xbrz_finalize_units.py)
 
-依赖（Python 3.11+，xBRZ 由 `scalerack` 提供）：
+依赖（Python 3.11+，xBRZ 由 `scalerack` 提供，油画滤镜使用 SciPy）：
 
 ```bash
 python3.11 -m venv .venv-upscale
@@ -92,5 +104,6 @@ python3.11 -m venv .venv-upscale
 输入目录需放 **原始 1x RGBA PNG 帧**；输出文件名与输入相同，尺寸变为 4x。脚本顺序固定为：
 
 1. `xbrz(..., factor=4)`
-2. alpha 4 邻域 erosion，默认 2 次
-3. 把所有不透明纯黑 `(0,0,0)` 改成 `#221b16`，保留原 alpha
+2. Oil Paint，默认 Kuwahara 半径 7（可用 `--oil-radius 0` 关闭）
+3. alpha 4 邻域 erosion，默认 2 次
+4. 把所有不透明纯黑 `(0,0,0)` 改成 `#221b16`，保留原 alpha
