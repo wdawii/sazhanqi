@@ -83,7 +83,7 @@ python tools\export_static.py --base http://127.0.0.1:8777
 ## 当前 Demo 功能
 
 - 世界：完整动态版覆盖 703 张 2.5 地图；便携静态版含 8 张经典 Demo 地图；WASD/点击寻路、传送、NPC、碰撞与遮挡。
-- 战斗（v8.48 武器特性）：13×13 等距战棋，逐单位 1 移动 + 1 行动；武器类型特性（斧、棒、枪、弓、回旋镖、投斧等）、反击率、连击、反击公式；说明见 [战棋内核](docs/battle/tactics-v830/README.md)、[战斗数值](docs/battle-formulas.md)、[武器类型特性](docs/weapon-effects.md)、[合成武器模板](docs/weapon-templates.md)。
+- 战斗（v8.48 武器特性）：13×13 等距战棋，逐单位 1 移动 + 1 行动；武器类型特性（斧、棒、枪、弓、回旋镖、投斧等）、反击率、连击、反击公式；说明见 [战棋内核](docs/battle/tactics-v830/README.md)、[战斗数值](docs/battle-formulas.md)、[武器类型特性](docs/weapon-effects.md)、[合成武器模板](docs/weapon-templates.md)、[合成防具模板](docs/armor-templates.md)。
 - 自动战斗：系统菜单「自动战斗：开 / 关」可在战斗外设置也可在战斗内切换，选择会保存到 localStorage；进入战斗后我方默认自动靠近敌人、相邻后攻击。
 - 武器商店：出生城镇出现「武器商人」；底部「商店」按钮或 `B` 键可打开固定模板武器商店（七类各 20 档，支持类型/档位筛选和测试补给），见[武器商店](docs/weapon-shop.md)。
 - 家族元素：28 族的 268 条成员记录（含事件/NPC 变体）已建立逐只宠物的地/水/火/风属性数据库，见[族内宠物元素属性数据库](docs/family-elements.md)与[原版宠物元素成长偏向](docs/family-element-bias.md)；族均值与成长见[怪物族](docs/monster-families.md)。

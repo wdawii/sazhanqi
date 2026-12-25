@@ -261,14 +261,22 @@ _CRAFT_WEAPON_PREFIX = {
     17: "合成回旋标",
     18: "合成投掷斧头",
 }
+_CRAFT_ARMOR_ENDPOINTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
+    "合成兜": ((2, -1), (36, -9)),
+    "合成帽": ((1, 0), (18, 0)),
+    "合成铠": ((3, -2), (72, -22)),
+    "合成服": ((2, 0), (45, 0)),
+}
+_CRAFT_ARMOR_RENAME = {
+    "合成防具": "合成帽",
+}
 
 
 def _round_half_away(value: float) -> int:
     return math.floor(value + 0.5) if value >= 0 else math.ceil(value - 0.5)
 
 
-def _craft_tier(item_type: int, name: str) -> int | None:
-    prefix = _CRAFT_WEAPON_PREFIX.get(item_type)
+def _tier_from_prefix(name: str, prefix: str) -> int | None:
     if not prefix or not name.startswith(prefix):
         return None
     rest = name[len(prefix):].strip()
@@ -277,6 +285,33 @@ def _craft_tier(item_type: int, name: str) -> int | None:
         return None
     tier = int(match.group(1))
     return tier if 1 <= tier <= 20 else None
+
+
+def _craft_tier(item_type: int, name: str) -> int | None:
+    prefix = _CRAFT_WEAPON_PREFIX.get(item_type)
+    return _tier_from_prefix(name, prefix) if prefix else None
+
+
+def _normalize_craft_armor_name(name: str) -> str:
+    """Rename the old light-head prefix to 合成帽 without touching item ids."""
+    for old, new in _CRAFT_ARMOR_RENAME.items():
+        if old in name:
+            name = name.replace(old, new)
+    return name
+
+
+def _craft_armor_stats(name: str) -> tuple[int, int, int] | None:
+    """Return (attack, defence, agility) for a synthesized armor base tier."""
+    for prefix, endpoints in _CRAFT_ARMOR_ENDPOINTS.items():
+        tier = _tier_from_prefix(name, prefix)
+        if tier is None:
+            continue
+        start, end = endpoints
+        ratio = (tier - 1) / 19
+        defence = _round_half_away(start[0] + (end[0] - start[0]) * ratio)
+        agility = _round_half_away(start[1] + (end[1] - start[1]) * ratio)
+        return 0, defence, agility
+    return None
 
 
 def _craft_weapon_stats(item_type: int, tier: int) -> tuple[int, int, int] | None:
@@ -316,7 +351,7 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
         attack = _int(f[37]) if len(f) > 37 else 0
         defence = _int(f[39]) if len(f) > 39 else 0
         agility = _int(f[41]) if len(f) > 41 else 0
-        name = f[0].strip()
+        name = _normalize_craft_armor_name(f[0].strip())
         if item_type == 4:
             attack *= _BOW_ATTACK_MULTIPLIER
             description = _bow_attack_text(description, attack)
@@ -326,6 +361,12 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             if stats:
                 attack, defence, agility = stats
                 description = _set_stat_text(description, _ATTACK_TEXT_RE, attack)
+                description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
+                description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
+        if item_type in (6, 7):
+            armor_stats = _craft_armor_stats(name)
+            if armor_stats is not None:
+                attack, defence, agility = armor_stats
                 description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
                 description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
         out[iid] = Item(
