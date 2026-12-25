@@ -7,7 +7,7 @@ Pipeline (per frame):
 3. Erode the alpha silhouette by 2 pixels (at 4x resolution).
 4. Replace every opaque near-black neutral pixel (including original pure
    black and the common (20,20,20) shadow black) with the dark brown selected
-   from the OpenSA HD shadow (#221b16).
+   (#3a2c22, slightly lighter than the HD shadow base #221b16).
 
 The source directory is expected to contain the original 1x unit PNGs (for
 example the frames exported from `stoneage2.5` or a 2.5 `bitmaps/` folder).
@@ -41,7 +41,7 @@ try:
 except ImportError:  # importable as tools.xbrz_finalize_units from the repo root
     from tools.style_lab import oil_paint
 
-TARGET_BROWN = np.array((34, 27, 22), dtype=np.uint8)
+TARGET_BROWN = np.array((58, 44, 34), dtype=np.uint8)
 # Original shadows are not always pure (0,0,0): many source frames use a
 # neutral (20,20,20) black, and the oil pass darkens it further. Detect this
 # near-black neutral range so the shadow recolour actually takes effect.
