@@ -53,3 +53,7 @@ python3 tools/style_lab.py
 
 - 室内：`shop-base.jpg`、`shop-soft-focus.jpg`、`shop-dreamy.jpg`、`shop-pastel.jpg`、`shop-watercolor.jpg`、`shop-oil.jpg`、`shop-storybook.jpg`、`shop-mist.jpg`
 - 战斗：`battle-base.jpg`、`battle-soft-focus.jpg`、`battle-dreamy.jpg`、`battle-pastel.jpg`、`battle-watercolor.jpg`、`battle-oil.jpg`、`battle-storybook.jpg`、`battle-mist.jpg`
+
+## 延伸：绘画媒介风格
+
+油画和水彩的更多相似方向（水粉、丙烯、厚涂、湿画水彩、水墨淡彩、蛋彩、粉彩）见 [绘画媒介风格实验](paint-lab.md)。
