@@ -92,7 +92,7 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。
 - 单位高清：会动单位动画帧统一以 4x 逻辑分辨率绘制；玩家五套姿态、初始宠物及 975 个动画集合中凡 OpenSA HD 包有原图的帧直接使用 OpenSA 高清 PNG，缺帧由程序自动 4x 补全（不使用 1x 低清帧），覆盖与补帧明细见 [OpenSA HD 覆盖报告](docs/opensa-hd-coverage.md)。
 - UI：人物/背包/宠物独立面板（E/I/P，可同时打开；毛玻璃主题与武器/家族特性提示）、武器商店（B）、小地图/大地图、NPC 对话商店、系统设定、音频开关。
-- 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)；柔和/水彩/油画等风格实验见 [风格化实验](docs/style-lab.md)；脚下阴影换色实验见 [阴影换色实验](docs/shadow-lab.md)。
+- 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)；柔和/水彩/油画等风格实验见 [风格化实验](docs/style-lab.md)；脚下阴影换色实验见 [阴影换色实验](docs/shadow-lab.md)；传统放大/矢量描摹实验见 [传统放大与描摹实验](docs/upscale-lab.md)。
 
 ## 声明
 
