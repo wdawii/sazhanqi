@@ -1,0 +1,72 @@
+import random
+import unittest
+
+from assetforge.webapp import BrowserApp
+
+
+class WorldAtlasTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = BrowserApp()
+        cls.atlas = cls.app.play_world()
+        cls.maps = {int(m["id"]): m for m in cls.atlas["maps"]}
+
+    def test_all_renderable_maps_have_labels_and_regional_metadata(self):
+        self.assertEqual(len(self.maps), len(self.app.valid_maps))
+        self.assertGreaterEqual(len(self.maps), 700)
+        for mid, m in self.maps.items():
+            self.assertTrue(m["name"] and m["region"] and m["island"], mid)
+            self.assertGreater(m["width"], 0)
+            self.assertIn("npc_count", m)
+            for w in m["wild"]:
+                monster = self.app.data.monsters[w["id"]]
+                self.assertEqual(w["anim"], monster.anim_id)
+                self.assertGreaterEqual(w["level_min"], 1)
+                self.assertGreaterEqual(w["level_max"], w["level_min"])
+
+    def test_regional_wild_pools_are_distinct(self):
+        m100, m200, m300 = self.maps[100], self.maps[200], self.maps[300]
+        names = lambda m: {w["name"] for w in m["wild"]}
+        self.assertIn("乌力", names(m100))
+        self.assertIn("乌卡鲁", names(m200))
+        self.assertIn("格尔顿", names(m300))
+        self.assertNotEqual(names(m100), names(m200))
+        self.assertNotEqual(names(m200), names(m300))
+        self.assertFalse(names(self.maps[1000]))  # a town has no wild monsters
+        self.assertGreaterEqual(self.atlas["summary"]["travelable_maps"], 697)
+        for mid, m in self.maps.items():
+            if m["travelable"]:
+                sp = self.app.town_spawn(mid)
+                self.assertTrue(self.app._play_walkable(self.app.map_data(mid), sp["e"], sp["s"]), mid)
+
+    def test_correct_group_expansion(self):
+        # zone 21 points at group 1230 (not a monster id) plus real groups.
+        zone = next(z for z in self.app.data.encounters if z.id == 21)
+        self.assertIn(88, zone.group_ids)
+        self.assertIn(119, zone.enemies)
+        self.assertNotIn(1230, zone.enemies)
+        self.assertTrue(all(x in self.app.data.monsters for x in zone.enemies))
+        self.assertGreater(len(self.app.data.groups), 700)
+
+    def test_encounters_draw_from_the_current_maps_region_pool(self):
+        random.seed(7)
+        region = self.maps[200]
+        allowed = {w["id"] for w in region["wild"]}
+        for _ in range(12):
+            data = self.app.play_encounter(200, 30, 30, 1)
+            self.assertIsNotNone(data)
+            self.assertTrue(data["enemies"])
+            self.assertTrue({e["id"] for e in data["enemies"]} <= allowed)
+            self.assertTrue(all(e["level"] <= 2 for e in data["enemies"]))
+        self.assertIsNone(self.app.play_encounter(1000, 30, 30, 1))
+
+    def test_portal_markers_and_scripted_guards(self):
+        # play_map materialises the visible portal flag from original warp NPCs
+        self.assertTrue(any(n.get("portal") for n in self.app.play_map(100)["npcs"]))
+        warpmen = [n for n in self.app.data.npcs if (n.enemy_file or "").startswith("npcgen_warpman")]
+        resolved = [(n, self.app.play_npc(n.floor, n.x, n.y) or {}) for n in warpmen]
+        self.assertGreaterEqual(sum(1 for _n, d in resolved if d.get("warp")), 7)
+
+
+if __name__ == "__main__":
+    unittest.main()

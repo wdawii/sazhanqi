@@ -294,6 +294,35 @@ def main() -> int:
             put(f"/api/play/skills/{lv}.json", raw, "application/json")
 
     put("/api/play/towns", fetch(base, "/api/play/towns"), "application/json")
+    # World atlas / wild-pet directory.  Dynamic has all 703 maps; a static
+    # bundle only advertises the maps that were actually exported.
+    world_raw = fetch(base, "/api/play/world")
+    if world_raw:
+        try:
+            wd = json.loads(world_raw.decode("utf-8"))
+            exported = set(order)
+            wd["maps"] = [m for m in wd.get("maps", []) if int(m.get("id", -1)) in exported]
+            reg = {}
+            for m in wd["maps"]:
+                r = reg.setdefault(m.get("island", "其他区域"), {"island": m.get("island", "其他区域"), "maps": 0, "npcs": 0, "wild_maps": 0})
+                r["maps"] += 1
+                r["npcs"] += int(m.get("npc_count", 0))
+                if m.get("wild"):
+                    r["wild_maps"] += 1
+            wd["regions"] = sorted(reg.values(), key=lambda x: (-x["maps"], x["island"]))
+            sm = wd.setdefault("summary", {})
+            sm["maps"] = len(wd["maps"])
+            sm["islands"] = len(reg)
+            sm["npcs"] = sum(int(m.get("npc_count", 0)) for m in wd["maps"])
+            sm["portals"] = sum(int(m.get("portal_count", 0)) for m in wd["maps"])
+            sm["wild_maps"] = sum(1 for m in wd["maps"] if m.get("wild"))
+            sm["wild_species"] = len({w.get("id") for m in wd["maps"] for w in m.get("wild", [])})
+            sm["original_reachable_maps"] = sum(1 for m in wd["maps"] if m.get("original_reachable"))
+            sm["travelable_maps"] = sum(1 for m in wd["maps"] if m.get("travelable") is not False)
+            world_raw = json.dumps(wd, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        except Exception:
+            pass
+    put("/api/play/world", world_raw, "application/json")
     for name in BGM:
         put(f"/api/play/audio/bgm/{name}.wav", fetch(base, f"/api/play/audio/bgm/{name}.wav"), "audio/wav")
     for name in SE:

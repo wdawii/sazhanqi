@@ -402,6 +402,16 @@ class BrowserApp:
             fid for anim in self.cat.sprite.anims.values() for a in anim for fid in a.frames
         })
         self._install_weapon_merchant()
+        self._world_atlas = self._load_world_atlas()
+        self._wild_by_map = {int(m["id"]): m for m in self._world_atlas.get("maps", [])}
+
+    def _load_world_atlas(self) -> dict:
+        """Read the generated full-world atlas (labels, NPC counts, wild pets)."""
+        path = config.BUILD_ROOT / "world-atlas.json"
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"summary": {}, "regions": [], "maps": []}
 
     def _install_weapon_merchant(self) -> None:
         """Place a weapon merchant near the existing starting-town shop."""
@@ -537,6 +547,7 @@ class BrowserApp:
                 **self.data.counts,
                 "monsters_with_anim": monsters_with_anim,
             },
+            "world": self._world_atlas.get("summary", {}),
         }
 
     def monsters(self, q: str, offset: int, size: int) -> dict:
@@ -677,6 +688,10 @@ class BrowserApp:
                 out.append({"id": map_id, "name": name})
         return out
 
+    def play_world(self) -> dict:
+        """Full travel atlas: every renderable map, grouped region + wild pets."""
+        return self._world_atlas
+
     def town_spawn(self, map_id: int) -> dict | None:
         if map_id not in self.valid_maps:
             return None
@@ -714,7 +729,10 @@ class BrowserApp:
             script = self.play_npc(map_id, n.x, n.y) or {}
             npcs.append({"e": n.x, "s": n.y, "graphic": n.graphic,
                          "name": n.name, "kind": script.get("kind", "talk"),
-                         "warp": bool(script.get("warp"))})
+                         "warp": bool(script.get("warp")),
+                         # Original no-graphic npcgen_warp markers are doors /
+                         # cave transitions.  Keep them discoverable.
+                         "portal": bool(not n.graphic and script.get("kind") == "warp")})
         warps = [
             {"src_x": w.src_x, "src_y": w.src_y, "dst_map": w.dst_map,
              "dst_x": w.dst_x, "dst_y": w.dst_y}
@@ -724,14 +742,17 @@ class BrowserApp:
         spawn = self._play_spawn(map_id, data, {(n["e"], n["s"]) for n in npcs})
         return {
             "id": map_id,
-            "name": self.MAP_NAMES.get(map_id, f"地图 {map_id}"),
+            "name": self.MAP_NAMES.get(map_id, self._wild_by_map.get(map_id, {}).get("name", f"地图 {map_id}")),
             "width": data.width,
             "height": data.height,
             "tiles": tiles,
             "npcs": npcs,
             "warps": warps,
             "spawn": spawn,
-            "has_encounters": any(z.floor == map_id for z in self.data.encounters),
+            "has_encounters": bool(self._wild_by_map.get(map_id, {}).get("wild")),
+            "region": self._wild_by_map.get(map_id, {}).get("region", ""),
+            "island": self._wild_by_map.get(map_id, {}).get("island", ""),
+            "wild": self._wild_by_map.get(map_id, {}).get("wild", []),
         }
 
     def _play_spawn(self, map_id: int, data, occupied: set[tuple[int, int]] | None = None) -> dict:
@@ -754,6 +775,15 @@ class BrowserApp:
                         continue
                     if self._play_walkable(data, e, s):
                         return {"e": e, "s": s, "dir": 0}
+        # Some original special rooms / flooded maps have no path near the
+        # centre.  Scan the whole grid before giving up so atlas travel can
+        # always drop the player on an actual walkable cell.
+        for s in range(h):
+            for e in range(w):
+                if (e, s) in occupied:
+                    continue
+                if self._play_walkable(data, e, s):
+                    return {"e": e, "s": s, "dir": 0}
         return {"e": cx, "s": cy, "dir": 0}
 
     WATER_OBJECT_IDS = {2}
@@ -1189,6 +1219,12 @@ class BrowserApp:
                 if values.get(key):
                     text = values[key]
                     break
+            if kind == "warp" and warp is None and values.get("warp"):
+                bits = values["warp"].replace(" ", "").split(",")
+                if len(bits) >= 3 and all(b.lstrip("-").isdigit() for b in bits[:3]):
+                    dst_map, dst_x, dst_y = (int(b) for b in bits[:3])
+                    if dst_map in self.valid_maps:
+                        warp = {"map": dst_map, "x": dst_x, "y": dst_y}
             if not text and plain:
                 text = "\n".join(plain[:4])
             item_list = values.get("itemlist", "")
@@ -1302,37 +1338,60 @@ class BrowserApp:
     def play_encounter(self, map_id: int, e: int, s: int, player_level: int = 1) -> dict | None:
         import random
 
-        zones = [
-            z for z in self.data.encounters
-            if z.floor == map_id and z.x1 <= e <= z.x2 and z.y1 <= s <= z.y2
-            and any(x in self.data.monsters and self.data.monsters[x].anim_id for x in z.enemies)
-        ]
-        if not zones:
-            return None
-        # Prefer zones whose level range is closest to the player, so the demo
-        # does not throw a Lv25 monster at a Lv1 character.
-        zones.sort(key=lambda z: abs((z.min_level or 1) - player_level))
-        zone = random.choice(zones[:3])
-        pool = [(x, w) for x, w in zip(zone.enemies, zone.weights or [1] * len(zone.enemies))
-                if x in self.data.monsters and self.data.monsters[x].anim_id]
+        # Region-wide curated pools (OpenSA metadata matched to our own 2.5
+        # monster rows by name + animation id).  Each entry keeps its real
+        # level range; the demo still caps spawned levels near the player.
+        region = self._wild_by_map.get(map_id, {})
+        pool: list[tuple[object, int, int, int]] = []
+        for w in region.get("wild", []):
+            monster = self.data.monsters.get(int(w["id"]))
+            if monster is not None and monster.anim_id:
+                pool.append((monster, int(w.get("level_min") or 1), int(w.get("level_max") or w.get("level_min") or 1), 1))
+        zone_info = {
+            "id": f"region:{map_id}", "floor": map_id, "name": region.get("region", ""),
+            "x1": 0, "y1": 0, "x2": max(0, getattr(self.map_data(map_id), "width", 1) - 1),
+            "y2": max(0, getattr(self.map_data(map_id), "height", 1) - 1),
+            "level_min": min((x[1] for x in pool), default=1),
+            "level_max": max((x[2] for x in pool), default=1),
+        }
         if not pool:
-            return None
-        total = sum(max(1, w) for _x, w in pool)
+            # Fallback for the small set of floors without curated metadata:
+            # correctly expanded original encount -> group -> monster tables.
+            zones = [z for z in self.data.encounters
+                     if z.floor == map_id and z.x1 <= e <= z.x2 and z.y1 <= s <= z.y2]
+            if not zones:
+                return None
+            zone = random.choice(zones[:3])
+            for gid, gw in zip(zone.group_ids, zone.group_weights):
+                group = self.data.groups.get(gid)
+                if group is None or group.appear_item != -1 or group.not_appear_item != -1:
+                    continue
+                for mid, sw in zip(group.enemies, group.weights):
+                    monster = self.data.monsters.get(mid)
+                    if monster is not None and monster.anim_id:
+                        lv = max(1, monster.level)
+                        pool.append((monster, lv, lv, max(1, gw * sw)))
+            if not pool:
+                return None
+            zone_info = {"id": zone.id, "floor": zone.floor,
+                         "x1": zone.x1, "y1": zone.y1, "x2": zone.x2, "y2": zone.y2,
+                         "level_min": min(x[1] for x in pool), "level_max": max(x[2] for x in pool)}
+        total = sum(max(1, item[3]) for item in pool)
         max_count = 2 if player_level <= 2 else 3
         count = random.randint(1, min(max_count, len(pool)))
-        low = max(1, min(zone.min_level or 1, player_level + 1))
-        high = max(low, min(zone.max_level or player_level + 1, player_level + 1))
         enemies = []
         for _ in range(count):
             roll = random.uniform(0, total)
             acc = 0
-            picked = pool[0][0]
-            for enemy_id, weight in pool:
-                acc += max(1, weight)
+            picked = pool[0]
+            for item in pool:
+                acc += max(1, item[3])
                 if roll <= acc:
-                    picked = enemy_id
+                    picked = item
                     break
-            monster = self.data.monsters[picked]
+            monster, lo, hi, _weight = picked
+            low = max(1, min(lo, player_level + 1))
+            high = max(low, min(hi, player_level + 1))
             level = random.randint(low, high)
             family = family_for_anim(monster.anim_id)
             fam_growth = pet_growth_for_monster(family, monster.id)
@@ -1363,9 +1422,9 @@ class BrowserApp:
         background = 3  # grass battlefield; the map -> battle-map table is still unresolved
         return {
             "background": background,
-            "zone": {"id": zone.id, "floor": zone.floor,
-                     "x1": zone.x1, "y1": zone.y1, "x2": zone.x2, "y2": zone.y2,
-                     "level_min": zone.min_level, "level_max": zone.max_level},
+            "zone": zone_info,
+            "region": {"name": region.get("region", ""), "island": region.get("island", ""),
+                       "wild_count": len(region.get("wild", []))},
             "enemies": enemies,
         }
 
@@ -1525,6 +1584,10 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(payload, "image/png")
                 else:
                     self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/world", path)
+            if m:
+                self._json(self.app.play_world())
                 return
             m = re.fullmatch(r"/api/play/towns", path)
             if m:

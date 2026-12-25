@@ -130,6 +130,27 @@ class Encounter:
     max_level: int
     enemies: list[int]
     weights: list[int]
+    # v8.50: the original encount.txt columns 11-20 are *group ids* and
+    # columns 21-30 are their roll weights.  groups.txt then expands each
+    # group to monster ids + spawn weights.  Keep both levels explicit so
+    # region wild-pet lists and battle generation can be audited.
+    group_ids: list[int] = field(default_factory=list)
+    group_weights: list[int] = field(default_factory=list)
+    rate_min: int = 0
+    rate_max: int = 0
+    max_enemies: int = 1
+    zorder: int = 0
+    raw: list[str] = field(repr=False, default_factory=list)
+
+
+@dataclass
+class EncounterGroup:
+    id: int
+    name: str
+    appear_item: int
+    not_appear_item: int
+    enemies: list[int]
+    weights: list[int]
     raw: list[str] = field(repr=False, default_factory=list)
 
 
@@ -168,6 +189,7 @@ class ServerData:
     map_ids: set[int]
     counts: dict[str, int]
     missing: list[str]
+    groups: dict[int, EncounterGroup] = field(default_factory=dict)
 
     def monster_list(self) -> list[Monster]:
         return [self.monsters[k] for k in sorted(self.monsters)]
@@ -461,7 +483,42 @@ def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
     return out
 
 
-def _parse_encounters(rows: list[list[str]]) -> list[Encounter]:
+def _parse_encounter_groups(rows: list[list[str]]) -> dict[int, EncounterGroup]:
+    """Parse groups.txt: name,group id,appear item,not-appear item,10 enemies,10 weights."""
+    out: dict[int, EncounterGroup] = {}
+    for f in rows:
+        if len(f) < 24:
+            continue
+        gid = _int(f[1], -1)
+        if gid <= 0:
+            continue
+        enemies: list[int] = []
+        weights: list[int] = []
+        for i in range(10):
+            mid = _int(f[4 + i], -1)
+            if mid <= 0:
+                continue
+            enemies.append(mid)
+            weights.append(max(1, _int(f[14 + i], 1)))
+        if not enemies:
+            continue
+        out[gid] = EncounterGroup(
+            id=gid,
+            name=f[0].strip(),
+            appear_item=_int(f[2], -1),
+            not_appear_item=_int(f[3], -1),
+            enemies=enemies,
+            weights=weights,
+            raw=f,
+        )
+    return out
+
+
+def _parse_encounters(
+    rows: list[list[str]], groups: dict[int, EncounterGroup] | None = None
+) -> list[Encounter]:
+    """Parse encount.txt and resolve unconditional groups to local monsters."""
+    groups = groups or {}
     out: list[Encounter] = []
     for f in rows:
         if len(f) < 12:
@@ -470,30 +527,47 @@ def _parse_encounters(rows: list[list[str]]) -> list[Encounter]:
             eid = _int(f[0], -1)
             floor = _int(f[1], -1)
             x1, y1, x2, y2 = (_int(f[i]) for i in range(2, 6))
-            lo, hi = _int(f[8]), _int(f[9])
         except ValueError:
             continue
         if eid < 0 or floor < 0:
             continue
-        # Enemy ids start at column 10 and run until the weight block: the
-        # retail file pads the gap with empty strings.
-        ids: list[int] = []
-        for value in f[10:]:
-            if value.strip() == "":
-                break
-            ids.append(_int(value, -1))
-        ids = [x for x in ids if x > 0]
-        weights = [_int(x) for x in f[10 + len(ids):] if x.strip() != ""]
+        rate_a, rate_b = _int(f[6]), _int(f[7])
+        rate_min, rate_max = sorted((max(0, rate_a), max(0, rate_b)))
+        group_ids: list[int] = []
+        group_weights: list[int] = []
+        expanded: dict[int, int] = {}
+        for i in range(10):
+            gid = _int(f[10 + i], -1) if 10 + i < len(f) else -1
+            gw = _int(f[20 + i], 0) if 20 + i < len(f) else 0
+            if gid <= 0 or gw <= 0:
+                continue
+            group_ids.append(gid)
+            group_weights.append(gw)
+            group = groups.get(gid)
+            # Item-gated groups are intentionally omitted from the unrestricted
+            # wild pool; a later quest system can supply the held-item checks.
+            if group is None or group.appear_item != -1 or group.not_appear_item != -1:
+                continue
+            for mid, mw in zip(group.enemies, group.weights):
+                expanded[mid] = max(expanded.get(mid, 0), gw * mw)
+        ids = sorted(expanded)
+        weights = [expanded[mid] for mid in ids]
         out.append(
             Encounter(
                 id=eid,
                 floor=floor,
                 x1=min(x1, x2), y1=min(y1, y2),
                 x2=max(x1, x2), y2=max(y1, y2),
-                min_level=lo,
-                max_level=hi,
+                min_level=0,
+                max_level=0,
                 enemies=ids,
-                weights=weights[: len(ids)],
+                weights=weights,
+                group_ids=group_ids,
+                group_weights=group_weights,
+                rate_min=rate_min,
+                rate_max=rate_max,
+                max_enemies=max(1, _int(f[8], 1)),
+                zorder=_int(f[9]),
                 raw=f,
             )
         )
@@ -626,7 +700,18 @@ def load_server_data(root: Path | None = None) -> ServerData:
     monsters = _parse_monsters(rows("enemybase.txt"))
     items = _parse_items(rows("itemset.txt"))
     skills = _parse_skills(rows("magic.txt"))
-    encounters = _parse_encounters(rows("encount.txt"))
+    groups = _parse_encounter_groups(rows("group.txt"))
+    encounters = _parse_encounters(rows("encount.txt"), groups)
+    # The shared data set contains later 8.0 group references whose monster rows
+    # do not exist in the 2.5 enemybase.  Keep only locally resolvable entries
+    # in the expanded view; raw/group ids remain available for auditing.
+    for enc in encounters:
+        kept = [(mid, w) for mid, w in zip(enc.enemies, enc.weights) if mid in monsters]
+        enc.enemies = [mid for mid, _w in kept]
+        enc.weights = [w for _mid, w in kept]
+        levels = [max(1, monsters[mid].level) for mid in enc.enemies]
+        enc.min_level = min(levels, default=0)
+        enc.max_level = max(levels, default=0)
     npcs = _parse_npcs(root / "npc")
     warps = _parse_warps(root / "map" / "mapwarp.txt")
     race_by_anim = _parse_races(root / "raceman.txt")
@@ -655,6 +740,8 @@ def load_server_data(root: Path | None = None) -> ServerData:
             "encounters": len(encounters),
             "npcs": len(npcs),
             "warps": len(warps),
+            "encounter_groups": len(groups),
         },
         missing=missing,
+        groups=groups,
     )

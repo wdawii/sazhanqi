@@ -112,6 +112,26 @@ rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
 
+// Full world atlas: region names, NPC counts and wild-pet pools are actually
+// derived from the original group tables + matched regional metadata.
+const atlasResp = await fetch(BASE + '/api/play/world');
+const atlas = await atlasResp.json();
+const atlas100 = (atlas.maps || []).find(m => m.id === 100);
+const atlas200 = (atlas.maps || []).find(m => m.id === 200);
+console.log('world atlas:', JSON.stringify({maps:(atlas.maps || []).length, regions:(atlas.regions || []).length, summary:atlas.summary,
+  m100: atlas100 && {name:atlas100.name, region:atlas100.region, wild:atlas100.wild.length, first:atlas100.wild.slice(0,5).map(w=>w.name)},
+  m200: atlas200 && {name:atlas200.name, region:atlas200.region, wild:atlas200.wild.length, first:atlas200.wild.slice(0,5).map(w=>w.name)}}));
+const fullWorld = (atlas.maps || []).length > 100;
+const atlasBad = !atlasResp.ok || !atlas100 || atlas100.wild.length < 10 || !atlas100.wild.some(w => w.name === '乌力');
+const secondRegionBad = fullWorld && (!atlas200 || atlas200.wild.length < 10 || JSON.stringify(atlas100.wild.map(w=>w.name)) === JSON.stringify(atlas200.wild.map(w=>w.name)));
+if (atlasBad || secondRegionBad) {
+  console.log('FAIL: world atlas or regional wild-pet pools missing'); process.exit(1);
+}
+const regionalEncounter = await (await fetch(BASE + '/api/play/encounter/100/600/450?lv=1')).json();
+if (!regionalEncounter.enemies || !regionalEncounter.enemies.length || !regionalEncounter.enemies.every(e => atlas100.wild.some(w => w.id === e.id))) {
+  console.log('FAIL: map 100 encounter is not drawn from its regional wild pool'); process.exit(1);
+}
+
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.
 async function equipAndCheckAppearance(type, expected) {

@@ -1105,6 +1105,28 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 #battle .tacorder .cur { color:#8c4f12 !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
 #battle .hint2 { background:transparent !important; border:none !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; padding:2px 4px !important; color:#31576c !important; text-shadow:0 0 4px rgba(255,255,255,.96),0 1px 0 rgba(255,255,255,.88) !important; }
 </style>
+<style id="world-atlas-ui">
+#townPanel.world .skcard{width:min(900px,94vw);max-height:88vh;display:flex;flex-direction:column}
+#townPanel .world-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 8px}
+#townPanel #worldSearch{flex:1 1 240px;min-width:180px;padding:8px 10px;border-radius:6px;border:1px solid rgba(234,204,145,.35);background:rgba(8,12,20,.55);color:#f7e6c6;outline:none}
+#townPanel #worldSearch:focus{border-color:rgba(255,215,145,.8)}
+#townPanel .world-stats{font-size:12px;color:#bcae90;line-height:1.5}
+#townPanel #townList{max-height:58vh;overflow:auto;padding-right:4px}
+#townPanel .worldIsland{margin:7px 0;border:1px solid rgba(224,196,135,.2);border-radius:8px;background:rgba(9,13,20,.3)}
+#townPanel .worldIsland>summary{cursor:pointer;padding:8px 10px;font-weight:700;color:#f4dca4;background:rgba(230,190,110,.08);border-radius:8px}
+#townPanel .worldIsland>summary small{font-weight:400;color:#c2b393;margin-left:7px}
+#townPanel .worldMap{display:block!important;width:100%;margin:5px 0;padding:8px 10px!important;border:1px solid rgba(215,190,140,.16);border-radius:6px;background:rgba(16,20,27,.48)!important;text-align:left!important;line-height:1.55;white-space:normal}
+#townPanel .worldMap[hidden]{display:none!important}
+#townPanel .worldMap:hover{border-color:rgba(255,215,145,.5);background:rgba(255,205,120,.09)!important}
+#townPanel .worldMap:disabled{opacity:.56;cursor:not-allowed}
+#townPanel .worldMap .wm-title{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#townPanel .worldMap .wm-title b{color:#fff0ce;font-size:14px}
+#townPanel .worldMap .wm-sub{color:#ab9e85;font-size:11px}
+#townPanel .worldMap .wm-wild{display:block;color:#9dd5ad;font-size:12px}
+#townPanel .worldMap .wm-empty{display:block;color:#8e8b80;font-size:12px}
+#townPanel .worldHint{font-size:11px;color:#92938e;margin:5px 0}
+#townPanel .worldNoResult{padding:16px;text-align:center;color:#c5b18e}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1147,7 +1169,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <button id="skClose" class="close">关闭</button>
 </div></div>
 <div id="townPanel"><div class="skcard">
-  <h3>前往城镇</h3>
+  <h3>世界旅行 · 地图与野生宠物</h3>
   <div id="townList"></div>
   <button id="townClose" class="close">关闭</button>
 </div></div>
@@ -2409,6 +2431,27 @@ function draw() {
       const d = bucket[j];
       blit(d.img, Math.round(d.x), Math.round(d.y));
     }
+  }
+  // Original no-graphic npcgen_warp markers used to be invisible.  Draw a
+  // subtle pulsing ring at their foot anchor so cave mouths / gates can be found.
+  for (let i = 0; i < S.npcs.length; i++) {
+    const n = S.npcs[i];
+    if (!n.portal) continue;
+    const fx = (n.e + n.s) * HALF_W - camX, fy = (n.s - n.e) * HALF_H - camY;
+    const pulse = 0.5 + 0.5 * Math.sin(S.idlePhase / 380 + i * 1.3);
+    ctx.save();
+    ctx.globalAlpha = 0.55 + 0.3 * pulse;
+    ctx.fillStyle = 'rgba(255,205,105,.25)';
+    ctx.strokeStyle = '#ffe2a0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy - 2, 18, 9, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff4cc';
+    ctx.beginPath();
+    ctx.arc(fx, fy - 24, 4 + pulse * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   drawAmbient();
 }
@@ -5305,31 +5348,108 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 
 
 /* ---------------- town travel ---------------- */
+let WORLD_ATLAS_CACHE = null;
 async function openTowns() {
   const panel = document.getElementById('townPanel');
   const list = document.getElementById('townList');
   if (!panel || !list) return;
-  panel.classList.add('on');
-  list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">载入城镇…</div>';
+  panel.classList.add('on', 'world');
+  list.innerHTML = '<div style="color:#c5b18e;padding:10px 0">载入世界地图与区域野生宠物…</div>';
   try {
-    const d = await getJSON('/api/play/towns');
-    list.innerHTML = '';
-    (d.towns || []).forEach(t => {
-      const b = document.createElement('button');
-      b.innerHTML = '<span>' + t.name + '</span><span style="color:#8f7c5c">地图 ' + t.id + '</span>';
-      b.onclick = async () => {
-        try {
-          const sp = await getJSON('/api/play/townspawn/' + t.id);
-          closeTowns();
-          S.path = [];
-          await loadMap(sp.map, { e: sp.e, s: sp.s });
-        } catch (e) { /* ignore */ }
-      };
-      list.appendChild(b);
-    });
-    if (!list.children.length) list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">暂无可用城镇</div>';
+    if (!WORLD_ATLAS_CACHE) WORLD_ATLAS_CACHE = await getJSON('/api/play/world');
+    const d = WORLD_ATLAS_CACHE || {};
+    const maps = d.maps || [];
+    if (!maps.length) {
+      list.innerHTML = '<div class="worldNoResult">世界图鉴为空，请重新同步或导出世界数据。</div>';
+      return;
+    }
+    // The large continents stay separate; tiny single-floor subsidiaries are
+    // grouped under one expandable "other islands and secret realms" section.
+    const major = new Set((d.regions || []).filter(r => (r.maps || 0) >= 7).map(r => r.island));
+    const groups = new Map();
+    for (const m of maps) {
+      const g = major.has(m.island) ? m.island : '其他岛屿与秘境';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(m);
+    }
+    const sum = d.summary || {};
+    list.innerHTML = '<div class="world-tools"><input id="worldSearch" type="search" autocomplete="off" placeholder="搜索地图、区域、野生宠物名…"><span class="world-stats" id="worldShown"></span></div>' +
+      '<div class="world-stats">已收录 ' + maps.length + ' 张可走地图 · ' + (sum.wild_maps || maps.filter(m => (m.wild || []).length).length) + ' 张地图有野生宠物 · ' + (sum.wild_species || 0) + ' 种野生宠物 · NPC ' + (sum.npcs || 0) + ' 人</div>' +
+      '<div class="worldHint">点击任意地图可直接前往其安全落脚点；原始传送、NPC、地形和遇敌全部保留。绿色行是当地可遇到的野生宠物及原始等级段。</div><div id="worldGroups"></div>';
+    const groupsEl = list.querySelector('#worldGroups');
+    const curIsland = (S.map && (S.map.island || S.map.region)) || '';
+    let opened = false;
+    for (const [gname, items] of Array.from(groups.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))) {
+      items.sort((a, b) => a.id - b.id);
+      const det = document.createElement('details');
+      det.className = 'worldIsland';
+      const openIt = gname === curIsland;
+      if (openIt) { det.open = true; opened = true; }
+      const sumEl = document.createElement('summary');
+      sumEl.textContent = gname + ' · ' + items.length + ' 张地图';
+      const small = document.createElement('small');
+      small.textContent = '野生宠物 ' + new Set(items.flatMap(m => (m.wild || []).map(w => w.id))).size + ' 种';
+      sumEl.appendChild(small);
+      det.appendChild(sumEl);
+      for (const m of items) {
+        const wild = m.wild || [];
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'worldMap';
+        const wildText = wild.length
+          ? '野生：' + wild.slice(0, 14).map(w => w.name + ' Lv' + w.level_min + '–' + w.level_max).join('、') + (wild.length > 14 ? ' 等 ' + wild.length + ' 种' : '')
+          : '此地图没有野生宠物（城镇 / 建筑 / 剧情场景）';
+        b.innerHTML = '<span class="wm-title"><b>' + ui2Esc(m.name || ('地图 ' + m.id)) + '</b><span class="wm-sub">地图 ' + m.id + ' · ' + ui2Esc(m.region || '') + '</span></span>' +
+          '<span class="wm-sub">' + (m.width || '?') + '×' + (m.height || '?') + ' · NPC ' + (m.npc_count || 0) + ' · 无立绘传送点 ' + (m.portal_count || 0) +
+          (m.original_reachable ? ' · 原始传送可达' : ' · 世界旅行可达') + (m.travelable === false ? ' · 无可行走落脚点，仅展示' : '') + '</span>' +
+          '<span class="' + (wild.length ? 'wm-wild' : 'wm-empty') + '">' + ui2Esc(wildText) + '</span>';
+        b.dataset.search = [m.id, m.name, m.region, m.island, wild.map(w => w.name).join(' ')].join(' ').toLowerCase();
+        if (m.travelable === false) { b.disabled = true; b.title = '该特殊场景当前没有可行走地块'; }
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          try {
+            const sp = await getJSON('/api/play/townspawn/' + m.id);
+            closeTowns();
+            setSysOpen(false);
+            S.path = [];
+            setHint('正在前往 ' + (m.name || ('地图 ' + m.id)) + '…');
+            await loadMap(sp.map, { e: sp.e, s: sp.s });
+          } catch (e) {
+            b.disabled = false;
+            setHint('前往失败：' + (e.message || e));
+          }
+        });
+        det.appendChild(b);
+      }
+      groupsEl.appendChild(det);
+    }
+    if (!opened && groupsEl.firstElementChild) groupsEl.firstElementChild.open = true;
+    const filter = () => {
+      const q = (list.querySelector('#worldSearch').value || '').trim().toLowerCase();
+      let shown = 0;
+      groupsEl.querySelectorAll('.worldIsland').forEach(det => {
+        let any = 0;
+        det.querySelectorAll('.worldMap').forEach(b => {
+          const ok = !q || (b.dataset.search || '').includes(q);
+          b.hidden = !ok;
+          if (ok) any++;
+        });
+        det.style.display = any ? '' : 'none';
+        if (q && any) det.open = true;
+        shown += any;
+      });
+      const info = list.querySelector('#worldShown');
+      if (info) info.textContent = q ? ('找到 ' + shown + ' 张地图') : ('共 ' + maps.length + ' 张');
+      const empty = list.querySelector('.worldNoResult');
+      if (empty) empty.remove();
+      if (!shown) {
+        const msg = document.createElement('div'); msg.className = 'worldNoResult';
+        msg.textContent = '没有匹配的地图或野生宠物'; list.appendChild(msg);
+      }
+    };
+    list.querySelector('#worldSearch').addEventListener('input', filter);
+    filter();
   } catch (e) {
-    list.innerHTML = '<div style="color:#c07a5a;padding:6px 0">城镇列表载入失败</div>';
+    list.innerHTML = '<div class="worldNoResult">世界图鉴载入失败：' + ui2Esc(e.message || e) + '</div>';
   }
 }
 function closeTowns() {
@@ -5526,8 +5646,14 @@ function drawBigMap() {
   const title = document.getElementById('bmTitle');
   if (title) title.textContent = (S.mapName || ('地图 ' + S.mapId)) + ' · 大地图';
   const foot = document.getElementById('bmFoot');
-  if (foot) foot.textContent = '当前位置 ' + S.player.e + ', ' + S.player.s +
-    ' · 白色房屋 商店/入口 · 绿色 NPC · 红色 玩家';
+  if (foot) {
+    const wild = (S.map && S.map.wild) || [];
+    const wildText = wild.length
+      ? ' · 野生：' + wild.slice(0, 9).map(w => w.name + ' Lv' + w.level_min + '–' + w.level_max).join('、') + (wild.length > 9 ? ' 等 ' + wild.length + ' 种' : '')
+      : ' · 此地图无野生宠物';
+    foot.textContent = '当前位置 ' + S.player.e + ', ' + S.player.s + ' · ' + (S.map.island || '') +
+      ' / ' + (S.map.region || '') + wildText + ' · 绿色 NPC · 红色 玩家';
+  }
 }
 if (document.addEventListener) document.addEventListener('DOMContentLoaded', function () {
   const mm = document.getElementById('minimap');

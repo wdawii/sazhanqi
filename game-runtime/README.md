@@ -19,6 +19,7 @@ macOS / Linux 运行 `bash start-demo.sh`。这些启动器在有本机原版数
 |---|---|
 | `web/play/index.html` | 当前完整的游戏页面（含静态 URL 改写 shim） |
 | `web/api/play/map/*.json`、`layers/*.bin` | 8 张 Demo 地图的碰撞、瓦片表与传送/NPC 数据 |
+| `web/api/play/world` | 便携包实际地图的世界图鉴（区域、NPC、野生宠物与等级段；动态完整版为全部 703 张） |
 | `web/api/play/tile/*.png` | 地图用到的地块/物件贴图（约 2000 张） |
 | `web/api/play/image/*.png` | 人物、宠物、怪物精灵帧 |
 | `web/api/play/anim/.../*.json` | 人物、初始宠物和遭遇怪物的世界/战斗动作（含受伤、倒地、防御） |
