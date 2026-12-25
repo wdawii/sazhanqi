@@ -22,6 +22,11 @@ ELEMENTS = ("earth", "water", "fire", "wind")
 ELEMENT_NAMES = {"earth": "地", "water": "水", "fire": "火", "wind": "风"}
 STATS = ("hp", "attack", "defence", "agility")
 BIAS_STRENGTH = Decimal("0.15")
+# HP growth is naturally much larger than attack/defence/agility growth.
+# The 28 families average about 6.36x, so HP receives a 6x coefficient before
+# strength/share are applied. This keeps Water's HP bias comparable to the
+# primary-stat bias of Earth/Fire/Wind without changing the combat zero-sum.
+HP_BIAS_SCALE = Decimal("6")
 # Element -> stat vector, before multiplying by strength and element share.
 # Water is the HP element and does not change the three combat stats. Earth /
 # fire / wind each give their primary stat +1 and take 1/2 from each of the other
@@ -44,7 +49,8 @@ def _raw_bias(elements: dict[str, int]) -> dict[str, Decimal]:
     for element in ELEMENTS:
         share = Decimal(str(elements.get(element, 0))) / Decimal(100)
         for stat in STATS:
-            out[stat] += BIAS_STRENGTH * share * Decimal(BIAS_MATRIX[element][stat])
+            scale = HP_BIAS_SCALE if stat == "hp" else Decimal(1)
+            out[stat] += BIAS_STRENGTH * share * Decimal(BIAS_MATRIX[element][stat]) * scale
     return out
 
 
@@ -139,13 +145,14 @@ def build_database(server_data, family_data: dict) -> dict:
         "element_names": ELEMENT_NAMES,
         "bias_rule": {
             "strength": float(BIAS_STRENGTH),
+            "hp_scale": float(HP_BIAS_SCALE),
             "target": "growth",
             "initial_changed": False,
             "eligible": "is_original && pet_flag",
             "mean_preserving": True,
             "three_stat_zero_sum": True,
             "matrix": {e: {k: float(v) for k, v in row.items()} for e, row in BIAS_MATRIX.items()},
-            "note": "每项元素占比 × strength × matrix，再减去该族 eligible 宠物的均值；初始值不变。"
+            "note": "每项元素占比 × strength × matrix；HP 额外乘 hp_scale，再减去该族 eligible 宠物的均值；初始值不变。"
         },
         "totals": {
             "families": len(by_family),
@@ -163,6 +170,10 @@ def render_report(db: dict) -> str:
         "# 族内宠物元素属性数据库",
         "",
         "> 由 `tools/build_family_elements.py` 生成。族基准来自 `assets-build/families.json`，每只宠物的地/水/火/风来自原版 `enemybase.txt`。",
+        "",
+        "> 代表图和逐成员元素/成长展示见 [大族图鉴](family-gallery.html)。",
+        ">",
+        f"> 水属性 HP 偏差按 {db.get('bias_rule', {}).get('hp_scale', 1):g}× 补偿系数计算；详细规则见 [原版宠物元素成长偏向](family-element-bias.md)。",
         "",
         "## 说明",
         "",
@@ -224,6 +235,7 @@ def render_bias_report(db: dict) -> str:
         "## 规则",
         "",
         f"- 强度：100% 元素占比对应主属性成长 `+{rule['strength']:.2f}`；每个元素按元素占比加权。",
+        f"- HP 补偿：HP 成长基数天然大于攻防敏，HP 项额外乘 `{rule.get('hp_scale', 1):g}`；水属性按 HP 参与，地/火/风仍只影响攻防敏。",
         "- 目标：只改成长（HP / 攻击 / 防御 / 敏捷），初始值不改。",
         "- 均值：每个族的偏向减去该族 eligible 宠物的平均值，所以族平均值仍等于族基准。",
         "- 三围：地 / 火 / 风的主属性 +1、另外两项各 -0.5（再乘强度与占比），因此每只宠物的攻+防+敏合计不变。",

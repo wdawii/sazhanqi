@@ -3,6 +3,8 @@
 > 由 `tools/build_family_elements.py` 生成。族基准来自 `assets-build/families.json`，每只宠物的地/水/火/风来自原版 `enemybase.txt`。
 
 > 代表图和逐成员元素/成长展示见 [大族图鉴](family-gallery.html)。
+>
+> 水属性 HP 偏差按 6× 补偿系数计算；详细规则见 [原版宠物元素成长偏向](family-element-bias.md)。
 
 ## 说明
 
