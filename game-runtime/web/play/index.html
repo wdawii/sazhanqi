@@ -1468,6 +1468,7 @@ const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 160; // v8.52: world-map walk speed +50% (was 240 ms/tile)
+const IDLE_FREQUENCY_SCALE = 0.7; // v8.53: idle/breathing frames tick 30% slower
 // v8.51: 20 original playable looks. Each base group has five poses in order
 // unarmed / axe / club / spear / bow. Boomerang reuses bow; thrown axe reuses axe.
 const PLAYER_APPEARANCES = [
@@ -2612,7 +2613,7 @@ function draw() {
     } else {
       const arr = (anim.idleFrames && anim.idleFrames.length) ? anim.idleFrames : (anim.walk.length ? anim.walk : [anim.idle]);
       const ms = anim.idleMs || 250;
-      f = pingPong(arr, S.idlePhase / ms);
+      f = pingPong(arr, S.idlePhase * IDLE_FREQUENCY_SCALE / ms);
     }
     if (f) {
       const px2 = p.px - camX + f.ox, py2 = p.py - camY + f.oy;
@@ -3329,7 +3330,7 @@ function pingPong(arr, ticks) {
 function idleFrame(set, phase) {
   const arr = (set.idleFrames && set.idleFrames.length) ? set.idleFrames : [set.idle];
   const ms = set.idleMs || 250;
-  return pingPong(arr, phase / ms);
+  return pingPong(arr, phase * IDLE_FREQUENCY_SCALE / ms);
 }
 function setReact(u, key, ms) {
   if (!u || !u.set || !u.set[key] || !u.set[key].length) return;

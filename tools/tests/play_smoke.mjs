@@ -126,10 +126,18 @@ console.log('map', dims);
 rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
-const worldTweaks = JSON.parse(vm.runInContext(`JSON.stringify({tileMs:TILE_MS,speedGain:240/TILE_MS,npcBob:draw.toString().includes('Math.sin(S.idlePhase / 700')})`, context));
+const worldTweaks = JSON.parse(vm.runInContext(`JSON.stringify({tileMs:TILE_MS,speedGain:240/TILE_MS,npcBob:draw.toString().includes('Math.sin(S.idlePhase / 700'),idleScale:IDLE_FREQUENCY_SCALE,idleSlow:IDLE_FREQUENCY_SCALE*100})`, context));
 console.log('world tweaks:', JSON.stringify(worldTweaks));
-if (worldTweaks.tileMs !== 160 || worldTweaks.speedGain !== 1.5 || worldTweaks.npcBob) {
-  console.log('FAIL: expected 1.5x world walking speed and no NPC/sign bob'); process.exit(1);
+if (worldTweaks.tileMs !== 160 || worldTweaks.speedGain !== 1.5 || worldTweaks.npcBob || worldTweaks.idleScale !== 0.7 || worldTweaks.idleSlow !== 70) {
+  console.log('FAIL: expected 1.5x world walking speed, no NPC/sign bob, and -30% idle breathing frequency'); process.exit(1);
+}
+const idleTimingProbe = JSON.parse(vm.runInContext(`(() => {
+  const set = {idleFrames:['a','b','c'], idle:['a'], idleMs:100};
+  return JSON.stringify({old100:pingPong(set.idleFrames,100/100), new100:idleFrame(set,100), new200:idleFrame(set,200)});
+})()`, context));
+console.log('idle timing:', JSON.stringify(idleTimingProbe));
+if (idleTimingProbe.old100 !== 'b' || idleTimingProbe.new100 !== 'a' || idleTimingProbe.new200 !== 'b') {
+  console.log('FAIL: idle/breathing frames did not slow to 70% frequency'); process.exit(1);
 }
 
 // Startup autosave: a freshly rolled starter must be written immediately (not
