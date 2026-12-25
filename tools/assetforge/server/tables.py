@@ -586,7 +586,11 @@ def _parse_npcs(root: Path) -> list[NpcSpawn]:
         block: list[str] | None = None
         for line in text.splitlines():
             stripped = line.strip()
-            if stripped.upper().startswith("NPCCREATE"):
+            # One NPCCREATE file can contain hundreds of independent `{...}`
+            # spawn blocks (e.g. genout/shop_m.create).  The old parser stopped
+            # after the first closing brace, silently dropping the meat shop
+            # and most other NPCs in multi-block files.
+            if stripped == "{" and block is None:
                 block = []
                 continue
             if block is None:

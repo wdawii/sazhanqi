@@ -90,8 +90,8 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 人物：原版主属性、升级加点、装备槽与[装备清单](docs/equipment-catalog.html)，见[人物属性与装备](docs/character-system.md)；换武器后人物贴图随武器类型切换（原版五套姿态：空手 100020 / 斧 100021 / 棒 100022 / 枪 100023 / 弓 100024；回旋镖沿用弓姿态，投掷斧沿用斧姿态）。
 - 光影：WebGL 屏幕后处理（bloom、调色、暗角、昼夜色温），见[ENB 风格屏幕后处理](docs/ENB-postfx-v833.md)。
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。
-- 野生宠物：已修正原始 `encount → group` 两级遇敌表解析；164 张地图有独立区域池，共 172 种，战斗按当前地图的区域池抽取。23 个原本无立绘的传送触发点已用可见金环标出，7 个脚本守卫可直接传送。
-- NPC 形象：旧式静态 NPC 的 `graphicname=16017` 等改按地图图片编号解析（不再误用 ADRN 数组下标落到主角帧），有效地图 119 个有立绘 NPC 呈现 78 张不同原版形象。
+- 野生宠物：已修正原始 `encount → group` 两级遇敌表解析；164 张地图有独立区域池，共 172 种，战斗按当前地图的区域池抽取。2150 个无立绘的传送/场景触发点已用可见金环标出，140 个脚本守卫可解析目的地。
+- NPC：修复每份 `.create` 只读第一个生成块的解析错误，完整载入 4953 条，其中 3909 条位于有效地图（428 张图），1759 条有立绘；旧式静态 NPC 的 `graphicname=16017` 等改按地图图片编号解析（不再误用 ADRN 数组下标落到主角帧），恢复 225 张不同原版形象。详见[世界图鉴说明](docs/world-atlas.md)。
 - UI：人物/背包/宠物独立面板（E/I/P，可同时打开；毛玻璃主题与武器/家族特性提示）、武器商店（B）、小地图/大地图、NPC 对话商店、系统设定、音频开关。
 - 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)；柔和/水彩/油画等风格实验见 [风格化实验](docs/style-lab.md)、[绘画媒介风格实验](docs/paint-lab.md)、[Low Poly / 颗粒感实验](docs/texture-lab.md)；脚下阴影换色实验见 [阴影换色实验](docs/shadow-lab.md)；传统放大/矢量描摹实验见 [传统放大与描摹实验](docs/upscale-lab.md)；xBRZ 描边变细实验见 [描边变细实验](docs/outline-lab.md)；xBRZ 最终处理管线和耗时见 [单位最终处理管线](docs/unit-final-pipeline.md)。
 

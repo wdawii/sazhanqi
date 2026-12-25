@@ -144,6 +144,12 @@ console.log('legacy NPC pictures:', JSON.stringify(npcPictureIds));
 if (new Set(npcPictureIds).size < 5 || npcPictureIds.includes(16289)) {
   console.log('FAIL: legacy NPCs collapsed onto the same player frame'); process.exit(1);
 }
+const meatMap = await (await fetch(BASE + '/api/play/map/1004')).json();
+const meatNpc = (meatMap.npcs || []).find(n => n.e === 17 && n.s === 13);
+console.log('Samgir meat shop:', JSON.stringify({mapName:meatMap.name, npc:meatNpc}));
+if (!meatNpc || !String(meatNpc.name || '').includes('肉店') || meatNpc.kind !== 'shop' || meatNpc.graphic !== 16054) {
+  console.log('FAIL: Samgir meat-shop NPC missing from multi-block create script'); process.exit(1);
+}
 
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.

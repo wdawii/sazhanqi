@@ -133,7 +133,7 @@ def main() -> int:
                 "width": md.width, "height": md.height,
                 "travelable": travelable,
                 "npc_count": len(npcs),
-                "portal_count": sum(1 for n in npcs if not n.graphic),
+                "portal_count": sum(1 for n in npcs if not n.graphic and (n.enemy_file or "").startswith("npcgen_warp")),
                 "wild": sorted(wild_by_map.get(mid), key=lambda x: (x["level_min"], x["name"], x["id"]))
                         if mid in wild_by_map else [],
                 "has_encounters": mid in wild_by_map,

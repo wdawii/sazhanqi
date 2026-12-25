@@ -1,0 +1,1 @@
+{"name": "萨姆吉尔的肉店", "kind": "shop", "text": "欢迎光临！", "shop": [{"id": 2344, "name": "小的肉", "price": 12}, {"id": 2345, "name": "乾燥肉", "price": 18}, {"id": 2346, "name": "大的肉", "price": 30}, {"id": 2347, "name": "高级肉", "price": 48}], "test_gold": false, "warp": null, "graphic": 16054}

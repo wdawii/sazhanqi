@@ -67,6 +67,23 @@ class WorldAtlasTests(unittest.TestCase):
         resolved = [(n, self.app.play_npc(n.floor, n.x, n.y) or {}) for n in warpmen]
         self.assertGreaterEqual(sum(1 for _n, d in resolved if d.get("warp")), 7)
 
+    def test_multi_block_npc_scripts_and_samgir_meat_shop(self):
+        # shop_m.create has one NPCCREATE header and dozens of `{...}` blocks.
+        # The old parser stopped after the first closing brace.
+        self.assertGreater(len(self.app.data.npcs), 4000)
+        meat = next(n for n in self.app.data.npcs if n.floor == 1004 and (n.x, n.y) == (17, 13))
+        self.assertIn("肉店", meat.name)
+        self.assertIn("ss_1004_17_13", meat.enemy_file or "")
+        m = self.app.play_map(1004)
+        self.assertEqual(m["name"], "肉店")
+        shop = next(n for n in m["npcs"] if n["e"] == 17 and n["s"] == 13)
+        self.assertEqual(shop["kind"], "shop")
+        self.assertTrue(any(n["graphic"] == 16054 for n in m["npcs"]))
+        # The village now exposes its complete population, not only the first
+        # block of each create file.
+        self.assertGreater(len(self.app.play_map(1000)["npcs"]), 50)
+        self.assertGreater(len(self.app.play_map(1003)["npcs"]), 5)
+
     def test_legacy_static_npcs_resolve_by_map_image_id(self):
         # Raw scripts use graphicname=16017 etc.  Those are ADRN map image ids,
         # not ADRN array indexes (index 16017 belongs to the player animation).

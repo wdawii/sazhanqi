@@ -1,0 +1,1 @@
+{"name": "权利书贩卖处", "kind": "shop", "text": "欢迎光临！", "shop": [{"id": 2475, "name": "一级采石权利书", "price": 200}, {"id": 2476, "name": "特级采石权利书", "price": 600}, {"id": 2477, "name": "超特级采石权利书", "price": 1000}], "test_gold": false, "warp": null, "graphic": 16017}
