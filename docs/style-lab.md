@@ -59,3 +59,5 @@ python3 tools/style_lab.py
 油画和水彩的更多相似方向（水粉、丙烯、厚涂、湿画水彩、水墨淡彩、蛋彩、粉彩）见 [绘画媒介风格实验](paint-lab.md)。
 
 Low Poly 与胶片/印刷颗粒感见 [Low Poly / 颗粒感风格实验](texture-lab.md)。
+
+xBRZ 4x 后再上油画的对比见 [xBRZ 4x → 油画实验](xbrz-oil-lab.md)。
