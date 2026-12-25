@@ -5,8 +5,9 @@ Pipeline (per frame):
 1. xBRZ scale the original 1x RGBA frame by 4x.
 2. Apply an Oil Paint pass (default Kuwahara radius 7) at 4x.
 3. Erode the alpha silhouette by 2 pixels (at 4x resolution).
-4. Replace every opaque pure-black pixel (0, 0, 0) with the dark brown
-   selected from the OpenSA HD shadow (#221b16).
+4. Replace every opaque near-black neutral pixel (including original pure
+   black and the common (20,20,20) shadow black) with the dark brown selected
+   from the OpenSA HD shadow (#221b16).
 
 The source directory is expected to contain the original 1x unit PNGs (for
 example the frames exported from `stoneage2.5` or a 2.5 `bitmaps/` folder).
@@ -41,6 +42,11 @@ except ImportError:  # importable as tools.xbrz_finalize_units from the repo roo
     from tools.style_lab import oil_paint
 
 TARGET_BROWN = np.array((34, 27, 22), dtype=np.uint8)
+# Original shadows are not always pure (0,0,0): many source frames use a
+# neutral (20,20,20) black, and the oil pass darkens it further. Detect this
+# near-black neutral range so the shadow recolour actually takes effect.
+SHADOW_MAX_CHANNEL = 32
+SHADOW_MAX_CHROMA = 10
 
 
 def erode_alpha(alpha: np.ndarray, iterations: int) -> np.ndarray:
@@ -61,6 +67,17 @@ def erode_alpha(alpha: np.ndarray, iterations: int) -> np.ndarray:
         grown &= padded[1 : h + 1, 2 : w + 2]  # right
         mask = grown
     return np.where(mask, alpha, 0)
+
+
+def recolor_shadows(rgba: np.ndarray, brown: np.ndarray = TARGET_BROWN) -> np.ndarray:
+    """Replace near-black neutral pixels, including original (20,20,20) black."""
+    out = rgba.copy()
+    rgb = out[..., :3]
+    hi = rgb.max(axis=2)
+    lo = rgb.min(axis=2)
+    shadow = (out[..., 3] > 0) & (hi <= SHADOW_MAX_CHANNEL) & ((hi - lo) <= SHADOW_MAX_CHROMA)
+    out[shadow, :3] = brown
+    return out
 
 
 def oil_rgba(scaled: np.ndarray, radius: int = 7) -> np.ndarray:
@@ -101,14 +118,7 @@ def finalize_rgba(
     # The erosion is alpha-only; surviving pixels keep their original alpha.
     scaled[..., 3] = erode_alpha(scaled[..., 3], max(0, erode))
 
-    black = (
-        (scaled[..., 3] > 0)
-        & (scaled[..., 0] == 0)
-        & (scaled[..., 1] == 0)
-        & (scaled[..., 2] == 0)
-    )
-    # Copy RGB only; the surviving alpha must not be replaced.
-    scaled[black, :3] = brown
+    scaled = recolor_shadows(scaled, brown)
     return Image.fromarray(scaled, "RGBA")
 
 
