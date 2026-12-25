@@ -1,0 +1,123 @@
+"""Final xBRZ pass for original StoneAge 2.5 unit frames.
+
+Pipeline (per frame):
+
+1. xBRZ scale the original 1x RGBA frame by 4x.
+2. Erode the alpha silhouette by 2 pixels (at 4x resolution).
+3. Replace every opaque pure-black pixel (0, 0, 0) with the dark brown
+   selected from the OpenSA HD shadow (#221b16).
+
+The source directory is expected to contain the original 1x unit PNGs (for
+example the frames exported from `stoneage2.5` or a 2.5 `bitmaps/` folder).
+It is intentionally a standalone tool: the portable runtime does not need to
+run xBRZ, and the generated 4x PNGs can be dropped into the normal image
+frame endpoint.
+
+Example:
+
+    python3 tools/xbrz_finalize_units.py \
+        --src /path/to/unit-1x-frames \
+        --out /path/to/unit-4x-final \
+        --jobs 8
+
+Requires Python 3.11+ and the packages in tools/requirements-upscale.txt.
+"""
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from scalerack import xbrz
+
+TARGET_BROWN = np.array((34, 27, 22), dtype=np.uint8)
+
+
+def erode_alpha(alpha: np.ndarray, iterations: int) -> np.ndarray:
+    """Return the alpha after `iterations` of 4-connected (cross) erosion.
+
+    This intentionally matches the 4-neighbour erosion used when the final
+    reference frames were tuned.  A square 3x3 erosion removes noticeably more
+    silhouette and was not what the approved samples used.
+    """
+    mask = alpha > 0
+    h, w = mask.shape
+    for _ in range(iterations):
+        padded = np.pad(mask, 1, mode="constant", constant_values=False)
+        grown = mask.copy()
+        grown &= padded[:h, 1 : w + 1]       # up
+        grown &= padded[2 : h + 2, 1 : w + 1]  # down
+        grown &= padded[1 : h + 1, :w]       # left
+        grown &= padded[1 : h + 1, 2 : w + 2]  # right
+        mask = grown
+    return np.where(mask, alpha, 0)
+
+
+def finalize_rgba(src: Image.Image, erode: int = 2, brown: np.ndarray = TARGET_BROWN) -> Image.Image:
+    """Run the xBRZ 4x -> erode -> pure-black-to-brown pipeline on one frame."""
+    scaled = np.asarray(xbrz(src.convert("RGBA"), factor=4), dtype=np.uint8).copy()
+
+    # The erosion is alpha-only; surviving pixels keep their original alpha.
+    scaled[..., 3] = erode_alpha(scaled[..., 3], max(0, erode))
+
+    black = (
+        (scaled[..., 3] > 0)
+        & (scaled[..., 0] == 0)
+        & (scaled[..., 1] == 0)
+        & (scaled[..., 2] == 0)
+    )
+    # Copy RGB only; the surviving alpha must not be replaced.
+    scaled[black, :3] = brown
+    return Image.fromarray(scaled, "RGBA")
+
+
+def process_file(args: tuple[str, str, int]) -> str:
+    src_path, out_path, erode = args
+    with Image.open(src_path) as im:
+        out = finalize_rgba(im, erode, TARGET_BROWN)
+    out.save(out_path, "PNG", optimize=True)
+    return out_path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--src", required=True, type=Path, help="directory with original 1x PNG frames")
+    parser.add_argument("--out", required=True, type=Path, help="directory for finished 4x PNG frames")
+    parser.add_argument("--jobs", type=int, default=1, help="worker processes (default: 1)")
+    parser.add_argument("--erode", type=int, default=2, help="alpha erosion radius at 4x (default: 2)")
+    args = parser.parse_args()
+
+    if args.jobs < 1:
+        parser.error("--jobs must be >= 1")
+    if args.erode < 0:
+        parser.error("--erode must be >= 0")
+
+    src_dir = args.src.resolve()
+    out_dir = args.out.resolve()
+    if not src_dir.is_dir():
+        parser.error(f"source directory not found: {src_dir}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    files = sorted(src_dir.glob("*.png"))
+    if not files:
+        parser.error(f"no PNG frames found in {src_dir}")
+
+    tasks = [(str(path), str(out_dir / path.name), args.erode) for path in files]
+    if args.jobs == 1:
+        for task in tasks:
+            process_file(task)
+    else:
+        with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+            # the executor keeps results ordered; this is just progress
+            for _ in pool.map(process_file, tasks, chunksize=16):
+                pass
+
+    print(f"processed {len(files)} frames -> {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

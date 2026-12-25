@@ -68,3 +68,29 @@
 ![老虎、布依、鲨鱼、机暴](assets/pet-samples/tiger-buyi-shark-mecha.jpg)
 
 另外，之前那个“少女”素材实际是 16067 的玩家同套人物图形，只是地图 NPC 名叫少女，不是独立少女造型。
+
+## 处理脚本
+
+脚本已经进仓库：[`tools/xbrz_finalize_units.py`](../tools/xbrz_finalize_units.py)
+
+依赖（Python 3.11+，xBRZ 由 `scalerack` 提供）：
+
+```bash
+python3.11 -m venv .venv-upscale
+.venv-upscale/bin/pip install -r tools/requirements-upscale.txt
+```
+
+运行：
+
+```bash
+.venv-upscale/bin/python tools/xbrz_finalize_units.py \
+  --src /path/to/stoneage2.5-1x-frames \
+  --out /path/to/stoneage2.5-4x-final \
+  --jobs 8
+```
+
+输入目录需放 **原始 1x RGBA PNG 帧**；输出文件名与输入相同，尺寸变为 4x。脚本顺序固定为：
+
+1. `xbrz(..., factor=4)`
+2. alpha 4 邻域 erosion，默认 2 次
+3. 把所有不透明纯黑 `(0,0,0)` 改成 `#221b16`，保留原 alpha
