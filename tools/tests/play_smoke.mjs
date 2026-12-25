@@ -453,6 +453,110 @@ console.log('weapon shop stock:', shopCount);
 if (shopCount !== 140) { console.log('FAIL: weapon shop did not load 140 items'); process.exit(1); }
 vm.runInContext("closeMenu('shop')", context);
 
+// v8.50: the character/pet panels show original-style 地水火风 bars and the
+// pet detail has a computed 三围/成长 block based on actual stats (not the
+// internal growth table).
+const elementParse = vm.runInContext("JSON.stringify(elementProfileValues('地90/水10'))", context);
+console.log('element parse', elementParse);
+if (!elementParse.includes('"earth":90') || !elementParse.includes('"water":10')) {
+  console.log('FAIL: pet element profile was not parsed for bar display');
+  process.exit(1);
+}
+vm.runInContext("openMenu('pets'); CM.petView='detail'; CM.petIdx=0; renderMenu(true, 'pets');", context);
+const petPanelCheck = JSON.parse(vm.runInContext(`JSON.stringify((() => {
+  const host = panelHost('pets');
+  const html = host.innerHTML;
+  const pet = P.pets[0];
+  const fam = familyForAnim(pet.anim);
+  const profile = fam && fam.pet_profiles ? fam.pet_profiles[String(pet.monsterId)] : '';
+  const initial = fam ? familyStatsAtLevel(fam, 1, pet.monsterId) : null;
+  const rows = [...html.matchAll(/data-triple="([^"]+)" data-initial="([^"]*)" data-current="([^"]*)" data-growth="([^"]*)"/g)]
+    .map(m => ({ key: m[1], initial: Number(m[2]), current: Number(m[3]), growth: m[4] }));
+  const elements = [...html.matchAll(/data-element="([^"]+)" data-value="([^"]*)"/g)]
+    .map(m => ({ key: m[1], value: Number(m[2]) }));
+  return { html, level: pet.level, stats: { attack: pet.attack, defence: pet.defence, agility: pet.agility },
+    initial, rows, elements, elementValues: elementProfileValues(profile), profile,
+    hasFormula: html.includes('三围与成长') && html.includes('(当前 − 初始) ÷ (Lv − 1)'),
+    hasGrowthSheet: html.includes('ui2-growth-sheet'),
+    hasBarFill: html.includes('class="ui2-elem-fill"') };
+})())`, context));
+console.log('pet panel v8.50', JSON.stringify({ level: petPanelCheck.level, initial: petPanelCheck.initial,
+  rows: petPanelCheck.rows, elements: petPanelCheck.elements, profile: petPanelCheck.profile }));
+const tripleKeys = ['attack', 'defence', 'agility'];
+if (!petPanelCheck.hasGrowthSheet || !petPanelCheck.hasFormula || !petPanelCheck.hasBarFill) {
+  console.log('FAIL: pet panel is missing the growth sheet, formula, or element bar fill');
+  process.exit(1);
+}
+if (petPanelCheck.elements.length !== 4 || petPanelCheck.elements.map(x => x.key).join(',') !== 'earth,water,fire,wind') {
+  console.log('FAIL: pet element bars are not the four original-style 地水火风 rows');
+  process.exit(1);
+}
+for (const e of petPanelCheck.elements) {
+  if (e.value !== Number(petPanelCheck.elementValues[e.key] || 0)) {
+    console.log('FAIL: pet element bar value mismatch for ' + e.key);
+    process.exit(1);
+  }
+}
+if (petPanelCheck.rows.length !== 3 || petPanelCheck.rows.map(x => x.key).join(',') !== tripleKeys.join(',')) {
+  console.log('FAIL: pet growth table does not contain 攻击力/防御力/敏捷力 rows');
+  process.exit(1);
+}
+for (const row of petPanelCheck.rows) {
+  if (!petPanelCheck.initial || row.initial !== Number(petPanelCheck.initial[row.key]) || row.current !== Number(petPanelCheck.stats[row.key])) {
+    console.log('FAIL: pet 三围 initial/current mismatch for ' + row.key);
+    process.exit(1);
+  }
+  const expectedGrowth = petPanelCheck.level > 1 ? ((row.current - row.initial) / (petPanelCheck.level - 1)).toFixed(2) : '';
+  if (row.growth !== expectedGrowth) {
+    console.log('FAIL: pet growth was not computed from current actual stats for ' + row.key + ' (got ' + row.growth + ', want ' + expectedGrowth + ')');
+    process.exit(1);
+  }
+}
+vm.runInContext("closeMenu('pets'); openMenu('char');", context);
+const charPanelCheck = JSON.parse(vm.runInContext(`JSON.stringify((() => {
+  const html = panelHost('char').innerHTML;
+  const elements = [...html.matchAll(/data-element="([^"]+)" data-value="([^"]*)"/g)]
+    .map(m => ({ key: m[1], value: Number(m[2]) }));
+  return { html, elements, pElements: P.elements };
+})())`, context));
+console.log('char panel v8.50 elements', JSON.stringify(charPanelCheck.elements));
+if (charPanelCheck.elements.length !== 4 || charPanelCheck.elements.map(x => x.key).join(',') !== 'earth,water,fire,wind') {
+  console.log('FAIL: character panel is missing the four original-style element bars');
+  process.exit(1);
+}
+for (const e of charPanelCheck.elements) {
+  if (e.value !== Number(charPanelCheck.pElements[e.key] || 0)) {
+    console.log('FAIL: character element bar value mismatch for ' + e.key);
+    process.exit(1);
+  }
+}
+vm.runInContext("closeMenu('char');", context);
+
+// v8.50: a deterministic Lv.2 probe makes sure the growth column is not just
+// blank (Lv.1) and is truly derived from current stats minus initial stats.
+const growthProbe = JSON.parse(vm.runInContext(`JSON.stringify((() => {
+  const pet = P.pets[0];
+  const savedPet = JSON.parse(JSON.stringify(pet));
+  pet.level = 2;
+  applyFamilyStats(pet, true);
+  openMenu('pets'); CM.petView = 'detail'; CM.petIdx = 0; renderMenu(true, 'pets');
+  const html = panelHost('pets').innerHTML;
+  const rows = [...html.matchAll(/data-triple="([^"]+)" data-initial="([^"]*)" data-current="([^"]*)" data-growth="([^"]*)"/g)]
+    .map(m => ({ key: m[1], initial: Number(m[2]), current: Number(m[3]), growth: m[4] }));
+  Object.assign(pet, savedPet);
+  closeMenu('pets');
+  return rows;
+})())`, context));
+console.log('pet growth probe Lv.2', JSON.stringify(growthProbe));
+if (growthProbe.length !== 3) { console.log('FAIL: Lv.2 growth probe has no three rows'); process.exit(1); }
+for (const row of growthProbe) {
+  const expected = ((row.current - row.initial) / 1).toFixed(2);
+  if (!row.growth || row.growth !== expected || row.growth === '0.00') {
+    console.log('FAIL: Lv.2 growth probe did not compute +growth from actual 三围 for ' + row.key);
+    process.exit(1);
+  }
+}
+
 // v8.40: forced visual-test encounter using real data IDs (雷龙布洛多斯 + 大象玛恩摩)
 vm.runInContext("beginTestBattle('251,261')", context);
 const tbDeadline = Date.now() + 20000;

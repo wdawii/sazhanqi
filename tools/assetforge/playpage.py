@@ -955,6 +955,30 @@ button.ui2-slot { cursor:pointer; } button.ui2-slot:hover { border-color:rgba(25
 .ui2-pet-stage img { max-width:84%; max-height:84%; transform:scale(1.1); filter:drop-shadow(0 4px 2px rgba(0,0,0,.28)); }
 .ui2-pet-detail-main .ui2-subline { margin-bottom:5px; }
 
+/* v8.50: original-style 地水火风 bars + pet 三围/成长 */
+.ui2-elem-sheet { margin-top:9px; }
+.ui2-elem-sheet .ui2-sheet-title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ui2-elem-note { font-size:10px; font-weight:400; color:#597485; letter-spacing:0; }
+.ui2-elements { display:grid; gap:3px; padding:6px 9px 8px; }
+.ui2-elem-row { display:grid; grid-template-columns:46px minmax(0,1fr) 28px; gap:6px; align-items:center; font-size:10px; color:#49697c; }
+.ui2-elem-name { white-space:nowrap; color:#49697c; }
+.ui2-elem-track { position:relative; display:block; height:9px; border-radius:99px; background:rgba(31,59,76,.14); overflow:hidden; box-shadow:inset 0 1px 2px rgba(14,36,50,.2); }
+.ui2-elem-fill { display:block; height:100%; border-radius:99px; }
+.ui2-elem-track::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),rgba(255,255,255,.75) calc(10% - 1px),rgba(255,255,255,.75) 10%); }
+.ui2-elem-val { text-align:right; font-weight:700; color:#284e65; font-variant-numeric:tabular-nums; }
+.ui2-growth-sheet { margin-top:9px; }
+.ui2-growth-sheet .ui2-sheet-title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ui2-growth-formula { font-size:10px; font-weight:400; color:#597485; letter-spacing:0; }
+.ui2-growth-grid { display:grid; grid-template-columns:47px 48px 1fr 78px; gap:6px; align-items:center; padding:4px 9px; font-size:11px; }
+.ui2-growth-head { padding-top:5px; padding-bottom:3px; color:#587485; font-size:10px; border-bottom:1px solid rgba(39,75,96,.12); }
+.ui2-growth-head span:nth-child(n+2), .ui2-growth-row span:nth-child(n+2) { text-align:right; }
+.ui2-growth-row { padding-top:3px; padding-bottom:3px; border-bottom:1px dashed rgba(39,75,96,.10); }
+.ui2-growth-row .k { color:#456579; }
+.ui2-growth-val { color:#1d3545; font-weight:700; font-variant-numeric:tabular-nums; }
+.ui2-growth-rate { color:#8e5517; }
+.ui2-growth-foot { padding:5px 9px 7px; border-top:1px solid rgba(39,75,96,.10); color:#587485; font-size:10px; }
+.ui2-growth-foot b { color:#8e5517; font-size:11px; }
+
 /* 背包：右上角紧凑布局，装备栏与详情均为浅色玻璃 */
 .ui2-bag { grid-template-columns:minmax(0,1fr) 204px; gap:10px; min-height:306px; }
 .ui2-equip-bar { gap:9px; padding:6px 8px; border-radius:10px; background:rgba(255,255,255,.26); border:1px solid rgba(255,255,255,.56); box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 3px 10px rgba(21,52,72,.06); }
@@ -1181,7 +1205,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.49</h3>
+    <h3>系统 · 石器时代 2.5 v8.50</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -2583,6 +2607,37 @@ function applyFamilyStats(pet, fullHeal) {
   else pet.hp = Math.max(0, Math.min(pet.hp, pet.max_hp));
   return pet;
 }
+/* v8.50: original-style element bars (地=金 / 水=蓝 / 火=赤 / 风=绿). */
+const ELEMENT_BAR_DEFS = [
+  ['earth', '地', '#a98b52'],
+  ['water', '水', '#5d9db3'],
+  ['fire', '火', '#c96c4c'],
+  ['wind', '风', '#81a86c']
+];
+function elementProfileValues(profile) {
+  const out = { earth: 0, water: 0, fire: 0, wind: 0 };
+  if (!profile) return out;
+  if (typeof profile === 'string') {
+    for (const part of profile.split(/[\/、,，\s]+/)) {
+      const m = /^([地水火风])\s*(\d+(?:\.\d+)?)$/.exec(part);
+      if (!m) continue;
+      const key = m[1] === '地' ? 'earth' : m[1] === '水' ? 'water' : m[1] === '火' ? 'fire' : 'wind';
+      out[key] = Number(m[2]) || 0;
+    }
+  } else if (typeof profile === 'object') {
+    for (const def of ELEMENT_BAR_DEFS) out[def[0]] = Number(profile[def[0]]) || 0;
+  }
+  return out;
+}
+function elementBarsHtml(profile) {
+  const vals = elementProfileValues(profile);
+  return '<div class="ui2-elements">' + ELEMENT_BAR_DEFS.map(([key, label, color]) => {
+    const value = Math.max(0, Math.min(100, Number(vals[key]) || 0));
+    return `<div class="ui2-elem-row" data-element="${key}" data-value="${value}" title="${label}属性 ${value}"><span class="ui2-elem-name">${label}属性</span>` +
+      `<span class="ui2-elem-track"><i class="ui2-elem-fill" style="width:${value}%;background:${color}"></i></span>` +
+      `<span class="ui2-elem-val">${value}</span></div>`;
+  }).join('') + '</div>';
+}
 function makePet(name, anim, level, monsterId) {
   const pet = { name: name, anim: anim, level: level || 1, monsterId: monsterId == null ? null : monsterId };
   applyFamilyStats(pet, true);
@@ -2803,6 +2858,7 @@ const P = {
   name: '你', level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 20, maxmp: 20,
   attack: 1, defence: 0, agility: 0, gold: 0, potions: 3, inventory: [],
   vital: 0, str: 0, tough: 0, dex: 0, points: 20,
+  elements: { earth: 10, water: 0, fire: 0, wind: 0 },
   equip: { head: null, body: null, arm: STARTER_ARM, decoration1: null, decoration2: null },
   pets: [makePet('巴朵兰恩', 100373, 1, 106)]
 };
@@ -5215,6 +5271,7 @@ function loadSave() {
     const hadPrimary = ['vital', 'str', 'tough', 'dex'].every(k => typeof data.P[k] === 'number');
     const hadEquip = data.P.equip && typeof data.P.equip === 'object';
     Object.assign(P, data.P);
+    P.elements = Object.assign({ earth: 10, water: 0, fire: 0, wind: 0 }, P.elements || {});
     if (!hadPrimary) {
       P.vital = 0; P.str = 0; P.tough = 0; P.dex = 0;
       P.points = 20 + 3 * Math.max(0, (Number(P.level) || 1) - 1);
@@ -5887,6 +5944,7 @@ function renderClassicStatus(host) {
       stat("攻击力", P.attack) + stat("防御力", P.defence) + stat("敏捷力", P.agility) + stat("命中加成", fmtSignedPct(pderived.hitBonus)) + stat("闪避率", (pderived.dodge * 100).toFixed(1) + "%") + stat("暴击率", (pderived.crit * 100).toFixed(1) + "%") + stat("反击率", (pderived.counter * 100).toFixed(1) + "%") + stat("石币", P.gold) +
     `</div>` +
   `</div>` +
+  `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性 <span class="ui2-elem-note">地水火风</span></div>${elementBarsHtml(P.elements)}</div>` +
   `<div class="ui2-sheet ui2-alloc-sheet"><div class="ui2-sheet-title">能力分配</div>` +
     `<div class="ui2-subline">可分配点数：<b>${P.points || 0}</b>　·　初始 20 点，每升一级 +3 点</div>` +
     `<div class="ui2-alloc-grid">${allocRows}</div>` +
@@ -6190,12 +6248,28 @@ function renderClassicPetDetail(host) {
   const familyLine = fam ? ('族：' + fam.name) : '族：—';
   const familyTraits = fam && Array.isArray(fam.traits) ? fam.traits : [];
   const petElement = fam && fam.pet_profiles ? fam.pet_profiles[String(pet.monsterId)] : '';
-  const petGrowth = petGrowthFor(fam, pet.monsterId) || (fam && fam.growth) || null;
-  const petGrowthText = petGrowth ? ('成长 血+' + Math.round((Number(petGrowth.hp) || 0) * 1000) / 1000 +
-    ' / 攻+' + Math.round((Number(petGrowth.attack) || 0) * 1000) / 1000 +
-    ' / 防+' + Math.round((Number(petGrowth.defence) || 0) * 1000) / 1000 +
-    ' / 敏+' + Math.round((Number(petGrowth.agility) || 0) * 1000) / 1000) : '';
-  const petMetaLine = [petElement ? ('元素：' + petElement) : '', petGrowthText].filter(Boolean).join(' · ');
+  const petLevel = Math.max(1, Number(pet.level) || 1);
+  const initialTriple = fam ? familyStatsAtLevel(fam, 1, pet.monsterId) : null;
+  const tripleDefs = [["attack", "攻击力"], ["defence", "防御力"], ["agility", "敏捷力"]];
+  let growthRows = "", growthTotal = 0;
+  if (initialTriple) {
+    growthRows = tripleDefs.map(([key, label]) => {
+      const init = Number(initialTriple[key]) || 0;
+      const cur = Number(pet[key]) || 0;
+      const per = petLevel > 1 ? (cur - init) / (petLevel - 1) : null;
+      if (per != null) growthTotal += per;
+      const perText = per == null ? '—' : ((per >= 0 ? '+' : '') + per.toFixed(2));
+      return `<div class="ui2-growth-grid ui2-growth-row" data-triple="${key}" data-initial="${init}" data-current="${cur}" data-growth="${per == null ? '' : per.toFixed(2)}">` +
+        `<span class="k">${label}</span><span class="ui2-growth-val">${init}</span><span class="ui2-growth-val">${cur}</span><span class="ui2-growth-val ui2-growth-rate">${perText}</span></div>`;
+    }).join('');
+  }
+  const petElementSheet = `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性</div>${elementBarsHtml(petElement)}</div>`;
+  const petGrowthSheet = initialTriple ? `<div class="ui2-sheet ui2-growth-sheet">` +
+      `<div class="ui2-sheet-title">三围与成长 <span class="ui2-growth-formula">(当前 − 初始) ÷ (Lv − 1)</span></div>` +
+      `<div class="ui2-growth-grid ui2-growth-head"><span>属性</span><span>初始</span><span>当前 Lv.${petLevel}</span><span>成长 / 级</span></div>` +
+      growthRows +
+      `<div class="ui2-growth-foot">${petLevel > 1 ? ('三围成长合计 <b>' + (growthTotal >= 0 ? '+' : '') + growthTotal.toFixed(2) + ' / 级</b> · 按当前实际三围反推，保留两位小数。') : 'Lv.1 尚无成长；升到 2 级后按当前实际三围自动反推。'}</div>` +
+    `</div>` : '';
   const rows = [["等级", pet.level], ["经验值", pet.exp || 0], ["NEXT", Math.max(0, (pet.next || Math.round(pet.level * 10)) - (pet.exp || 0))],
     ["耐久力", cmPairHtml(pet.hp, pet.max_hp)], ["攻击力", pet.attack], ["防御力", pet.defence], ["敏捷力", pet.agility],
     ["命中加成", fmtSignedPct(ds.hitBonus)], ["闪避率", (ds.dodge * 100).toFixed(1) + '%'], ["暴击率", (ds.crit * 100).toFixed(1) + '%'], ["反击率", (ds.counter * 100).toFixed(1) + '%'], ["忠诚度", "—"]];
@@ -6205,13 +6279,12 @@ function renderClassicPetDetail(host) {
     `<div class="ui2-pet-detail-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(pet.name)}</span><span class="ui2-chip gold">Lv.${pet.level}</span></div>` +
       `<div class="ui2-subline">${ui2Esc(familyLine)}</div>` +
-      (petMetaLine ? `<div class="ui2-subline">${ui2Esc(petMetaLine)}</div>` : '') +
       `<div class="ui2-trait-section"><span class="ui2-trait-label">特性</span>${familyTraits.length ? ui2TraitTagsHtml(familyTraits) : `<span class="ui2-trait-none">无</span>`}</div>` +
       `<div class="ui2-subline">点击立绘可转换方向（当前 ${facing}/8）</div>` +
       `<div class="ui2-bar-row"><span class="k">HP</span><div class="ui2-bar hp"><i style="width:${hpPct}%"></i></div><span class="v">${pet.hp} / ${pet.max_hp}</span></div>` +
       `<div class="ui2-stat-grid">${statsHtml}</div>` +
     `</div>` +
-  `</div>`;
+  `</div>` + petElementSheet + petGrowthSheet;
   host.innerHTML = ui2Shell({ title:"宠物", sub:"详细资料", width:560, body,
     foot:`<button class="ui2-btn" data-nav="-1">◀ 上一只</button><button class="ui2-btn" data-nav="1">下一只 ▶</button><span class="ui2-grow"></span><button class="ui2-btn" data-nav="back">返回列表</button><button class="ui2-btn" data-ui-close>关闭</button>` });
   host.querySelector('[data-nav="-1"]').addEventListener("click", () => { CM.petIdx = (idx + P.pets.length - 1) % P.pets.length; renderMenu(); });
