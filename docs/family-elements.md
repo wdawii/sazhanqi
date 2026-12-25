@@ -2,6 +2,8 @@
 
 > 由 `tools/build_family_elements.py` 生成。族基准来自 `assets-build/families.json`，每只宠物的地/水/火/风来自原版 `enemybase.txt`。
 
+> 代表图和逐成员元素/成长展示见 [大族图鉴](family-gallery.html)。
+
 ## 说明
 
 - `pet_flag=1` 表示 enemybase 中的宠物标记；`pet_flag=0` 多为事件/ NPC 变体，仍保留在数据库里供筛选。
