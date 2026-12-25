@@ -1,1 +1,1 @@
-{"name": "？", "kind": "warp", "text": "1000|81|66", "shop": [], "test_gold": false, "warp": {"map": 1000, "x": 81, "y": 66}, "graphic": null}
+{"name": "？", "kind": "warp", "text": "1000|81|66", "shop": [], "test_gold": false, "trade": null, "warp": {"map": 1000, "x": 81, "y": 66}, "graphic": null}

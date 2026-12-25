@@ -1087,6 +1087,9 @@ class BrowserApp:
                 "icon": item.icon, "price": item.price,
                 "attack": item.attack, "defence": item.defence, "agility": item.agility,
                 "type": item.type, "hp": item.hp, "mp": item.mp, "level": item.level,
+                # price > 0 is the original item-table cost criterion.  Zero-cost
+                # quest / bound items are never offered to merchants.
+                "sellable": item.price > 0,
             })
         return out
 
@@ -1179,6 +1182,7 @@ class BrowserApp:
         text = ""
         shop: list[dict] = []
         warp = None
+        trade = None
 
         if enemy.startswith("npcgen_warp"):
             kind = "warp"
@@ -1187,6 +1191,10 @@ class BrowserApp:
                 warp = {"map": int(parts[1]), "x": int(parts[2]), "y": int(parts[3])}
             text = "要传送到哪里呢？"
         elif enemy.startswith("npcgen_shop"):
+            kind = "shop"
+        elif enemy.startswith("npcgen_limitshop"):
+            # Buy-only / special-price item merchants use the same item-shop
+            # protocol in the original server (npc_itemshop.c LIMITSHOP).
             kind = "shop"
         elif enemy.startswith("npcgen_weaponshop"):
             kind = "shop"
@@ -1236,7 +1244,10 @@ class BrowserApp:
                 text = "\n".join(plain[:4])
             item_list = values.get("itemlist", "")
             if kind == "shop" and item_list:
-                shop = self._shop_items(item_list)
+                trade = self._merchant_terms(values)
+                shop = self._shop_items(item_list, trade["buy_rate"])
+            elif kind == "shop":
+                trade = self._merchant_terms(values)
 
         test_gold = False
         if enemy.startswith("npcgen_weaponshop"):
@@ -1244,6 +1255,8 @@ class BrowserApp:
             text = "要买点武器吗？"
             shop = self.play_weapon_shop()
             test_gold = True
+            trade = {"buy_rate": 1.0, "sell_rate": 0.5, "special_rate": None,
+                     "special_ranges": [], "buy_prompt": "想买点什么呢？", "sell_prompt": "有什么要卖的吗？"}
         text = text.replace("\\n", "\n")
         for token in ("%s", "%4d", "%d"):
             text = text.replace(token, "")
@@ -1253,28 +1266,85 @@ class BrowserApp:
             "text": text.strip(),
             "shop": shop,
             "test_gold": test_gold,
+            "trade": trade,
             "warp": warp,
             "graphic": npc.graphic,
         }
 
-    def _shop_items(self, spec: str) -> list[dict]:
-        import re as _re
-
-        ids: list[int] = []
-        for part in spec.replace(" ", "").split(","):
+    @staticmethod
+    def _item_ranges(spec: str) -> list[list[int]]:
+        """Parse the original item list syntax: `12,15-19,21` -> inclusive ranges."""
+        out: list[list[int]] = []
+        for part in str(spec or "").replace(" ", "").split(","):
             if not part:
                 continue
-            m = _re.fullmatch(r"(\d+)-(\d+)", part)
-            if m:
-                start, end = int(m.group(1)), int(m.group(2))
-                ids.extend(range(start, min(end, start + 40) + 1))
+            if "-" in part:
+                bits = part.split("-", 1)
+                if not bits[0].isdigit() or not bits[1].isdigit():
+                    continue
+                a, b = int(bits[0]), int(bits[1])
+                if a > b:
+                    a, b = b, a
+                out.append([a, b])
             elif part.isdigit():
-                ids.append(int(part))
-        out = []
-        for item_id in ids[:24]:
-            item = self.data.items.get(item_id)
-            if item:
-                out.append({"id": item.id, "name": item.name, "price": item.price})
+                v = int(part)
+                out.append([v, v])
+        return out
+
+    @classmethod
+    def _merchant_terms(cls, values: dict[str, str]) -> dict:
+        """Translate item-shop script rates into buying/selling terms.
+
+        The original NPCs carried LimitItemType / LimitItemNo as sell filters.
+        We intentionally do not carry those filters to the client: every item
+        merchant buys every sellable item type.  Per-merchant price rates and
+        the original "special item" rate still apply.
+        """
+        def rate(key: str, default: float) -> float:
+            try:
+                v = float(values.get(key, ""))
+                return v if 0 <= v <= 1000 else default
+            except (TypeError, ValueError):
+                return default
+
+        raw_special = values.get("special_rate", "").strip()
+        special = None
+        if raw_special:
+            try:
+                v = float(raw_special)
+                if 0 <= v <= 1000:
+                    special = v
+            except ValueError:
+                pass
+        return {
+            "buy_rate": rate("buy_rate", 1.0),
+            "sell_rate": rate("sell_rate", 0.5),
+            "special_rate": special,
+            "special_ranges": cls._item_ranges(values.get("special_item", "")),
+            "buy_prompt": (values.get("buy_main") or "想买点什么呢？").replace("\\n", "\n"),
+            "sell_prompt": (values.get("sell_main") or "有什么要卖的吗？").replace("\\n", "\n"),
+        }
+
+    def _shop_items(self, spec: str, buy_rate: float = 1.0) -> list[dict]:
+        out: list[dict] = []
+        seen: set[int] = set()
+        # The retail server uses MAXSHOPITEM=33.  Do not silently stop at 24.
+        for start, end in self._item_ranges(spec):
+            for item_id in range(start, end + 1):
+                if item_id in seen:
+                    continue
+                item = self.data.items.get(item_id)
+                if item is None:
+                    continue
+                seen.add(item_id)
+                out.append({
+                    "id": item.id, "name": item.name,
+                    "price": max(0, int(item.price * buy_rate)),
+                    "base_price": item.price,
+                    "description": item.description,
+                })
+                if len(out) >= 33:
+                    return out
         return out
 
     def play_anim(self, anim_id: int, direction: int, action: int) -> dict | None:

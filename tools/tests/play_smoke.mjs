@@ -150,6 +150,57 @@ console.log('Samgir meat shop:', JSON.stringify({mapName:meatMap.name, npc:meatN
 if (!meatNpc || !String(meatNpc.name || '').includes('肉店') || meatNpc.kind !== 'shop' || meatNpc.graphic !== 16054) {
   console.log('FAIL: Samgir meat-shop NPC missing from multi-block create script'); process.exit(1);
 }
+const meatTrade = await (await fetch(BASE + '/api/play/npc/1004/17/13')).json();
+if (!meatTrade.trade || meatTrade.shop.length !== 4 || meatTrade.trade.special_ranges.length !== 1) {
+  console.log('FAIL: meat merchant did not include trade rates / full goods'); process.exit(1);
+}
+vm.runInContext('globalThis.__meatTrade = ' + JSON.stringify(meatTrade) + ';', context);
+const menuProbe = JSON.parse(vm.runInContext(`(() => {
+  globalThis.__npcMenuButtons = [];
+  const bar = document.getElementById('dlgActions');
+  bar.appendChild = function(node) { __npcMenuButtons.push(node); };
+  showDialog(__meatTrade);
+  globalThis.__savedTrade = NPC_TRADE;
+  const labels = __npcMenuButtons.map(b => b.textContent);
+  const pricing = {
+    meat: npcMerchantPrice({id:2344, price:12}, __meatTrade.trade),
+    herb: npcMerchantPrice({id:2080, price:15}, __meatTrade.trade),
+    zeroCostQuest: npcMerchantPrice({id:18538, price:0}, __meatTrade.trade),
+    ordinaryShopRate: npcMerchantPrice({id:0, price:65}, {sell_rate:0.2})
+  };
+  return JSON.stringify({labels, pricing, mode:__savedTrade.mode, shopEmpty:document.getElementById('dlgShop').innerHTML === ''});
+})()`, context));
+console.log('NPC trade menu:', JSON.stringify(menuProbe));
+if (JSON.stringify(menuProbe.labels) !== JSON.stringify(['买东西','卖东西','离开']) || menuProbe.mode !== 'menu' ||
+    menuProbe.pricing.meat !== 6 || menuProbe.pricing.herb !== 15 || menuProbe.pricing.zeroCostQuest !== 0 || menuProbe.pricing.ordinaryShopRate !== 13) {
+  console.log('FAIL: merchant must greet first, offer buy/sell/leave and quote per-merchant rates'); process.exit(1);
+}
+vm.runInContext('closeDialog();', context);
+const sellProbe = JSON.parse(vm.runInContext(`(() => {
+  globalThis.__savedForTrade = {gold:P.gold, inventory:P.inventory, items:M.items, equip:P.equip, potions:P.potions};
+  P.gold = 100; P.equip = {}; P.potions = 2;
+  P.inventory = [{id:2080,count:2},{id:2344,count:1},{id:18538,count:1},{id:1254,count:1},{id:0,count:1}];
+  M.items = {
+    2080:{id:2080,name:'药草1',price:15},
+    2344:{id:2344,name:'小的肉',price:12},
+    18538:{id:18538,name:'萨姆吉尔的勾玉',price:0},
+    1254:{id:1254,name:'哈梅拉斯石笛',price:300},
+    0:{id:0,name:'小斧头',price:65}
+  };
+  NPC_TRADE = {data:__meatTrade, mode:'sell', msg:''};
+  sellToNpc(2080);   // herb 15
+  sellToNpc(18538);  // zero-cost quest item must not be sold
+  sellToNpc(2344);   // raw meat: special_rate 0.5 => 6
+  sellToNpc(1254);   // flute merchant type is not restricted => 300
+  sellToNpc(0);      // weapon type is not restricted => 65
+  return JSON.stringify({gold:P.gold, inventory:P.inventory, msg:NPC_TRADE.msg, mode:NPC_TRADE.mode});
+})()`, context));
+console.log('NPC sell flow:', JSON.stringify(sellProbe));
+if (sellProbe.gold !== 486 || sellProbe.mode !== 'sell' ||
+    JSON.stringify(sellProbe.inventory) !== JSON.stringify([{id:2080,count:1},{id:18538,count:1}])) {
+  console.log('FAIL: merchant must buy every sellable item type and refuse zero-cost quest items'); process.exit(1);
+}
+vm.runInContext(`closeDialog(); P.gold=__savedForTrade.gold; P.inventory=__savedForTrade.inventory; M.items=__savedForTrade.items; P.equip=__savedForTrade.equip; P.potions=__savedForTrade.potions;`, context);
 
 // Weapon appearance: equipping a different weapon type must swap the player's
 // world sprite to its matching retail 2.5 animation set and invalidate caches.

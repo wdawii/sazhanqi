@@ -102,6 +102,12 @@ button.act2{background:linear-gradient(#372917,#150f08);border:1px solid #7a5a2c
 .dlg .shop button.weapon{align-items:center}
 .dlg .shop button.weapon .wname{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .dlg .shop button.weapon .wname small{color:#b9a888;font-size:11px;font-weight:400}
+.dlg .shop button.trade-row{align-items:center}
+.dlg .shop .trade-name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.dlg .shop .trade-name small{color:#b9a888;font-size:11px;font-weight:400;white-space:normal;line-height:1.35}
+.dlg .shop .trade-price{white-space:nowrap;color:#e7b856}
+.dlg .shop button[disabled]{opacity:.42;cursor:not-allowed}
+.dlg .trade-gold{font-size:12px;color:#e7b856;margin-top:6px;text-align:right}
 .dlg .shop .shstat{padding:10px;color:#b9a888;font-size:12px;text-align:center}
 
 .dlg .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
@@ -5318,6 +5324,7 @@ function updateHudState() {
 }
 function closeDialog() {
   document.getElementById('npcDialog').classList.remove('on');
+  NPC_TRADE = null;
 }
 
 
@@ -5949,7 +5956,6 @@ async function renderClassicItems(host, sc) {
     let actions = "";
     if (isHerb) actions += `<button class="ui2-btn primary" data-act="use">使用</button>`;
     else if (equipSlot) actions += `<button class="ui2-btn primary" data-act="equip"${equipped ? " disabled" : ""}>${equipped ? "已装备" : "装备"}</button>`;
-    if (price > 0 && !(equipped && sel.count <= 1)) actions += `<button class="ui2-btn danger" data-act="sell">卖出 ${Math.floor(price / 2)} G</button>`;
     const statRows = [];
     const addStat = (k, v) => statRows.push(`<div class="ui2-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`);
     if (meta.attack) addStat("攻击", (meta.attack > 0 ? "+" : "") + meta.attack);
@@ -5957,7 +5963,7 @@ async function renderClassicItems(host, sc) {
     if (meta.agility) addStat("敏捷", (meta.agility > 0 ? "+" : "") + meta.agility);
     if (meta.hp) addStat("耐久", (meta.hp > 0 ? "+" : "") + meta.hp);
     if (meta.mp) addStat("气力", (meta.mp > 0 ? "+" : "") + meta.mp);
-    if (price > 0) addStat("售价", price + " G");
+    if (price > 0) addStat("商店基准价", price + " G");
     const slotLabel = equipSlot === "decoration" ? "饰品" : (equipSlot ? equipSlotLabel(equipSlot) : "");
     const weaponTrait = equipSlot === "arm" ? weaponTraitForItem(meta) : null;
     const weaponTraitHtml = weaponTrait ? `<div class="ui2-detail-traits"><div class="ui2-detail-section">武器特性</div>${ui2TraitTagsHtml([weaponTrait], "weapon")}</div>` : "";
@@ -5987,7 +5993,7 @@ async function renderClassicItems(host, sc) {
       `<div class="ui2-bag-top"><span class="ui2-bag-caption">物品</span>` +
       `<div class="ui2-gold"><span class="ui2-muted">Stone</span><b>${P.gold}</b></div></div>` +
       `<div class="ui2-grid">${slots}</div>` +
-      `<div class="ui2-bag-note">点击物品查看详情；装备可从上方装备栏卸下。</div>` +
+      `<div class="ui2-bag-note">点击物品查看详情；装备可从上方装备栏卸下。要出售物品请找商人打开「卖东西」。</div>` +
     `</div>${detail}</div>`;
   host.innerHTML = ui2Shell({ title:"背包", sub:"装备、消耗品与材料", width:680, body });
   host.querySelectorAll(".ui2-slot[data-id]").forEach(el => el.addEventListener("click", () => { CM.sel = +el.dataset.id; renderMenu(); }));
@@ -6092,10 +6098,14 @@ async function ensureItemMeta(ids) {
   if (!M.items) M.items = {};
   const missing = ids.filter(id => !M.items[id]);
   if (!missing.length) return M.items;
-  try {
-    const d = await getJSON('/api/play/items?ids=' + missing.join(','));
-    (d.items || []).forEach(it => { M.items[it.id] = it; });
-  } catch (e) { /* keep names from save */ }
+  // /api/play/items caps one response at 40 ids; batch so the sell list can
+  // still see every unique item type in a full backpack.
+  for (let i = 0; i < missing.length; i += 40) {
+    try {
+      const d = await getJSON('/api/play/items?ids=' + missing.slice(i, i + 40).join(','));
+      (d.items || []).forEach(it => { M.items[it.id] = it; });
+    } catch (e) { /* keep names from save */ }
+  }
   return M.items;
 }
 async function refreshEquippedItemMeta() {
@@ -6319,7 +6329,119 @@ function renderNpcWeaponShop(data, typeVal, tierVal) {
   tsel.addEventListener('change', () => renderNpcWeaponShop(data, tsel.value, tierVal));
   tierSel.addEventListener('change', () => renderNpcWeaponShop(data, typeVal, tierSel.value));
 }
+let NPC_TRADE = null;
+
+// Merchant pricing from the original item-shop script rates.  Sell eligibility
+// is deliberately NOT limited by merchant type: price>0 items can be sold at
+// every item merchant; zero-cost quest/event goods are inherently unsellable.
+function npcMerchantPrice(meta, trade) {
+  const price = Number(meta && meta.price) || 0;
+  if (price <= 0) return 0;
+  let rate = Number(trade && trade.sell_rate);
+  if (!Number.isFinite(rate)) rate = 0.5;
+  if (trade && trade.special_rate != null) {
+    const sr = Number(trade.special_rate);
+    if (Number.isFinite(sr) && (trade.special_ranges || []).some(r => meta.id >= r[0] && meta.id <= r[1])) rate = sr;
+  }
+  return Math.max(1, Math.floor(price * rate));
+}
+
+function npcTradeAction(label, cls, fn, disabled) {
+  const actions = document.getElementById('dlgActions');
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (cls) b.className = cls;
+  b.disabled = !!disabled;
+  b.onclick = fn;
+  actions.appendChild(b);
+  return b;
+}
+
+async function renderNpcTrade() {
+  const t = NPC_TRADE;
+  if (!t) return;
+  const data = t.data;
+  const shop = document.getElementById('dlgShop');
+  const actions = document.getElementById('dlgActions');
+  const body = document.getElementById('dlgBody');
+  actions.innerHTML = '';
+  const msg = t.msg ? (t.msg + '\n') : '';
+  if (t.mode === 'buy') {
+    const prompt = (data.trade && data.trade.buy_prompt) || '想买点什么呢？';
+    body.textContent = msg + prompt;
+    if (!Array.isArray(data.shop) || !data.shop.length) {
+      shop.innerHTML = '<div class="shstat">本店现在没有出售的商品。</div>';
+    } else if (data.shop.some(item => item.tier != null)) {
+      renderNpcWeaponShop(data, t.buyType || '', t.buyTier || '');
+    } else {
+      shop.innerHTML = '';
+      data.shop.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'trade-row'; b.type = 'button';
+        b.innerHTML = '<span class="trade-name"><b>' + ui2Esc(item.name) + '</b>' +
+          (item.description ? '<small>' + ui2Esc(item.description) + '</small>' : '') + '</span>' +
+          '<span class="trade-price">' + item.price + ' G</span>';
+        b.onclick = () => buyItem(item);
+        shop.appendChild(b);
+      });
+    }
+    npcTradeAction('返回', 'ghost', () => { t.mode = 'menu'; t.msg = ''; renderNpcTrade(); });
+    npcTradeAction('离开', 'ghost', closeDialog);
+    return;
+  }
+  if (t.mode === 'sell') {
+    await ensureItemMeta((P.inventory || []).map(e => e && e.id).filter(id => typeof id === 'number'));
+    if (t !== NPC_TRADE) return;
+    const prompt = (data.trade && data.trade.sell_prompt) || '有什么要卖的吗？';
+    body.textContent = msg + prompt;
+    const rows = [];
+    (P.inventory || []).forEach(entry => {
+      if (!entry || entry.count <= 0) return;
+      const meta = M.items && M.items[entry.id];
+      if (!meta || !(Number(meta.price) > 0)) return;
+      const unit = npcMerchantPrice(meta, data.trade);
+      const locked = isEquipped(entry.id) && entry.count <= 1;
+      rows.push('<button class="trade-row" type="button" data-npc-sell="' + entry.id + '"' + (locked ? ' disabled' : '') + '>' +
+        '<span class="trade-name"><b>' + ui2Esc(meta.name || ('物品 ' + entry.id)) + ' ×' + entry.count + '</b>' +
+        '<small>' + (locked ? '装备中的最后一件，无法出售' : '每个 ' + unit + ' G') + '</small></span>' +
+        '<span class="trade-price">' + (locked ? '装备中' : '卖出 1 个') + '</span></button>');
+    });
+    shop.innerHTML = rows.join('') || '<div class="shstat">身上没有可卖给商人的物品。</div>';
+    shop.querySelectorAll('[data-npc-sell]').forEach(b => b.addEventListener('click', () => sellToNpc(+b.dataset.npcSell)));
+    npcTradeAction('返回', 'ghost', () => { t.mode = 'menu'; t.msg = ''; renderNpcTrade(); });
+    npcTradeAction('离开', 'ghost', closeDialog);
+    return;
+  }
+  body.textContent = msg + (data.text && String(data.text).trim() ? data.text : '欢迎光临！');
+  shop.innerHTML = '';
+  npcTradeAction('买东西', 'primary', () => { t.mode = 'buy'; t.msg = ''; renderNpcTrade(); });
+  npcTradeAction('卖东西', '', () => { t.mode = 'sell'; t.msg = ''; renderNpcTrade(); });
+  npcTradeAction('离开', 'ghost', closeDialog);
+}
+
+function sellToNpc(id) {
+  const t = NPC_TRADE;
+  if (!t || t.mode !== 'sell') return;
+  const meta = M.items && M.items[id];
+  const entry = (P.inventory || []).find(e => e && e.id === id);
+  if (!meta || !entry || entry.count <= 0) return;
+  if (!(Number(meta.price) > 0)) { t.msg = '这个物品不能卖给商人。'; renderNpcTrade(); return; }
+  if (isEquipped(id) && entry.count <= 1) { t.msg = '装备中的最后一件不能出售。'; renderNpcTrade(); return; }
+  const price = npcMerchantPrice(meta, t.data.trade);
+  entry.count -= 1;
+  P.gold += price;
+  if (entry.count <= 0) P.inventory = P.inventory.filter(e => e.id !== id);
+  if (/药草/.test(meta.name || '')) {
+    P.potions = P.inventory.filter(e => /药草/.test((M.items && M.items[e.id] && M.items[e.id].name) || '')).reduce((n, e) => n + e.count, 0);
+  }
+  t.msg = '卖出了 ' + meta.name + ' ×1，获得 ' + price + ' G。';
+  updateHudState();
+  saveGame(true);
+  renderNpcTrade();
+}
+
 function showDialog(data) {
+  NPC_TRADE = null;
   document.getElementById('npcDialog').classList.add('on');
   const isWarp = !!data.warp;
   const title = (data.name && data.name !== '?') ? data.name : (isWarp ? '入口' : '???');
@@ -6333,17 +6455,11 @@ function showDialog(data) {
   shop.innerHTML = '';
   const actions = document.getElementById('dlgActions');
   actions.innerHTML = '';
-  if (data.kind === 'shop' && data.shop.length) {
-    if (data.shop.some(item => item.tier != null)) {
-      renderNpcWeaponShop(data, '', '');
-    } else {
-      data.shop.forEach(item => {
-        const b = document.createElement('button');
-        b.innerHTML = '<span>' + item.name + '</span><span>' + item.price + ' G</span>';
-        b.onclick = () => buyItem(item);
-        shop.appendChild(b);
-      });
-    }
+  if (data.kind === 'shop') {
+    if (!Array.isArray(data.shop)) data.shop = [];
+    NPC_TRADE = { data: data, mode: 'menu', msg: '' };
+    renderNpcTrade();
+    return;
   }
   if (data.warp) {
     const b = document.createElement('button');
@@ -6384,7 +6500,8 @@ function showDialog(data) {
 }
 function buyItem(item) {
   if (P.gold < item.price) {
-    document.getElementById('dlgBody').textContent = '金币不够呢…';
+    if (NPC_TRADE) { NPC_TRADE.msg = '金币不够呢…'; renderNpcTrade(); }
+    else document.getElementById('dlgBody').textContent = '金币不够呢…';
     return;
   }
   P.gold -= item.price;
@@ -6395,9 +6512,16 @@ function buyItem(item) {
   if (/药草/.test(item.name)) {
     P.potions = P.inventory.filter(e => /药草/.test((M.items && M.items[e.id] && M.items[e.id].name) || '')).reduce((n, e) => n + e.count, 0);
   }
-  document.getElementById('dlgBody').textContent = '买下了 ' + item.name + '。';
-  updateHudState();
-  saveGame(true);
+  if (NPC_TRADE) {
+    NPC_TRADE.msg = '买下了 ' + item.name + '。';
+    updateHudState();
+    saveGame(true);
+    renderNpcTrade();
+  } else {
+    document.getElementById('dlgBody').textContent = '买下了 ' + item.name + '。';
+    updateHudState();
+    saveGame(true);
+  }
 }
 
 function tick(now) {

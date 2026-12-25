@@ -1,1 +1,1 @@
-{"name": "家族银行", "kind": "talk", "text": "conff:family/bankman.conf", "shop": [], "test_gold": false, "warp": null, "graphic": 16017}
+{"name": "家族银行", "kind": "talk", "text": "conff:family/bankman.conf", "shop": [], "test_gold": false, "trade": null, "warp": null, "graphic": 16017}

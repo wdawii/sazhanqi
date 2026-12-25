@@ -1,1 +1,1 @@
-{"name": "门票贩卖员", "kind": "talk", "text": "欢迎光临。贩卖去斗技场的票。", "shop": [], "test_gold": false, "warp": null, "graphic": 16014}
+{"name": "门票贩卖员", "kind": "talk", "text": "欢迎光临。贩卖去斗技场的票。", "shop": [], "test_gold": false, "trade": null, "warp": null, "graphic": 16014}

@@ -1,1 +1,1 @@
-{"name": "斗技场向导", "kind": "warp", "text": "欢迎来到斗技场\n现在斗技场有人的出席者。\n请慢慢使用。", "shop": [], "test_gold": false, "warp": {"map": 130, "x": 57, "y": 13}, "graphic": 16055}
+{"name": "斗技场向导", "kind": "warp", "text": "欢迎来到斗技场\n现在斗技场有人的出席者。\n请慢慢使用。", "shop": [], "test_gold": false, "trade": null, "warp": {"map": 130, "x": 57, "y": 13}, "graphic": 16055}

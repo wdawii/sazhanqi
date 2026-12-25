@@ -92,6 +92,7 @@ python tools\export_static.py --base http://127.0.0.1:8777
 - 成长/存档：经验、金币、升级、宠物共享经验；`localStorage` 自动/手动存档。
 - 野生宠物：已修正原始 `encount → group` 两级遇敌表解析；164 张地图有独立区域池，共 172 种，战斗按当前地图的区域池抽取。2150 个无立绘的传送/场景触发点已用可见金环标出，140 个脚本守卫可解析目的地。
 - NPC：修复每份 `.create` 只读第一个生成块的解析错误，完整载入 4953 条，其中 3909 条位于有效地图（428 张图），1759 条有立绘；旧式静态 NPC 的 `graphicname=16017` 等改按地图图片编号解析（不再误用 ADRN 数组下标落到主角帧），恢复 225 张不同原版形象。详见[世界图鉴说明](docs/world-atlas.md)。
+- NPC 买卖：点击道具商人先看招呼语，再选「买东西 / 卖东西 / 离开」。194 个道具商人按各自 `buy_rate`/`sell_rate`/特殊商品费率定价，通用武器商人 140 件；任何道具商人都回收全部 `price>0` 的可卖物品（药草、肉、素材、武防、笛等），不再按商店类型或原版 `LimitItemType`/`LimitItemNo` 白名单拒收；零价任务/绑定物不可卖。背包不再绕过商人直接卖东西。详见 [NPC 买卖与出售规则](docs/npc-trade.md)。
 - UI：人物/背包/宠物独立面板（E/I/P，可同时打开；毛玻璃主题与武器/家族特性提示）、武器商店（B）、小地图/大地图、NPC 对话商店、系统设定、音频开关。
 - 离线研究：贴图调色板现代化、CINE-1 重打光原型，见 [palette-modernization.md](docs/palette-modernization.md)、[cinematic-look.md](docs/cinematic-look.md)；柔和/水彩/油画等风格实验见 [风格化实验](docs/style-lab.md)、[绘画媒介风格实验](docs/paint-lab.md)、[Low Poly / 颗粒感实验](docs/texture-lab.md)；脚下阴影换色实验见 [阴影换色实验](docs/shadow-lab.md)；传统放大/矢量描摹实验见 [传统放大与描摹实验](docs/upscale-lab.md)；xBRZ 描边变细实验见 [描边变细实验](docs/outline-lab.md)；xBRZ 最终处理管线和耗时见 [单位最终处理管线](docs/unit-final-pipeline.md)。
 
