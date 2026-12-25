@@ -107,3 +107,8 @@ python3.11 -m venv .venv-upscale
 2. Oil Paint，默认 Kuwahara 半径 7（可用 `--oil-radius 0` 关闭）
 3. alpha 4 邻域 erosion，默认 2 次
 4. 把所有不透明纯黑 `(0,0,0)` 改成 `#221b16`，保留原 alpha
+
+
+## 柔和风格替代
+
+Oil R7 会损失小单位细节；Soft Focus、Watercolor、Gouache 等替代对比见 [单位柔和风格对比](unit-soft-style-lab.md)。
