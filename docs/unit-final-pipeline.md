@@ -3,11 +3,11 @@
 按当前确认的方向：
 
 1. xBRZ 4x
-2. Oil Paint，Kuwahara 半径 7（4x 域）
+2. Soft Focus（正式默认；Oil 可作为 `--style oil` 选项保留）
 3. alpha erosion 2px（4x 域，相当于 0.5 逻辑像素）
 4. 近黑中性色（含纯黑 `0,0,0` 与原版常见的 `20,20,20` 阴影黑）替换为深棕色 `RGB(58,44,34)`（保留原 alpha）
 
-说明：原版阴影不一定是纯黑，很多帧是 `20,20,20`；而 Oil 之后阴影又会变成近黑的中性色。只匹配严格 `0,0,0` 时，影子基本不会变化，因此实际判定使用 `max(R,G,B) ≤ 32` 且色差 `max-min ≤ 10`。黑色眼睛、描边、阴影和黑色线稿会一起变成深棕。
+说明：原版阴影不一定是纯黑，很多帧是 `20,20,20`；而风格滤镜之后阴影可能变成近黑的中性色。只匹配严格 `0,0,0` 时，影子基本不会变化，因此实际判定使用 `max(R,G,B) ≤ 32` 且色差 `max-min ≤ 10`。黑色眼睛、描边、阴影和黑色线稿会一起变成深棕。
 
 ## 新的人物和宠物样张
 
@@ -20,16 +20,15 @@
 
 ![宠物](assets/new-unit-samples/pets.jpg)
 
-> 上面两张是加入 Oil R7 之前的 xBRZ 基础样张。当前管线增加了 Oil R7 步骤，见下面的新样张。
+> 这两张是早期的基础样张；当前正式管线已改为 Soft Focus，见下面的新样张。
 
-## Oil R7 版宠物样张
+## Soft Focus 正式版宠物样张
 
-![xBRZ + Oil R7 宠物](assets/unit-oil-samples/pet-oil-contact-sheet.jpg)
+![xBRZ + Soft Focus 宠物](assets/unit-soft-samples/pet-soft-focus-contact-sheet.jpg)
 
-- 上排：xBRZ 4x → erosion → brown（旧版）
-- 下排：xBRZ 4x → Oil R7 → erosion → brown（当前版）
-
-单张输出在 `assets/unit-oil-samples/`。
+- 当前顺序：xBRZ 4x → Soft Focus → erosion 2px → 阴影 `#3a2c22`
+- 单张输出在 `assets/unit-soft-samples/`
+- 旧的 Oil R7 实验样张保留在 `assets/unit-oil-samples/` 供对比
 
 ## 全量处理耗时
 
@@ -85,7 +84,7 @@
 
 脚本已经进仓库：[`tools/xbrz_finalize_units.py`](../tools/xbrz_finalize_units.py)
 
-依赖（Python 3.11+，xBRZ 由 `scalerack` 提供，油画滤镜使用 SciPy）：
+依赖（Python 3.11+，xBRZ 由 `scalerack` 提供，风格滤镜使用 SciPy）：
 
 ```bash
 python3.11 -m venv .venv-upscale
@@ -104,11 +103,11 @@ python3.11 -m venv .venv-upscale
 输入目录需放 **原始 1x RGBA PNG 帧**；输出文件名与输入相同，尺寸变为 4x。脚本顺序固定为：
 
 1. `xbrz(..., factor=4)`
-2. Oil Paint，默认 Kuwahara 半径 7（可用 `--oil-radius 0` 关闭）
+2. 默认 Soft Focus；`--style oil` 可改用 Oil（`--oil-radius`，默认 7；0 关闭）；`--style none` 关闭风格
 3. alpha 4 邻域 erosion，默认 2 次
 4. 把所有不透明近黑中性色（含 `0,0,0` 和原版 `20,20,20`）改成 `#3a2c22`，保留原 alpha
 
 
 ## 柔和风格替代
 
-Oil R7 会损失小单位细节；Soft Focus、Watercolor、Gouache 等替代对比见 [单位柔和风格对比](unit-soft-style-lab.md)。
+当前正式选择是 **Soft Focus**；Oil R7、Watercolor、Gouache 等完整对比见 [单位柔和风格对比](unit-soft-style-lab.md)。

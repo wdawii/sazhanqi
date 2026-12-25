@@ -32,3 +32,5 @@ xBRZ 4x → 柔和风格 → alpha erosion 2px → 近黑中性色→深棕
 - Chalk Pastel 的纸张颗粒很强，适合整体氛围/截图，不适合小尺寸战斗单位。
 
 脚本：`tools/unit_style_lab.py`。单张结果在 `assets/unit-soft-styles/PNG` 里。
+
+> 正式方案已选 **Soft Focus**。

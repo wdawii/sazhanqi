@@ -3,11 +3,12 @@
 Pipeline (per frame):
 
 1. xBRZ scale the original 1x RGBA frame by 4x.
-2. Apply an Oil Paint pass (default Kuwahara radius 7) at 4x.
+2. Apply the selected style at 4x; the current default is Soft Focus
+   (Oil Paint is still available with --style oil).
 3. Erode the alpha silhouette by 2 pixels (at 4x resolution).
 4. Replace every opaque near-black neutral pixel (including original pure
-   black and the common (20,20,20) shadow black) with the dark brown selected
-   (#3a2c22, slightly lighter than the HD shadow base #221b16).
+   black and the common (20,20,20) shadow black) with the dark brown
+   #3a2c22.
 
 The source directory is expected to contain the original 1x unit PNGs (for
 example the frames exported from `stoneage2.5` or a 2.5 `bitmaps/` folder).
@@ -37,9 +38,9 @@ from scipy.ndimage import distance_transform_edt
 from scalerack import xbrz
 
 try:
-    from style_lab import oil_paint
+    from style_lab import oil_paint, soft_focus
 except ImportError:  # importable as tools.xbrz_finalize_units from the repo root
-    from tools.style_lab import oil_paint
+    from tools.style_lab import oil_paint, soft_focus
 
 TARGET_BROWN = np.array((58, 44, 34), dtype=np.uint8)
 # Original shadows are not always pure (0,0,0): many source frames use a
@@ -80,14 +81,26 @@ def recolor_shadows(rgba: np.ndarray, brown: np.ndarray = TARGET_BROWN) -> np.nd
     return out
 
 
-def oil_rgba(scaled: np.ndarray, radius: int = 7) -> np.ndarray:
-    """Oil-paint the opaque area of an RGBA frame, preserving its alpha.
+STYLE_SOFT_FOCUS = "soft-focus"
+STYLE_OIL = "oil"
+STYLE_NONE = "none"
+STYLE_CHOICES = (STYLE_SOFT_FOCUS, STYLE_OIL, STYLE_NONE)
+
+
+def style_rgba(
+    scaled: np.ndarray,
+    style: str = STYLE_SOFT_FOCUS,
+    oil_radius: int = 7,
+) -> np.ndarray:
+    """Apply Soft Focus/Oil to the opaque area of an RGBA frame.
 
     Transparent pixels are filled with the nearest opaque colour before the
-    Kuwahara pass, otherwise the filter blends them with black and creates a
-    dark halo around the sprite.
+    filter, otherwise the filter blends them with black and creates a dark
+    halo around the sprite.
     """
-    if radius <= 0:
+    if style == STYLE_NONE:
+        return scaled
+    if style == STYLE_OIL and oil_radius <= 0:
         return scaled
     alpha = scaled[..., 3]
     rgb = scaled[..., :3].astype(np.float32) / 255.0
@@ -98,9 +111,14 @@ def oil_rgba(scaled: np.ndarray, radius: int = 7) -> np.ndarray:
         _, nearest = distance_transform_edt(~opaque, return_indices=True)
         filled = rgb[nearest[0], nearest[1]]
         rgb = np.where(opaque[..., None], rgb, filled)
-    oil = oil_paint(rgb, radius=radius)
+    if style == STYLE_OIL:
+        styled = oil_paint(rgb, radius=oil_radius)
+    elif style == STYLE_SOFT_FOCUS:
+        styled = soft_focus(rgb)
+    else:
+        raise ValueError(f"unknown style: {style}")
     out = scaled.copy()
-    out[..., :3] = np.clip(oil * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    out[..., :3] = np.clip(styled * 255.0 + 0.5, 0, 255).astype(np.uint8)
     out[..., 3] = alpha
     return out
 
@@ -110,10 +128,11 @@ def finalize_rgba(
     erode: int = 2,
     brown: np.ndarray = TARGET_BROWN,
     oil_radius: int = 7,
+    style: str = STYLE_SOFT_FOCUS,
 ) -> Image.Image:
-    """Run xBRZ 4x -> oil -> erode -> pure-black-to-brown on one frame."""
+    """Run xBRZ 4x -> style -> erode -> shadow recolor on one frame."""
     scaled = np.asarray(xbrz(src.convert("RGBA"), factor=4), dtype=np.uint8).copy()
-    scaled = oil_rgba(scaled, oil_radius)
+    scaled = style_rgba(scaled, style, oil_radius)
 
     # The erosion is alpha-only; surviving pixels keep their original alpha.
     scaled[..., 3] = erode_alpha(scaled[..., 3], max(0, erode))
@@ -122,10 +141,10 @@ def finalize_rgba(
     return Image.fromarray(scaled, "RGBA")
 
 
-def process_file(args: tuple[str, str, int, int]) -> str:
-    src_path, out_path, erode, oil_radius = args
+def process_file(args: tuple[str, str, int, int, str]) -> str:
+    src_path, out_path, erode, oil_radius, style = args
     with Image.open(src_path) as im:
-        out = finalize_rgba(im, erode, TARGET_BROWN, oil_radius)
+        out = finalize_rgba(im, erode, TARGET_BROWN, oil_radius, style)
     out.save(out_path, "PNG", optimize=True)
     return out_path
 
@@ -136,7 +155,9 @@ def main() -> int:
     parser.add_argument("--out", required=True, type=Path, help="directory for finished 4x PNG frames")
     parser.add_argument("--jobs", type=int, default=1, help="worker processes (default: 1)")
     parser.add_argument("--erode", type=int, default=2, help="alpha erosion radius at 4x (default: 2)")
-    parser.add_argument("--oil-radius", type=int, default=7, help="Kuwahara radius for the oil pass at 4x (default: 7; 0 disables)")
+    parser.add_argument("--style", choices=STYLE_CHOICES, default=STYLE_SOFT_FOCUS,
+                        help="style pass at 4x (default: soft-focus; oil also available)")
+    parser.add_argument("--oil-radius", type=int, default=7, help="Kuwahara radius when --style oil (default: 7; 0 disables)")
     args = parser.parse_args()
 
     if args.jobs < 1:
@@ -156,7 +177,7 @@ def main() -> int:
     if not files:
         parser.error(f"no PNG frames found in {src_dir}")
 
-    tasks = [(str(path), str(out_dir / path.name), args.erode, args.oil_radius) for path in files]
+    tasks = [(str(path), str(out_dir / path.name), args.erode, args.oil_radius, args.style) for path in files]
     if args.jobs == 1:
         for task in tasks:
             process_file(task)
