@@ -17,7 +17,7 @@
 - 红暴：巴朵兰恩（100373）
 - 蓝暴：左迪洛斯（100372）
 - 动作：待机第一帧，8 方向
-- 顺序：原版 1x → xBRZ 4x → Oil R6 或 Soft Focus → alpha erosion 2px → 纯黑转深棕
+- 顺序：原版 1x → xBRZ 4x → Oil R6 或 Soft Focus → alpha erosion 2px → 近黑中性色转深棕
 - 背景：白色
 
 四行分别是：红暴 Oil R6、红暴 Soft Focus、蓝暴 Oil R6、蓝暴 Soft Focus。

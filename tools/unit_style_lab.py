@@ -11,7 +11,7 @@ from scipy.ndimage import distance_transform_edt
 from scalerack import xbrz
 from style_lab import oil_paint, soft_focus, watercolor
 from paint_lab import gouache, wet_watercolor, pastel
-from xbrz_finalize_units import erode_alpha, TARGET_BROWN
+from xbrz_finalize_units import erode_alpha, TARGET_BROWN, recolor_shadows
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "assets" / "unit-soft-styles"
@@ -36,9 +36,7 @@ def style_rgba(rgba: np.ndarray, fn) -> np.ndarray:
 def finish(rgba: np.ndarray) -> np.ndarray:
     rgba = rgba.copy()
     rgba[..., 3] = erode_alpha(rgba[..., 3], 2)
-    black = ((rgba[..., 3] > 0) & (rgba[..., :3] == 0).all(axis=-1))
-    rgba[black, :3] = TARGET_BROWN
-    return rgba
+    return recolor_shadows(rgba, TARGET_BROWN)
 
 
 STYLES = [

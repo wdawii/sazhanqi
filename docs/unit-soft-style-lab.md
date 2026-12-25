@@ -3,7 +3,7 @@
 这轮对比的是：
 
 ```text
-xBRZ 4x → 柔和风格 → alpha erosion 2px → 纯黑→深棕
+xBRZ 4x → 柔和风格 → alpha erosion 2px → 近黑中性色→深棕
 ```
 
 四个样本：虎系贝鲁卡、布依系布比、鲨鱼系克邦凯斯、暴暴系帖拉所伊朵（牌）。
