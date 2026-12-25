@@ -126,6 +126,11 @@ console.log('map', dims);
 rafCb(Date.now());
 console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
+const worldTweaks = JSON.parse(vm.runInContext(`JSON.stringify({tileMs:TILE_MS,speedGain:240/TILE_MS,npcBob:draw.toString().includes('Math.sin(S.idlePhase / 700')})`, context));
+console.log('world tweaks:', JSON.stringify(worldTweaks));
+if (worldTweaks.tileMs !== 160 || worldTweaks.speedGain !== 1.5 || worldTweaks.npcBob) {
+  console.log('FAIL: expected 1.5x world walking speed and no NPC/sign bob'); process.exit(1);
+}
 
 // Startup autosave: a freshly rolled starter must be written immediately (not
 // only at the first battle / unload), otherwise each new launch rerolls it.
@@ -474,10 +479,36 @@ if (itemEffectProbe.herb.amount !== 25 || itemEffectProbe.meat.amount !== 20 || 
   console.log('FAIL: battle recovery item parser wrong'); process.exit(1);
 }
 if (!await waitForPlayerTurn()) { console.log('FAIL: no player turn for capture test'); process.exit(1); }
-const beforeCapture = vm.runInContext("JSON.stringify({pets:P.pets.length, enemy:B.enemies[0]&&{name:B.enemies[0].name,hp:B.enemies[0].hp,max:B.enemies[0].max_hp,growth:B.enemies[0].growth,seed:B.enemies[0].growthSeed}})", context);
+const captureRangeProbe = JSON.parse(vm.runInContext(`(() => {
+  const t = B.tac, oldE = P.ge, oldS = P.gs;
+  const e = B.enemies.find(x => !x.dead);
+  P.ge = e.ge + 4; P.gs = e.gs;
+  tacPlayerCommand('capture');
+  const farRejected = t.phase !== 'target' && (t.targets || []).length === 0;
+  P.ge = oldE; P.gs = oldS;
+  return JSON.stringify({farRejected, phaseAfter:t.phase, hint:document.getElementById('bHint').textContent});
+})()`, context));
+console.log('capture range:', JSON.stringify(captureRangeProbe));
+if (!captureRangeProbe.farRejected) { console.log('FAIL: capture started while not adjacent'); process.exit(1); }
+const adjacentProbe = JSON.parse(vm.runInContext(`(() => {
+  const t = B.tac;
+  const e = B.enemies.find(x => !x.dead);
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (const [de,ds] of dirs) {
+    const ne = e.ge + de, ns = e.gs + ds;
+    const occupiedEnemy = B.enemies.some(x => !x.dead && x.ge === ne && x.gs === ns);
+    const pet = P.pets[0], occupiedPet = pet && pet.ge === ne && pet.gs === ns;
+    if (!occupiedEnemy && !occupiedPet) { P.ge = ne; P.gs = ns; break; }
+  }
+  globalThis.__capEnemy = e;
+  return JSON.stringify({name:e.name, distance:Math.abs(e.ge-P.ge)+Math.abs(e.gs-P.gs), growth:e.growth, seed:e.growthSeed});
+})()`, context));
+console.log('capture adjacent:', JSON.stringify(adjacentProbe));
+if (adjacentProbe.distance !== 1) { console.log('FAIL: could not place player adjacent for capture test'); process.exit(1); }
+const beforeCapture = vm.runInContext("JSON.stringify({pets:P.pets.length})", context);
 const capStart = JSON.parse(vm.runInContext("(function(){ globalThis.__origRandom=Math.random; Math.random=()=>0; tacPlayerCommand('capture'); return JSON.stringify({phase:B.tac.phase, mode:B.tac.actionMode, targets:(B.tac.targets||[]).length}); })()", context));
 console.log('capture targeting:', JSON.stringify(capStart));
-if (capStart.phase !== 'target' || capStart.mode !== 'capture' || capStart.targets < 1) {
+if (capStart.phase !== 'target' || capStart.mode !== 'capture' || capStart.targets !== 1) {
   console.log('FAIL: capture command did not enter target selection'); process.exit(1);
 }
 vm.runInContext("(function(){ const t=B.tac.targets[0]; globalThis.__capTarget={name:t.name,growth:JSON.parse(JSON.stringify(t.growth)),seed:t.growthSeed}; tacCellClick(t.ge,t.gs); Math.random=__origRandom; })()", context);

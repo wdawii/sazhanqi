@@ -1382,7 +1382,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <div class="taccmd" id="tacCmd">
     <button data-t="auto" id="tacAutoBtn" title="自动战斗：向最近的敌人靠近，相邻时攻击">自动：开</button>
     <button data-t="attack">攻击</button>
-    <button data-t="capture" title="捕捉当前选中的野生宠物；目标HP越低成功率越高">捕捉</button>
+    <button data-t="capture" title="仅可捕捉上下左右相邻的敌人；目标HP越低成功率越高">捕捉</button>
     <button data-t="item" title="使用背包里的药草、回复药、肉等恢复道具">道具</button>
     <button data-t="flee" title="尝试逃离战斗；失败会消耗本次行动">逃跑</button>
     <button data-t="defend">防御</button>
@@ -1432,7 +1432,7 @@ const ctx = cv.getContext('2d', { alpha: false });
 const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
-const TILE_MS = 240;
+const TILE_MS = 160; // v8.52: world-map walk speed +50% (was 240 ms/tile)
 // v8.51: 20 original playable looks. Each base group has five poses in order
 // unarmed / axe / club / spear / bow. Boomerang reuses bow; thrown axe reuses axe.
 const PLAYER_APPEARANCES = [
@@ -2558,9 +2558,10 @@ function draw() {
     const n = S.npcs[i];
     if (!n.sprite) continue;
     const fx = (n.e + n.s) * HALF_W, fy = (n.s - n.e) * HALF_H;
-    const bob = Math.round(Math.sin(S.idlePhase / 700 + i * 1.7));
     const x = fx - camX + n.sprite.ox;
-    const y = fy - camY + n.sprite.oy + bob;
+    // NPCs and signboards are static map units: draw at their exact foot
+    // anchor, with no synthetic breathing/bobbing offset.
+    const y = fy - camY + n.sprite.oy;
     if (x < S.vw && y < S.vh && x + n.sprite.im.width > 0 && y + n.sprite.im.height > 0)
       actors.push({
         layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
@@ -4213,6 +4214,11 @@ function tacInAttackRange(u, target) {
 function tacAttackTargets(u) {
   return B.enemies.filter(e => !e.dead && tacInAttackRange(u, e));
 }
+function tacCaptureTargets(u) {
+  // Capture is melee-adjacent only: no ranged/weapon reach, strictly one
+  // orthogonal grid step from the player.
+  return B.enemies.filter(e => !e.dead && Math.abs(e.ge - u.ge) + Math.abs(e.gs - u.gs) === 1);
+}
 function tacFaceForUnit(u) {
   const f = u && u.face;
   if (f && Math.abs(f.e) + Math.abs(f.s) === 1) return f;
@@ -4369,13 +4375,14 @@ function updateTacUI() {
     let enabled = canAct;
     if (t.phase === 'target') enabled = k === (t.targetAction || 'attack');
     else if ((k === 'capture' || k === 'item' || k === 'flee') && t.unit !== P) enabled = false;
+    if (k === 'capture' && enabled && t.phase !== 'target' && t.unit === P && !tacCaptureTargets(P).length) enabled = false;
     b.disabled = !enabled;
     if (k === 'attack' || k === 'capture') b.textContent = (t.phase === 'target' && k === (t.targetAction || 'attack')) ? '取消' : actionLabels[k];
   });
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
   else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机' + (t.unit === P ? '/捕捉/道具/逃跑' : '') + '）';
-  else if (t.phase === 'target' && t.unit && t.actionMode === 'capture') msg = '选择要捕捉的敌人：目标HP越低、你等级越高，成功率越高 · Esc 或点“取消”返回';
+  else if (t.phase === 'target' && t.unit && t.actionMode === 'capture') msg = '选择相邻的敌人进行捕捉：目标HP越低、你等级越高，成功率越高 · Esc 或点“取消”返回';
   else if (t.phase === 'target' && t.unit) msg = (t.boomPlans && t.boomPlans.length) ? '回旋镖：点击任意方向高亮的 3×2 范围确认（会转向）· Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
@@ -4497,8 +4504,8 @@ function tacPlayerCommand(kind) {
   }
   if (kind === 'capture') {
     if (u !== P) return;
-    const targets = aliveEnemies();
-    if (!targets.length) return;
+    const targets = tacCaptureTargets(P);
+    if (!targets.length) { setHint('没有相邻的敌人：先点蓝色格移动到敌人旁边（上下左右相邻）再捕捉'); return; }
     t.targets = targets; t.boomPlans = null;
     t.actionMode = 'capture'; t.targetAction = 'capture'; t.phase = 'target';
     updateTacUI();
