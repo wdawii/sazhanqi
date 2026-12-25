@@ -1157,6 +1157,120 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 #townPanel .worldHint{font-size:11px;color:#92938e;margin:5px 0}
 #townPanel .worldNoResult{padding:16px;text-align:center;color:#c5b18e}
 </style>
+
+<style id="title-screen-ui">
+#titleScreen { position:fixed; inset:0; z-index:200; overflow:auto; background:#0b1b1e; color:#f4e8ce; font-family:var(--ui2-font); }
+#titleScreen[hidden] { display:none !important; }
+#titleScreen::before { content:""; position:fixed; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(4,16,20,.25),rgba(4,13,17,.87)),url('/api/play/minimap/1000.png?size=1600&fit=1') center/cover no-repeat; opacity:.58; filter:saturate(.8) blur(.7px); }
+#titleScreen::after { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 30%,rgba(255,214,135,.14),transparent 58%),radial-gradient(ellipse at 50% 100%,rgba(3,13,17,.84),transparent 65%); }
+.title-wrap { position:relative; z-index:1; width:min(1180px,94vw); min-height:100%; margin:0 auto; padding:24px 0 16px; display:flex; flex-direction:column; justify-content:center; }
+#titleScreen:not([data-view="home"]) .title-wrap { justify-content:flex-start; }
+#titleScreen[data-view="exit"] .title-wrap { justify-content:center; }
+#titleScreen:not([data-view="home"]) .title-brand { display:none; }
+.title-brand { text-align:center; margin:0 0 24px; text-shadow:0 2px 14px rgba(0,0,0,.6); }
+.title-kicker { font-size:12px; letter-spacing:.32em; color:#d7c39d; }
+.title-logo { margin:4px 0 0; font:900 clamp(44px,6vw,86px)/1 "Microsoft YaHei","Noto Sans SC",sans-serif; letter-spacing:.12em; color:#ffe0a2; text-shadow:0 4px 0 #4c331c,0 0 42px rgba(238,167,75,.42); }
+.title-logo span { font-size:.28em; letter-spacing:.12em; vertical-align:middle; margin-left:.22em; color:#bcd9d5; }
+.title-sub { margin-top:7px; color:#dacbaa; letter-spacing:.09em; font-size:13px; }
+.title-foot { margin-top:16px; text-align:center; font-size:10px; letter-spacing:.12em; color:#a8b9b0; }
+.title-home { display:grid; grid-template-columns:minmax(0,1fr) minmax(330px,430px); gap:30px; align-items:center; }
+.title-welcome { padding:4px 0 4px 24px; border-left:2px solid rgba(230,184,97,.55); }
+.title-eyebrow { font-size:10px; letter-spacing:.25em; color:#d8bd87; }
+.title-welcome h2 { margin:6px 0 8px; font-size:clamp(25px,3.2vw,42px); line-height:1.25; letter-spacing:.04em; color:#ffe3ae; font-weight:700; text-shadow:0 2px 14px rgba(0,0,0,.55); }
+.title-welcome p { margin:0; max-width:520px; color:#c5d1c9; font-size:13px; line-height:1.8; }
+.title-facts { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; padding:0; list-style:none; }
+.title-facts li { padding:4px 9px; border-radius:99px; border:1px solid rgba(255,233,187,.24); background:rgba(20,38,40,.55); color:#e3d2ad; font-size:10px; }
+.title-menu { display:grid; gap:10px; padding:16px; border-radius:18px; background:rgba(13,28,31,.68); border:1px solid rgba(255,232,172,.27); box-shadow:0 22px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.13); backdrop-filter:blur(12px); }
+.title-menu-btn { display:grid; grid-template-columns:32px 1fr auto; gap:12px; align-items:center; width:100%; padding:12px 15px; border-radius:12px; border:1px solid rgba(255,243,216,.55); background:linear-gradient(180deg,rgba(255,251,236,.96),rgba(238,223,198,.86)); color:#223c48; text-align:left; cursor:pointer; box-shadow:0 5px 12px rgba(0,0,0,.18),inset 0 1px 0 #fff; transition:transform .12s,box-shadow .12s,background .12s; }
+.title-menu-btn:hover, .title-menu-btn:focus-visible { transform:translateY(-2px); background:linear-gradient(180deg,#fffdf5,#f2e2c0); box-shadow:0 11px 24px rgba(0,0,0,.26),inset 0 1px 0 #fff; outline:none; }
+.title-menu-btn.primary { background:linear-gradient(180deg,#ffe8b3,#e8c27c); border-color:#ffe8bc; color:#432c12; }
+.title-menu-btn .num { font-size:11px; font-weight:700; letter-spacing:.08em; color:#9c7c4e; }
+.title-menu-btn b { display:block; font-size:18px; letter-spacing:.04em; }
+.title-menu-btn small { display:block; margin-top:2px; font-size:10.5px; line-height:1.45; color:#587181; }
+.title-menu-btn.primary small { color:#72522b; }
+.title-menu-btn .go { font-size:19px; opacity:.6; }
+.title-sheet { width:min(1040px,100%); margin:0 auto; padding:18px 22px 20px; border-radius:18px; border:1px solid rgba(255,255,255,.92); background:linear-gradient(145deg,rgba(248,252,252,.95),rgba(215,233,240,.87)); color:#1d3949; box-shadow:0 22px 60px rgba(0,0,0,.4),inset 0 1px 0 #fff; }
+.title-sheet .title-panel-head { display:flex; gap:12px; align-items:flex-start; margin-bottom:9px; }
+.title-sheet .title-panel-kicker { font-size:10px; letter-spacing:.2em; color:#658091; }
+.title-sheet h2 { margin:1px 0 3px; font-size:24px; color:#163b4e; letter-spacing:.05em; }
+.title-panel-lead { margin:0 0 10px; color:#557181; font-size:11.5px; line-height:1.7; }
+.title-back { flex:none; padding:6px 10px; border-radius:9px; border:1px solid rgba(38,72,94,.22); background:rgba(255,255,255,.55); color:#2e5063; cursor:pointer; font-size:11px; }
+.title-back:hover { background:#fff; color:#754711; border-color:rgba(190,132,48,.55); }
+.title-char-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:9px; max-height:56vh; overflow:auto; padding:3px; }
+.title-char-card { display:grid; grid-template-columns:80px 1fr 20px; gap:10px; align-items:center; width:100%; padding:8px 11px; border-radius:12px; border:1px solid rgba(45,82,104,.18); background:rgba(255,255,255,.42); color:#254557; text-align:left; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.85); }
+.title-char-card:hover { background:rgba(255,255,255,.85); border-color:rgba(181,125,47,.55); }
+.title-char-card.is-active { border-color:rgba(181,125,47,.6); background:linear-gradient(145deg,rgba(255,248,226,.95),rgba(247,225,178,.82)); }
+.title-char-avatar { width:80px; height:86px; display:grid; place-items:center; border-radius:9px; background:radial-gradient(ellipse at 50% 75%,rgba(170,201,144,.92),rgba(94,122,78,.94)); overflow:hidden; }
+.title-char-avatar img { width:76px; height:80px; object-fit:contain; image-rendering:pixelated; }
+.title-char-name { display:block; font-size:17px; font-weight:700; color:#1c3b4c; }
+.title-char-meta { display:block; margin-top:3px; font-size:11px; color:#3f6173; }
+.title-char-sub { display:block; margin-top:2px; font-size:10px; color:#69808d; }
+.title-char-active { display:inline-block; margin-left:6px; padding:1px 5px; border-radius:6px; background:rgba(190,132,48,.18); color:#8a5415; font-size:9px; font-weight:700; vertical-align:middle; }
+.title-char-go { font-size:18px; color:#9b6b2e; text-align:right; }
+.title-empty { padding:30px 12px; text-align:center; border:1px dashed rgba(47,84,106,.25); border-radius:12px; color:#547181; background:rgba(255,255,255,.25); }
+.title-empty .title-action { margin-top:12px; }
+.title-action { padding:9px 16px; border-radius:10px; border:1px solid rgba(38,72,94,.25); background:rgba(255,255,255,.62); color:#2f5166; cursor:pointer; font-weight:700; font-size:12px; }
+.title-action:hover { background:#fff; color:#754711; border-color:rgba(190,132,48,.55); }
+.title-action.primary { background:linear-gradient(180deg,#ffe9b7,#e7bf77); border-color:rgba(185,128,46,.55); color:#482b0d; box-shadow:0 4px 12px rgba(159,108,35,.17),inset 0 1px 0 #fff4d2; }
+.title-action.primary:hover { background:linear-gradient(180deg,#fff2cf,#f0ca84); color:#3e2409; }
+.title-action:disabled { opacity:.55; cursor:wait; }
+.title-create-grid { display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:12px 15px; align-items:start; }
+.title-create-block { padding:9px 11px 10px; border-radius:12px; border:1px solid rgba(49,87,110,.13); background:rgba(255,255,255,.3); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+.title-create-block h3 { margin:0 0 6px; color:#234a61; font-size:12.5px; letter-spacing:.05em; }
+.title-create-block h3 small { margin-left:5px; color:#687f8e; font-size:10px; font-weight:400; letter-spacing:0; }
+.title-look-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.title-look { display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; padding:4px 2px 3px; border:1px solid rgba(48,84,104,.15); border-radius:8px; background:rgba(255,255,255,.40); color:#49697c; cursor:pointer; }
+.title-look:hover { background:#fff; border-color:rgba(187,131,52,.5); }
+.title-look.on { background:linear-gradient(180deg,#fff5db,#f0d9a7); border-color:#b87d2b; box-shadow:0 0 0 2px rgba(207,157,77,.28); color:#6c4214; }
+.title-look img { display:block; width:100%; height:52px; object-fit:contain; image-rendering:pixelated; pointer-events:none; }
+.title-look span { display:block; font-size:9px; line-height:1.3; white-space:nowrap; }
+#newCharName { display:block; width:100%; margin:0; padding:9px 10px; border:1px solid rgba(38,72,94,.25); border-radius:9px; outline:none; background:rgba(255,255,255,.73); color:#1e3a4b; font:700 15px var(--ui2-font); }
+#newCharName:focus { border-color:#b67d32; box-shadow:0 0 0 3px rgba(211,163,83,.2); }
+.title-field-note { margin:5px 0 0; color:#68808e; font-size:10px; }
+.title-element-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.title-element-btn { --tone:#a98b52; padding:6px 2px 5px; border-radius:9px; border:1px solid rgba(48,84,104,.16); background:rgba(255,255,255,.4); color:#3e5e70; cursor:pointer; text-align:center; }
+.title-element-btn b { display:block; font-size:16px; color:var(--tone); }
+.title-element-btn small { display:block; font-size:9px; color:#607987; }
+.title-element-btn:hover { background:#fff; }
+.title-element-btn.on { border-color:var(--tone); background:rgba(255,255,255,.82); box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 30%,transparent); }
+.title-attr-row { display:grid; grid-template-columns:minmax(0,1fr) 27px 27px 27px; gap:5px; align-items:center; padding:2px 0; }
+.title-attr-name { color:#315368; font-size:12px; font-weight:700; }
+.title-attr-name small { display:block; margin-top:1px; color:#6e8491; font-size:9px; font-weight:400; }
+.title-step { width:27px; height:25px; padding:0; border:1px solid rgba(48,84,104,.22); border-radius:7px; background:rgba(255,255,255,.58); color:#2c5066; cursor:pointer; font-weight:700; }
+.title-step:hover { background:#fff; border-color:rgba(187,131,52,.55); color:#754711; }
+.title-step:disabled { opacity:.35; cursor:default; }
+.title-attr-val { text-align:center; font-weight:700; color:#1c3e52; font-variant-numeric:tabular-nums; }
+.title-points { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 4px; padding:4px 7px; border-radius:7px; background:rgba(255,255,255,.34); color:#547181; font-size:10px; }
+.title-points b { color:#8a5415; font-size:12px; }
+.title-village-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.title-village-btn { display:block; width:100%; padding:7px 9px; text-align:left; border:1px solid rgba(48,84,104,.15); border-radius:9px; background:rgba(255,255,255,.4); color:#365a6e; cursor:pointer; }
+.title-village-btn:hover { background:#fff; border-color:rgba(187,131,52,.5); }
+.title-village-btn.on { background:linear-gradient(180deg,#fff5db,#f1dba9); border-color:#b87d2b; }
+.title-village-btn b { display:block; font-size:12px; color:#21485f; }
+.title-village-btn small { display:block; margin-top:2px; color:#6b8391; font-size:9px; }
+.title-create-foot { display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.title-create-foot .title-grow { flex:1; }
+.title-error { min-height:16px; margin:8px 0 0; color:#a44432; font-size:11px; font-weight:700; }
+.title-exit { margin:auto; max-width:600px; text-align:center; }
+.title-exit h2 { font-size:30px; margin:0 0 8px; }
+.title-exit p { color:#4d6d7f; line-height:1.8; font-size:13px; }
+#titleScreen .title-foot { text-shadow:0 1px 3px #000; }
+@media (max-width:860px) {
+  .title-home { grid-template-columns:1fr; gap:20px; }
+  .title-welcome { padding-left:16px; }
+  .title-create-grid { grid-template-columns:1fr; }
+  .title-sheet { padding:14px 13px 16px; }
+  .title-look img { height:46px; }
+}
+@media (max-width:520px) {
+  .title-wrap { width:96vw; padding-top:16px; }
+  .title-sheet h2 { font-size:20px; }
+  .title-menu-btn b { font-size:16px; }
+  .title-char-grid { grid-template-columns:1fr; }
+  .title-element-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1194,7 +1308,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div>
 <div class="hint">WASD / 方向键移动 · 点击寻路 · 滚轮或 ± 缩放 · E 打开面板 · 走到传送点换图 · <a href="/">资产浏览器</a></div>
 <div id="skillPanel"><div class="skcard">
-  <h3>选择技能 <small id="skMp"></small></h3>
+  <h3><span id="skTitleText">选择技能</span> <small id="skMp"></small></h3>
   <div id="skList"></div>
   <button id="skClose" class="close">关闭</button>
 </div></div>
@@ -1205,7 +1319,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div></div>
 <div id="sysMenu">
   <div class="skcard syscard">
-    <h3>系统 · 石器时代 2.5 v8.50</h3>
+    <h3>系统 · 石器时代 2.5 v8.51</h3>
     <div class="sysgrid">
       <button id="saveBtn">保存</button>
       <button id="healBtn">治疗</button>
@@ -1244,6 +1358,9 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <div class="taccmd" id="tacCmd">
     <button data-t="auto" id="tacAutoBtn" title="自动战斗：向最近的敌人靠近，相邻时攻击">自动：开</button>
     <button data-t="attack">攻击</button>
+    <button data-t="capture" title="捕捉当前选中的野生宠物；目标HP越低成功率越高">捕捉</button>
+    <button data-t="item" title="使用背包里的药草、回复药、肉等恢复道具">道具</button>
+    <button data-t="flee" title="尝试逃离战斗；失败会消耗本次行动">逃跑</button>
     <button data-t="defend">防御</button>
     <button data-t="wait">待机</button>
   </div>
@@ -1274,6 +1391,16 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <div class="bar"><div class="fill" id="fill"></div></div>
   <div class="txt" id="loadTxt">准备中…</div>
 </div></div>
+<div id="titleScreen" hidden aria-label="石器时代 2.5 开始界面"><div class="title-wrap">
+  <header class="title-brand">
+    <div class="title-kicker">萨姆吉尔的风 · 单机冒险</div>
+    <h1 class="title-logo">石器时代<span>2.5</span></h1>
+    <div class="title-sub">从一片原始岛屿出发 · 写下你的名字</div>
+  </header>
+  <div id="titlePane"></div>
+  <footer class="title-foot">本地浏览器存档 · 原版素材重制 · 无服务器</footer>
+</div></div>
+
 <script>
 'use strict';
 const cv = document.getElementById('game');
@@ -1282,15 +1409,32 @@ const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 240;
-// 原版 2.5 的金发少年造型组：同一角色的五套贴图依次为空手 / 斧 / 棒 / 枪 / 弓。
-// 17 回旋镖借用唯一的远程弓姿态；18 投掷斧借用斧姿态。原版没有独立贴图的两类。
-const PLAYER_ANIM_UNARMED = 100020;
-const PLAYER_ANIM_FALLBACK = 100021;
-const PLAYER_WEAPON_ANIMS = { 0: 100020, 1: 100021, 2: 100022, 3: 100023, 4: 100024, 17: 100024, 18: 100021 };
+// v8.51: 20 original playable looks. Each base group has five poses in order
+// unarmed / axe / club / spear / bow. Boomerang reuses bow; thrown axe reuses axe.
+const PLAYER_APPEARANCES = [
+  [100000, 10201], [100005, 11729], [100010, 13257], [100015, 14785], [100020, 16313],
+  [100025, 17841], [100030, 19369], [100035, 20897], [100040, 22425], [100045, 23953],
+  [100050, 25481], [100055, 27009], [100060, 28537], [100065, 30065], [100070, 31593],
+  [100075, 33121], [100080, 34649], [100085, 36177], [100090, 37705], [100095, 39233]
+].map(([base, preview], i) => ({ base: base, preview: preview, name: '造型 ' + String(i + 1).padStart(2, '0') }));
+const PLAYER_APPEARANCE_DEFAULT = 100020;
+const STARTER_VILLAGES = [
+  { id: 1000, name: '萨姆吉尔村', island: '萨伊那斯' },
+  { id: 2000, name: '玛丽娜丝渔村', island: '萨伊那斯' },
+  { id: 3000, name: '加加村', island: '加鲁卡' },
+  { id: 4000, name: '卡鲁它那村', island: '加鲁卡' }
+];
+const PLAYER_WEAPON_OFFSET = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 17: 4, 18: 1 };
+function playerAppearanceInfo(appearance) {
+  const id = Number(appearance);
+  return PLAYER_APPEARANCES.find(a => a.base === id) || PLAYER_APPEARANCES.find(a => a.base === PLAYER_APPEARANCE_DEFAULT);
+}
+function playerAppearanceBase() { return playerAppearanceInfo(P && P.appearance).base; }
+function playerPreviewUrl(appearance) { return '/api/play/image/' + playerAppearanceInfo(appearance).preview + '.png'; }
 function playerAnimId() {
   const arm = P && P.equip && P.equip.arm;
-  if (!arm) return PLAYER_ANIM_UNARMED;
-  return PLAYER_WEAPON_ANIMS[Number(arm.type)] || PLAYER_ANIM_FALLBACK;
+  const off = arm ? (PLAYER_WEAPON_OFFSET[Number(arm.type)] == null ? 1 : PLAYER_WEAPON_OFFSET[Number(arm.type)]) : 0;
+  return playerAppearanceBase() + off;
 }
 const FAMILY_LIB = __FAMILY_LIB__;
 
@@ -2965,6 +3109,7 @@ const P = {
   attack: 1, defence: 0, agility: 0, gold: 0, potions: 3, inventory: [],
   vital: 0, str: 0, tough: 0, dex: 0, points: 20,
   elements: { earth: 10, water: 0, fire: 0, wind: 0 },
+  appearance: PLAYER_APPEARANCE_DEFAULT, village: 1000, charId: null, createdAt: 0,
   equip: { head: null, body: null, arm: STARTER_ARM, decoration1: null, decoration2: null },
   pets: [makePet('巴朵兰恩', 100373, 1, 106)]
 };
@@ -3504,29 +3649,35 @@ async function enemyTurn() {
   }
 }
 
+function captureChance(target) {
+  if (!target) return 0;
+  const ratio = Math.max(0, Math.min(1, 1 - target.hp / Math.max(1, target.max_hp)));
+  const levelBonus = ((P.level || 1) - (target.level || 1)) * 0.02;
+  return Math.max(0.02, Math.min(0.9, 0.12 + ratio * 0.6 + levelBonus));
+}
 async function tryCapture(target) {
-  if (!target || target.dead) return;
-  const ratio = 1 - target.hp / target.max_hp;
-  const chance = Math.min(0.9, 0.12 + ratio * 0.6 + (P.level - target.level) * 0.02);
+  if (!target || target.dead) return false;
+  const chance = captureChance(target);
   if (Math.random() < chance) {
     target.dead = true; target.captured = true;
     // Keep the wild individual's already-rolled growth (no capture reroll).
     const capturedPet = makePet(target.name, target.anim, target.level || 1, target.id, target);
     capturedPet.hp = Math.max(1, Math.min(target.hp || 1, capturedPet.max_hp));
     P.pets.push(capturedPet);
-    const capSet = await loadBattleSet(target.anim, 3);
-    B.petSet = capSet;
-    B.petSprite = capSet ? capSet.idle : null;
-    if (B.petSprite) B.petScale = Math.min(1, 100 / B.petSprite.im.height, 100 / B.petSprite.im.width);
-    blog('捕捉成功！' + target.name + ' 加入了队伍');
-    addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 60, '捕捉！');
-  } else {
-    blog('捕捉失败…');
-    setReact(P, 'fail', P.set && P.set.failMs ? P.set.failMs : 1250);
-    await sleep(1250);
-    return;
+    // Captured pets join the reserve. The currently active battlefield pet and
+    // its loaded sprite must NOT be replaced mid-battle.
+    blog('捕捉成功！' + target.name + ' 加入了队伍（当前共 ' + P.pets.length + ' 只）');
+    addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 60, '捕捉成功！');
+    updateHudState();
+    saveGame(true);
+    await sleep(450);
+    return true;
   }
-  await sleep(350);
+  blog('捕捉失败…（成功率 ' + Math.round(chance * 100) + '%）');
+  setReact(P, 'fail', P.set && P.set.failMs ? P.set.failMs : 1250);
+  addFloat(P.ax || S.vw * 0.3, (P.ay || S.vh * 0.5) - 55, '捕捉失败');
+  await sleep(1000);
+  return false;
 }
 
 function enterTargetSelect(action, skill) {
@@ -4148,8 +4299,8 @@ function drawTacticsOverlay() {
     }
   }
   if (t.phase === 'target' && t.targets) {
-    ctx.fillStyle = 'rgba(255,70,55,0.20)';
-    ctx.strokeStyle = 'rgba(255,150,100,0.8)';
+    ctx.fillStyle = t.actionMode === 'capture' ? 'rgba(50,205,145,0.24)' : 'rgba(255,70,55,0.20)';
+    ctx.strokeStyle = t.actionMode === 'capture' ? 'rgba(135,255,205,0.92)' : 'rgba(255,150,100,0.8)';
     for (const e of t.targets) {
       if (!tacUnitAlive(e)) continue;
       const p = battleGridAnchor(e.ge, e.gs);
@@ -4184,16 +4335,21 @@ function updateTacUI() {
     html += '<span' + (i === 0 ? ' class="cur"' : '') + '>' + lab.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
   });
   el.innerHTML = html;
-  const attackBtn = document.querySelector('#tacCmd button[data-t="attack"]');
-  if (attackBtn) attackBtn.textContent = t.phase === 'target' ? '取消' : '攻击';
   const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
+  const actionLabels = {attack:'攻击', capture:'捕捉', item:'道具', flee:'逃跑', defend:'防御', wait:'待机'};
   document.querySelectorAll('#tacCmd button').forEach(b => {
-    if (b.dataset.t === 'auto') { b.disabled = t.phase === 'over'; return; }
-    b.disabled = !canAct || (t.phase === 'target' && b.dataset.t !== 'attack');
+    const k = b.dataset.t;
+    if (k === 'auto') { b.disabled = t.phase === 'over'; return; }
+    let enabled = canAct;
+    if (t.phase === 'target') enabled = k === (t.targetAction || 'attack');
+    else if ((k === 'capture' || k === 'item' || k === 'flee') && t.unit !== P) enabled = false;
+    b.disabled = !enabled;
+    if (k === 'attack' || k === 'capture') b.textContent = (t.phase === 'target' && k === (t.targetAction || 'attack')) ? '取消' : actionLabels[k];
   });
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
-  else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机）';
+  else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机' + (t.unit === P ? '/捕捉/道具/逃跑' : '') + '）';
+  else if (t.phase === 'target' && t.unit && t.actionMode === 'capture') msg = '选择要捕捉的敌人：目标HP越低、你等级越高，成功率越高 · Esc 或点“取消”返回';
   else if (t.phase === 'target' && t.unit) msg = (t.boomPlans && t.boomPlans.length) ? '回旋镖：点击任意方向高亮的 3×2 范围确认（会转向）· Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
   else if (t.phase === 'over') msg = '战斗结束';
@@ -4210,7 +4366,7 @@ function tacticsStartRound() {
     ((tacIsAlly(a) ? 0 : 1) - (tacIsAlly(b) ? 0 : 1)) ||
     ((a._tid || 0) - (b._tid || 0)));
   t.round++;
-  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomPlans = null;
+  t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomPlans = null; t.actionMode = ''; t.targetAction = '';
   updateTacUI();
 }
 async function tacticsNextTurn() {
@@ -4224,7 +4380,7 @@ async function tacticsNextTurn() {
     }
     const u = t.order[t.at++];
     if (!tacUnitAlive(u)) continue;
-    t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomPlans = null;
+    t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomPlans = null; t.actionMode = ''; t.targetAction = '';
     if (u.defending) u.defending = false; // defend lasts until the start of its next own turn
     if (u.react) u.react = null;
     if (u.paralysis > 0) {
@@ -4263,6 +4419,7 @@ function tacCancelTarget() {
   t.phase = t.moved ? 'action' : 'move';
   t.targets = [];
   t.boomPlans = null;
+  t.actionMode = ''; t.targetAction = '';
   updateTacUI();
 }
 function tacFinishAction() {
@@ -4278,9 +4435,9 @@ function tacPlayerCommand(kind) {
   if (!t || !B.active || t.phase === 'over' || t.phase === 'busy') return;
   const u = t.unit;
   if (!u || !tacIsAlly(u)) return;
+  if (t.phase === 'target') { tacCancelTarget(); return; }
+  if (t.phase !== 'move' && t.phase !== 'action') return;
   if (kind === 'attack') {
-    if (t.phase === 'target') { tacCancelTarget(); return; }
-    if (t.phase !== 'move' && t.phase !== 'action') return;
     if (u === P && isPlayerBoomerang()) {
       const plans = tacBoomerangPlans(u);
       if (!plans.length) {
@@ -4297,7 +4454,7 @@ function tacPlayerCommand(kind) {
         }
       }
       t.boomPlans = plans;
-      t.phase = 'target';
+      t.actionMode = 'attack'; t.targetAction = 'attack'; t.phase = 'target';
       updateTacUI();
       return;
     }
@@ -4308,12 +4465,30 @@ function tacPlayerCommand(kind) {
       return;
     }
     t.targets = targets;
-    t.phase = 'target';
+    t.actionMode = 'attack'; t.targetAction = 'attack'; t.phase = 'target';
     updateTacUI();
     return;
   }
+  if (kind === 'capture') {
+    if (u !== P) return;
+    const targets = aliveEnemies();
+    if (!targets.length) return;
+    t.targets = targets; t.boomPlans = null;
+    t.actionMode = 'capture'; t.targetAction = 'capture'; t.phase = 'target';
+    updateTacUI();
+    return;
+  }
+  if (kind === 'item') {
+    if (u !== P) return;
+    openBattleItems();
+    return;
+  }
+  if (kind === 'flee') {
+    if (u !== P) return;
+    tacAttemptFlee();
+    return;
+  }
   if (kind === 'defend' || kind === 'wait') {
-    if (t.phase !== 'move' && t.phase !== 'action') return;
     t.phase = 'busy'; t.moveCells = []; t.targets = [];
     if (kind === 'defend') { u.defending = true; setReact(u, 'guard', null); blog(tacName(u) + ' 摆出防御姿态'); }
     else blog(tacName(u) + ' 待机');
@@ -4348,6 +4523,12 @@ function tacCellClick(e, s) {
     return;
   }
   if (t.phase === 'target') {
+    if (t.actionMode === 'capture') {
+      const capTgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
+      if (capTgt && (t.targets || []).includes(capTgt)) { tacPerformCapture(capTgt); return; }
+      setHint('点击高亮的敌人进行捕捉 · Esc 或点“取消”返回');
+      return;
+    }
     if (t.boomPlans && t.boomPlans.length) {
       for (const plan of t.boomPlans) {
         if (plan.area.some(c => c.e === e && c.s === s)) {
@@ -4376,6 +4557,133 @@ async function tacPerformAttack(target) {
   if (B.tac !== t || !B.active) return;
   if (tacCheckEnd()) return;
   await sleep(250);
+  await tacticsNextTurn();
+}
+async function tacPerformCapture(target) {
+  const t = B.tac;
+  if (!t || !B.active || !target || target.dead) return;
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
+  t.actionMode = ''; t.targetAction = '';
+  updateTacUI();
+  await tryCapture(target);
+  if (B.tac !== t || !B.active) return;
+  if (tacCheckEnd()) return;
+  await sleep(180);
+  await tacticsNextTurn();
+}
+function fleeChance() {
+  const es = aliveEnemies();
+  if (!es.length) return 1;
+  const avg = es.reduce((n, e) => n + (Number(e.agility) || 0), 0) / es.length;
+  return Math.max(0.15, Math.min(0.9, 0.35 + ((Number(P.agility) || 0) - avg) * 0.006));
+}
+async function tacAttemptFlee() {
+  const t = B.tac;
+  if (!t || !B.active || t.unit !== P || (t.phase !== 'move' && t.phase !== 'action')) return;
+  t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
+  t.actionMode = ''; t.targetAction = '';
+  updateTacUI();
+  const chance = fleeChance();
+  if (Math.random() < chance) {
+    blog('逃跑成功！');
+    addFloat(P.ax || S.vw * 0.3, (P.ay || S.vh * 0.5) - 55, '逃跑成功');
+    await sleep(450);
+    if (B.tac !== t || !B.active) return;
+    t.phase = 'over';
+    updateTacUI();
+    endBattle();
+    return;
+  }
+  blog('逃跑失败…（成功率 ' + Math.round(chance * 100) + '%）');
+  setReact(P, 'fail', P.set && P.set.failMs ? P.set.failMs : 1250);
+  addFloat(P.ax || S.vw * 0.3, (P.ay || S.vh * 0.5) - 55, '逃跑失败');
+  await sleep(900);
+  if (B.tac !== t || !B.active) return;
+  await tacticsNextTurn();
+}
+function battleItemEffect(meta) {
+  if (!meta) return null;
+  const name = String(meta.name || ''), desc = String(meta.description || '');
+  if (/^药草[1-5]$/.test(name)) return {kind:'hp', amount:25, label:'耐久 +25', scope:'self'};
+  if (!/回复/.test(desc)) return null;
+  let m = desc.match(/耐(?:久力)?\s*(\d+)/);
+  if (m) {
+    const amount = Math.max(1, Number(m[1]) || 0);
+    return {kind:'hp', amount:amount, label:'耐久 +'+amount+(/全体/.test(desc)?' · 我方全体':''), scope:/全体/.test(desc)?'all':'self'};
+  }
+  m = desc.match(/气(?:力)?\s*(\d+)/);
+  if (m) return {kind:'mp', amount:Math.max(1, Number(m[1]) || 0), label:'气力 +'+Number(m[1]), scope:'self'};
+  return null;
+}
+async function openBattleItems() {
+  const t = B.tac;
+  if (!B.active || !t || t.unit !== P || (t.phase !== 'move' && t.phase !== 'action')) return;
+  const panel = document.getElementById('skillPanel'), list = document.getElementById('skList');
+  if (!panel || !list) return;
+  const title = document.getElementById('skTitleText'); if (title) title.textContent = '使用战斗道具';
+  document.getElementById('skClose').textContent = '返回';
+  document.getElementById('skMp').textContent = 'HP ' + P.hp + ' / ' + P.maxhp + ' · MP ' + P.mp + ' / ' + P.maxmp;
+  list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">读取背包…</div>';
+  panel.classList.add('on');
+  await ensureItemMeta((P.inventory || []).map(e => e && e.id).filter(id => typeof id === 'number'));
+  if (!B.active || !B.tac || B.tac.unit !== P || B.tac.phase === 'over' || B.tac.phase === 'busy') return;
+  list.innerHTML = '';
+  let usable = 0;
+  (P.inventory || []).forEach(entry => {
+    if (!entry || entry.count <= 0) return;
+    const meta = M.items && M.items[entry.id];
+    const effect = battleItemEffect(meta);
+    if (!effect) return;
+    usable++;
+    const fullNow = effect.kind === 'hp' ? (P.hp >= P.maxhp) : (P.mp >= P.maxmp);
+    const b = document.createElement('button');
+    b.type = 'button'; b.disabled = fullNow;
+    b.innerHTML = '<span><b>' + ui2Esc((meta.name || '物品') + ' ×' + entry.count) + '</b><br><small>' + ui2Esc(meta.description || '') + ' · ' + ui2Esc(effect.label) + '</small></span>' +
+      '<span class="mp">' + (effect.kind === 'hp' ? 'HP' : 'MP') + ' +' + effect.amount + (fullNow ? ' · 已满' : '') + '</span>';
+    b.onclick = () => { closeSkills(); tacUseBattleItem(entry.id); };
+    list.appendChild(b);
+  });
+  if (!usable) list.innerHTML = '<div class="sk-empty">没有可在战斗中使用的回复道具</div>';
+}
+async function tacUseBattleItem(id) {
+  const t = B.tac;
+  if (!B.active || !t || t.unit !== P || (t.phase !== 'move' && t.phase !== 'action')) return;
+  const meta = M.items && M.items[id], effect = battleItemEffect(meta);
+  const entry = (P.inventory || []).find(e => e && e.id === id);
+  if (!effect || !meta || !entry || entry.count <= 0) { setHint('这个物品现在不能使用'); return; }
+  if (effect.kind === 'hp' && P.hp >= P.maxhp && !(effect.scope === 'all' && P.pets[0] && P.pets[0].hp > 0 && P.pets[0].hp < P.pets[0].max_hp)) {
+    setHint('耐久力已满，不需要使用'); return;
+  }
+  if (effect.kind === 'mp' && P.mp >= P.maxmp) { setHint('气力已满，不需要使用'); return; }
+  t.phase = 'busy'; t.moveCells = []; t.targets = []; t.boomPlans = null; t.actionMode = ''; t.targetAction = '';
+  entry.count -= 1;
+  if (entry.count <= 0) P.inventory = (P.inventory || []).filter(e => e && e.id !== id);
+  let restored = 0;
+  if (effect.kind === 'hp') {
+    const targets = effect.scope === 'all' ? [P, P.pets[0]] : [P];
+    for (const u of targets) {
+      if (!u || u.hp == null || u.hp <= 0) continue;
+      const before = u.hp;
+      u.hp = Math.min(u.max_hp || u.maxhp || 1, u.hp + effect.amount);
+      restored += Math.max(0, u.hp - before);
+    }
+    blog('你使用了 ' + meta.name + '，恢复了 ' + restored + ' 点耐久力');
+    addFloat(P.ax || S.vw * 0.28, (P.ay || S.vh * 0.5) - 58, '+' + restored);
+  } else {
+    const before = P.mp;
+    P.mp = Math.min(P.maxmp || 1, P.mp + effect.amount);
+    restored = Math.max(0, P.mp - before);
+    blog('你使用了 ' + meta.name + '，恢复了 ' + restored + ' 点气力');
+    addFloat(P.ax || S.vw * 0.28, (P.ay || S.vh * 0.5) - 58, '气力 +' + restored);
+  }
+  if (/药草/.test(meta.name || '')) {
+    P.potions = (P.inventory || []).filter(e => /药草/.test((M.items && M.items[e.id] && M.items[e.id].name) || '')).reduce((n, e) => n + e.count, 0);
+  }
+  updateHudState();
+  saveGame(true);
+  await sleep(420);
+  if (B.tac !== t || !B.active) return;
+  if (tacCheckEnd()) return;
   await tacticsNextTurn();
 }
 async function tacBoomerangAttack(u, area, face) {
@@ -5374,9 +5682,14 @@ function scheduleAutoSave(delay) {
 function saveGame(silent) {
   if (!S.ready || !S.player) return;
   try {
-    localStorage.setItem('sa_save', JSON.stringify({
+    if (!P.charId) P.charId = newCharacterId();
+    if (!P.createdAt) P.createdAt = Date.now();
+    const data = {
+      charId: P.charId, createdAt: P.createdAt,
       map: S.mapId, e: S.player.e, s: S.player.s, ts: Date.now(), weaponBalance: 2,
       P: {
+        charId: P.charId, name: P.name || '你', appearance: P.appearance,
+        village: P.village, elements: P.elements,
         level: P.level, exp: P.exp, next: P.next, hp: P.hp, maxhp: P.maxhp,
         mp: P.mp, maxmp: P.maxmp, attack: P.attack, defence: P.defence,
         agility: P.agility, gold: P.gold, potions: P.potions,
@@ -5384,7 +5697,9 @@ function saveGame(silent) {
         equip: P.equip,
         pets: (P.pets || []).map(cleanPetState), inventory: P.inventory
       }
-    }));
+    };
+    localStorage.setItem('sa_save', JSON.stringify(data));
+    syncRosterWithSave(data);
     LAST_SAVE_AT = Date.now();
     SAVE_ERROR = '';
     updateSaveStatus();
@@ -5401,12 +5716,16 @@ function loadSave() {
   try {
     const raw = localStorage.getItem('sa_save');
     if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || !data.P) return null;
+    const data = normalizeCharacterSave(JSON.parse(raw));
+    if (!data) return null;
     const hadPrimary = ['vital', 'str', 'tough', 'dex'].every(k => typeof data.P[k] === 'number');
     const hadEquip = data.P.equip && typeof data.P.equip === 'object';
     Object.assign(P, data.P);
     P.elements = Object.assign({ earth: 10, water: 0, fire: 0, wind: 0 }, P.elements || {});
+    P.charId = data.charId;
+    P.createdAt = Number(data.createdAt) || Number(data.ts) || Date.now();
+    P.appearance = playerAppearanceInfo(P.appearance).base;
+    P.village = Number(P.village) || 1000;
     if (!hadPrimary) {
       P.vital = 0; P.str = 0; P.tough = 0; P.dex = 0;
       P.points = 20 + 3 * Math.max(0, (Number(P.level) || 1) - 1);
@@ -5465,6 +5784,56 @@ function loadSave() {
     updateSaveStatus();
     return data;
   } catch (e) { return null; }
+}
+/* v8.51: character roster (multiple local characters) + legacy sa_save migration. */
+function newCharacterId() {
+  return 'c' + Date.now().toString(36) + Math.floor(Math.random() * 0x100000).toString(36);
+}
+function normalizeCharacterSave(data) {
+  if (!data || !data.P || typeof data.P !== 'object') return null;
+  if (!data.charId) data.charId = newCharacterId();
+  if (!data.createdAt) data.createdAt = Number(data.ts) || Date.now();
+  data.P.charId = data.charId;
+  if (!data.P.name) data.P.name = '你';
+  const app = Number(data.P.appearance);
+  data.P.appearance = PLAYER_APPEARANCES.some(a => a.base === app) ? app : PLAYER_APPEARANCE_DEFAULT;
+  const village = Number(data.P.village);
+  data.P.village = STARTER_VILLAGES.some(v => v.id === village) ? village : 1000;
+  if (!data.P.elements || typeof data.P.elements !== 'object') data.P.elements = { earth: 10, water: 0, fire: 0, wind: 0 };
+  return data;
+}
+function readRosterRaw() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('sa_roster') || 'null');
+    if (parsed && Array.isArray(parsed.characters)) return parsed;
+  } catch (e) {}
+  return { version: 1, activeId: null, characters: [] };
+}
+function writeRosterRaw(roster) {
+  try { localStorage.setItem('sa_roster', JSON.stringify(roster)); } catch (e) {}
+}
+function getCharacterRoster() {
+  const roster = readRosterRaw();
+  roster.characters = (roster.characters || []).map(normalizeCharacterSave).filter(Boolean);
+  let active = null;
+  try { active = normalizeCharacterSave(JSON.parse(localStorage.getItem('sa_save') || 'null')); } catch (e) {}
+  if (active) {
+    const i = roster.characters.findIndex(c => c.charId === active.charId);
+    if (i >= 0) roster.characters[i] = active; else roster.characters.push(active);
+    roster.activeId = active.charId;
+    try { localStorage.setItem('sa_save', JSON.stringify(active)); } catch (e) {}
+  }
+  if (roster.activeId && !roster.characters.some(c => c.charId === roster.activeId)) roster.activeId = null;
+  writeRosterRaw(roster);
+  return roster;
+}
+function syncRosterWithSave(data) {
+  const roster = readRosterRaw();
+  roster.characters = (roster.characters || []).map(normalizeCharacterSave).filter(Boolean);
+  const i = roster.characters.findIndex(c => c.charId === data.charId);
+  if (i >= 0) roster.characters[i] = data; else roster.characters.push(data);
+  roster.activeId = data.charId;
+  writeRosterRaw(roster);
 }
 function updateOrbs() {
   const hp = document.getElementById('hpFill');
@@ -5665,6 +6034,8 @@ async function openSkills() {
   const panel = document.getElementById('skillPanel');
   const list = document.getElementById('skList');
   if (!panel || !list) return;
+  const title = document.getElementById('skTitleText'); if (title) title.textContent = '选择技能';
+  document.getElementById('skClose').textContent = '关闭';
   list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">载入技能…</div>';
   panel.classList.add('on');
   document.getElementById('skMp').textContent = 'MP ' + P.mp + ' / ' + P.maxmp;
@@ -6066,7 +6437,7 @@ function renderClassicStatus(host) {
     `<div class="ui2-alloc-row"><span class="k">${label}</span><span class="v">${Number(P[key]) || 0}<button class="ui2-btn ghost ui2-alloc-btn" data-alloc="${key}"${(P.points || 0) > 0 ? "" : " disabled"}>+1</button></span></div>`
   ).join("");
   const body = `<div class="ui2-hero">` +
-    `<div class="ui2-portrait"><img src="/api/play/uiart/face-100020-0.png?v=84" alt=""></div>` +
+    `<div class="ui2-portrait"><img src="${playerPreviewUrl(P.appearance)}" alt="${ui2Esc(playerAppearanceInfo(P.appearance).name)}"></div>` +
     `<div class="ui2-hero-main">` +
       `<div class="ui2-name-row"><span class="ui2-name">${ui2Esc(P.name || "旅行者")}</span><span class="ui2-chip gold">Lv.${P.level}</span><span class="ui2-chip green">状态良好</span></div>` +
       `<div class="ui2-subline">萨姆吉尔 · 石器猎人</div>` +
@@ -6748,6 +7119,10 @@ window.addEventListener('error', ev => drawError(ev.error || ev.message));
 
 window.addEventListener('keydown', function (ev) {
   const k = ev.key.toLowerCase();
+  if (document.body.classList.contains('title-open')) {
+    if (k === 'escape' && TITLE_VIEW !== 'home') showTitleScreen('home');
+    return;
+  }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) >= 0) {
     ev.preventDefault();
     S.keys[k] = true;
@@ -6803,31 +7178,306 @@ window.addEventListener('blur', function () { S.keys = {}; });
     setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
   }).observe(stateEl, { childList:true, characterData:true, subtree:true });
 })();
+/* ---------------- v8.51: title screen, character creation, character roster ---------------- */
+let TITLE_VIEW = 'home';
+let TITLE_BUSY = false;
+let TITLE_ERROR = '';
+let NEW_CHAR = null;
+const NEW_CHAR_POINTS = 20;
+
+function resetNewCharDraft() {
+  NEW_CHAR = {
+    name: '阿金', appearance: PLAYER_APPEARANCE_DEFAULT, element: 'earth',
+    attrs: { vital: 5, str: 5, tough: 5, dex: 5 }, village: STARTER_VILLAGES[0].id
+  };
+  TITLE_ERROR = '';
+}
+function titleSaveStamp(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return '尚未保存';
+  const d = new Date(n);
+  if (isNaN(d.getTime())) return '尚未保存';
+  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+function titleElementNames(elements) {
+  const vals = elementProfileValues(elements);
+  const labels = ELEMENT_BAR_DEFS.filter(def => Number(vals[def[0]]) > 0).map(def => def[1] + '属性');
+  return labels.length ? labels.join(' / ') : '无属性';
+}
+function titleHomeHtml() {
+  const roster = getCharacterRoster();
+  const n = roster.characters.length;
+  return `<div class="title-home">` +
+    `<section class="title-welcome">` +
+      `<div class="title-eyebrow">A NEW JOURNEY ON THE ORIGINAL ISLE</div>` +
+      `<h2>你要从哪一座村庄，<br>开始这场冒险？</h2>` +
+      `<p>创建一位新人物，选择属于你的形象、名字、元素、四维属性与出生村庄；或者读取本机已保存的人物，从上次停下的地方继续。</p>` +
+      `<ul class="title-facts"><li>20 种原版人物形象</li><li>地 · 水 · 火 · 风</li><li>四维属性 20 点</li><li>4 座出生村庄</li></ul>` +
+    `</section>` +
+    `<nav class="title-menu" aria-label="开始菜单">` +
+      `<button type="button" class="title-menu-btn primary" data-taction="new"><span class="num">01</span><span><b>新建人物</b><small>选择形象、名字、元素、四维属性与出生村庄</small></span><span class="go">→</span></button>` +
+      `<button type="button" class="title-menu-btn" data-taction="select"><span class="num">02</span><span><b>选择已有人物</b><small>${n ? ('读取本机存档，继续冒险 · 已有 ' + n + ' 位人物') : '读取本机存档 · 暂无已保存的人物'}</small></span><span class="go">→</span></button>` +
+      `<button type="button" class="title-menu-btn" data-taction="exit"><span class="num">03</span><span><b>离开游戏</b><small>关闭游戏页面，离开这片岛屿</small></span><span class="go">→</span></button>` +
+    `</nav>` +
+  `</div>`;
+}
+function titleSelectHtml() {
+  const roster = getCharacterRoster();
+  const chars = roster.characters.slice().sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+  const cards = chars.map(c => {
+    const pp = c.P || {};
+    const app = playerAppearanceInfo(pp.appearance);
+    const village = STARTER_VILLAGES.find(v => v.id === Number(pp.village));
+    const active = c.charId === roster.activeId;
+    return `<button type="button" class="title-char-card${active ? ' is-active' : ''}" data-taction="play" data-charid="${ui2Esc(c.charId)}" title="读取存档，开始游玩">` +
+      `<span class="title-char-avatar"><img src="${playerPreviewUrl(pp.appearance)}" alt="${ui2Esc(app.name)}"></span>` +
+      `<span><span class="title-char-name">${ui2Esc(pp.name || '未命名')}${active ? '<span class="title-char-active">当前</span>' : ''}</span>` +
+      `<span class="title-char-meta">Lv.${Number(pp.level) || 1} · ${ui2Esc(village ? village.name : '未知村庄')} · ${ui2Esc(titleElementNames(pp.elements))}</span>` +
+      `<span class="title-char-sub">${ui2Esc(app.name)} · 上次保存 ${ui2Esc(titleSaveStamp(c.ts))}</span></span>` +
+      `<span class="title-char-go">›</span></button>`;
+  }).join('');
+  return `<section class="title-sheet">` +
+    `<div class="title-panel-head"><button type="button" class="title-back" data-taction="home">← 主菜单</button><div><div class="title-panel-kicker">LOAD CHARACTER</div><h2>选择已有人物</h2></div></div>` +
+    `<p class="title-panel-lead">读取本机浏览器中的存档，从上次停下的地方继续游玩。</p>` +
+    (chars.length ? `<div class="title-char-grid">${cards}</div>` :
+      `<div class="title-empty"><b>还没有已保存的人物</b><p>先创建一位新人物，存档会自动记录在这个浏览器里。</p><button type="button" class="title-action primary" data-taction="new">新建人物</button></div>`) +
+    `</section>`;
+}
+function titleCreateHtml() {
+  if (!NEW_CHAR) resetNewCharDraft();
+  const d = NEW_CHAR;
+  const attrs = d.attrs || {};
+  const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(attrs[k]) || 0), 0);
+  const remain = NEW_CHAR_POINTS - total;
+  const looks = PLAYER_APPEARANCES.map(a =>
+    `<button type="button" class="title-look${a.base === Number(d.appearance) ? ' on' : ''}" data-taction="look" data-value="${a.base}" title="${ui2Esc(a.name)}" aria-label="人物${ui2Esc(a.name)}" aria-pressed="${a.base === Number(d.appearance)}">` +
+    `<img src="/api/play/image/${a.preview}.png" alt=""><span>${ui2Esc(a.name)}</span></button>`).join('');
+  const elements = ELEMENT_BAR_DEFS.map(([key, label, color]) =>
+    `<button type="button" class="title-element-btn${d.element === key ? ' on' : ''}" data-taction="element" data-value="${key}" style="--tone:${color}" aria-pressed="${d.element === key}"><b>${label}</b><small>${label}属性</small></button>`).join('');
+  const attrDefs = [['vital', '体力', '耐久力'], ['str', '腕力', '攻击力'], ['tough', '耐力', '防御力'], ['dex', '速度', '敏捷力']];
+  const attrRows = attrDefs.map(([key, label, tip]) => {
+    const val = Number(attrs[key]) || 0;
+    return `<div class="title-attr-row"><span class="title-attr-name">${label}<small>${tip}</small></span>` +
+      `<button type="button" class="title-step" data-taction="attrMinus" data-stat="${key}" aria-label="${label}减一点"${val <= 0 ? ' disabled' : ''}>−</button>` +
+      `<span class="title-attr-val">${val}</span>` +
+      `<button type="button" class="title-step" data-taction="attrPlus" data-stat="${key}" aria-label="${label}加一点"${remain <= 0 ? ' disabled' : ''}>+</button></div>`;
+  }).join('');
+  const villages = STARTER_VILLAGES.map(v =>
+    `<button type="button" class="title-village-btn${Number(d.village) === v.id ? ' on' : ''}" data-taction="village" data-value="${v.id}" aria-pressed="${Number(d.village) === v.id}"><b>${v.name}</b><small>${v.island}</small></button>`).join('');
+  const err = TITLE_ERROR ? `<div class="title-error" role="alert">${ui2Esc(TITLE_ERROR)}</div>` : '<div class="title-error" role="alert"></div>';
+  const nameEsc = ui2Esc(d.name).replace(/"/g, '&quot;');
+  return `<section class="title-sheet title-subpage title-create">` +
+    `<div class="title-panel-head"><button type="button" class="title-back" data-taction="home">← 主菜单</button><div><div class="title-panel-kicker">CREATE CHARACTER</div><h2>新建人物</h2></div></div>` +
+    `<p class="title-panel-lead">从 20 种原版造型中挑选你的形象，填好名字，再选择元素、四维属性与出生村庄。创建后会保存到本机，并自动带入这个角色。</p>` +
+    `<div class="title-create-grid">` +
+      `<div>` +
+        `<div class="title-create-block"><h3>人物形象 <small>选择你的原版造型</small></h3><div class="title-look-grid">${looks}</div></div>` +
+        `<div class="title-create-block" style="margin-top:10px"><h3>人物名字</h3><input id="newCharName" type="text" maxlength="16" value="${nameEsc}" placeholder="请输入名字" autocomplete="off" spellcheck="false" aria-label="人物名字"><p class="title-field-note">最多 16 个字，名字会显示在人物面板和存档卡上。</p></div>` +
+        `<div class="title-create-block" style="margin-top:10px"><h3>元素 <small>地克水 · 水克火 · 火克风 · 风克地</small></h3><div class="title-element-grid">${elements}</div></div>` +
+      `</div>` +
+      `<div>` +
+        `<div class="title-create-block"><h3>四维属性 <small>共 ${NEW_CHAR_POINTS} 点 · 也就是原版的思维属性</small></h3>` +
+          `<div class="title-points"><span>已分配 <b>${total}</b> / ${NEW_CHAR_POINTS} · 剩余 <b>${remain}</b></span><button type="button" class="title-action" style="padding:3px 8px;font-size:10px" data-taction="attrsEven">均衡 5 / 5 / 5 / 5</button></div>` +
+          `${attrRows}` +
+          `<p class="title-field-note">体力 → 耐久力，腕力 → 攻击力，耐力 → 防御力，速度 → 敏捷力。</p>` +
+        `</div>` +
+        `<div class="title-create-block" style="margin-top:10px"><h3>出生村庄 <small>决定你醒来的第一张地图</small></h3><div class="title-village-grid">${villages}</div></div>` +
+      `</div>` +
+    `</div>` +
+    `${err}` +
+    `<div class="title-create-foot"><button type="button" class="title-action" data-taction="home">取消</button><span class="title-grow"></span><button type="button" class="title-action primary" data-taction="create"${TITLE_BUSY ? ' disabled' : ''}>${TITLE_BUSY ? '正在创建…' : '创建并进入游戏'}</button></div>` +
+  `</section>`;
+}
+function titleExitHtml() {
+  return `<section class="title-sheet title-exit"><div class="title-panel-kicker">LEAVE THE ISLAND</div><h2>你已离开游戏</h2>` +
+    `<p>如果游戏页面没有自动关闭，可以直接关闭这个标签页。<br>你的人物存档仍保留在本机浏览器中，下一次还可以从这里读取。</p>` +
+    `<button type="button" class="title-action primary" data-taction="home">返回开始界面</button></section>`;
+}
+function bindTitleControls() {
+  const pane = document.getElementById('titlePane');
+  if (!pane) return;
+  pane.querySelectorAll('[data-taction]').forEach(btn => btn.addEventListener('click', onTitleAction));
+  const inp = document.getElementById('newCharName');
+  if (inp) {
+    inp.addEventListener('input', () => { if (NEW_CHAR) NEW_CHAR.name = inp.value; });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); submitNewCharacter(); } });
+  }
+}
+function onTitleAction(ev) {
+  const btn = ev.currentTarget;
+  const act = btn.getAttribute('data-taction');
+  if (!act) return;
+  if (act === 'new') { resetNewCharDraft(); showTitleScreen('create'); return; }
+  if (act === 'select') { TITLE_ERROR = ''; showTitleScreen('select'); return; }
+  if (act === 'home') { TITLE_ERROR = ''; showTitleScreen('home'); return; }
+  if (act === 'exit') { leaveGameFromTitle(); return; }
+  if (act === 'play') { startExistingCharacter(btn.getAttribute('data-charid')); return; }
+  if (!NEW_CHAR) resetNewCharDraft();
+  if (act === 'look') { NEW_CHAR.appearance = Number(btn.getAttribute('data-value')); TITLE_ERROR = ''; renderTitle('create'); return; }
+  if (act === 'element') { NEW_CHAR.element = btn.getAttribute('data-value'); TITLE_ERROR = ''; renderTitle('create'); return; }
+  if (act === 'village') { NEW_CHAR.village = Number(btn.getAttribute('data-value')); TITLE_ERROR = ''; renderTitle('create'); return; }
+  if (act === 'attrPlus' || act === 'attrMinus') {
+    const stat = btn.getAttribute('data-stat');
+    const cur = Number(NEW_CHAR.attrs[stat]) || 0;
+    const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(NEW_CHAR.attrs[k]) || 0), 0);
+    if (act === 'attrPlus' && total < NEW_CHAR_POINTS) NEW_CHAR.attrs[stat] = cur + 1;
+    else if (act === 'attrMinus' && cur > 0) NEW_CHAR.attrs[stat] = cur - 1;
+    TITLE_ERROR = ''; renderTitle('create'); return;
+  }
+  if (act === 'attrsEven') { NEW_CHAR.attrs = { vital: 5, str: 5, tough: 5, dex: 5 }; TITLE_ERROR = ''; renderTitle('create'); return; }
+  if (act === 'create') { submitNewCharacter(); return; }
+}
+function renderTitle(view) {
+  TITLE_VIEW = view || 'home';
+  const screen = document.getElementById('titleScreen');
+  if (!screen) return;
+  screen.hidden = false;
+  screen.dataset.view = TITLE_VIEW;
+  document.body.classList.add('title-open');
+  const pane = document.getElementById('titlePane');
+  if (!pane) return;
+  if (TITLE_VIEW === 'create') pane.innerHTML = titleCreateHtml();
+  else if (TITLE_VIEW === 'select') pane.innerHTML = titleSelectHtml();
+  else if (TITLE_VIEW === 'exit') pane.innerHTML = titleExitHtml();
+  else pane.innerHTML = titleHomeHtml();
+  bindTitleControls();
+  screen.scrollTop = 0;
+}
+function showTitleScreen(view) {
+  TITLE_BUSY = false;
+  if ((view || 'home') !== 'create' && view !== 'exit') TITLE_ERROR = '';
+  const loading = document.getElementById('loading');
+  if (loading) loading.style.display = 'none';
+  renderTitle(view || 'home');
+}
+function hideTitleScreen() {
+  const screen = document.getElementById('titleScreen');
+  if (screen) screen.hidden = true;
+  document.body.classList.remove('title-open');
+}
+function startExistingCharacter(charId) {
+  if (TITLE_BUSY) return;
+  TITLE_BUSY = true;
+  const roster = getCharacterRoster();
+  const found = roster.characters.find(c => c.charId === charId);
+  if (!found) { TITLE_BUSY = false; TITLE_ERROR = '没有找到这张人物存档。'; renderTitle('select'); return; }
+  try { localStorage.setItem('sa_save', JSON.stringify(found)); } catch (e) {
+    TITLE_BUSY = false; TITLE_ERROR = '浏览器存储不可用，无法读取存档。'; renderTitle('select'); return;
+  }
+  roster.activeId = found.charId;
+  writeRosterRaw(roster);
+  const saved = loadSave();
+  if (!saved) { TITLE_BUSY = false; TITLE_ERROR = '读取存档失败，请确认档案没有被损坏。'; renderTitle('select'); return; }
+  TITLE_BUSY = false;
+  hideTitleScreen();
+  startGameWorld(saved, { fresh: false });
+}
+function validateNewCharacter() {
+  if (!NEW_CHAR) return '请重新打开新建人物。';
+  const name = String(NEW_CHAR.name || '').trim().replace(/\s+/g, ' ');
+  if (!name) return '请先为人物起一个名字。';
+  if ([...name].length > 16) return '名字最多 16 个字。';
+  const attrs = NEW_CHAR.attrs || {};
+  const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(attrs[k]) || 0), 0);
+  if (total !== NEW_CHAR_POINTS) return '四维属性需要正好分配 ' + NEW_CHAR_POINTS + ' 点（现在是 ' + total + ' 点）。';
+  if (!PLAYER_APPEARANCES.some(a => a.base === Number(NEW_CHAR.appearance))) return '请选择人物形象。';
+  if (!ELEMENT_BAR_DEFS.some(e => e[0] === NEW_CHAR.element)) return '请选择元素。';
+  if (!STARTER_VILLAGES.some(v => v.id === Number(NEW_CHAR.village))) return '请选择出生村庄。';
+  return '';
+}
+function resetPlayerForNewCharacter(d) {
+  const attrs = d.attrs || {};
+  const total = ['vital', 'str', 'tough', 'dex'].reduce((n, k) => n + (Number(attrs[k]) || 0), 0);
+  const elements = { earth: 0, water: 0, fire: 0, wind: 0 };
+  elements[d.element] = 10;
+  const pet = makePet('巴朵兰恩', 100373, 1, 106);
+  for (const k of Object.keys(P)) delete P[k];
+  Object.assign(P, {
+    charId: newCharacterId(), createdAt: Date.now(), name: d.name, appearance: Number(d.appearance), village: Number(d.village),
+    elements: elements, level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 20, maxmp: 20,
+    attack: 1, defence: 0, agility: 0, gold: 0, potions: 3,
+    inventory: [{ id: 0, count: 1 }, { id: 2080, count: 3 }],
+    vital: Number(attrs.vital) || 0, str: Number(attrs.str) || 0, tough: Number(attrs.tough) || 0, dex: Number(attrs.dex) || 0,
+    points: NEW_CHAR_POINTS - total,
+    equip: { head: null, body: null, arm: Object.assign({}, STARTER_ARM), decoration1: null, decoration2: null },
+    pets: [pet]
+  });
+  recalcPlayerStats({ fullHeal: true });
+  P.hp = P.maxhp; P.mp = P.maxmp;
+  S.ready = false; S.player = null; S.mapId = 0; S.map = null; S.layers = null; S.anims = {}; S.dir = 0; S.mapName = '';
+}
+async function submitNewCharacter() {
+  if (TITLE_BUSY || !NEW_CHAR) return;
+  const inp = document.getElementById('newCharName');
+  if (inp) NEW_CHAR.name = inp.value;
+  NEW_CHAR.name = String(NEW_CHAR.name || '').trim().replace(/\s+/g, ' ');
+  const error = validateNewCharacter();
+  if (error) { TITLE_ERROR = error; renderTitle('create'); return; }
+  TITLE_ERROR = '';
+  TITLE_BUSY = true;
+  const btn = document.querySelector('[data-taction="create"]');
+  if (btn) { btn.disabled = true; btn.textContent = '正在创建…'; }
+  try {
+    const d = NEW_CHAR;
+    const spawn = await getJSON('/api/play/townspawn/' + Number(d.village));
+    if (!spawn || !spawn.map) throw new Error('出生村庄不可用');
+    resetPlayerForNewCharacter(d);
+    TITLE_BUSY = false;
+    hideTitleScreen();
+    startGameWorld(null, { fresh: true, spawn: { map: Number(spawn.map), e: Number(spawn.e), s: Number(spawn.s) } });
+  } catch (e) {
+    TITLE_BUSY = false;
+    TITLE_ERROR = '创建失败：' + ((e && e.message) || '请稍后重试');
+    renderTitle('create');
+  }
+}
+function leaveGameFromTitle() {
+  try { if (typeof window.close === 'function') window.close(); } catch (e) {}
+  setTimeout(() => {
+    const screen = document.getElementById('titleScreen');
+    if (screen && !screen.hidden) renderTitle('exit');
+  }, 80);
+}
+function startGameWorld(saved, opts) {
+  opts = opts || {};
+  TITLE_BUSY = false;
+  if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
+  const startMap = saved ? saved.map : (opts.spawn ? opts.spawn.map : 1000);
+  const startSpawn = saved ? { e: saved.e, s: saved.s } : (opts.spawn ? { e: opts.spawn.e, s: opts.spawn.s } : undefined);
+  loadMap(startMap, startSpawn)
+    .then(() => {
+      if (opts.fresh) saveGame(true);
+      const bootHud = document.getElementById('hudState');
+      if (bootHud) {
+        bootHud.textContent = opts.fresh
+          ? ('新人物已创建 · ' + (P.name || '') + ' · 自动保存中…')
+          : saved ? ('已读取本机存档 · Lv' + P.level + ' · ' + (P.gold || 0) + ' G') : '已创建新存档，自动保存中…';
+        setTimeout(updateHudState, 2400);
+      }
+      refreshEquippedItemMeta();
+      // First start (or an old-save migration): all primary points are still unspent.
+      if (!/[?&](?:battle=1|testbattle=|noauto=1)/.test(location.search) &&
+          (P.points || 0) > 0 &&
+          ((P.vital || 0) + (P.str || 0) + (P.tough || 0) + (P.dex || 0)) === 0) {
+        setTimeout(() => openMenu('char'), 700);
+      }
+      // dev shortcut: /play?battle=1 jumps straight into an encounter
+      if (/[?&]battle=1/.test(location.search)) setTimeout(() => beginEncounter(), 700);
+      const tb = /[?&]testbattle=([0-9]+(?:,[0-9]+)*)/.exec(location.search);
+      if (tb) setTimeout(() => beginTestBattle(tb[1]), 900);
+    })
+    .catch(() => loadMap(1000).catch(e => fail('启动失败：' + e.message)));
+}
 resize();
 requestAnimationFrame(tick);
 syncAutoBattleUI();
-const saved = loadSave();
-if (!P.inventory || !P.inventory.length) P.inventory = [{ id: 0, count: 1 }, { id: 2080, count: 3 }];
-loadMap(saved ? saved.map : 1000, saved ? { e: saved.e, s: saved.s } : undefined)
-  .then(() => {
-    const bootHud = document.getElementById('hudState');
-    if (bootHud) {
-      bootHud.textContent = saved ? ('已读取本机存档 · Lv' + P.level + ' · ' + (P.gold || 0) + ' G') : '已创建新存档，自动保存中…';
-      setTimeout(updateHudState, 2400);
-    }
-    refreshEquippedItemMeta();
-    // First start (or an old-save migration): all primary points are still unspent.
-    if (!/[?&](?:battle=1|testbattle=|noauto=1)/.test(location.search) &&
-        (P.points || 0) > 0 &&
-        ((P.vital || 0) + (P.str || 0) + (P.tough || 0) + (P.dex || 0)) === 0) {
-      setTimeout(() => openMenu('char'), 700);
-    }
-    // dev shortcut: /play?battle=1 jumps straight into an encounter
-    if (/[?&]battle=1/.test(location.search)) setTimeout(() => beginEncounter(), 700);
-    const tb = /[?&]testbattle=([0-9]+(?:,[0-9]+)*)/.exec(location.search);
-    if (tb) setTimeout(() => beginTestBattle(tb[1]), 900);
-  })
-  .catch(() => loadMap(1000).catch(e => fail('启动失败：' + e.message)));
+const AUTO_START = /[?&](?:autostart=1|noauto=1|battle=1|testbattle=)/.test(location.search || '');
+if (AUTO_START) {
+  const saved = loadSave();
+  startGameWorld(saved, { fresh: false });
+} else {
+  showTitleScreen('home');
+}
 </script>
 </body>
 </html>

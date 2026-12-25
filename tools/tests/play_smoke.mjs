@@ -417,6 +417,89 @@ for (let i = 0; i < 100; i++) {
   if (vm.runInContext('S.ready && !B.active', context)) break;
   await new Promise(r => setTimeout(r, 100));
 }
+// ---- tactical capture / flee / battle-item actions ----
+async function waitForPlayerTurn(maxMs = 45000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    const raw = vm.runInContext("B.active && B.tac && B.tac.unit && tacIsAlly(B.tac.unit) && (B.tac.phase === 'move' || B.tac.phase === 'action') ? JSON.stringify({player:B.tac.unit===P,name:tacName(B.tac.unit),phase:B.tac.phase}) : ''", context);
+    if (raw) {
+      const st = JSON.parse(raw);
+      if (st.player) return true;
+      vm.runInContext("tacPlayerCommand('wait')", context);
+    }
+    await new Promise(r => setTimeout(r, 35));
+  }
+  return false;
+}
+await vm.runInContext("beginTestBattle('1')", context);
+if (!await waitForPlayerTurn()) { console.log('FAIL: no player turn for battle-item test'); process.exit(1); }
+const itemProbe = JSON.parse(vm.runInContext(`(()=>{
+  const before = Math.max(1, P.maxhp - 50);
+  P.hp = before; P.mp = P.maxmp;
+  P.inventory = [{id:2080,count:2},{id:0,count:1}];
+  M.items[2080] = {id:2080,name:'药草1',description:'药草1',price:15};
+  tacUseBattleItem(2080);
+  return JSON.stringify({before, after:P.hp, want:Math.min(P.maxhp,before+25), herbCount:P.inventory.find(e=>e.id===2080).count,
+    phase:B.tac&&B.tac.phase, log:B.log.slice(-3)});
+})()`, context));
+console.log('battle item use:', JSON.stringify(itemProbe));
+if (itemProbe.after !== itemProbe.want || itemProbe.herbCount !== 1) {
+  console.log('FAIL: battle item did not consume one herb and restore HP'); process.exit(1);
+}
+const itemEffectProbe = JSON.parse(vm.runInContext(`JSON.stringify({
+  herb:battleItemEffect({name:'药草1',description:'药草1'}),
+  meat:battleItemEffect({name:'小块肉',description:'耐久力20前後回复'}),
+  potion:battleItemEffect({name:'耐久力回复药',description:'耐久力100前後回复'}),
+  mana:battleItemEffect({name:'气力回复药',description:'气力20前後回复'}),
+  weapon:battleItemEffect({name:'小斧头',description:'攻 +9 防 -3 敏 -3'})
+})`, context));
+console.log('battle item effects:', JSON.stringify(itemEffectProbe));
+if (itemEffectProbe.herb.amount !== 25 || itemEffectProbe.meat.amount !== 20 || itemEffectProbe.potion.amount !== 100 ||
+    itemEffectProbe.mana.kind !== 'mp' || itemEffectProbe.mana.amount !== 20 || itemEffectProbe.weapon !== null) {
+  console.log('FAIL: battle recovery item parser wrong'); process.exit(1);
+}
+if (!await waitForPlayerTurn()) { console.log('FAIL: no player turn for capture test'); process.exit(1); }
+const beforeCapture = vm.runInContext("JSON.stringify({pets:P.pets.length, enemy:B.enemies[0]&&{name:B.enemies[0].name,hp:B.enemies[0].hp,max:B.enemies[0].max_hp,growth:B.enemies[0].growth,seed:B.enemies[0].growthSeed}})", context);
+const capStart = JSON.parse(vm.runInContext("(function(){ globalThis.__origRandom=Math.random; Math.random=()=>0; tacPlayerCommand('capture'); return JSON.stringify({phase:B.tac.phase, mode:B.tac.actionMode, targets:(B.tac.targets||[]).length}); })()", context));
+console.log('capture targeting:', JSON.stringify(capStart));
+if (capStart.phase !== 'target' || capStart.mode !== 'capture' || capStart.targets < 1) {
+  console.log('FAIL: capture command did not enter target selection'); process.exit(1);
+}
+vm.runInContext("(function(){ const t=B.tac.targets[0]; globalThis.__capTarget={name:t.name,growth:JSON.parse(JSON.stringify(t.growth)),seed:t.growthSeed}; tacCellClick(t.ge,t.gs); Math.random=__origRandom; })()", context);
+let capPolled = 0;
+for (let i = 0; i < 200; i++) {
+  if (vm.runInContext('P.pets.length > ' + JSON.parse(beforeCapture).pets, context)) break;
+  await new Promise(r => setTimeout(r, 30));
+  capPolled++;
+}
+const capResult = JSON.parse(vm.runInContext("JSON.stringify({pets:P.pets.length, last:P.pets.length>1?{name:P.pets[P.pets.length-1].name,growth:P.pets[P.pets.length-1].growth,seed:P.pets[P.pets.length-1].growthSeed,uid:P.pets[P.pets.length-1].uid}:null, target:globalThis.__capTarget})", context));
+console.log('capture result:', JSON.stringify(capResult));
+if (capResult.pets !== JSON.parse(beforeCapture).pets + 1 || !capResult.last || capResult.last.name !== capResult.target.name ||
+    JSON.stringify(capResult.last.growth) !== JSON.stringify(capResult.target.growth) || capResult.last.seed !== capResult.target.seed || !capResult.last.uid) {
+  console.log('FAIL: capture did not add the wild individual with its rolled growth'); process.exit(1);
+}
+for (let i = 0; i < 150; i++) {
+  if (vm.runInContext('!B.active', context)) break;
+  await new Promise(r => setTimeout(r, 50));
+}
+// The portable static test encounter is a deterministic two-enemy roster, so
+// one capture need not end the battle.  Clean up the remaining encounter before
+// the independent flee test.
+if (vm.runInContext('B.active', context)) {
+  vm.runInContext("if (B.tac) B.tac.phase='over'; endBattle();", context);
+  for (let i = 0; i < 50 && vm.runInContext('B.active', context); i++) await new Promise(r => setTimeout(r, 30));
+}
+// Flee with a forced successful roll: must leave battle without granting victory rewards.
+await vm.runInContext("beginTestBattle('1')", context);
+if (!await waitForPlayerTurn()) { console.log('FAIL: no player turn for flee test'); process.exit(1); }
+const beforeFlee = JSON.parse(vm.runInContext("JSON.stringify({gold:P.gold,pets:P.pets.length,exp:P.exp})", context));
+vm.runInContext("(function(){ globalThis.__origRandom=Math.random; Math.random=()=>0; tacPlayerCommand('flee'); Math.random=__origRandom; })()", context);
+for (let i = 0; i < 150 && vm.runInContext('B.active', context); i++) await new Promise(r => setTimeout(r, 40));
+const afterFlee = JSON.parse(vm.runInContext("JSON.stringify({active:B.active,gold:P.gold,pets:P.pets.length,exp:P.exp})", context));
+console.log('flee result:', JSON.stringify({beforeFlee,afterFlee}));
+if (afterFlee.active || afterFlee.gold !== beforeFlee.gold || afterFlee.pets !== beforeFlee.pets || afterFlee.exp !== beforeFlee.exp) {
+  console.log('FAIL: successful flee must end battle without victory rewards'); process.exit(1);
+}
 vm.runInContext("sleep = globalThis.__realSleep;", context);
 
 // pathfinding: find a nearby reachable cell, then walk toward it
@@ -650,4 +733,81 @@ if (arrowDrawn < 1) { console.log('FAIL: arrow projectile was not drawn'); proce
 await vm.runInContext('globalThis.__arrowHit', context);
 vm.runInContext('B.arrows = []; endBattle();', context);
 console.log('OK: world loaded, player moved, warp works, battle ran, pathfinding works, NPC dialog + save work, bow arrow drawn');
+
+// v8.51: title screen -> new character (20 looks, name, element, four attrs,
+// village) -> roster -> select existing character / exit view.
+const beforeTitleSave = JSON.parse(vm.runInContext("localStorage.getItem('sa_save')", context));
+const originalName = (beforeTitleSave && beforeTitleSave.P && beforeTitleSave.P.name) || '你';
+const originalId = beforeTitleSave && beforeTitleSave.charId;
+if (!originalId) { console.log('FAIL: autostart save has no charId for the roster'); process.exit(1); }
+vm.runInContext("showTitleScreen('home')", context);
+const titleHome = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
+if (!titleHome.includes('新建人物') || !titleHome.includes('选择已有人物') || !titleHome.includes('离开游戏')) {
+  console.log('FAIL: title home is missing one of the three main options'); process.exit(1);
+}
+vm.runInContext("resetNewCharDraft(); showTitleScreen('create')", context);
+const createHtml = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
+const lookCount = (createHtml.match(/data-taction="look"/g) || []).length;
+const elementCount = (createHtml.match(/data-taction="element"/g) || []).length;
+const villageCount = (createHtml.match(/data-taction="village"/g) || []).length;
+const attrsCount = (createHtml.match(/data-taction="attrPlus"/g) || []).length;
+console.log('title create', JSON.stringify({ looks: lookCount, elements: elementCount, villages: villageCount, attrs: attrsCount }));
+if (!titleHome.includes('四维') && !createHtml.includes('四维')) { console.log('FAIL: title/create flow does not mention 四维'); process.exit(1); }
+if (lookCount !== 20 || elementCount !== 4 || villageCount !== 4 || attrsCount !== 4) {
+  console.log('FAIL: new-character options are incomplete'); process.exit(1);
+}
+if (!createHtml.includes('思维属性') || !createHtml.includes('newCharName')) { console.log('FAIL: name / 思维属性 field missing'); process.exit(1); }
+// Edit the draft exactly through the same globals the title buttons write to.
+vm.runInContext("NEW_CHAR.name='测试新人物'; NEW_CHAR.appearance=100040; NEW_CHAR.element='water'; NEW_CHAR.attrs={vital:3,str:7,tough:1,dex:9}; NEW_CHAR.village=3000; renderTitle('create'); document.getElementById('newCharName').value='测试新人物'", context);
+const chosenHtml = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
+if (!chosenHtml.includes('data-value="100040"') || !chosenHtml.includes('data-value="water"')) {
+  console.log('FAIL: selected appearance/element is not reflected in the creator markup'); process.exit(1);
+}
+// The creator must reject an incomplete four-stat allocation.
+vm.runInContext("NEW_CHAR.attrs={vital:5,str:5,tough:5,dex:4}", context);
+const badDraftError = await vm.runInContext("validateNewCharacter()", context);
+if (!String(badDraftError).includes('四维')) { console.log('FAIL: incomplete 四维 allocation was not rejected'); process.exit(1); }
+vm.runInContext("NEW_CHAR.attrs={vital:3,str:7,tough:1,dex:9}", context);
+await vm.runInContext("submitNewCharacter()", context);
+await waitReady(30000);
+const createdInfo = JSON.parse(vm.runInContext(`JSON.stringify({
+  name: P.name, appearance: P.appearance, village: P.village, map: S.mapId, anim: playerAnimId(),
+  elements: P.elements, vital: P.vital, str: P.str, tough: P.tough, dex: P.dex, points: P.points, charId: P.charId,
+  rosterCount: JSON.parse(localStorage.getItem('sa_roster') || '{"characters":[]}').characters.length,
+  savedName: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).name,
+  savedMap: JSON.parse(localStorage.getItem('sa_save') || '{}').map,
+  savedAppearance: (JSON.parse(localStorage.getItem('sa_save') || '{}').P || {}).appearance
+})`, context));
+console.log('new character:', JSON.stringify({ name: createdInfo.name, appearance: createdInfo.appearance, village: createdInfo.village,
+  map: createdInfo.map, anim: createdInfo.anim, elements: createdInfo.elements, attrs: [createdInfo.vital, createdInfo.str, createdInfo.tough, createdInfo.dex],
+  points: createdInfo.points, rosterCount: createdInfo.rosterCount }));
+if (createdInfo.name !== '测试新人物' || createdInfo.appearance !== 100040 || createdInfo.village !== 3000 || createdInfo.map !== 3000 ||
+    createdInfo.anim !== 100041 || createdInfo.elements.water !== 10 || createdInfo.elements.earth !== 0 ||
+    createdInfo.vital !== 3 || createdInfo.str !== 7 || createdInfo.tough !== 1 || createdInfo.dex !== 9 || createdInfo.points !== 0) {
+  console.log('FAIL: new character was not built with the chosen name/appearance/element/attrs/village'); process.exit(1);
+}
+if (createdInfo.rosterCount !== 2 || createdInfo.savedName !== '测试新人物' || createdInfo.savedMap !== 3000 || createdInfo.savedAppearance !== 100040) {
+  console.log('FAIL: new character was not saved as a second roster entry'); process.exit(1);
+}
+vm.runInContext("showTitleScreen('select')", context);
+const selectAfter = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
+if (!selectAfter.includes('测试新人物') || !selectAfter.includes(originalName) || !selectAfter.includes('开始游玩') && !selectAfter.includes('读取存档')) {
+  console.log('FAIL: 选择已有人物 does not list both roster characters'); process.exit(1);
+}
+vm.runInContext("showTitleScreen('home')", context);
+const homeAfter = vm.runInContext("document.getElementById('titlePane').innerHTML", context);
+if (!homeAfter.includes('已有 2 位人物')) { console.log('FAIL: title count did not update to two characters'); process.exit(1); }
+vm.runInContext('startExistingCharacter(' + JSON.stringify(originalId) + ')', context);
+await waitReady(30000);
+const loadedBack = JSON.parse(vm.runInContext("JSON.stringify({charId:P.charId,name:P.name,map:S.mapId})", context));
+console.log('loaded back:', JSON.stringify(loadedBack));
+if (loadedBack.charId !== originalId || loadedBack.name !== originalName || loadedBack.map !== beforeTitleSave.map) {
+  console.log('FAIL: selecting the existing character did not restore its save'); process.exit(1);
+}
+vm.runInContext("showTitleScreen('home'); leaveGameFromTitle()", context);
+await new Promise(r => setTimeout(r, 150));
+if (vm.runInContext("TITLE_VIEW", context) !== 'exit' || !vm.runInContext("document.getElementById('titlePane').innerHTML", context).includes('你已离开游戏')) {
+  console.log('FAIL: 离开游戏 did not reach the exit view'); process.exit(1);
+}
+console.log('OK: title menu, new-character choices, roster save/load, existing-character restore, exit view');
 process.exit(0);
