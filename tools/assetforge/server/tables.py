@@ -276,17 +276,25 @@ _CRAFT_ARMOR_RENAME = {
 # Each tier has three branches (unique-sign stat in the original row) and
 # where two strength groups exist, the stronger midpoint group is used.
 _CRAFT_BRACER_PREFIX = "合成手环"
+# The original hand-ring rows are tradeoff patterns (one unique sign across
+# attack/defence/agility), not literal attack/defence/agility branches.  The
+# standard below uses the positive midpoint magnitude of each tier as a
+# single-stat bonus, so an "attack branch" actually increases attack.
+_CRAFT_BRACER_VALUES: dict[int, int] = {
+    1: 2,
+    2: 4,
+    3: 5,
+    4: 8,
+    5: 10,
+    6: 15,
+    7: 30,
+    8: 37,
+    9: 60,
+    10: 75,
+}
 _CRAFT_BRACER_TEMPLATES: dict[int, tuple[tuple[int, int, int], ...]] = {
-    1: ((-2, 2, 2), (2, -2, 2), (2, 2, -2)),
-    2: ((-4, 4, 4), (4, -4, 4), (4, 4, -4)),
-    3: ((-5, 5, 5), (5, -5, 5), (5, 5, -5)),
-    4: ((8, -2, -2), (-2, 8, -2), (-2, -2, 8)),
-    5: ((10, 0, 0), (0, 10, 0), (0, 0, 10)),
-    6: ((-15, 15, 15), (15, -15, 15), (15, 15, -15)),
-    7: ((-30, 30, 30), (30, -30, 30), (30, 30, -30)),
-    8: ((-37, 37, 37), (37, -37, 37), (37, 37, -37)),
-    9: ((60, -15, -15), (-15, 60, -15), (-15, -15, 60)),
-    10: ((75, 0, 0), (0, 75, 0), (0, 0, 75)),
+    tier: ((value, 0, 0), (0, value, 0), (0, 0, value))
+    for tier, value in _CRAFT_BRACER_VALUES.items()
 }
 
 
