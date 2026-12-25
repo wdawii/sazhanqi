@@ -66,3 +66,5 @@ python3 tools/paint_lab.py
 ## 另一组方向
 
 Low Poly 和颗粒感（胶片颗粒、印刷颗粒）见 [Low Poly / 颗粒感风格实验](texture-lab.md)。
+
+xBRZ 4x 后再上油画的对比见 [xBRZ 4x → 油画实验](xbrz-oil-lab.md)。
