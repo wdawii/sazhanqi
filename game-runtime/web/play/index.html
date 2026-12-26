@@ -3243,8 +3243,9 @@ function recalcPlayerStats(opts) {
   P.agility = Math.max(0, Math.floor(d + eq.agility));
   if (opts.fullHeal || oldHp >= oldMax) P.hp = P.maxhp;
   else P.hp = Math.max(1, Math.min(oldHp, P.maxhp));
-  if (P.maxmp == null) P.maxmp = 20;
-  P.mp = Math.max(0, Math.min(P.mp == null ? P.maxmp : P.mp, P.maxmp));
+  P.maxmp = 100;
+  if (P.mp == null) P.mp = 100;
+  P.mp = Math.max(0, Math.min(P.mp, P.maxmp));
   // Compatibility aliases for the existing inventory UI and older saves.
   P.weaponItem = P.equip && P.equip.arm ? P.equip.arm.id : null;
   P.weapon = P.equip && P.equip.arm ? P.equip.arm.name : '无';
@@ -3271,7 +3272,7 @@ function unequipPlayerSlot(slot) {
 }
 
 const P = {
-  name: '你', level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 20, maxmp: 20,
+  name: '你', level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 100, maxmp: 100,
   attack: 1, defence: 0, agility: 0, gold: 0, potions: 3, inventory: [],
   vital: 0, str: 0, tough: 0, dex: 0, points: 20,
   elements: { earth: 10, water: 0, fire: 0, wind: 0 },
@@ -4043,7 +4044,7 @@ async function victory() {
     P.level++;
     P.next = Math.round(P.next * 1.6);
     P.points = (P.points || 0) + 3;
-    P.maxmp += 3; P.mp = P.maxmp;
+    P.mp = P.maxmp;
     recalcPlayerStats({ fullHeal: true });
     blog('升级！现在是 Lv' + P.level + '，获得 3 点属性点，可在人物面板分配');
   }
@@ -6343,7 +6344,10 @@ function loadSave() {
     if (!data) return null;
     const hadPrimary = ['vital', 'str', 'tough', 'dex'].every(k => typeof data.P[k] === 'number');
     const hadEquip = data.P.equip && typeof data.P.equip === 'object';
+    const hadMaxMp = Number(data.P.maxmp);
     Object.assign(P, data.P);
+    P.maxmp = 100;
+    if (hadMaxMp !== 100) P.mp = 100;
     P.elements = Object.assign({ earth: 10, water: 0, fire: 0, wind: 0 }, P.elements || {});
     P.charId = data.charId;
     P.createdAt = Number(data.createdAt) || Number(data.ts) || Date.now();
@@ -8093,7 +8097,7 @@ function resetPlayerForNewCharacter(d) {
   for (const k of Object.keys(P)) delete P[k];
   Object.assign(P, {
     charId: newCharacterId(), createdAt: Date.now(), name: d.name, appearance: Number(d.appearance), village: Number(d.village),
-    elements: elements, level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 20, maxmp: 20,
+    elements: elements, level: 1, exp: 0, next: 10, hp: 1, maxhp: 1, mp: 100, maxmp: 100,
     attack: 1, defence: 0, agility: 0, gold: 0, potions: 3,
     inventory: [{ id: 0, count: 1 }, { id: 2080, count: 3 }],
     vital: Number(attrs.vital) || 0, str: Number(attrs.str) || 0, tough: Number(attrs.tough) || 0, dex: Number(attrs.dex) || 0,
