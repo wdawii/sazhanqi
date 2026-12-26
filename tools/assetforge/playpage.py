@@ -1809,7 +1809,10 @@ async function loadMap(id, spawn) {
 
 /* ---------------- v8.68 mammoth bus: original routes/fares, visible ride ---------------- */
 const MAMMOTH_ANIM = 100355;
-const MAMMOTH_RIDE_STEP_MS = 72;
+// Original npc_bus.c: NPC_BUS_LOOPTIME=200, NPC_Bus_walk advances one map
+// grid step per loop.  Route waypoints are sparse checkpoints, so timing must
+// be proportional to walked distance, not a fixed delay per waypoint.
+const MAMMOTH_RIDE_STEP_MS = 200;
 const MAMMOTH_RIDER_LIFT = 18;
 
 function mammothRouteForNpc(npc) {
@@ -1850,10 +1853,20 @@ async function ensureMammothWalk(dir) {
   return out;
 }
 function mammothRidePosition(ride, now) {
-  const total = Math.max(1, ride.points.length - 1);
+  if (!ride.cum || !ride.cum.length) {
+    ride.cum = [0];
+    for (let i = 1; i < ride.points.length; i++) {
+      const a = ride.points[i - 1], b = ride.points[i];
+      ride.cum.push(ride.cum[i - 1] + Math.max(Math.abs(b.e - a.e), Math.abs(b.s - a.s)));
+    }
+  }
+  const cum = ride.cum, total = Math.max(1, cum[cum.length - 1]);
   const u = Math.max(0, Math.min(total, (now - ride.started) / ride.stepMs));
-  const i = Math.min(total - 1, Math.floor(u)), t = u - i;
-  const a = ride.points[i], b = ride.points[Math.min(total, i + 1)] || a;
+  let i = 0;
+  while (i < cum.length - 2 && u > cum[i + 1]) i++;
+  const dist = Math.max(1, cum[i + 1] - cum[i]);
+  const t = Math.max(0, Math.min(1, (u - cum[i]) / dist));
+  const a = ride.points[i], b = ride.points[Math.min(ride.points.length - 1, i + 1)] || a;
   const e = a.e + (b.e - a.e) * t, s = a.s + (b.s - a.s) * t;
   return {e, s, fx:(e + s) * HALF_W, fy:(s - e) * HALF_H, u, total};
 }

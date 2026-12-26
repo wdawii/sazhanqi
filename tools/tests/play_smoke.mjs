@@ -1082,6 +1082,7 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
   draw();
   const walk = await ensureMammothWalk(7); // original art direction for raw server dir4: down-right diagonal
   ride.moved = Math.round(moved.fx - ride.x); ride.movedY = Math.round(moved.fy - MAMMOTH_RIDER_LIFT - ride.y);
+  ride.gridSteps = S.busRide.cum[S.busRide.cum.length - 1]; ride.msPerStep = S.busRide.stepMs;
   ride.walkFrames = walk.frames.length; ride.walkMs = walk.ms; ride.drawn = true;
   finishMammothRide(S.busRide);
   for (let i = 0; i < 240 && !(S.ready && S.player.e === route.arrivalForward.e && S.player.s === route.arrivalForward.s); i++) await new Promise(r => setTimeout(r, 30));
@@ -1111,7 +1112,7 @@ if (!mammothBusProbe.orig || !mammothBusProbe.rev || !mammothBusProbe.origSprite
     mammothBusProbe.d1.kind !== 'bus' || mammothBusProbe.d1.name !== '长毛象公交' || !mammothBusProbe.d1.text.includes('票价 50 G') || !mammothBusProbe.d1.fwd || !mammothBusProbe.dlg.reverse ||
     !mammothBusProbe.poor.still || !mammothBusProbe.poor.text || !mammothBusProbe.denied.still || !mammothBusProbe.denied.text ||
     !mammothBusProbe.ride.active || mammothBusProbe.ride.paid !== 50 || mammothBusProbe.ride.key !== 'bus:forward' || mammothBusProbe.ride.n !== 66 || mammothBusProbe.ride.dir !== 7 || mammothBusProbe.ride.riderDir !== 7 || mammothBusProbe.ride.playerDir !== 7 ||
-    !(Math.abs(mammothBusProbe.ride.moved) > 100) || !(Math.abs(mammothBusProbe.ride.movedY) > 50) || !(mammothBusProbe.ride.walkFrames > 1) || !mammothBusProbe.ride.drawn ||
+    mammothBusProbe.ride.gridSteps !== 698 || mammothBusProbe.ride.msPerStep !== 200 || mammothBusProbe.ride.moved < 155 || mammothBusProbe.ride.moved > 165 || mammothBusProbe.ride.movedY < 115 || mammothBusProbe.ride.movedY > 125 || !(mammothBusProbe.ride.walkFrames > 1) || !mammothBusProbe.ride.drawn ||
     !mammothBusProbe.arrived.ready || mammothBusProbe.arrived.e !== mammothBusProbe.arrived.wantE || mammothBusProbe.arrived.s !== mammothBusProbe.arrived.wantS ||
     !mammothBusProbe.arrived.reverseParked || !mammothBusProbe.arrived.rideOver ||
     !mammothBusProbe.revRide.active || !mammothBusProbe.revRide.reversed || mammothBusProbe.revRide.key !== 'bus:reverse' || mammothBusProbe.revRide.dir !== 7 || mammothBusProbe.revRide.riderDir !== 7 || mammothBusProbe.revRide.playerDir !== 7 ||

@@ -13,18 +13,19 @@ class MammothBusTests(unittest.TestCase):
         self.assertEqual({r["id"] for r in routes}, {"bus", "bus2", "bus3", "bus4", "bus5", "bus6"})
         expected = {
             "bus": (100, 50, 66, "萨姆吉尔～玛丽那丝", 7, 7),
-            "bus2": (200, 50, 45, "加加～卡鲁它那", 1, 1),
-            "bus3": (100, 25, 10, "萨姆吉尔～柯奥", 7, 5),
-            "bus4": (100, 30, 15, "玛丽那丝～柯奥", 7, 5),
-            "bus5": (200, 20, 55, "加加～塔姆塔姆", 1, 1),
-            "bus6": (200, 40, 109, "卡鲁它那～塔姆塔姆", 1, 1),
+            "bus2": (200, 50, 45, "加加～卡鲁它那", 1, 7),
+            "bus3": (100, 25, 10, "萨姆吉尔～柯奥", 7, 7),
+            "bus4": (100, 30, 15, "玛丽那丝～柯奥", 7, 7),
+            "bus5": (200, 20, 55, "加加～塔姆塔姆", 1, 7),
+            "bus6": (200, 40, 109, "卡鲁它那～塔姆塔姆", 7, 7),
         }
         for r in routes:
             mid, fare, n, name, forward_dir, reverse_dir = expected[r["id"]]
             self.assertEqual((r["map"], r["fare"], len(r["points"]), r["name"]), (mid, fare, n, name))
             self.assertEqual(r["wait"], 180)
-            # v8.73: original server-dir -> art-dir is (+3)%8. raw4 gives
-            # down-right 7, raw6 gives down-left1. Keep guide MM heading.
+            # v8.74: follow the adjacent four-block stone rail. N-S rails
+            # at map100/Karutana/Tamtam use down-right7; Jaja's E-W rails use
+            # its original buses' down-left heading1.
             self.assertEqual(r["dir"], forward_dir)
             self.assertEqual(r["reverseDir"], reverse_dir)
             # Arrival cells must not be the parked bus/terminal cell, so the
@@ -45,14 +46,15 @@ class MammothBusTests(unittest.TestCase):
         self.assertEqual(by_id["bus"]["dir"], by_id["bus3"]["dir"])
         self.assertEqual(by_id["bus2"]["dir"], by_id["bus5"]["dir"])
         self.assertEqual({by_id["bus"]["dir"], by_id["bus3"]["dir"], by_id["bus4"]["dir"]}, {7})
-        self.assertEqual({by_id["bus2"]["dir"], by_id["bus5"]["dir"], by_id["bus6"]["dir"]}, {1})
-        self.assertEqual({by_id["bus3"]["reverseDir"], by_id["bus4"]["reverseDir"]}, {5})
+        self.assertEqual({by_id["bus2"]["dir"], by_id["bus5"]["dir"]}, {1})
+        self.assertEqual(by_id["bus6"]["dir"], 7)
+        self.assertEqual({r["reverseDir"] for r in routes}, {7})
         self.assertEqual(by_id["bus"]["originalDir"], 4)
         self.assertEqual(by_id["bus6"]["originalDir"], 4)
         self.assertEqual(by_id["bus"]["dir"], (by_id["bus"]["originalDir"] + 3) % 8)
         self.assertEqual(by_id["bus2"]["dir"], (by_id["bus2"]["originalDir"] + 3) % 8)
         self.assertEqual(by_id["bus"]["dir"], 7)   # real original diagonal frame, no canvas rotation
-        self.assertEqual(by_id["bus3"]["reverseDir"], 5)
+        self.assertEqual(by_id["bus6"]["dir"], (by_id["bus6"]["originalDir"] + 3) % 8)
 
     def test_original_bus_npcs_now_resolve_as_bus_kind(self):
         for r in self.app._play_buses():

@@ -808,12 +808,34 @@ class BrowserApp:
             r["arrivalForward"] = nearby(r["map"], r["points"][-1]) or dict(r["points"][-1], dir=0)
             r["arrivalReverse"] = nearby(r["map"], r["points"][0]) or dict(r["points"][0], dir=0)
 
-        # v8.73: research of the original client (World.ts Actor.refresh and
-        # netproc.cpp) shows that raw create-file server direction + 3 is the
-        # sprite art direction.  raw4 -> art7 (down-right diagonal, exactly
-        # the MM's painted heading) and raw6 -> art1 (down-left).  Use that
-        # conversion for the nearby guide/MM's heading (no canvas rotation).
+        # v8.74: the bus berths are marked by rows of four stone blocks.  In
+        # the original map data those rails are objects 12619/12620 occupying
+        # four consecutive grid cells.  A north-south (+s) rail runs down-right
+        # on screen -> original art7.  At Jaja the rows run +e (up-right);
+        # the original parked Jaja buses face the opposite way along that rail
+        # axis, down-left art1.  This is the heading rule supplied by the user;
+        # guides are only a last-resort fallback when no rail is nearby.
         def stop_facing(map_id: int, pt: dict, fallback: int) -> int:
+            data = maps.get(map_id)
+            if data is None:
+                data = self.map_data(map_id)
+                maps[map_id] = data
+            if data is not None:
+                w, h = data.width, data.height
+                for ss in range(max(0, pt["s"] - 15), min(h, pt["s"] + 16)):
+                    for ee in range(max(0, pt["e"] - 15), min(w, pt["e"] + 16)):
+                        oid = data.objects[ss * w + ee]
+                        if oid not in (12619, 12620):
+                            continue
+                        for de, ds, heading in ((0, 1, 7), (1, 0, 1)):
+                            run = 1
+                            qe, qs = ee + de, ss + ds
+                            while 0 <= qe < w and 0 <= qs < h and data.objects[qs * w + qe] == oid:
+                                run += 1
+                                qe += de
+                                qs += ds
+                            if run >= 4:
+                                return heading
             guides: list[tuple[int, int]] = []
             for g in self.data.npcs:
                 if g.floor != map_id or g.graphic not in (100355, 16026, 16027, 16065, 16067):
