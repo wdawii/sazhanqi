@@ -4992,7 +4992,7 @@ function tacSpiritClick(e, ss) {
   t.phase = 'busy'; updateTacUI();
   tacCastSpiritAt(sp, [target], null);
 }
-async function tacCastSpiritAt(sp, targets, center, opts) {
+async function tacCastSpiritAt(sp, targets, center) {
   const t = B.tac;
   if (!t || !B.active || !sp) return;
   const u = t.unit;
@@ -5050,7 +5050,6 @@ async function tacCastSpiritAt(sp, targets, center, opts) {
   saveGame(true);
   await sleep(220);
   if (B.tac !== t || !B.active) return;
-  if (opts && opts.auto) return;
   tacEndTurn(u);
   if (tacCheckEnd()) return;
   await tacticsNextTurn();
@@ -5370,106 +5369,6 @@ async function tacAutoRangedAct(u) {
   if (B.tac !== t || !B.active) return;
   await tacAutoRangedAdvance(u);
 }
-function tacAutoSpiritPlan(u) {
-  if (!u || u !== P) return null;
-  const entries = tacEquippedSpells().filter(e => {
-    const sp = e.spell;
-    return tacSpellSupported(sp) && P.mp >= Math.max(0, Number(sp.mp) || 0);
-  });
-  if (!entries.length) return null;
-  const allies = [P, P.pets[0]].filter(Boolean);
-  const missing = t => Math.max(0, unitMaxHp(t) - (Number(t.hp) || 0));
-  // 1) revive a fallen ally
-  for (const e of entries) {
-    const sp = e.spell;
-    if (sp.kind !== 'revive') continue;
-    const pool = allies.filter(x => (Number(x.hp) || 0) <= 0);
-    if (!pool.length) continue;
-    if (sp.aoe) {
-      let best = null;
-      for (const c of tacSpellCenters(sp, P)) {
-        const targets = tacSpellTargetsInArea(sp, c);
-        if (!targets.length) continue;
-        if (!best || targets.length > best.targets.length) best = { center: c, targets: targets };
-      }
-      if (best) return { spell: sp, targets: best.targets, center: best.center };
-    } else {
-      const targets = tacSpellSingleTargets(sp, P);
-      if (targets.length) return { spell: sp, targets: targets.slice(0, 1), center: null };
-    }
-  }
-  // 2) heal the most damaged ally
-  let healBest = null;
-  for (const e of entries) {
-    const sp = e.spell;
-    if (sp.kind !== 'heal') continue;
-    if (Number(sp.target) === 0) {
-      if (missing(P) > 0) {
-        const miss = missing(P);
-        if (!healBest || miss > healBest.score) healBest = { spell: sp, targets: [P], center: null, score: miss };
-      }
-    } else if (sp.aoe) {
-      for (const c of tacSpellCenters(sp, P)) {
-        const targets = tacSpellTargetsInArea(sp, c);
-        const score = targets.reduce((n, x) => n + missing(x), 0);
-        if (score > 0 && (!healBest || score > healBest.score)) healBest = { spell: sp, targets: targets, center: c, score: score };
-      }
-    } else {
-      const targets = tacSpellSingleTargets(sp, P).filter(x => missing(x) > 0);
-      if (targets.length) {
-        targets.sort((a, b) => missing(b) - missing(a));
-        const score = missing(targets[0]);
-        if (!healBest || score > healBest.score) healBest = { spell: sp, targets: [targets[0]], center: null, score: score };
-      }
-    }
-  }
-  if (healBest) return healBest;
-  // 3) cleanse an ally's status
-  let cleanseBest = null;
-  for (const e of entries) {
-    const sp = e.spell;
-    if (sp.kind !== 'cleanse') continue;
-    const valid = x => {
-      const st = tacStatusOf(x);
-      return st && (sp.status === 'all' || !sp.status || st.type === sp.status);
-    };
-    if (sp.aoe) {
-      for (const c of tacSpellCenters(sp, P)) {
-        const targets = tacSpellTargetsInArea(sp, c).filter(valid);
-        if (targets.length && (!cleanseBest || targets.length > cleanseBest.targets.length)) cleanseBest = { spell: sp, targets: targets, center: c };
-      }
-    } else {
-      const targets = tacSpellSingleTargets(sp, P).filter(valid);
-      if (targets.length) { cleanseBest = { spell: sp, targets: [targets[0]], center: null }; break; }
-    }
-  }
-  if (cleanseBest) return cleanseBest;
-  // 4) apply a status to an enemy without one
-  let statusBest = null;
-  for (const e of entries) {
-    const sp = e.spell;
-    if (sp.kind !== 'status') continue;
-    const valid = x => !x.dead && !tacStatusOf(x);
-    if (sp.aoe) {
-      for (const c of tacSpellCenters(sp, P)) {
-        const targets = tacSpellTargetsInArea(sp, c).filter(valid);
-        if (targets.length && (!statusBest || targets.length > statusBest.targets.length)) statusBest = { spell: sp, targets: targets, center: c };
-      }
-    } else {
-      const targets = tacSpellSingleTargets(sp, P).filter(valid);
-      if (targets.length) { statusBest = { spell: sp, targets: [targets[0]], center: null }; break; }
-    }
-  }
-  return statusBest;
-}
-
-async function tacAutoUseSpirit(u) {
-  const plan = tacAutoSpiritPlan(u);
-  if (!plan) return false;
-  await tacCastSpiritAt(plan.spell, plan.targets, plan.center, { auto: true });
-  return true;
-}
-
 async function tacAutoAllyAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
@@ -5477,8 +5376,6 @@ async function tacAutoAllyAct(u) {
   updateTacUI();
   await sleep(160);
   if (B.tac !== t || !B.active) return;
-  if (u === P) { try { await refreshEquippedItemMeta(); } catch (e) {} }
-  if (u === P && await tacAutoUseSpirit(u)) return;
   if (u === P && isPlayerBoomerang()) {
     await tacAutoBoomerangAct(u);
     return;
