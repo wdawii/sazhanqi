@@ -241,23 +241,23 @@ a{color:#c9a25a}
   pointer-events:none;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;font:13px/1.2 "Microsoft YaHei","SimSun",sans-serif;letter-spacing:.02em}
 #statusLine #hudState{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #actionBar{position:fixed;left:0;right:0;top:auto;bottom:0;height:30px;transform:none;display:flex;justify-content:center;align-items:flex-end;gap:0;padding:0;
-  background:#2a1a0a url('/api/play/uiart/bar.png?v=81') center/100% 100% no-repeat;z-index:15;image-rendering:auto}
+  background:#2a1a0a url('/api/play/uiart/bar.png?v=876') center/100% 100% no-repeat;z-index:15;image-rendering:auto}
 #actionBar button.obtn{flex:0 0 115px;width:115px;height:30px;min-width:0;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background-color:transparent;
   background-position:center;background-repeat:no-repeat;background-size:100% 100%;image-rendering:auto;cursor:pointer;font-size:0;letter-spacing:0;color:transparent}
-#actionBar #mapBtn{background-image:url('/api/play/uiart/btn-0.png?v=80')}
-#actionBar #menuBtn{background-image:url('/api/play/uiart/btn-1.png?v=80')}
-#actionBar #petsBtn{background-image:url('/api/play/uiart/btn-2.png?v=80')}
-#actionBar #itemsBtn{background-image:url('/api/play/uiart/btn-3.png?v=80')}
-#actionBar #mailBtn{background-image:url('/api/play/uiart/btn-4.png?v=80')}
-#actionBar #albumBtn{background-image:url('/api/play/uiart/btn-5.png?v=80')}
-#actionBar #sysBtn{background-image:url('/api/play/uiart/btn-6.png?v=80')}
-#actionBar #mapBtn:hover,#actionBar #mapBtn.on{background-image:url('/api/play/uiart/btn-0-on.png?v=80')!important}
-#actionBar #menuBtn:hover{background-image:url('/api/play/uiart/btn-1-on.png?v=80')!important}
-#actionBar #petsBtn:hover{background-image:url('/api/play/uiart/btn-2-on.png?v=80')!important}
-#actionBar #itemsBtn:hover{background-image:url('/api/play/uiart/btn-3-on.png?v=80')!important}
-#actionBar #mailBtn:hover{background-image:url('/api/play/uiart/btn-4-on.png?v=80')!important}
-#actionBar #albumBtn:hover{background-image:url('/api/play/uiart/btn-5-on.png?v=80')!important}
-#actionBar #sysBtn:hover{background-image:url('/api/play/uiart/btn-6-on.png?v=80')!important}
+#actionBar #mapBtn{background-image:url('/api/play/uiart/btn-0.png?v=876')}
+#actionBar #menuBtn{background-image:url('/api/play/uiart/btn-1.png?v=876')}
+#actionBar #petsBtn{background-image:url('/api/play/uiart/btn-2.png?v=876')}
+#actionBar #itemsBtn{background-image:url('/api/play/uiart/btn-3.png?v=876')}
+#actionBar #mailBtn{background-image:url('/api/play/uiart/btn-4.png?v=876')}
+#actionBar #albumBtn{background-image:url('/api/play/uiart/btn-5.png?v=876')}
+#actionBar #sysBtn{background-image:url('/api/play/uiart/btn-6.png?v=876')}
+#actionBar #mapBtn:hover,#actionBar #mapBtn.on{background-image:url('/api/play/uiart/btn-0-on.png?v=876')!important}
+#actionBar #menuBtn:hover{background-image:url('/api/play/uiart/btn-1-on.png?v=876')!important}
+#actionBar #petsBtn:hover{background-image:url('/api/play/uiart/btn-2-on.png?v=876')!important}
+#actionBar #itemsBtn:hover{background-image:url('/api/play/uiart/btn-3-on.png?v=876')!important}
+#actionBar #mailBtn:hover{background-image:url('/api/play/uiart/btn-4-on.png?v=876')!important}
+#actionBar #albumBtn:hover{background-image:url('/api/play/uiart/btn-5-on.png?v=876')!important}
+#actionBar #sysBtn:hover{background-image:url('/api/play/uiart/btn-6-on.png?v=876')!important}
 #minimap{top:96px!important}
 #sysMenu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,2,1,.62);z-index:55}
 #sysMenu.on{display:flex}
@@ -300,7 +300,7 @@ a{color:#c9a25a}
 
 /* ===== v8.44 code-laid-out classic panels (CSS grid) ===== */
 .cm-win{position:absolute;box-sizing:border-box;color:#fff;font-family:"SimSun","Microsoft YaHei",sans-serif;line-height:1.2;
-  border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=82');
+  border-style:solid;border-width:22px 26px;border-image-source:url('/api/play/uiart/panel.png?v=876');
   border-image-slice:48 64;border-image-width:22px 26px;border-image-repeat:stretch;image-rendering:auto;
   background:#223023;box-shadow:0 0 0 1px #000,0 8px 26px #000a}
 .cm-win .cwtitle{background:linear-gradient(#d3a46c,#a3662e 48%,#7e4a1c);border:1px solid #4a2b13;border-radius:12px;
@@ -506,7 +506,7 @@ a{color:#c9a25a}
 #actionBar {
   position:fixed; left:50%; right:auto; bottom:16px; transform:translateX(-50%);
   width:auto; height:auto; min-width:0; display:flex; align-items:stretch; justify-content:center; gap:3px; padding:4px 8px;
-  background:linear-gradient(180deg,rgba(29,28,35,.66),rgba(9,12,19,.82)), url("/api/play/uiart/bar.png?v=81") center/auto 100% repeat-x;
+  background:linear-gradient(180deg,rgba(29,28,35,.66),rgba(9,12,19,.82)), url("/api/play/uiart/bar.png?v=876") center/auto 100% repeat-x;
   border:1px solid rgba(250,222,166,.38); border-bottom-color:rgba(0,0,0,.82); border-radius:6px;
   box-shadow:0 15px 44px rgba(0,0,0,.58),0 0 28px rgba(238,180,86,.11),inset 0 1px 0 rgba(255,242,208,.17);
   backdrop-filter:blur(10px) saturate(1.1); z-index:15; image-rendering:auto;
@@ -1778,7 +1778,7 @@ async function loadMap(id, spawn) {
   await pool(S.npcs.filter(x => x.graphic), 12, async x => {
     try {
       const facing = (Number.isInteger(Number(x.dir)) && Number(x.dir) >= 0 && Number(x.dir) <= 7) ? Number(x.dir) : 0;
-      const g = await getJSON('/api/play/graphic/' + x.graphic + '?dir=' + facing);
+      const g = await getJSON('/api/play/graphic/' + x.graphic + '?dir=' + facing + '&v=876');
       // v8.76: every original NPC/static map sprite now has a world Soft Focus
       // frame (no alpha erosion, so tile edges stay intact).
       const npcStyled = g.unitStyle === 'soft-focus';
@@ -5585,7 +5585,7 @@ async function tacBoomerangAttack(u, area, face) {
   let img = null;
   try {
     const arm = P.equip && P.equip.arm;
-    if (arm && arm.id != null) img = await loadImage('/api/play/item/' + arm.id + '.png');
+    if (arm && arm.id != null) img = await loadImage('/api/play/item/' + arm.id + '.png?v=876');
   } catch (e) { img = null; }
   const ell = tacBoomerangEllipse(area);
   if (ell) {
@@ -7243,7 +7243,7 @@ function cmMake(host, tag, cls, x, y, w, h) {
 function cmBg(host, file, w, h, y) {
   const im = document.createElement('img');
   im.className = 'cm-bg';
-  im.src = '/api/play/uiart/' + file + '.png?v=82';
+    im.src = '/api/play/uiart/' + file + '.png?v=876';
   im.style.width = w + 'px'; im.style.height = h + 'px';
   if (y) im.style.top = y + 'px';
   im.draggable = false;
@@ -7259,7 +7259,7 @@ function cmLabel(host, text, x, y, w, size, colour) {
 }
 function cmBtn(host, file, x, y, w, h, fn, title) {
   const b = cmMake(host, 'button', 'cm-imgbtn', x, y, w, h);
-  b.style.backgroundImage = "url('/api/play/uiart/" + file + ".png?v=82')";
+    b.style.backgroundImage = "url('/api/play/uiart/" + file + ".png?v=876')";
   if (title) b.title = title;
   b.addEventListener('click', fn);
   return b;
@@ -7444,7 +7444,7 @@ async function renderClassicItems(host, sc) {
     if (i < inv.length) {
       const entry = inv[i], meta = M.items[entry.id] || { name: "物品 " + entry.id };
       const st = itemSpiritTitle(meta);
-      slots += `<button class="ui2-slot${entry.id === CM.sel ? " sel" : ""}" data-id="${entry.id}" title="${ui2Esc(meta.name + (st ? " ·" + st : ""))}"><img src="/api/play/item/${entry.id}.png" alt=""><span class="ui2-qty">${entry.count}</span></button>`;
+      slots += `<button class="ui2-slot${entry.id === CM.sel ? " sel" : ""}" data-id="${entry.id}" title="${ui2Esc(meta.name + (st ? " ·" + st : ""))}"><img src="/api/play/item/${entry.id}.png?v=876" alt=""><span class="ui2-qty">${entry.count}</span></button>`;
     } else slots += `<span class="ui2-slot empty"></span>`;
   }
   const sel = inv.find(e => e.id === CM.sel);
@@ -7470,7 +7470,7 @@ async function renderClassicItems(host, sc) {
     const weaponTrait = equipSlot === "arm" ? weaponTraitForItem(meta) : null;
     const weaponTraitHtml = weaponTrait ? `<div class="ui2-detail-traits"><div class="ui2-detail-section">武器特性</div>${ui2TraitTagsHtml([weaponTrait], "weapon")}</div>` : "";
     detail = `<div class="ui2-detail">` +
-      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name" title="${ui2Esc(itemSpiritTitle(meta))}">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
+      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png?v=876" alt=""></div><div><div class="ui2-detail-name" title="${ui2Esc(itemSpiritTitle(meta))}">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
       `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
       weaponTraitHtml +
       (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
@@ -7484,7 +7484,7 @@ async function renderClassicItems(host, sc) {
     const st = it ? itemSpiritTitle(it) : "";
     const tip = it ? (label + "：" + nm + (wt ? " · " + wt.name + "：" + wt.desc : "") + (st ? " · " + st : "")) : (label + "：未装备");
     return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${ui2Esc(tip)}">` +
-      `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png" alt="">` : ""}</span>` +
+      `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png?v=876" alt="">` : ""}</span>` +
       `<span class="slot-label">${label}</span>` +
       `<span class="slot-name">${it ? ui2Esc(nm) : "未装备"}</span>` +
       (it ? `<button class="ui2-unequip-btn" data-unequip="${key}" title="卸下${ui2Esc(nm)}">×</button>` : "") +
@@ -7572,7 +7572,7 @@ async function renderClassicShop(host) {
     `<option value="${t}"${String(t) === tierVal ? ' selected' : ''}>第 ${t} 档</option>`).join('');
   const rows = filtered.map(it =>
     `<div class="ui2-shop-row" title="${ui2Esc(itemSpiritTitle(it))}">` +
-      `<img src="/api/play/item/${it.id}.png" alt="">` +
+      `<img src="/api/play/item/${it.id}.png?v=876" alt="">` +
       `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)}</div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
       `<div class="ui2-shop-stats">攻 ${it.attack} / 防 ${it.defence} / 敏 ${it.agility}</div>` +
       `<div class="ui2-shop-price">${it.price} G</div>` +
