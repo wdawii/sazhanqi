@@ -889,7 +889,8 @@ class BrowserApp:
                 # The live renderer also needs the original sort/footprint metadata:
                 # occ_e/occ_s (atari footprint) and priority (front/back sort type).
                 tiles[str(tid)] = [rec.ox, rec.oy, rec.w, rec.h, solid, rec.hit,
-                                   rec.occ_e, rec.occ_s, rec.priority]
+                                   rec.occ_e, rec.occ_s, rec.priority,
+                                   "soft-focus" if styled_unit_exists(index) else ""]
         npcs = []
         for n in self.data.npcs:
             if n.floor != map_id:
@@ -1080,6 +1081,27 @@ class BrowserApp:
         index = self.cat.adrn.by_map_id.get(tile_id)
         if index is None:
             return None
+        # v8.76: world HD cache is xBRZ4x+SoftFocus raw4x.  Downsample each
+        # tile once to its original logical w/h before serving: this keeps the
+        # existing isometric anchors/seams, bounds browser memory, and avoids
+        # doing hundreds of expensive filtered 4x->1x canvas draws per frame.
+        styled = styled_unit_png(index)
+        if styled:
+            rec = self.cat.adrn[index]
+            try:
+                with Image.open(io.BytesIO(styled)) as src:
+                    if src.width == rec.w * 4 and src.height == rec.h * 4:
+                        img = src.convert("RGBA").resize((rec.w, rec.h), Image.Resampling.LANCZOS)
+                    else:
+                        img = None
+                if img is not None:
+                    buf = io.BytesIO()
+                    img.save(buf, "PNG", optimize=False, compress_level=3)
+                    value = buf.getvalue()
+                    self._cache(key, value)
+                    return value
+            except (OSError, ValueError):
+                pass
         return self._image_png(index, key)
 
 
@@ -1335,7 +1357,8 @@ class BrowserApp:
         index = self.cat.adrn.by_map_id.get(item.icon)
         if index is None:
             return None
-        return self.play_image_png(index)
+        # v8.76: item/skill/equipment icons use the same catalog-wide HD cache.
+        return self.play_image_png(index, styled=True)
 
     def play_image_png(self, index: int, styled: bool = False) -> bytes | None:
         key = f"unit4x:{index}" if styled else f"img:{index}"
@@ -1861,7 +1884,9 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/play/uiart/([A-Za-z0-9_.-]+\.png)", path)
             if m:
                 from pathlib import Path as _P
-                fp = _P(__file__).resolve().parents[2] / "docs" / "assets" / "ui" / m.group(1)
+                # v8.76: tracked original UI art is xBRZ4x at .tools/ui-hd-4x.
+                hd = config.PROJECT_ROOT / ".tools" / "ui-hd-4x" / m.group(1)
+                fp = hd if hd.is_file() else _P(__file__).resolve().parents[2] / "docs" / "assets" / "ui" / m.group(1)
                 if fp.is_file():
                     self._send(fp.read_bytes(), "image/png")
                 else:

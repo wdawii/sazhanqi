@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "game-runtime" / "web"
 UI_ART_DIR = ROOT / "docs" / "assets" / "ui"
+UI_ART_SRC = (ROOT / ".tools" / "ui-hd-4x") if (ROOT / ".tools" / "ui-hd-4x").is_dir() else UI_ART_DIR
 HD_DIR = ROOT / "docs" / "assets" / "hd"
 
 DEMO_MAPS = [1000, 100, 1001, 1002, 1003, 1004, 1005, 1006]
@@ -207,6 +208,8 @@ def main() -> int:
                         img = json.loads(graw).get("image")
                         if img is not None:
                             put(f"/api/play/image/{img}.png", fetch(base, f"/api/play/image/{img}.png"), "image/png")
+                            if json.loads(graw).get("unitStyle") == "soft-focus":
+                                put(f"/api/play/unit-image/{img}.png", fetch(base, f"/api/play/unit-image/{img}.png"), "image/png")
                     except Exception:
                         pass
         # sample encounters to learn monster animations and keep one per map
@@ -345,7 +348,7 @@ def main() -> int:
     # UI art and HD sprite overrides are tracked source assets in docs/assets.
     # Copy them into the runtime bundle so the static server needs only this tree.
     for label, src_dir, dest_rel in (
-        ("uiart", UI_ART_DIR, "api/play/uiart"),
+        ("uiart", UI_ART_SRC, "api/play/uiart"),
         ("hd", HD_DIR, "api/play/hd"),
     ):
         copied = 0
