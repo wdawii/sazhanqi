@@ -803,21 +803,12 @@ class BrowserApp:
             r["arrivalForward"] = nearby(r["map"], r["points"][-1]) or dict(r["points"][-1], dir=0)
             r["arrivalReverse"] = nearby(r["map"], r["points"][0]) or dict(r["points"][0], dir=0)
 
-        # v8.70: parked mammoths at the same stop face the same way.  Prefer
-        # the facing of an original 100355 mammoth parked within a few cells;
-        # terminals without one use the facing of their nearby original
-        # mammoth-station guide.  The old dir+4 turn made e.g. Marina's
-        # synthetic return bus face down beside the real up-facing bus.
+        # v8.71: face the nearby human station guide (the "MM" in the
+        # screenshot), not the old rear-facing bus art.  Static guide sprites
+        # do not all use their raw dir as a visual heading: graphic 16027
+        # faces right despite raw dir4.  Buses then all face right (dir6)
+        # except the left-facing guide 16026's Kao terminal (dir2).
         def stop_facing(map_id: int, pt: dict, fallback: int) -> int:
-            originals: list[tuple[int, int]] = []
-            for other in routes:
-                if other["map"] != map_id:
-                    continue
-                dist = max(abs(other["npcE"] - pt["e"]), abs(other["npcS"] - pt["s"]))
-                if dist <= 6:
-                    originals.append((dist, other["dir"]))
-            if originals:
-                return min(originals)[1]
             guides: list[tuple[int, int]] = []
             for g in self.data.npcs:
                 if g.floor != map_id or g.graphic not in (100355, 16026, 16027, 16065, 16067):
@@ -829,10 +820,23 @@ class BrowserApp:
                     continue
                 m = re.match(r"\s*(\d+)", str((g.raw or {}).get("dir", "")))
                 fd = int(m.group(1)) if m and 0 <= int(m.group(1)) <= 7 else 0
+                if g.graphic == 16027:
+                    fd = 6  # visual heading of the red-haired guide sprite
                 guides.append((dist, fd))
-            return min(guides)[1] if guides else fallback
+            if guides:
+                return min(guides)[1]
+            originals: list[tuple[int, int]] = []
+            for other in routes:
+                if other["map"] != map_id:
+                    continue
+                dist = max(abs(other["npcE"] - pt["e"]), abs(other["npcS"] - pt["s"]))
+                if dist <= 6:
+                    originals.append((dist, other.get("originalDir", other["dir"])))
+            return min(originals)[1] if originals else fallback
 
         for r in routes:
+            r["originalDir"] = r["dir"]
+            r["dir"] = stop_facing(r["map"], r["points"][0], r["dir"])
             r["reverseDir"] = stop_facing(r["map"], r["points"][-1], (r["dir"] + 4) % 8)
         self._bus_routes_cache = routes
         return routes

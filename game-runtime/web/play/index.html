@@ -1802,7 +1802,7 @@ async function loadMap(id, spawn) {
   // cells: the original forward NPC plus a return-stop copy at the end point.
   for (const route of S.buses) {
     const parked = S.npcs.find(n => n.e === route.npcE && n.s === route.npcS && Number(n.graphic) === 100355);
-    if (parked) { parked.busRoute = route.id; parked.busDir = 'forward'; parked.busKey = route.id + ':forward'; }
+    if (parked) { parked.busRoute = route.id; parked.busDir = 'forward'; parked.busKey = route.id + ':forward'; parked.dir = route.dir; }
     const end = route.points[route.points.length - 1];
     if (end && !S.npcs.some(n => n.e === end.e && n.s === end.s)) {
       S.npcs.push({e:end.e, s:end.s, graphic:100355, name:'长毛象公交', kind:'bus', dir:route.reverseDir,
