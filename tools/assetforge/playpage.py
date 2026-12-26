@@ -1767,11 +1767,11 @@ async function loadMap(id, spawn) {
   // cells: the original forward NPC plus a return-stop copy at the end point.
   for (const route of S.buses) {
     const parked = S.npcs.find(n => n.e === route.npcE && n.s === route.npcS && Number(n.graphic) === 100355);
-    if (parked) { parked.busRoute = route.id; parked.busDir = 'forward'; parked.busKey = route.id + ':forward'; parked.dir = route.dir; }
+    if (parked) { parked.busRoute = route.id; parked.busDir = 'forward'; parked.busKey = route.id + ':forward'; parked.dir = route.dir; parked.busTurn = mammothBusTurn(route.dir); }
     const end = route.points[route.points.length - 1];
     if (end && !S.npcs.some(n => n.e === end.e && n.s === end.s)) {
       S.npcs.push({e:end.e, s:end.s, graphic:100355, name:'长毛象公交', kind:'bus', dir:route.reverseDir,
-        warp:false, portal:false, busRoute:route.id, busDir:'reverse', busKey:route.id + ':reverse', virtual:true});
+        warp:false, portal:false, busRoute:route.id, busDir:'reverse', busKey:route.id + ':reverse', virtual:true, busTurn:mammothBusTurn(route.reverseDir)});
     }
   }
   S.npcs = S.npcs.map(x => Object.assign({}, x, { sprite: null }));
@@ -1811,6 +1811,12 @@ async function loadMap(id, spawn) {
 const MAMMOTH_ANIM = 100355;
 const MAMMOTH_RIDE_STEP_MS = 72;
 const MAMMOTH_RIDER_LIFT = 18;
+// 100355 only has the four cardinal views.  The station MM (e.g. the
+// red-haired 16027 guide) is painted with a 45-degree down-right heading, so
+// turn the right-facing mammoth clockwise around its foot to match.  Kao's
+// left-facing guide is matched by turning the left view counter-clockwise.
+function mammothBusTurn(dir) { return dir === 6 ? Math.PI / 4 : (dir === 2 ? -Math.PI / 4 : 0); }
+function mammothRiderDir(dir) { return dir === 6 ? 7 : (dir === 2 ? 1 : dir); }
 
 function mammothRouteForNpc(npc) {
   if (!npc || npc.kind !== 'bus' || !npc.busRoute) return null;
@@ -1878,12 +1884,13 @@ function boardMammothBus(bus) {
   const reversed = bus.reverse === true;
   const points = (reversed ? route.points.slice().reverse() : route.points).map(p => ({e:p.e, s:p.s}));
   const dir = reversed ? route.reverseDir : route.dir;
+  const riderDir = mammothRiderDir(dir);
   const key = route.id + ':' + (reversed ? 'reverse' : 'forward');
   S.path = []; S.keys = {};
-  S.player.moving = null; S.player.t = 0; S.player.dir = dir; S.dir = dir;
-  ensureAnim(dir);
+  S.player.moving = null; S.player.t = 0; S.player.dir = riderDir; S.dir = riderDir;
+  ensureAnim(riderDir);
   S.walkPhase = 0;
-  const ride = {routeId:route.id, reversed, points, key, dir, started:performance.now(), stepMs:MAMMOTH_RIDE_STEP_MS};
+  const ride = {routeId:route.id, reversed, points, key, dir, riderDir, turn:mammothBusTurn(dir), started:performance.now(), stepMs:MAMMOTH_RIDE_STEP_MS};
   S.busRide = ride;
   ensureMammothWalk(dir);
   const pos = mammothRidePosition(ride, performance.now());
@@ -2709,7 +2716,7 @@ function draw() {
     if (x < S.vw && y < S.vh && x + n.sprite.im.width > 0 && y + n.sprite.im.height > 0)
       actors.push({
         layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
-        x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height
+        x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height, rot: n.busTurn || 0
       });
   }
   if (S.busRide) {
@@ -2728,7 +2735,7 @@ function draw() {
       const fx = pos.fx, fy = pos.fy;
       actors.push({layer:2, e:pos.e, s:pos.s, fx:fx, fy:fy, img:rideFrame.im,
         x:fx - camX + rideFrame.ox, y:fy - camY + rideFrame.oy,
-        w:unitFrameW(rideFrame), h:unitFrameH(rideFrame), soft4x:!!rideFrame.soft4x});
+        w:unitFrameW(rideFrame), h:unitFrameH(rideFrame), soft4x:!!rideFrame.soft4x, rot:ride.turn || 0});
     }
   }
   const anim = S.anims[p.dir] || S.anims[0];
@@ -2791,7 +2798,23 @@ function draw() {
   }
   for (let i = 0; i < actors.length; i++) {
     const a = actors[i];
-    if (a.soft4x) {
+    // v8.72: mammoth bus art only has cardinal views; rotate the right/left
+    // view 45° clockwise/counter-clockwise around its foot anchor to match
+    // the nearby MM's down-right/down-left visual heading.
+    if (a.rot) {
+      const ax = a.fx - camX, ay = a.fy - camY;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(a.rot);
+      const dx = Math.round(a.x - ax), dy = Math.round(a.y - ay);
+      if (a.soft4x) {
+        const prevSmooth = ctx.imageSmoothingEnabled, prevQuality = ctx.imageSmoothingQuality;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        blit(a.img, dx, dy, Math.round(a.w), Math.round(a.h));
+        ctx.imageSmoothingEnabled = prevSmooth; ctx.imageSmoothingQuality = prevQuality;
+      } else blit(a.img, dx, dy, Math.round(a.w), Math.round(a.h));
+      ctx.restore();
+    } else if (a.soft4x) {
       const prevSmooth = ctx.imageSmoothingEnabled, prevQuality = ctx.imageSmoothingQuality;
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       blit(a.img, Math.round(a.x), Math.round(a.y), Math.round(a.w), Math.round(a.h));
