@@ -12,19 +12,21 @@ class MammothBusTests(unittest.TestCase):
         routes = self.app._play_buses()
         self.assertEqual({r["id"] for r in routes}, {"bus", "bus2", "bus3", "bus4", "bus5", "bus6"})
         expected = {
-            "bus": (100, 50, 66, "萨姆吉尔～玛丽那丝"),
-            "bus2": (200, 50, 45, "加加～卡鲁它那"),
-            "bus3": (100, 25, 10, "萨姆吉尔～柯奥"),
-            "bus4": (100, 30, 15, "玛丽那丝～柯奥"),
-            "bus5": (200, 20, 55, "加加～塔姆塔姆"),
-            "bus6": (200, 40, 109, "卡鲁它那～塔姆塔姆"),
+            "bus": (100, 50, 66, "萨姆吉尔～玛丽那丝", 4),
+            "bus2": (200, 50, 45, "加加～卡鲁它那", 4),
+            "bus3": (100, 25, 10, "萨姆吉尔～柯奥", 2),
+            "bus4": (100, 30, 15, "玛丽那丝～柯奥", 2),
+            "bus5": (200, 20, 55, "加加～塔姆塔姆", 6),
+            "bus6": (200, 40, 109, "卡鲁它那～塔姆塔姆", 6),
         }
         for r in routes:
-            mid, fare, n, name = expected[r["id"]]
+            mid, fare, n, name, reverse_dir = expected[r["id"]]
             self.assertEqual((r["map"], r["fare"], len(r["points"]), r["name"]), (mid, fare, n, name))
             self.assertEqual(r["wait"], 180)
             self.assertIn(r["dir"], (4, 6))
-            self.assertEqual(r["reverseDir"], (r["dir"] + 4) % 8)
+            # Parked buses at one terminal face the neighbors: Marina (4 up),
+            # Karutana (4 up), Kao return pair (2 left), Tamtam return pair (6 right).
+            self.assertEqual(r["reverseDir"], reverse_dir)
             # Arrival cells must not be the parked bus/terminal cell, so the
             # rider and the synthetic return mammoth never overlap.
             self.assertNotEqual((r["arrivalForward"]["e"], r["arrivalForward"]["s"]), (r["points"][-1]["e"], r["points"][-1]["s"]))
@@ -35,6 +37,13 @@ class MammothBusTests(unittest.TestCase):
             self.assertTrue(r["msgStart"])
             self.assertTrue(r["msgEnd"])
             self.assertEqual(len(r["deniedItems"]), 12)
+        by_id = {r["id"]: r for r in routes}
+        self.assertEqual(by_id["bus"]["reverseDir"], by_id["bus4"]["dir"])
+        self.assertEqual(by_id["bus2"]["reverseDir"], by_id["bus6"]["dir"])
+        self.assertEqual(by_id["bus3"]["reverseDir"], by_id["bus4"]["reverseDir"])
+        self.assertEqual(by_id["bus5"]["reverseDir"], by_id["bus6"]["reverseDir"])
+        self.assertEqual(by_id["bus"]["dir"], by_id["bus3"]["dir"])
+        self.assertEqual(by_id["bus2"]["dir"], by_id["bus5"]["dir"])
 
     def test_original_bus_npcs_now_resolve_as_bus_kind(self):
         for r in self.app._play_buses():
