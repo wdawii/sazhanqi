@@ -45,3 +45,10 @@
 3. 复活后 `down=false`，立刻回到站立层并恢复 normal pose / 不透明。
 
 这样任何站立单位的整图（包括烘焙影子）都不会画在半透明倒地单位之上，同时保留站立层之间的原版遮挡关系与倒地单位自身的半透明。`play_smoke.mjs` 的倒地测试新增排序断言：`far(standing, base10) → near(standing, base90) → down(base50)`，确认倒地单位确实最后绘制；复活后正常、无半透明绘制等原有断言继续通过。
+
+## v8.64：倒地淡出延迟与更深透明度
+
+- 新增 `DOWNED_FADE_DELAY_MS = 420`、`DOWNED_FADE_MS = 280`、`DOWNED_FINAL_ALPHA = 0.28` 和 `downedUnitAlpha(downAt, now)`。
+- 单位被击倒后的前 **420ms** 仍以完全不透明（alpha 1）播放趴下动画，让倒地动作本身先看清；随后280ms内平滑淡到 **alpha 0.28**（比旧的即时0.42更透明显著一些），之后保持该半透明。
+- 淡出只乘在倒地单位立绘绘制上；血条/气条、Tooltip、排序和复活逻辑不变。复活把 `downAt` 清0/删除 `dead` 后 `u.down=false`，直接恢复不透明正常站姿。
+- 冒烟测试：刚 `setDown()` 后立即绘制，受击者没有任何 `alpha<0.99` 的绘制（全不透明）；把 `downAt` 设为延迟+淡出完成后再次绘制，恰好出现一次alpha≈0.28；复活后仍无半透明绘制并恢复正常pose。原有的倒地最后绘制排序、no-shadow-cover、抓宠/投掷斧等检查继续通过。

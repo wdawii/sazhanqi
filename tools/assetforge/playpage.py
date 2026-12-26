@@ -6020,6 +6020,18 @@ function battleUnitDrawOrder(a, b) {
   return (a.down ? 1 : 0) - (b.down ? 1 : 0) || a.base - b.base;
 }
 
+// v8.64: let the down animation play at full opacity briefly, then fade the
+// fallen sprite to a more noticeably translucent state.
+const DOWNED_FADE_DELAY_MS = 420;
+const DOWNED_FADE_MS = 280;
+const DOWNED_FINAL_ALPHA = 0.28;
+function downedUnitAlpha(downAt, now) {
+  const elapsed = Math.max(0, (now == null ? performance.now() : now) - Number(downAt || 0));
+  if (elapsed <= DOWNED_FADE_DELAY_MS) return 1;
+  const k = Math.min(1, (elapsed - DOWNED_FADE_DELAY_MS) / DOWNED_FADE_MS);
+  return 1 + (DOWNED_FINAL_ALPHA - 1) * k;
+}
+
 function drawBattle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#0c0b08';
@@ -6061,7 +6073,7 @@ function drawBattle() {
     } else {
       dx = Math.round(ax - 26); dy = Math.round(ay - 74); base = dy + 74;
     }
-    units.push({ kind: 'enemy', e: e, i: i, fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + pose.dx + sh, down: !!e.downAt });
+    units.push({ kind: 'enemy', e: e, i: i, fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + pose.dx + sh, down: !!e.downAt, downAt: e.downAt });
   });
 
   const myPersonSlot = OUR_PARTY_SLOTS.people[0];
@@ -6079,7 +6091,7 @@ function drawBattle() {
     const sh = shakeOff(P);
     const dx = Math.round(px + pfr.ox * sc + pose.dx + sh);
     const dy = Math.round(py + pfr.oy * sc + pose.dy);
-    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + unitFrameH(pfr) * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt });
+    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + unitFrameH(pfr) * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt, downAt: P.downAt });
   }
 
   const pet = P.pets[0];
@@ -6105,7 +6117,7 @@ function drawBattle() {
     } else {
       dx = Math.round(ax - 20); dy = Math.round(ay - 52); base = dy + 52;
     }
-    units.push({ kind: 'pet', fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + ppose.dx, down: !!pet.downAt });
+    units.push({ kind: 'pet', fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + ppose.dx, down: !!pet.downAt, downAt: pet.downAt });
   }
 
   // v8.58: standing layer first, downed units last so baked-in shadows of
@@ -6116,7 +6128,7 @@ function drawBattle() {
     if (u.kind === 'enemy') {
       const e = u.e;
       ctx.save();
-      if (u.down) ctx.globalAlpha = 0.42;
+      if (u.down) ctx.globalAlpha = downedUnitAlpha(u.downAt, performance.now());
       if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(120,90,70,.85)';
@@ -6136,14 +6148,14 @@ function drawBattle() {
       }
     } else if (u.kind === 'player') {
       ctx.save();
-      if (u.down) ctx.globalAlpha = 0.42;
+      if (u.down) ctx.globalAlpha = downedUnitAlpha(u.downAt, performance.now());
       blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       ctx.restore();
       drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
     } else {
       const pt = P.pets[0];
       ctx.save();
-      if (u.down) ctx.globalAlpha = 0.42;
+      if (u.down) ctx.globalAlpha = downedUnitAlpha(u.downAt, performance.now());
       if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(130,100,70,.85)';

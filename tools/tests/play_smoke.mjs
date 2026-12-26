@@ -469,7 +469,12 @@ const downedProbe = JSON.parse(vm.runInContext(`(() => {
   e.hp = 0; e.dead = true; setDown(e);
   const a = ctx.trace.draws.length;
   drawBattle();
-  const downDraws = ctx.trace.draws.slice(a);
+  const immediateDownDraws = ctx.trace.draws.slice(a);
+  // After the short full-opacity hold, fade to the stronger translucent state.
+  e.downAt = performance.now() - (DOWNED_FADE_DELAY_MS + DOWNED_FADE_MS + 20);
+  const fadedAt = ctx.trace.draws.length;
+  drawBattle();
+  const downDraws = ctx.trace.draws.slice(fadedAt);
   const downPose = unitPose(e).fr;
   // Mirror the revive-spirit transition: hp>0, clear dead, downAt=0, react/status null.
   e.hp = Math.max(1, Math.floor(e.max_hp / 2)); delete e.dead; e.downAt = 0; e.react = null; e.status = null;
@@ -482,12 +487,15 @@ const downedProbe = JSON.parse(vm.runInContext(`(() => {
   drawBattle();
   const order = [{name:'far',down:false,base:10},{name:'down',down:true,base:50},{name:'near',down:false,base:90}]
     .sort(battleUnitDrawOrder).map(x => x.name);
-  return JSON.stringify({name:e.name, downAlpha:downDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
+  return JSON.stringify({name:e.name, immediateDownAlpha:immediateDownDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
+    downAlpha:downDraws.filter(x => x.alpha < 0.99).map(x => x.alpha), finalAlpha:DOWNED_FINAL_ALPHA,
+    delayMs:DOWNED_FADE_DELAY_MS, fadeMs:DOWNED_FADE_MS,
     downIsDown:e.set.down.includes(downPose), revivedAlpha:revivedDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
     revivedNormal:revivedPose !== undefined && !e.set.down.includes(revivedPose), order});
 })()`, context));
 console.log('downed visual:', JSON.stringify(downedProbe));
-if (!downedProbe.skip && (downedProbe.downAlpha.indexOf(0.42) < 0 || !downedProbe.downIsDown ||
+if (!downedProbe.skip && (downedProbe.immediateDownAlpha.length || downedProbe.downAlpha.length !== 1 ||
+    Math.abs(downedProbe.downAlpha[0] - 0.28) > 0.0001 || downedProbe.delayMs !== 420 || downedProbe.fadeMs !== 280 || !downedProbe.downIsDown ||
     downedProbe.revivedAlpha.length || !downedProbe.revivedNormal || downedProbe.order.join(',') !== 'far,near,down')) {
   console.log('FAIL: downed unit must draw after standing shadows, stay translucent in down pose, and be normal after revive'); process.exit(1);
 }
