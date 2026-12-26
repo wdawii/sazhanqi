@@ -1460,7 +1460,7 @@ function playerAppearanceInfo(appearance) {
   return PLAYER_APPEARANCES.find(a => a.base === id) || PLAYER_APPEARANCES.find(a => a.base === PLAYER_APPEARANCE_DEFAULT);
 }
 function playerAppearanceBase() { return playerAppearanceInfo(P && P.appearance).base; }
-function playerPreviewUrl(appearance) { return '/api/play/image/' + playerAppearanceInfo(appearance).preview + '.png'; }
+function playerPreviewUrl(appearance) { return '/api/play/unit-image/' + playerAppearanceInfo(appearance).preview + '.png?v=857'; }
 function playerAnimId() {
   const arm = P && P.equip && P.equip.arm;
   const off = arm ? (PLAYER_WEAPON_OFFSET[Number(arm.type)] == null ? 1 : PLAYER_WEAPON_OFFSET[Number(arm.type)]) : 0;
@@ -7574,7 +7574,8 @@ function renderClassicPetDetail(host) {
     const urls = [];
     const n = Math.min(8, meta.frames.length);
     for (let i = 0; i < n; i++) {
-      urls.push("/api/play/image/" + meta.frames[i].image + ".png");
+      const mf = meta.frames[i];
+      urls.push(unitFrameSrc(mf, "/api/play/image/" + mf.image + ".png"));
     }
     let k = 0;
     const show = () => { img.src = urls[k % urls.length]; };
@@ -8030,7 +8031,7 @@ function titleCreateHtml() {
   const remain = NEW_CHAR_POINTS - total;
   const looks = PLAYER_APPEARANCES.map(a =>
     `<button type="button" class="title-look${a.base === Number(d.appearance) ? ' on' : ''}" data-taction="look" data-value="${a.base}" title="${ui2Esc(a.name)}" aria-label="人物${ui2Esc(a.name)}" aria-pressed="${a.base === Number(d.appearance)}">` +
-    `<img src="/api/play/image/${a.preview}.png" alt=""><span>${ui2Esc(a.name)}</span></button>`).join('');
+      `<img src="/api/play/unit-image/${a.preview}.png?v=857" alt=""><span>${ui2Esc(a.name)}</span></button>`).join('');
   const elementVals = elementProfileValues(d.elements);
   const elemTotal = newCharElementTotal(elementVals);
   const elemRemain = NEW_CHAR_ELEMENT_POINTS - elemTotal;

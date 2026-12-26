@@ -135,3 +135,14 @@ python3.11 -m venv .venv-upscale
 - `/api/play/unit-image/` 是单独命名空间，避免与同 ADRN 编号的 NPC/场景图互相覆盖；`play_image_png(..., styled=False)` 默认路径仍是原版。
 - `tools/export_static.py` 已同步：只把带 `unitStyle` 的动画帧导入便携包 `api/play/unit-image/`（2,264 张，144.4 MB），页面与其他 JSON 同步更新；便携包总大小约209.4 MB。
 - 测试：Python 全量回归 **60 项通过**（新增 overlay 选择/回退/路径测试）；动态版 `play_smoke.mjs` 全通过，并新增 styled world/battle 帧标记及逻辑宽度检查。动态和便携接口均已实际返回4x成品与原逻辑元数据。
+
+## v8.62 补全：20种可选人物造型 & 面板预览
+
+上面“人物25套100000–100024”的旧范围来自标题多人物功能上线前的统计，只覆盖了默认前5种造型；标题界面现在可选20种（每组base100000、100005…100095，每种5个武器姿态，即100000–100099连续100套动画）。因此之前怪物/宠物是高清而其他15种可选人物仍是原版1x，这是范围遗漏，不是4x渲染问题。
+
+- 实际所有20种可选造型：100套动画、30,320个唯一帧；首版缓存中已有9,352个（含与其他动画共用的帧）。
+- 本次仅补抽缺失的 **20,968 个原始1x帧**（13.2秒），16个进程跑同一 Soft Focus 管线95秒完成；最终本地缓存 **96,104个PNG、6,364,756,038字节≈5.93GiB**。最终集合验证：expected=96104/output=96104，missing=0/extra=0/zero=0，24个分层样本逐像素重算一致、无近黑中性色残留。
+- 原版 `anim_tbl.h` 共有61个人形外观组（含NPC等）；本游戏可选/使用的20种人物已全部覆盖。未把剩余仅NPC用的外观组与场景动画纳入，宠物/怪物原275套保持原结果。
+- **面板仍用老图的独立原因**：`renderClassicPetDetail` 以前直接拼 `/api/play/image/<id>.png`，绕过了战斗/世界都在用的 `unitFrameSrc`，所以宠物面板永远是原始1x。现在它读取动画元数据，带 `unitStyle:"soft-focus"` 的帧走 `/api/play/unit-image/<id>.png`；无缓存仍回退原路径。
+- `playerPreviewUrl`（角色面板头像、选人列表头像）与标题创建页20种预览缩略图也改走 `/api/play/unit-image/<previewId>.png`。这些预览ID已有成品时直接高清，缺缓存时后端透明回退原版；NPC/场景/道具的普通 `/api/play/image` 路径未改。
+- 冒烟：实际请求/检查默认外观以及备用外观（如100041）的metadata全为`unitStyle:"soft-focus"`；检查playerPreviewUrl、备用造型头像与宠物面板 `unitFrameSrc` 都返回unit-image URL；世界/战斗styled unit检查继续通过。动态版（8777）完整覆盖20种可选造型；便携包已重新导出、同步样式路径及20张头像预览（unit-image 4,089张、234.3MB），但便携包原本只带默认人物的部分动画，没有把新补75套全套动画都打入静态包。

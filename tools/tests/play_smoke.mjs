@@ -452,6 +452,15 @@ console.log('styled unit frames:', JSON.stringify(styledUnits));
 if (styledUnits.world && styledUnits.worldLogical !== styledUnits.worldMeta) {
   console.log('FAIL: styled unit frame does not keep original logical dimensions'); process.exit(1);
 }
+const styledUiProbe = JSON.parse(vm.runInContext(`JSON.stringify({player:playerPreviewUrl(P.appearance), alt:playerPreviewUrl(100040),
+  pet:unitFrameSrc({image:16313, unitStyle:'soft-focus'}, '/fallback')})`, context));
+const altLookMeta = await fetch(BASE + '/api/play/anim/100041/3/3.json').then(r => r.json());
+console.log('styled player UI paths:', JSON.stringify(styledUiProbe), 'alt look5 styled frames:', (altLookMeta.frames || []).filter(f => f.unitStyle === 'soft-focus').length + '/' + (altLookMeta.frames || []).length);
+if (!styledUiProbe.player.startsWith('/api/play/unit-image/') || !styledUiProbe.alt.startsWith('/api/play/unit-image/') ||
+    styledUiProbe.pet !== '/api/play/unit-image/16313.png?v=856' || !altLookMeta.frames || !altLookMeta.frames.length ||
+    !altLookMeta.frames.every(f => f.unitStyle === 'soft-focus')) {
+  console.log('FAIL: player portraits, pet panel or alternate selectable looks are not using styled unit frames'); process.exit(1);
+}
 console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.hurt&&B.petSet.hurt.length,B.petSet.down&&B.petSet.down.length,B.petSet.fail&&B.petSet.fail.length,B.petSet.guard&&B.petSet.guard.length], player:B.playerSet&&[B.playerSet.hurt&&B.playerSet.hurt.length,B.playerSet.down&&B.playerSet.down.length], enemy:B.enemies.map(e=>e.set&&[e.set.hurt&&e.set.hurt.length,e.set.down&&e.set.down.length])})", context));
 const downedProbe = JSON.parse(vm.runInContext(`(() => {
   const e = B.enemies.find(x => x.set && x.set.down && x.set.down.length);
