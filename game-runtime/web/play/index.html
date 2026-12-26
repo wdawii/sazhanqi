@@ -1473,7 +1473,12 @@ const $ = s => document.querySelector(s);
 
 const HALF_W = 32, HALF_H = 24;
 const TILE_MS = 160; // v8.52: world-map walk speed +50% (was 240 ms/tile)
-const IDLE_FREQUENCY_SCALE = 0.7; // v8.53: idle/breathing frames tick 30% slower
+// v8.67: restored the original idle/breathing frame speed (the temporary 0.7x
+// slowdown was only an experiment; battle presentation is back on the
+// original simplified motion by default, with ?motion=full retaining the
+// experimental complete-clip/tick-quantized playback for comparison).
+const IDLE_FREQUENCY_SCALE = 1;
+const BATTLE_MOTION_FULL = typeof location !== 'undefined' && /[?&]motion=full(?:[&#]|$)/.test(location.search || '');
 // v8.51: 20 original playable looks. Each base group has five poses in order
 // unarmed / axe / club / spear / bow. Boomerang reuses bow; thrown axe reuses axe.
 const PLAYER_APPEARANCES = [
@@ -3363,9 +3368,9 @@ async function loadBattleSet(anim, dir) {
       idle = idleFrames[0];
       let attack = [];
       if (atkData) {
-        // Keep the complete original action-0 clip, including wind-up,
-        // hit frame(s) and recovery/follow-through frames.
-        const need = atkData.list.length;
+        // Default (original trial): restore the old compact prefix playback.
+        // ?motion=full keeps the experimental complete original clip.
+        const need = BATTLE_MOTION_FULL ? atkData.list.length : Math.min(atkData.list.length, hit + 2);
         for (let i = 0; i < need; i++) {
           const fr = i === 0 ? await load(atkData.list[0]) : await load(atkData.list[i]);
           if (fr) attack.push(fr);
@@ -3790,7 +3795,7 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   // original hit/release frame and lands before damage is applied.
   const throwTiming = wantsThrow && attacker.set ? throwAxeAttackTiming(attacker.set) : null;
   const throwing = !!throwTiming && !opts.noAttackAnim;
-  const normalAttack = (!throwing && !opts.quick && !opts.noAttackAnim && attacker && attacker.set)
+  const normalAttack = (BATTLE_MOTION_FULL && !throwing && !opts.quick && !opts.noAttackAnim && attacker && attacker.set)
     ? basicAttackTiming(attacker.set) : null;
   let attackClockStart = 0;
   if (throwing) {

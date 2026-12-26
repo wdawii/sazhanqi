@@ -3,8 +3,10 @@
 import vm from 'node:vm';
 
 const BASE = process.env.SA_BASE || 'http://127.0.0.1:8777';
+const MOTION_MODE = process.env.SA_MOTION || 'full';
+const MOTION_QUERY = MOTION_MODE === 'full' ? '&motion=full' : '';
 
-const html = await fetch(BASE + '/play?noauto=1').then(r => r.text());
+const html = await fetch(BASE + '/play?noauto=1' + MOTION_QUERY).then(r => r.text());
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const script = blocks.sort((a, b) => b.length - a.length)[0];
 // v8.54: character/pet columns are pinned top-left; bag is pinned top-right.
@@ -114,7 +116,7 @@ const sandbox = {
   },
   requestAnimationFrame: cb => { rafCb = cb; return 1; },
   innerWidth: 1280, innerHeight: 800,
-  location: { search: '?noauto=1' },
+  location: { search: '?noauto=1' + MOTION_QUERY },
 };
 sandbox.globalThis = sandbox;
 const context = vm.createContext(sandbox);
@@ -169,16 +171,18 @@ console.log('drawCalls after one frame:', drawCalls);
 if (drawCalls < 50) { console.log('FAIL: too few tiles drawn'); process.exit(1); }
 const worldTweaks = JSON.parse(vm.runInContext(`JSON.stringify({tileMs:TILE_MS,speedGain:240/TILE_MS,npcBob:draw.toString().includes('Math.sin(S.idlePhase / 700'),idleScale:IDLE_FREQUENCY_SCALE,idleSlow:IDLE_FREQUENCY_SCALE*100})`, context));
 console.log('world tweaks:', JSON.stringify(worldTweaks));
-if (worldTweaks.tileMs !== 160 || worldTweaks.speedGain !== 1.5 || worldTweaks.npcBob || worldTweaks.idleScale !== 0.7 || worldTweaks.idleSlow !== 70) {
-  console.log('FAIL: expected 1.5x world walking speed, no NPC/sign bob, and -30% idle breathing frequency'); process.exit(1);
+const motionModeProbe = JSON.parse(vm.runInContext(`JSON.stringify({full:BATTLE_MOTION_FULL,scale:IDLE_FREQUENCY_SCALE})`, context));
+if (motionModeProbe.full !== (MOTION_MODE === 'full') || motionModeProbe.scale !== 1) { console.log('FAIL: smoke motion mode or restored idle speed mismatch'); process.exit(1); }
+if (worldTweaks.tileMs !== 160 || worldTweaks.speedGain !== 1.5 || worldTweaks.npcBob || worldTweaks.idleScale !== 1 || worldTweaks.idleSlow !== 100) {
+  console.log('FAIL: expected 1.5x world walking speed, no NPC/sign bob, and restored 1.0x idle breathing frequency'); process.exit(1);
 }
 const idleTimingProbe = JSON.parse(vm.runInContext(`(() => {
   const set = {idleFrames:['a','b','c'], idle:['a'], idleMs:100};
   return JSON.stringify({old100:pingPong(set.idleFrames,100/100), new100:idleFrame(set,100), new200:idleFrame(set,200)});
 })()`, context));
 console.log('idle timing:', JSON.stringify(idleTimingProbe));
-if (idleTimingProbe.old100 !== 'b' || idleTimingProbe.new100 !== 'a' || idleTimingProbe.new200 !== 'b') {
-  console.log('FAIL: idle/breathing frames did not slow to 70% frequency'); process.exit(1);
+if (idleTimingProbe.old100 !== 'b' || idleTimingProbe.new100 !== 'b' || idleTimingProbe.new200 !== 'c') {
+  console.log('FAIL: idle/breathing frames were not restored to original frequency'); process.exit(1);
 }
 const overheadProbe = JSON.parse(vm.runInContext(`(() => {
   const t0 = {text:ctx.trace.textCalls, grad:ctx.trace.gradientCalls};
@@ -462,6 +466,31 @@ if (!styledUiProbe.player.startsWith('/api/play/unit-image/') || !styledUiProbe.
   console.log('FAIL: player portraits, pet panel or alternate selectable looks are not using styled unit frames'); process.exit(1);
 }
 console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.hurt&&B.petSet.hurt.length,B.petSet.down&&B.petSet.down.length,B.petSet.fail&&B.petSet.fail.length,B.petSet.guard&&B.petSet.guard.length], player:B.playerSet&&[B.playerSet.hurt&&B.playerSet.hurt.length,B.playerSet.down&&B.playerSet.down.length], enemy:B.enemies.map(e=>e.set&&[e.set.hurt&&e.set.hurt.length,e.set.down&&e.set.down.length])})", context));
+if (MOTION_MODE !== 'full') {
+  const originalProbe = JSON.parse(await vm.runInContext(`(async () => {
+    const e = B.enemies.find(x => !x.dead);
+    const saved = {hp:e.hp, dead:e.dead, downAt:e.downAt, react:e.react, status:e.status};
+    const hp0 = P.hp;
+    P.set = B.playerSet;
+    const setInfo = {mode:BATTLE_MOTION_FULL, attackN:P.set.attack.length, throwN:P.set.throw.length, idleScale:IDLE_FREQUENCY_SCALE};
+    const t0 = performance.now();
+    await hitEnemy(P, e, '原逻辑试跑', 0.01, {noWeaponEffect:true, noCounter:true});
+    const elapsed = performance.now() - t0;
+    const animTotal = P.atkAnim && P.atkAnim.total;
+    const targetDeadImmediate = !!e.dead;
+    e.hp = saved.hp; if (saved.dead) e.dead = true; else delete e.dead;
+    e.downAt = saved.downAt; e.react = saved.react; e.status = saved.status; delete e.falling;
+    P.hp = hp0; P.atkAnim = null; B.axeThrows = [];
+    return JSON.stringify({setInfo, elapsed, animTotal, targetDeadImmediate});
+  })()`, context));
+  console.log('original battle motion trial:', JSON.stringify(originalProbe));
+  if (originalProbe.setInfo.mode || originalProbe.setInfo.attackN !== 8 || originalProbe.setInfo.throwN !== 14 || originalProbe.setInfo.idleScale !== 1 ||
+      originalProbe.animTotal !== 560 || originalProbe.elapsed < 650 || originalProbe.elapsed > 1050) {
+    console.log('FAIL: default original-motion mode must restore the compact 560ms attack and original idle speed'); process.exit(1);
+  }
+  console.log('OK: original battle motion trial (compact 560ms attack prefix, original idle speed, original textures fallback disabled only by complete cache)');
+  process.exit(0);
+}
 const downedProbe = JSON.parse(vm.runInContext(`(() => {
   const e = B.enemies.find(x => x.set && x.set.down && x.set.down.length);
   if (!e) return JSON.stringify({skip:true});
