@@ -3075,7 +3075,7 @@ function applyRoundRegen(units) {
 }
 
 const EQUIP_SLOTS = [["arm", "武器"], ["head", "头部"], ["body", "身体"], ["decoration1", "饰品1"], ["decoration2", "饰品2"]];
-const STARTER_ARM = { id: 0, name: '小斧头', type: 1, attack: 9, defence: -3, agility: -3, hp: 0, mp: 0 };
+const STARTER_ARM = { id: 0, name: '小斧头一', type: 1, attack: 9, defence: -3, agility: -3, hp: 0, mp: 0, baseTier: 1, spiritName: '', spiritLevel: 0, element: '' };
 
 function equipSlotLabel(slot) {
   const row = EQUIP_SLOTS.find(x => x[0] === slot);
@@ -6388,6 +6388,13 @@ function cmIcon(host, src, x, y, w, h) {
 function ui2Esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function itemSpiritTitle(meta) {
+  if (!meta) return "";
+  const bits = [];
+  if (meta.element) bits.push(meta.element + "属性");
+  if (meta.spiritName) bits.push("精灵：" + meta.spiritName + (meta.spiritLevel ? " " + meta.spiritLevel : ""));
+  return bits.join(" · ");
+}
 function ui2TraitTagHtml(t, cls) {
   if (!t) return "";
   const name = t.name || t.id || "特性";
@@ -6534,7 +6541,8 @@ async function renderClassicItems(host, sc) {
   for (let i = 0; i < totalSlots; i++) {
     if (i < inv.length) {
       const entry = inv[i], meta = M.items[entry.id] || { name: "物品 " + entry.id };
-      slots += `<button class="ui2-slot${entry.id === CM.sel ? " sel" : ""}" data-id="${entry.id}" title="${ui2Esc(meta.name)}"><img src="/api/play/item/${entry.id}.png" alt=""><span class="ui2-qty">${entry.count}</span></button>`;
+      const st = itemSpiritTitle(meta);
+      slots += `<button class="ui2-slot${entry.id === CM.sel ? " sel" : ""}" data-id="${entry.id}" title="${ui2Esc(meta.name + (st ? " ·" + st : ""))}"><img src="/api/play/item/${entry.id}.png" alt=""><span class="ui2-qty">${entry.count}</span></button>`;
     } else slots += `<span class="ui2-slot empty"></span>`;
   }
   const sel = inv.find(e => e.id === CM.sel);
@@ -6560,7 +6568,7 @@ async function renderClassicItems(host, sc) {
     const weaponTrait = equipSlot === "arm" ? weaponTraitForItem(meta) : null;
     const weaponTraitHtml = weaponTrait ? `<div class="ui2-detail-traits"><div class="ui2-detail-section">武器特性</div>${ui2TraitTagsHtml([weaponTrait], "weapon")}</div>` : "";
     detail = `<div class="ui2-detail">` +
-      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
+      `<div class="ui2-detail-head"><div class="ui2-detail-icon"><img src="/api/play/item/${sel.id}.png" alt=""></div><div><div class="ui2-detail-name" title="${ui2Esc(itemSpiritTitle(meta))}">${ui2Esc(meta.name || ("物品 " + sel.id))}</div><div class="ui2-detail-tags"><span class="ui2-chip">物品</span>${slotLabel ? `<span class="ui2-chip">${slotLabel}</span>` : ""}${equipped ? `<span class="ui2-chip gold">已装备</span>` : ""}${sel.count > 1 ? `<span class="ui2-chip">×${sel.count}</span>` : ""}</div></div></div>` +
       `<div class="ui2-detail-desc">${ui2Esc(meta.description || "没有更多说明。")}</div>` +
       weaponTraitHtml +
       (statRows.length ? `<div class="ui2-sheet ui2-detail-stats">${statRows.join("")}</div>` : "") +
@@ -6571,7 +6579,8 @@ async function renderClassicItems(host, sc) {
     const it = P.equip && P.equip[key];
     const nm = it ? (it.name || ("物品 " + it.id)) : "";
     const wt = key === "arm" && it ? weaponTraitForType(it.type) : null;
-    const tip = it ? (label + "：" + nm + (wt ? " · " + wt.name + "：" + wt.desc : "")) : (label + "：未装备");
+    const st = it ? itemSpiritTitle(it) : "";
+    const tip = it ? (label + "：" + nm + (wt ? " · " + wt.name + "：" + wt.desc : "") + (st ? " · " + st : "")) : (label + "：未装备");
     return `<div class="ui2-equip-slot${it ? " filled" : ""}" title="${ui2Esc(tip)}">` +
       `<span class="ui2-equip-icon">${it ? `<img src="/api/play/item/${it.id}.png" alt="">` : ""}</span>` +
       `<span class="slot-label">${label}</span>` +
@@ -6660,9 +6669,9 @@ async function renderClassicShop(host) {
   const tierOpts = '<option value="">全部档位</option>' + Array.from({ length: 20 }, (_, i) => i + 1).map(t =>
     `<option value="${t}"${String(t) === tierVal ? ' selected' : ''}>第 ${t} 档</option>`).join('');
   const rows = filtered.map(it =>
-    `<div class="ui2-shop-row">` +
+    `<div class="ui2-shop-row" title="${ui2Esc(itemSpiritTitle(it))}">` +
       `<img src="/api/play/item/${it.id}.png" alt="">` +
-      `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)} <span class="ui2-chip">第${it.tier}档</span></div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
+      `<div class="ui2-shop-info"><div class="name">${ui2Esc(it.name)}</div><div class="trait">${ui2Esc(weaponTraitLabel(it.type))}</div></div>` +
       `<div class="ui2-shop-stats">攻 ${it.attack} / 防 ${it.defence} / 敏 ${it.agility}</div>` +
       `<div class="ui2-shop-price">${it.price} G</div>` +
       `<button class="ui2-btn primary" data-buy="${it.id}"${P.gold >= it.price ? '' : ' disabled'}>购买</button>` +
@@ -6922,9 +6931,10 @@ function renderNpcWeaponShop(data, typeVal, tierVal) {
   filtered.forEach(item => {
     const b = document.createElement('button');
     b.className = 'weapon';
-    b.title = weaponTraitLabel(item.type);
+    const st = itemSpiritTitle(item);
+    b.title = [weaponTraitLabel(item.type), st].filter(Boolean).join(' · ');
     b.innerHTML = '<span class="wname">' + ui2Esc(item.name) +
-      '<small>第' + item.tier + '档 · 攻 ' + item.attack + ' / 防 ' + item.defence + ' / 敏 ' + item.agility + '</small></span>' +
+      '<small>攻 ' + item.attack + ' / 防 ' + item.defence + ' / 敏 ' + item.agility + '</small></span>' +
       '<span>' + item.price + ' G</span>';
     b.onclick = () => buyItem(item);
     host.appendChild(b);
@@ -6990,6 +7000,7 @@ async function renderNpcTrade() {
         b.innerHTML = '<span class="trade-name"><b>' + ui2Esc(item.name) + '</b>' +
           (item.description ? '<small>' + ui2Esc(item.description) + '</small>' : '') + '</span>' +
           '<span class="trade-price">' + item.price + ' G</span>';
+        b.title = itemSpiritTitle(item);
         b.onclick = () => buyItem(item);
         shop.appendChild(b);
       });
@@ -7010,7 +7021,7 @@ async function renderNpcTrade() {
       if (!meta || !(Number(meta.price) > 0)) return;
       const unit = npcMerchantPrice(meta, data.trade);
       const locked = isEquipped(entry.id) && entry.count <= 1;
-      rows.push('<button class="trade-row" type="button" data-npc-sell="' + entry.id + '"' + (locked ? ' disabled' : '') + '>' +
+      rows.push('<button class="trade-row" type="button" data-npc-sell="' + entry.id + '"' + (locked ? ' disabled' : '') + ' title="' + ui2Esc(itemSpiritTitle(meta)) + '">' +
         '<span class="trade-name"><b>' + ui2Esc(meta.name || ('物品 ' + entry.id)) + ' ×' + entry.count + '</b>' +
         '<small>' + (locked ? '装备中的最后一件，无法出售' : '每个 ' + unit + ' G') + '</small></span>' +
         '<span class="trade-price">' + (locked ? '装备中' : '卖出 1 个') + '</span></button>');

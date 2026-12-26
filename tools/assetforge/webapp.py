@@ -25,7 +25,7 @@ from .render import (
     render_map_thumbnail,
     render_sab_background,
 )
-from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier, is_spirit_equipment
+from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier, is_spirit_equipment, is_hidden_spirit_equipment
 from .unit_styles import styled_unit_exists, styled_unit_png
 
 INDEX_HTML = r"""<!DOCTYPE html>
@@ -1093,10 +1093,12 @@ class BrowserApp:
             if item is None:
                 continue
             out.append({
-                "id": item.id, "name": item.name, "description": item.description,
+                "id": item.id, "name": item.display_name or item.name, "description": item.description,
                 "icon": item.icon, "price": item.price,
                 "attack": item.attack, "defence": item.defence, "agility": item.agility,
                 "type": item.type, "hp": item.hp, "mp": item.mp, "level": item.level,
+                "baseTier": item.base_tier, "spiritName": item.spirit_name,
+                "spiritLevel": item.spirit_level, "element": item.element,
                 # price > 0 is the original item-table cost criterion.  Zero-cost
                 # quest / bound items are never offered to merchants.
                 "sellable": item.price > 0,
@@ -1119,11 +1121,13 @@ class BrowserApp:
             normal = [it for it in arr if "[" not in it.name]
             chosen = sorted(normal or arr, key=lambda it: it.id)[0]
             out.append({
-                "id": chosen.id, "name": chosen.name, "description": chosen.description,
+                "id": chosen.id, "name": chosen.display_name or chosen.name, "description": chosen.description,
                 "icon": chosen.icon, "price": chosen.price,
                 "attack": chosen.attack, "defence": chosen.defence, "agility": chosen.agility,
                 "type": chosen.type, "hp": chosen.hp, "mp": chosen.mp,
                 "tier": tier, "level": chosen.level,
+                "baseTier": chosen.base_tier, "spiritName": chosen.spirit_name,
+                "spiritLevel": chosen.spirit_level, "element": chosen.element,
             })
         return out
 
@@ -1359,14 +1363,16 @@ class BrowserApp:
                 if item_id in seen:
                     continue
                 item = self.data.items.get(item_id)
-                if item is None or is_spirit_equipment(item):
+                if item is None or is_hidden_spirit_equipment(item):
                     continue
                 seen.add(item_id)
                 out.append({
-                    "id": item.id, "name": item.name,
+                    "id": item.id, "name": item.display_name or item.name,
                     "price": max(0, int(item.price * buy_rate)),
                     "base_price": item.price,
                     "description": item.description,
+                    "baseTier": item.base_tier, "spiritName": item.spirit_name,
+                    "spiritLevel": item.spirit_level, "element": item.element,
                 })
                 if len(out) >= 33:
                     return out

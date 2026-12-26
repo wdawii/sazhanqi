@@ -106,6 +106,11 @@ class Item:
     mp: int = 0
     level: int = 0
     raw: list[str] = field(repr=False, default_factory=list)
+    display_name: str = ""
+    base_tier: int = 0
+    spirit_name: str = ""
+    spirit_level: int = 0
+    element: str = ""
 
 
 @dataclass
@@ -411,6 +416,106 @@ def _strip_charm_text(description: str) -> str:
     return _CHARM_TEXT_RE.sub("", description or "")
 
 
+_CN_DIGITS = "零一二三四五六七八九"
+_SPIRIT_EXTRACT_RE = re.compile(r"([\u4e00-\u9fff]+?)精灵(?:\(([^)]*)\))?(?:\s*Lv\s*(\d+))?")
+_ELEMENT_RE = re.compile(r"\[([地水火风])(?:[^\]]*)?\]")
+_TYPE_DISPLAY = {
+    "斧头": "斧", "棍棒": "棒", "枪": "枪", "弓箭": "弓", "爪": "爪",
+    "回旋标": "回旋镖", "投掷斧头": "投掷斧",
+    "兜": "兜", "帽子": "帽", "铠": "铠", "服": "服",
+}
+
+
+def _chinese_tier(n: int) -> str:
+    n = int(n)
+    if n <= 0:
+        return ""
+    if n < 10:
+        return _CN_DIGITS[n]
+    if n == 10:
+        return "十"
+    if n < 20:
+        return "十" + _CN_DIGITS[n - 10]
+    if n == 20:
+        return "二十"
+    return str(n)
+
+
+def _extract_element(name: str) -> str:
+    match = _ELEMENT_RE.search(name or "")
+    return match.group(1) if match else ""
+
+
+def _strip_element_suffix(name: str) -> str:
+    return re.sub(r"\s*\[[^\]]+\]\s*$", "", name or "").strip()
+
+
+def _extract_spirit(description: str) -> tuple[str, int]:
+    match = _SPIRIT_EXTRACT_RE.search(description or "")
+    if not match:
+        return "", 0
+    name = match.group(1)
+    for suffix in ("的", "之"):
+        if name.endswith(suffix):
+            name = name[:-1]
+            break
+    name = name.strip()
+    if match.group(2):
+        name += "(" + match.group(2) + ")"
+    return name, _int(match.group(3) or 0)
+
+
+def _stat_text(attack: int, defence: int, agility: int, item_type: int) -> str:
+    def one(label: str, value: int) -> str:
+        sign = "+" if value > 0 else ""
+        return f"{label} {sign}{value}"
+
+    if item_type in (6, 7):
+        return f"{one('防', defence)} {one('敏', agility)}"
+    if item_type == 8:
+        return f"{one('攻', attack)} {one('防', defence)} {one('敏', agility)}"
+    return f"{one('攻', attack)} {one('防', defence)} {one('敏', agility)}"
+
+
+def _display_name(name: str, base_tier: int, synthetic: bool = False) -> str:
+    raw = _strip_element_suffix(name)
+    if synthetic:
+        base = re.sub(r"\s*\d+\s*$", "", raw).strip()
+        return base + _chinese_tier(base_tier)
+    match = re.match(r"^(.*?)Lv\s*\d+(.*)$", raw)
+    if match:
+        prefix = match.group(1).strip().replace("芙雷雅", "芙蕾雅")
+        tail = re.sub(r"\s*\d+\s*$", "", match.group(2).strip()).strip()
+        kind = _TYPE_DISPLAY.get(tail, tail)
+        return f"{prefix}之{kind}{_chinese_tier(base_tier)}"
+    base = re.sub(r"\s*\d+\s*$", "", raw).strip()
+    return base + _chinese_tier(base_tier)
+
+
+def _decorate_standard_item(item: Item, base_tier: int, synthetic: bool = False) -> None:
+    item.base_tier = base_tier
+    item.element = _extract_element(item.name)
+    spirit_name, spirit_level = _extract_spirit(item.description)
+    if spirit_name or not item.spirit_name:
+        item.spirit_name, item.spirit_level = spirit_name, spirit_level
+    item.display_name = _display_name(item.name, base_tier, synthetic=synthetic)
+    item.description = _stat_text(item.attack, item.defence, item.agility, item.type)
+
+
+def _synthetic_base_tier(item: Item) -> int | None:
+    if item.type in _CRAFT_WEAPON_PREFIX:
+        return _craft_tier(item.type, item.name)
+    if item.type in (6, 7):
+        for prefix in _CRAFT_ARMOR_ENDPOINTS:
+            tier = _tier_from_prefix(item.name, prefix)
+            if tier is not None:
+                return tier
+        return None
+    if item.type == 8:
+        return _tier_from_prefix(item.name, _CRAFT_BRACER_PREFIX)
+    return None
+
+
 # Low-tier original hand rings sold in the demo shops.  Their original price
 # groups mirror the synthesized hand-ring tiers; colour identifies the branch.
 _ORIGINAL_BRACER_SERIES = (("双重", 1), ("皮的手环", 1), ("玉", 2), ("石", 2), ("牙", 3))
@@ -447,11 +552,25 @@ _EQUIPMENT_TYPES = frozenset({0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15, 17, 18,
 def is_spirit_equipment(item: Item) -> bool:
     """True for equipment carrying an elemental spirit effect.
 
-    These items are temporarily hidden from merchant lists while the
-    standard shop tiers are being finished; the item records themselves stay
-    available for later re-introduction.
+    Spirit weapons and armour are sold again; spirit accessories remain hidden
+    until their battle effects are implemented.
     """
-    return item.type in _EQUIPMENT_TYPES and "精灵" in (item.description or "")
+    return item.type in _EQUIPMENT_TYPES and (
+        bool(item.spirit_name) or "精灵" in (item.description or "")
+    )
+
+
+_WEAPON_ARMOR_TYPES = frozenset(set(_CRAFT_WEAPON_PREFIX) | {6, 7})
+
+
+def is_hidden_spirit_equipment(item: Item) -> bool:
+    """Spirit accessories remain hidden; spirit weapons and armour are sold.
+
+    Weapon and armour spirits are now part of the standard shop flow.  Spirit
+    accessories (necklaces, instruments, etc.) stay hidden until their battle
+    effects are wired up.
+    """
+    return is_spirit_equipment(item) and item.type not in _WEAPON_ARMOR_TYPES
 
 
 def _standard_tier_for_level(level: int) -> int:
@@ -471,8 +590,9 @@ def standardize_shop_item(item: Item) -> bool:
     """Map one original NPC-shop weapon/armour onto the 20-tier standard.
 
     The caller only invokes this for items present in an NPC shop's ItemList;
-    synthetic items and accessories are left alone.  Names, prices, levels,
-    icons and elemental/effect text are kept.
+    synthetic items and accessories are left alone.  Original names remain as
+    the internal lookup key; display names and clean stat descriptions are
+    written separately.
     """
     if item.type in _CRAFT_WEAPON_PREFIX:
         if _craft_tier(item.type, item.name) is not None:
@@ -485,6 +605,7 @@ def standardize_shop_item(item: Item) -> bool:
         item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, defence)
         item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, agility)
         item.attack, item.defence, item.agility = stats
+        _decorate_standard_item(item, _standard_tier_for_level(item.level), synthetic=False)
         return True
     if item.type in (6, 7):
         prefix = _standard_armor_prefix(item.name)
@@ -497,6 +618,7 @@ def standardize_shop_item(item: Item) -> bool:
         item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, defence)
         item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, agility)
         item.attack, item.defence, item.agility = 0, defence, agility
+        _decorate_standard_item(item, _standard_tier_for_level(item.level), synthetic=False)
         return True
     if item.type == 8:
         if item.name.startswith(_CRAFT_BRACER_PREFIX):
@@ -511,6 +633,7 @@ def standardize_shop_item(item: Item) -> bool:
         item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, stats[2])
         item.description = _strip_charm_text(item.description)
         item.attack, item.defence, item.agility = stats
+        _decorate_standard_item(item, tier, synthetic=False)
         return True
     return False
 
@@ -622,7 +745,7 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
                 description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
                 description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
             description = _strip_charm_text(description)
-        out[iid] = Item(
+        item = Item(
             id=iid,
             name=name,
             description=description,
@@ -637,6 +760,12 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             level=_int(f[22]) if len(f) > 22 else 0,
             raw=f,
         )
+        item.element = _extract_element(name)
+        item.spirit_name, item.spirit_level = _extract_spirit(description)
+        base_tier = _synthetic_base_tier(item)
+        if base_tier is not None:
+            _decorate_standard_item(item, base_tier, synthetic=True)
+        out[iid] = item
     return out
 
 

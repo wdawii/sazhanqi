@@ -1,1 +1,51 @@
-{"name": "权利书贩卖处", "kind": "shop", "text": "欢迎光临！", "shop": [{"id": 2475, "name": "一级采石权利书", "price": 200, "base_price": 200, "description": "柯尔克坑道的采石权利书"}, {"id": 2476, "name": "特级采石权利书", "price": 600, "base_price": 600, "description": "柯尔克坑道的采石权利书"}, {"id": 2477, "name": "超特级采石权利书", "price": 1000, "base_price": 1000, "description": "柯尔克坑道的采石权利书"}], "test_gold": false, "trade": {"buy_rate": 1.0, "sell_rate": 0.5, "special_rate": null, "special_ranges": [], "buy_prompt": "哪份权利书是必要的呢？", "sell_prompt": "你要哪份权利书呢？"}, "warp": null, "graphic": 16017}
+{
+  "name": "权利书贩卖处",
+  "kind": "shop",
+  "text": "欢迎光临！",
+  "shop": [
+    {
+      "id": 2475,
+      "name": "一级采石权利书",
+      "price": 200,
+      "base_price": 200,
+      "description": "柯尔克坑道的采石权利书",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 2476,
+      "name": "特级采石权利书",
+      "price": 600,
+      "base_price": 600,
+      "description": "柯尔克坑道的采石权利书",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 2477,
+      "name": "超特级采石权利书",
+      "price": 1000,
+      "base_price": 1000,
+      "description": "柯尔克坑道的采石权利书",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    }
+  ],
+  "test_gold": false,
+  "trade": {
+    "buy_rate": 1.0,
+    "sell_rate": 0.5,
+    "special_rate": null,
+    "special_ranges": [],
+    "buy_prompt": "哪份权利书是必要的呢？",
+    "sell_prompt": "你要哪份权利书呢？"
+  },
+  "warp": null,
+  "graphic": 16017
+}

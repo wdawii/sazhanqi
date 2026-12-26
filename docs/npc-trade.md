@@ -14,7 +14,7 @@
 
 - 常规商店的 `ItemList` 完整解析（数字与 `a-b` 闭区间，去重），每个商店不再被截到 24 件；最多保留原版 `MAXSHOPITEM=33` 件。通用武器商人的 140 件标准武器仍正常。
 - 买入价 = `itemset.txt` 的 `cost × buy_rate`，向下取整；无 `buy_rate` 按 1.0。通用武器商店按表定价。
-- 商品列表显示名称、说明与买入价；武器/防具的原版商品会先映射到 20 档标准，说明文本同步为标准后的攻/防/敏；带“精灵 Lv…”的装备暂时从商店隐藏；手环按 10 档三支映射并移除魅力；其他饰品类待后续统一。
+- 商品列表显示名称、说明与买入价；武器/防具的原版商品会先映射到 20 档标准，说明文本同步为标准后的攻/防/敏，显示名使用“原版词缀 + 之 + 部位 + 中文档位”；武器和防具的精灵已恢复出售，精灵名/等级只放在 tooltip；带精灵的饰品仍隐藏；手环按 10 档三支映射并移除魅力；其他饰品类待后续统一。
 - 没有在售商品的道具商人仍会显示「买东西」选项，进入后显示“本店现在没有出售的商品”。
 
 ## 卖出
@@ -33,7 +33,7 @@
 
 - `kind: "shop"`
 - `text`: NPC 招呼语（`main_msg`）
-- `shop`: `[{id,name,price,base_price,description}]`（`price` 已含 `buy_rate`）
+- `shop`: `[{id,name,price,base_price,description,baseTier,spiritName,spiritLevel,element}]`（`price` 已含 `buy_rate`；`name` 为显示名）
 - `trade`: `{buy_rate, sell_rate, special_rate, special_ranges:[[lo,hi]], buy_prompt, sell_prompt}`
 - `test_gold` 仅调试标记，不再在商人菜单中占一个按钮
 

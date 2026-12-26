@@ -1,1 +1,161 @@
-{"name":"萨姆吉尔的防具店","kind":"shop","text":"欢迎光临","shop":[{"id":800,"name":"粗杂的兜","price":50,"base_price":50,"description":"防 +2"},{"id":810,"name":"普通普通的兜","price":200,"base_price":200,"description":"防 +4"},{"id":820,"name":"轻的兜","price":800,"base_price":800,"description":"防 +6"},{"id":900,"name":"破烂的帽子","price":40,"base_price":40,"description":"防 +1"},{"id":920,"name":"普通普通的帽子","price":640,"base_price":640,"description":"防 +4"},{"id":1000,"name":"粗杂的铠","price":75,"base_price":75,"description":"防 +3 敏 -2"},{"id":1020,"name":"轻的铠","price":1200,"base_price":1200,"description":"防 +10 敏 -4"},{"id":1100,"name":"破烂的服","price":60,"base_price":60,"description":"防 +2"},{"id":1120,"name":"普通普通的服","price":960,"base_price":960,"description":"防 +7"}],"test_gold":false,"trade":{"buy_rate":1.0,"sell_rate":0.2,"special_rate":1.5,"special_ranges":[],"buy_prompt":"想要什么呢？","sell_prompt":"想卖什么呢？"},"warp":null,"graphic":16018}
+{
+  "name": "萨姆吉尔的防具店",
+  "kind": "shop",
+  "text": "欢迎光临",
+  "shop": [
+    {
+      "id": 800,
+      "name": "粗杂的兜一",
+      "price": 50,
+      "base_price": 50,
+      "description": "防 +2 敏 -1",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 810,
+      "name": "普通普通的兜二",
+      "price": 200,
+      "base_price": 200,
+      "description": "防 +4 敏 -1",
+      "baseTier": 2,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 820,
+      "name": "轻的兜三",
+      "price": 800,
+      "base_price": 800,
+      "description": "防 +6 敏 -2",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 841,
+      "price": 5750,
+      "base_price": 5750,
+      "name": "美鲁菲之兜五",
+      "description": "防 +9 敏 -3",
+      "baseTier": 5,
+      "spiritName": "净化(毒)",
+      "spiritLevel": 1,
+      "element": ""
+    },
+    {
+      "id": 900,
+      "name": "破烂的帽子一",
+      "price": 40,
+      "base_price": 40,
+      "description": "防 +1 敏 0",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 912,
+      "price": 280,
+      "base_price": 280,
+      "name": "爱鲁菲之帽二",
+      "description": "防 +2 敏 0",
+      "baseTier": 2,
+      "spiritName": "净化(石化)",
+      "spiritLevel": 2,
+      "element": ""
+    },
+    {
+      "id": 920,
+      "name": "普通普通的帽子三",
+      "price": 640,
+      "base_price": 640,
+      "description": "防 +4 敏 0",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 1000,
+      "name": "粗杂的铠一",
+      "price": 75,
+      "base_price": 75,
+      "description": "防 +3 敏 -2",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 1011,
+      "price": 400,
+      "base_price": 400,
+      "name": "哈鲁之铠二",
+      "description": "防 +7 敏 -3",
+      "baseTier": 2,
+      "spiritName": "治愈",
+      "spiritLevel": 1,
+      "element": ""
+    },
+    {
+      "id": 1020,
+      "name": "轻的铠三",
+      "price": 1200,
+      "base_price": 1200,
+      "description": "防 +10 敏 -4",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 1100,
+      "name": "破烂的服一",
+      "price": 60,
+      "base_price": 60,
+      "description": "防 +2 敏 0",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 1113,
+      "price": 528,
+      "base_price": 528,
+      "name": "提欧之服二",
+      "description": "防 +5 敏 0",
+      "baseTier": 2,
+      "spiritName": "恩惠",
+      "spiritLevel": 1,
+      "element": ""
+    },
+    {
+      "id": 1120,
+      "name": "普通普通的服三",
+      "price": 960,
+      "base_price": 960,
+      "description": "防 +7 敏 0",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    }
+  ],
+  "test_gold": false,
+  "trade": {
+    "buy_rate": 1.0,
+    "sell_rate": 0.2,
+    "special_rate": 1.5,
+    "special_ranges": [],
+    "buy_prompt": "想要什么呢？",
+    "sell_prompt": "想卖什么呢？"
+  },
+  "warp": null,
+  "graphic": 16018
+}

@@ -1,1 +1,106 @@
-{"name": "特产品贩卖员", "kind": "shop", "text": "欢迎光临", "shop": [{"id": 12153, "name": "萨姆吉尔产的桃子", "price": 25, "base_price": 25, "description": "桃子4"}, {"id": 12157, "name": "萨姆吉尔产的苹果", "price": 25, "base_price": 25, "description": "苹果4"}, {"id": 12161, "name": "萨姆吉尔产的草莓", "price": 25, "base_price": 25, "description": "草莓4"}, {"id": 12165, "name": "萨姆吉尔产的梨子", "price": 25, "base_price": 25, "description": "梨子4"}, {"id": 12169, "name": "萨姆吉尔产的葡萄", "price": 25, "base_price": 25, "description": "葡萄4"}, {"id": 12173, "name": "萨姆吉尔产的樱桃", "price": 25, "base_price": 25, "description": "樱桃4"}, {"id": 12217, "name": "萨姆吉尔产的橘子", "price": 25, "base_price": 25, "description": "橘子4"}, {"id": 12221, "name": "萨姆吉尔产的柿子", "price": 25, "base_price": 25, "description": "柿子4"}], "test_gold": false, "trade": {"buy_rate": 1.0, "sell_rate": 0.5, "special_rate": 1.5, "special_ranges": [], "buy_prompt": "贩卖萨姆吉尔的特产品\n要买什么吗？", "sell_prompt": "还是要卖什么东西吗？"}, "warp": null, "graphic": 16067}
+{
+  "name": "特产品贩卖员",
+  "kind": "shop",
+  "text": "欢迎光临",
+  "shop": [
+    {
+      "id": 12153,
+      "name": "萨姆吉尔产的桃子",
+      "price": 25,
+      "base_price": 25,
+      "description": "桃子4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12157,
+      "name": "萨姆吉尔产的苹果",
+      "price": 25,
+      "base_price": 25,
+      "description": "苹果4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12161,
+      "name": "萨姆吉尔产的草莓",
+      "price": 25,
+      "base_price": 25,
+      "description": "草莓4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12165,
+      "name": "萨姆吉尔产的梨子",
+      "price": 25,
+      "base_price": 25,
+      "description": "梨子4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12169,
+      "name": "萨姆吉尔产的葡萄",
+      "price": 25,
+      "base_price": 25,
+      "description": "葡萄4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12173,
+      "name": "萨姆吉尔产的樱桃",
+      "price": 25,
+      "base_price": 25,
+      "description": "樱桃4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12217,
+      "name": "萨姆吉尔产的橘子",
+      "price": 25,
+      "base_price": 25,
+      "description": "橘子4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 12221,
+      "name": "萨姆吉尔产的柿子",
+      "price": 25,
+      "base_price": 25,
+      "description": "柿子4",
+      "baseTier": 0,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    }
+  ],
+  "test_gold": false,
+  "trade": {
+    "buy_rate": 1.0,
+    "sell_rate": 0.5,
+    "special_rate": 1.5,
+    "special_ranges": [],
+    "buy_prompt": "贩卖萨姆吉尔的特产品\n要买什么吗？",
+    "sell_prompt": "还是要卖什么东西吗？"
+  },
+  "warp": null,
+  "graphic": 16067
+}

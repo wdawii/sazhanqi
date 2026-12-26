@@ -1,1 +1,205 @@
-{"name":"萨姆吉尔的武器店","kind":"shop","text":"欢迎光临","shop":[{"id":0,"name":"小斧头","price":65,"base_price":65,"description":"攻 +5 防 -2 敏 -2"},{"id":10,"name":"普通普通的斧头","price":260,"base_price":260,"description":"攻 +10 防 -3 敏 -3"},{"id":20,"name":"轻的斧头","price":1040,"base_price":1040,"description":"攻 +15 防 -5 敏 -5"},{"id":40,"name":"大的斧头","price":6500,"base_price":6500,"description":"攻 +25 防 -8 敏 -8"},{"id":100,"name":"小棍棒","price":50,"base_price":50,"description":"攻 +3"},{"id":110,"name":"普通普通的棍棒","price":200,"base_price":200,"description":"攻 +6"},{"id":130,"name":"重的棍棒","price":2300,"base_price":2300,"description":"攻 +12 敏 0"},{"id":200,"name":"小的枪","price":60,"base_price":60,"description":"攻 +4 敏 -2 魅 +1"},{"id":210,"name":"普通普通的枪","price":240,"base_price":240,"description":"攻 +8 敏 -3 魅 +1"},{"id":220,"name":"轻的枪","price":960,"base_price":960,"description":"攻 +12 敏 -5 魅 +2"},{"id":240,"name":"大的枪","price":6000,"base_price":6000,"description":"攻 +20 敏 -8 魅 +3"},{"id":300,"name":"小的爪","price":55,"base_price":55,"description":"攻 +2 (x2)"},{"id":310,"name":"普通普通的爪","price":220,"base_price":220,"description":"攻 +5 (x2)"},{"id":330,"name":"重的爪","price":2530,"base_price":2530,"description":"攻 +10 敏 +3 (x3)"},{"id":600,"name":"小的投掷斧头","price":50,"base_price":50,"description":"攻 +3"},{"id":620,"name":"轻的投掷斧头","price":800,"base_price":800,"description":"攻 +9 敏 -2"}],"test_gold":false,"trade":{"buy_rate":1.0,"sell_rate":0.2,"special_rate":1.5,"special_ranges":[],"buy_prompt":"每一个都是上等货。","sell_prompt":"想卖什么呢。"},"warp":null,"graphic":16017}
+{
+  "name": "萨姆吉尔的武器店",
+  "kind": "shop",
+  "text": "欢迎光临",
+  "shop": [
+    {
+      "id": 0,
+      "name": "小斧头一",
+      "price": 65,
+      "base_price": 65,
+      "description": "攻 +5 防 -2 敏 -2",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 4,
+      "price": 105,
+      "base_price": 105,
+      "name": "莱伊卡之斧一",
+      "description": "攻 +5 防 -2 敏 -2",
+      "baseTier": 1,
+      "spiritName": "酒",
+      "spiritLevel": 1,
+      "element": ""
+    },
+    {
+      "id": 10,
+      "name": "普通普通的斧头二",
+      "price": 260,
+      "base_price": 260,
+      "description": "攻 +10 防 -3 敏 -3",
+      "baseTier": 2,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 20,
+      "name": "轻的斧头三",
+      "price": 1040,
+      "base_price": 1040,
+      "description": "攻 +15 防 -5 敏 -5",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 40,
+      "name": "大的斧头五",
+      "price": 6500,
+      "base_price": 6500,
+      "description": "攻 +25 防 -8 敏 -8",
+      "baseTier": 5,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 100,
+      "name": "小棍棒一",
+      "price": 50,
+      "base_price": 50,
+      "description": "攻 +3 防 0 敏 0",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 110,
+      "name": "普通普通的棍棒二",
+      "price": 200,
+      "base_price": 200,
+      "description": "攻 +6 防 0 敏 0",
+      "baseTier": 2,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 130,
+      "name": "重的棍棒四",
+      "price": 2300,
+      "base_price": 2300,
+      "description": "攻 +12 防 0 敏 0",
+      "baseTier": 4,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 200,
+      "name": "小的枪一",
+      "price": 60,
+      "base_price": 60,
+      "description": "攻 +4 防 0 敏 -2",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 210,
+      "name": "普通普通的枪二",
+      "price": 240,
+      "base_price": 240,
+      "description": "攻 +8 防 0 敏 -3",
+      "baseTier": 2,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 220,
+      "name": "轻的枪三",
+      "price": 960,
+      "base_price": 960,
+      "description": "攻 +12 防 0 敏 -5",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 240,
+      "name": "大的枪五",
+      "price": 6000,
+      "base_price": 6000,
+      "description": "攻 +20 防 0 敏 -8",
+      "baseTier": 5,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 300,
+      "name": "小的爪一",
+      "price": 55,
+      "base_price": 55,
+      "description": "攻 +2 防 0 敏 +1",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 310,
+      "name": "普通普通的爪二",
+      "price": 220,
+      "base_price": 220,
+      "description": "攻 +5 防 0 敏 +2",
+      "baseTier": 2,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 330,
+      "name": "重的爪四",
+      "price": 2530,
+      "base_price": 2530,
+      "description": "攻 +10 防 0 敏 +3",
+      "baseTier": 4,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 600,
+      "name": "小的投掷斧头一",
+      "price": 50,
+      "base_price": 50,
+      "description": "攻 +3 防 0 敏 -1",
+      "baseTier": 1,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    },
+    {
+      "id": 620,
+      "name": "轻的投掷斧头三",
+      "price": 800,
+      "base_price": 800,
+      "description": "攻 +9 防 0 敏 -2",
+      "baseTier": 3,
+      "spiritName": "",
+      "spiritLevel": 0,
+      "element": ""
+    }
+  ],
+  "test_gold": false,
+  "trade": {
+    "buy_rate": 1.0,
+    "sell_rate": 0.2,
+    "special_rate": 1.5,
+    "special_ranges": [],
+    "buy_prompt": "每一个都是上等货。",
+    "sell_prompt": "想卖什么呢。"
+  },
+  "warp": null,
+  "graphic": 16017
+}
