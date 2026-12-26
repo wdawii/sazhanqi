@@ -17,7 +17,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4,
@@ -36,7 +39,24 @@
       "baseTier": 1,
       "spiritName": "酒",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 170,
+      "magicMp": 0,
+      "spell": {
+        "id": 170,
+        "name": "酒的精灵 Lv1",
+        "description": "酒醉状态 3回合前后 (单人)",
+        "code": "MAGIC_StatusChange",
+        "kind": "status",
+        "target": 1,
+        "deadTarget": false,
+        "status": "drunk",
+        "duration": 3,
+        "chance": 20,
+        "power": 0,
+        "mp": 0,
+        "aoe": false
+      }
     },
     {
       "id": 10,
@@ -55,7 +75,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 20,
@@ -74,7 +97,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 40,
@@ -93,7 +119,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 100,
@@ -112,7 +141,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 110,
@@ -131,7 +163,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 130,
@@ -150,7 +185,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 200,
@@ -169,7 +207,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 210,
@@ -188,7 +229,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 220,
@@ -207,7 +251,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 240,
@@ -226,7 +273,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 300,
@@ -245,7 +295,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 310,
@@ -264,7 +317,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 330,
@@ -283,7 +339,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 600,
@@ -302,7 +361,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 620,
@@ -321,7 +383,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 800,
@@ -340,7 +405,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 810,
@@ -359,7 +427,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 820,
@@ -378,7 +449,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 841,
@@ -397,7 +471,24 @@
       "baseTier": 5,
       "spiritName": "净化(毒)",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 70,
+      "magicMp": 3,
+      "spell": {
+        "id": 70,
+        "name": "净化精灵(毒)Lv1",
+        "description": "毒状态回复 (单人)",
+        "code": "MAGIC_StatusRecovery",
+        "kind": "cleanse",
+        "target": 1,
+        "deadTarget": false,
+        "status": "poison",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 3,
+        "aoe": false
+      }
     },
     {
       "id": 900,
@@ -416,7 +507,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 912,
@@ -435,7 +529,24 @@
       "baseTier": 2,
       "spiritName": "净化(石化)",
       "spiritLevel": 2,
-      "element": ""
+      "element": "",
+      "magicId": 91,
+      "magicMp": 9,
+      "spell": {
+        "id": 91,
+        "name": "净化精灵(石化)Lv2",
+        "description": "石化状态回复 (一方全体)",
+        "code": "MAGIC_StatusRecovery",
+        "kind": "cleanse",
+        "target": 8,
+        "deadTarget": false,
+        "status": "stone",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 9,
+        "aoe": true
+      }
     },
     {
       "id": 920,
@@ -454,7 +565,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1000,
@@ -473,7 +587,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1011,
@@ -492,7 +609,24 @@
       "baseTier": 2,
       "spiritName": "治愈",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 0,
+      "magicMp": 5,
+      "spell": {
+        "id": 0,
+        "name": "治愈的精灵 Lv1",
+        "description": "耐久力回复 80 (自己)",
+        "code": "MAGIC_Recovery",
+        "kind": "heal",
+        "target": 0,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 80,
+        "mp": 5,
+        "aoe": false
+      }
     },
     {
       "id": 1020,
@@ -511,7 +645,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1100,
@@ -530,7 +667,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1113,
@@ -549,7 +689,24 @@
       "baseTier": 2,
       "spiritName": "恩惠",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 20,
+      "magicMp": 20,
+      "spell": {
+        "id": 20,
+        "name": "恩惠的精灵Lv1",
+        "description": "耐久力回复 50 (一方全体)",
+        "code": "MAGIC_Recovery",
+        "kind": "heal",
+        "target": 8,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 50,
+        "mp": 20,
+        "aoe": true
+      }
     },
     {
       "id": 1120,
@@ -568,7 +725,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1202,
@@ -587,7 +747,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1250,
@@ -606,7 +769,24 @@
       "baseTier": 0,
       "spiritName": "大地",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 190,
+      "magicMp": 2,
+      "spell": {
+        "id": 190,
+        "name": "大地的精灵 Lv1",
+        "description": "地属性优遇 60% 3回合 (全体)",
+        "code": "MAGIC_FieldAttChange",
+        "kind": "field",
+        "target": 4,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 2,
+        "aoe": true
+      }
     },
     {
       "id": 1257,
@@ -625,7 +805,24 @@
       "baseTier": 0,
       "spiritName": "大地",
       "spiritLevel": 2,
-      "element": ""
+      "element": "",
+      "magicId": 191,
+      "magicMp": 4,
+      "spell": {
+        "id": 191,
+        "name": "大地的精灵 Lv2",
+        "description": "地属性优遇 70% 3回合 (全体)",
+        "code": "MAGIC_FieldAttChange",
+        "kind": "field",
+        "target": 4,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 4,
+        "aoe": true
+      }
     },
     {
       "id": 1264,
@@ -644,7 +841,24 @@
       "baseTier": 0,
       "spiritName": "大地",
       "spiritLevel": 3,
-      "element": ""
+      "element": "",
+      "magicId": 192,
+      "magicMp": 6,
+      "spell": {
+        "id": 192,
+        "name": "大地的精灵 Lv3",
+        "description": "地属性优遇 80% 4回合 (全体)",
+        "code": "MAGIC_FieldAttChange",
+        "kind": "field",
+        "target": 4,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 6,
+        "aoe": true
+      }
     },
     {
       "id": 1305,
@@ -663,7 +877,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1350,
@@ -682,7 +899,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1351,
@@ -701,7 +921,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1352,
@@ -720,7 +943,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1353,
@@ -739,7 +965,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1354,
@@ -758,7 +987,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1402,
@@ -777,7 +1009,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1500,
@@ -796,7 +1031,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1501,
@@ -815,7 +1053,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1510,
@@ -834,7 +1075,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1511,
@@ -853,7 +1097,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1512,
@@ -872,7 +1119,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1530,
@@ -891,7 +1141,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1531,
@@ -910,7 +1163,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1540,
@@ -929,7 +1185,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1541,
@@ -948,7 +1207,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1542,
@@ -967,7 +1229,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1543,
@@ -986,7 +1251,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1545,
@@ -1005,7 +1273,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2080,
@@ -1024,7 +1295,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2344,
@@ -1043,7 +1317,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2345,
@@ -1062,7 +1339,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2346,
@@ -1081,7 +1361,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2347,
@@ -1100,7 +1383,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2475,
@@ -1119,7 +1405,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2476,
@@ -1138,7 +1427,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 2477,
@@ -1157,7 +1449,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3000,
@@ -1176,7 +1471,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3030,
@@ -1195,7 +1493,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3060,
@@ -1214,7 +1515,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3090,
@@ -1233,7 +1537,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3120,
@@ -1252,7 +1559,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3150,
@@ -1271,7 +1581,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3180,
@@ -1290,7 +1603,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3210,
@@ -1309,7 +1625,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3240,
@@ -1328,7 +1647,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3270,
@@ -1347,7 +1669,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3600,
@@ -1366,7 +1691,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3630,
@@ -1385,7 +1713,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3660,
@@ -1404,7 +1735,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3690,
@@ -1423,7 +1757,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3720,
@@ -1442,7 +1779,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3750,
@@ -1461,7 +1801,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3780,
@@ -1480,7 +1823,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3810,
@@ -1499,7 +1845,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3840,
@@ -1518,7 +1867,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 3870,
@@ -1537,7 +1889,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4200,
@@ -1556,7 +1911,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4230,
@@ -1575,7 +1933,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4260,
@@ -1594,7 +1955,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4290,
@@ -1613,7 +1977,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4320,
@@ -1632,7 +1999,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4350,
@@ -1651,7 +2021,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4380,
@@ -1670,7 +2043,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4410,
@@ -1689,7 +2065,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4440,
@@ -1708,7 +2087,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4470,
@@ -1727,7 +2109,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4800,
@@ -1746,7 +2131,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4830,
@@ -1765,7 +2153,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4860,
@@ -1784,7 +2175,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4890,
@@ -1803,7 +2197,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4920,
@@ -1822,7 +2219,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4950,
@@ -1841,7 +2241,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4980,
@@ -1860,7 +2263,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5010,
@@ -1879,7 +2285,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5040,
@@ -1898,7 +2307,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5070,
@@ -1917,7 +2329,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5400,
@@ -1936,7 +2351,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5430,
@@ -1955,7 +2373,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5460,
@@ -1974,7 +2395,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5490,
@@ -1993,7 +2417,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5520,
@@ -2012,7 +2439,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5550,
@@ -2031,7 +2461,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5580,
@@ -2050,7 +2483,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5610,
@@ -2069,7 +2505,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5640,
@@ -2088,7 +2527,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 5670,
@@ -2107,7 +2549,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6000,
@@ -2126,7 +2571,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6030,
@@ -2145,7 +2593,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6060,
@@ -2164,7 +2615,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6090,
@@ -2183,7 +2637,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6120,
@@ -2202,7 +2659,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6150,
@@ -2221,7 +2681,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6180,
@@ -2240,7 +2703,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6210,
@@ -2259,7 +2725,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6240,
@@ -2278,7 +2747,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6270,
@@ -2297,7 +2769,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6600,
@@ -2316,7 +2791,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6630,
@@ -2335,7 +2813,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6660,
@@ -2354,7 +2835,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6690,
@@ -2373,7 +2857,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6720,
@@ -2392,7 +2879,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6750,
@@ -2411,7 +2901,10 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6780,
@@ -2430,7 +2923,10 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6810,
@@ -2449,7 +2945,10 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6840,
@@ -2468,7 +2967,10 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 6870,
@@ -2487,7 +2989,10 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12153,
@@ -2506,7 +3011,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12157,
@@ -2525,7 +3033,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12161,
@@ -2544,7 +3055,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12165,
@@ -2563,7 +3077,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12169,
@@ -2582,7 +3099,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12173,
@@ -2601,7 +3121,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12217,
@@ -2620,7 +3143,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 12221,
@@ -2639,7 +3165,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13041,
@@ -2658,7 +3187,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13042,
@@ -2677,7 +3209,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13043,
@@ -2696,7 +3231,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13044,
@@ -2715,7 +3253,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13045,
@@ -2734,7 +3275,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13046,
@@ -2753,7 +3297,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13047,
@@ -2772,7 +3319,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13048,
@@ -2791,7 +3341,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13049,
@@ -2810,7 +3363,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13050,
@@ -2829,7 +3385,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13051,
@@ -2848,7 +3407,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13052,
@@ -2867,7 +3429,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13053,
@@ -2886,7 +3451,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13088,
@@ -2905,7 +3473,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13089,
@@ -2924,7 +3495,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13090,
@@ -2943,7 +3517,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13091,
@@ -2962,7 +3539,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 13092,
@@ -2981,7 +3561,10 @@
       "baseTier": 0,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14001,
@@ -3000,7 +3583,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14031,
@@ -3019,7 +3605,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14061,
@@ -3038,7 +3627,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14091,
@@ -3057,7 +3649,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14121,
@@ -3076,7 +3671,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14151,
@@ -3095,7 +3693,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14181,
@@ -3114,7 +3715,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14211,
@@ -3133,7 +3737,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14241,
@@ -3152,7 +3759,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14271,
@@ -3171,7 +3781,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14301,
@@ -3190,7 +3803,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14331,
@@ -3209,7 +3825,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14361,
@@ -3228,7 +3847,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14391,
@@ -3247,7 +3869,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14421,
@@ -3266,7 +3891,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14451,
@@ -3285,7 +3913,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14481,
@@ -3304,7 +3935,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14511,
@@ -3323,7 +3957,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14541,
@@ -3342,7 +3979,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14571,
@@ -3361,7 +4001,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14601,
@@ -3380,7 +4023,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14631,
@@ -3399,7 +4045,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14661,
@@ -3418,7 +4067,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14691,
@@ -3437,7 +4089,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14721,
@@ -3456,7 +4111,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14751,
@@ -3475,7 +4133,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14781,
@@ -3494,7 +4155,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14811,
@@ -3513,7 +4177,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14841,
@@ -3532,7 +4199,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14871,
@@ -3551,7 +4221,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14901,
@@ -3570,7 +4243,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14931,
@@ -3589,7 +4265,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14961,
@@ -3608,7 +4287,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 14991,
@@ -3627,7 +4309,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15021,
@@ -3646,7 +4331,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15051,
@@ -3665,7 +4353,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15081,
@@ -3684,7 +4375,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15111,
@@ -3703,7 +4397,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15141,
@@ -3722,7 +4419,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15171,
@@ -3741,7 +4441,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15201,
@@ -3760,7 +4463,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15231,
@@ -3779,7 +4485,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15261,
@@ -3798,7 +4507,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15291,
@@ -3817,7 +4529,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15321,
@@ -3836,7 +4551,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15351,
@@ -3855,7 +4573,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15381,
@@ -3874,7 +4595,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15411,
@@ -3893,7 +4617,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15441,
@@ -3912,7 +4639,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15471,
@@ -3931,7 +4661,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15501,
@@ -3950,7 +4683,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15531,
@@ -3969,7 +4705,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15561,
@@ -3988,7 +4727,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15591,
@@ -4007,7 +4749,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15621,
@@ -4026,7 +4771,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15651,
@@ -4045,7 +4793,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15681,
@@ -4064,7 +4815,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15711,
@@ -4083,7 +4837,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15741,
@@ -4102,7 +4859,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15771,
@@ -4121,7 +4881,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15801,
@@ -4140,7 +4903,10 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15831,
@@ -4159,7 +4925,10 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15861,
@@ -4178,7 +4947,10 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15891,
@@ -4197,7 +4969,10 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15921,
@@ -4216,7 +4991,10 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15951,
@@ -4235,7 +5013,10 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 15981,
@@ -4254,7 +5035,10 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 16011,
@@ -4273,7 +5057,10 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 16041,
@@ -4292,7 +5079,10 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 16071,
@@ -4311,7 +5101,10 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     }
   ]
 }

@@ -12,7 +12,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 4,
@@ -23,7 +26,24 @@
       "baseTier": 1,
       "spiritName": "酒",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 170,
+      "magicMp": 0,
+      "spell": {
+        "id": 170,
+        "name": "酒的精灵 Lv1",
+        "description": "酒醉状态 3回合前后 (单人)",
+        "code": "MAGIC_StatusChange",
+        "kind": "status",
+        "target": 1,
+        "deadTarget": false,
+        "status": "drunk",
+        "duration": 3,
+        "chance": 20,
+        "power": 0,
+        "mp": 0,
+        "aoe": false
+      }
     },
     {
       "id": 10,
@@ -34,7 +54,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 20,
@@ -45,7 +68,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 40,
@@ -56,7 +82,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 100,
@@ -67,7 +96,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 110,
@@ -78,7 +110,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 130,
@@ -89,7 +124,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 200,
@@ -100,7 +138,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 210,
@@ -111,7 +152,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 220,
@@ -122,7 +166,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 240,
@@ -133,7 +180,10 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 300,
@@ -144,7 +194,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 310,
@@ -155,7 +208,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 330,
@@ -166,7 +222,10 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 600,
@@ -177,7 +236,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 620,
@@ -188,7 +250,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     }
   ],
   "test_gold": false,

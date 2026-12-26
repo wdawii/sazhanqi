@@ -391,6 +391,7 @@ class BrowserApp:
     def __init__(self, palette: str = "Palet_1.sap"):
         self.cat = ClientCatalog(palette)
         self.data = load_server_data()
+        self._magic_by_id = {sk.magic_id: sk for sk in self.data.skills.values() if sk.magic_id >= 0}
         self.map_ids = map_ids(config.MAP_DIR)
         self.valid_maps = self._scan_valid_maps()
         self.map_set = set(self.valid_maps)
@@ -1086,6 +1087,33 @@ class BrowserApp:
                 break
         return out
 
+    def _spell_payload(self, item) -> dict | None:
+        """Client-facing active spirit metadata for an equipped item."""
+        if item.magic_id < 0:
+            return None
+        index = getattr(self, "_magic_by_id", None)
+        if index is None:
+            index = {sk.magic_id: sk for sk in self.data.skills.values() if sk.magic_id >= 0}
+            self._magic_by_id = index
+        skill = index.get(item.magic_id)
+        if skill is None:
+            return None
+        return {
+            "id": item.magic_id,
+            "name": skill.name,
+            "description": skill.description,
+            "code": skill.code,
+            "kind": skill.effect_kind,
+            "target": skill.target_type,
+            "deadTarget": skill.dead_target,
+            "status": skill.effect_status,
+            "duration": skill.effect_duration,
+            "chance": skill.effect_chance,
+            "power": skill.effect_power,
+            "mp": item.magic_mp,
+            "aoe": skill.target_type in (2, 3, 4, 8),
+        }
+
     def play_items(self, ids: list[int]) -> list[dict]:
         out = []
         for item_id in ids:
@@ -1099,6 +1127,7 @@ class BrowserApp:
                 "type": item.type, "hp": item.hp, "mp": item.mp, "level": item.level,
                 "baseTier": item.base_tier, "spiritName": item.spirit_name,
                 "spiritLevel": item.spirit_level, "element": item.element,
+                "spell": self._spell_payload(item),
                 # price > 0 is the original item-table cost criterion.  Zero-cost
                 # quest / bound items are never offered to merchants.
                 "sellable": item.price > 0,
@@ -1128,6 +1157,7 @@ class BrowserApp:
                 "tier": tier, "level": chosen.level,
                 "baseTier": chosen.base_tier, "spiritName": chosen.spirit_name,
                 "spiritLevel": chosen.spirit_level, "element": chosen.element,
+                "spell": self._spell_payload(chosen),
             })
         return out
 
@@ -1373,6 +1403,7 @@ class BrowserApp:
                     "description": item.description,
                     "baseTier": item.base_tier, "spiritName": item.spirit_name,
                     "spiritLevel": item.spirit_level, "element": item.element,
+                    "spell": self._spell_payload(item),
                 })
                 if len(out) >= 33:
                     return out

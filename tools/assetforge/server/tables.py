@@ -111,6 +111,8 @@ class Item:
     spirit_name: str = ""
     spirit_level: int = 0
     element: str = ""
+    magic_id: int = -1
+    magic_mp: int = 0
 
 
 @dataclass
@@ -122,6 +124,16 @@ class Skill:
     power: int
     level: int
     raw: list[str] = field(repr=False, default_factory=list)
+    magic_id: int = -1
+    field_type: int = 0
+    target_type: int = 0
+    dead_target: bool = False
+    effect_kind: str = ""
+    effect_status: str = ""
+    effect_duration: int = 0
+    effect_chance: int = 0
+    effect_power: int = 0
+    effect_option: str = ""
 
 
 @dataclass
@@ -759,6 +771,8 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             mp=_int(f[45]) if len(f) > 45 else 0,
             level=_int(f[22]) if len(f) > 22 else 0,
             raw=f,
+            magic_id=_int(f[55], -1) if len(f) > 55 else -1,
+            magic_mp=_int(f[57]) if len(f) > 57 else 0,
         )
         item.element = _extract_element(name)
         item.spirit_name, item.spirit_level = _extract_spirit(description)
@@ -769,19 +783,71 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
     return out
 
 
+_MAGIC_STATUS_TOKEN = {
+    "毒": "poison", "石": "stone", "乱": "confusion", "眠": "sleep",
+    "醉": "drunk", "麻": "paralysis", "虚": "weaken", "剧": "deepPoison",
+    "障": "barrier", "默": "silence",
+}
+
+
+def _parse_magic_effect(code: str, option: str, power: int) -> tuple[str, str, int, int, int]:
+    """Return kind, status, duration, chance, power from a magic table row."""
+    code = (code or "").strip()
+    option = (option or "").strip()
+    if code in ("MAGIC_Recovery", "MAGIC_OtherRecovery"):
+        return "heal", "", 0, 0, _int(option, power)
+    if code == "MAGIC_Ressurect":
+        return "revive", "", 0, 0, _int(option, power)
+    if code == "MAGIC_StatusRecovery":
+        token = option[:1]
+        status = _MAGIC_STATUS_TOKEN.get(token, "all" if token == "全" else "")
+        return "cleanse", status, 0, 0, 0
+    if code == "MAGIC_StatusChange":
+        first = (option.split() or [""])[0]
+        status = _MAGIC_STATUS_TOKEN.get(first[:1], "")
+        duration = 0
+        chance = 0
+        m = re.search(r"turn\s*(\d+)", option)
+        if m:
+            duration = int(m.group(1))
+        m = re.search(r"成\s*(\d+)", option)
+        if m:
+            chance = int(m.group(1))
+        return "status", status, duration, chance, 0
+    if code == "MAGIC_FieldAttChange":
+        return "field", "", 0, 0, 0
+    if code in ("MAGIC_MagicDef", "MAGIC_ResAndDef", "MAGIC_AttReverse"):
+        return "defense", "", 0, 0, 0
+    return "unsupported", "", 0, 0, 0
+
+
 def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
     out: dict[int, Skill] = {}
     for i, f in enumerate(rows):
         if len(f) < 5:
             continue
+        code = f[2].strip()
+        option = f[3].strip()
+        power = _int(option)
+        kind, status, duration, chance, effect_power = _parse_magic_effect(code, option, power)
         out[i] = Skill(
             id=i,
             name=f[0].strip(),
             description=f[1].strip(),
-            code=f[2].strip(),
-            power=_int(f[3]),
+            code=code,
+            power=power,
             level=_int(f[4]),
             raw=f,
+            magic_id=_int(f[4], -1),
+            field_type=_int(f[5]) if len(f) > 5 else 0,
+            target_type=_int(f[6]) if len(f) > 6 else 0,
+            dead_target=bool(_int(f[7]) if len(f) > 7 else 0),
+            effect_kind=kind,
+            effect_status=status,
+            effect_duration=duration,
+            effect_chance=chance,
+            effect_power=effect_power,
+            effect_option=option,
         )
     return out
 

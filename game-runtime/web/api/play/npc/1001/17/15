@@ -12,7 +12,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 810,
@@ -23,7 +26,10 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 820,
@@ -34,7 +40,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 841,
@@ -45,7 +54,24 @@
       "baseTier": 5,
       "spiritName": "净化(毒)",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 70,
+      "magicMp": 3,
+      "spell": {
+        "id": 70,
+        "name": "净化精灵(毒)Lv1",
+        "description": "毒状态回复 (单人)",
+        "code": "MAGIC_StatusRecovery",
+        "kind": "cleanse",
+        "target": 1,
+        "deadTarget": false,
+        "status": "poison",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 3,
+        "aoe": false
+      }
     },
     {
       "id": 900,
@@ -56,7 +82,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 912,
@@ -67,7 +96,24 @@
       "baseTier": 2,
       "spiritName": "净化(石化)",
       "spiritLevel": 2,
-      "element": ""
+      "element": "",
+      "magicId": 91,
+      "magicMp": 9,
+      "spell": {
+        "id": 91,
+        "name": "净化精灵(石化)Lv2",
+        "description": "石化状态回复 (一方全体)",
+        "code": "MAGIC_StatusRecovery",
+        "kind": "cleanse",
+        "target": 8,
+        "deadTarget": false,
+        "status": "stone",
+        "duration": 0,
+        "chance": 0,
+        "power": 0,
+        "mp": 9,
+        "aoe": true
+      }
     },
     {
       "id": 920,
@@ -78,7 +124,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1000,
@@ -89,7 +138,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1011,
@@ -100,7 +152,24 @@
       "baseTier": 2,
       "spiritName": "治愈",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 0,
+      "magicMp": 5,
+      "spell": {
+        "id": 0,
+        "name": "治愈的精灵 Lv1",
+        "description": "耐久力回复 80 (自己)",
+        "code": "MAGIC_Recovery",
+        "kind": "heal",
+        "target": 0,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 80,
+        "mp": 5,
+        "aoe": false
+      }
     },
     {
       "id": 1020,
@@ -111,7 +180,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1100,
@@ -122,7 +194,10 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     },
     {
       "id": 1113,
@@ -133,7 +208,24 @@
       "baseTier": 2,
       "spiritName": "恩惠",
       "spiritLevel": 1,
-      "element": ""
+      "element": "",
+      "magicId": 20,
+      "magicMp": 20,
+      "spell": {
+        "id": 20,
+        "name": "恩惠的精灵Lv1",
+        "description": "耐久力回复 50 (一方全体)",
+        "code": "MAGIC_Recovery",
+        "kind": "heal",
+        "target": 8,
+        "deadTarget": false,
+        "status": "",
+        "duration": 0,
+        "chance": 0,
+        "power": 50,
+        "mp": 20,
+        "aoe": true
+      }
     },
     {
       "id": 1120,
@@ -144,7 +236,10 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": ""
+      "element": "",
+      "magicId": -1,
+      "magicMp": 0,
+      "spell": null
     }
   ],
   "test_gold": false,

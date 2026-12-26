@@ -1382,6 +1382,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <div class="taccmd" id="tacCmd">
     <button data-t="auto" id="tacAutoBtn" title="自动战斗：向最近的敌人靠近，相邻时攻击">自动：开</button>
     <button data-t="attack">攻击</button>
+    <button data-t="spirit" title="发动装备上的精灵：施法距离 4">精灵</button>
     <button data-t="capture" title="仅可捕捉上下左右相邻的敌人；目标HP越低成功率越高">捕捉</button>
     <button data-t="item" title="使用背包里的药草、回复药、肉等恢复道具">道具</button>
     <button data-t="flee" title="尝试逃离战斗；失败会消耗本次行动">逃跑</button>
@@ -3036,6 +3037,7 @@ function damageOf(attacker, defender, mult) {
   const K = 2.5 * combatLevel(attacker);
   const atk = Math.max(1, Number(attacker.attack) || 1);
   let def = Math.max(0, Number(defender.defence) || 0);
+  if (defender.status && defender.status.type === 'stone') def *= 2;
   if (attacker === P && isPlayerClub()) def *= (1 - CLUB_ARMOR_PENETRATION);
   const base = atk * K / (K + def);
   return Math.max(1, Math.round(base * (1 + combatDerived(attacker).mods.outgoing) * (1 + combatDerived(defender).mods.incoming) * (mult || 1)));
@@ -3478,7 +3480,9 @@ function updateHint() {
 function addFloat(x, y, text) { B.floats.push({ x: x, y: y, text: text, life: 1.1 }); }
 
 function damageOf(attacker, defender, mult) {
-  const base = attacker.attack * 1.2 - defender.defence * 0.6;
+  let def = Number(defender.defence) || 0;
+  if (defender.status && defender.status.type === 'stone') def *= 2;
+  const base = attacker.attack * 1.2 - def * 0.6;
   return Math.max(1, Math.round((base + rand(5)) * (mult || 1)));
 }
 
@@ -3597,6 +3601,11 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   let dmg = res.damage;
   if (target.defending) dmg = Math.max(1, Math.round(dmg * 0.70));
   target.hp -= dmg;
+  if (target.status && target.status.type === 'sleep' && dmg > 0) {
+    target.status = null;
+    blog(tname + ' 被攻击惊醒');
+    addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '醒来');
+  }
   addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '-' + dmg + (res.crit ? ' 暴击' : ''));
   blog(label + (res.crit ? ' 暴击，对 ' : ' 对 ') + tname + ' 造成 ' + dmg + ' 点伤害');
   shake(target);
@@ -3623,9 +3632,16 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   // 投掷斧（type 18）：继承原投石的麻痹控制；25% 概率令目标下回合无法行动。
   if (!opts.noWeaponEffect && target.hp > 0 && attacker === P && isPlayerThrowAxe()) {
     if (Math.random() < THROW_AXE_PARALYSIS_CHANCE) {
-      target.paralysis = Math.max(1, Number(target.paralysis) || 0);
-      addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '麻痹!');
-      blog(tname + ' 被麻痹了，本回合无法行动');
+      if (B.tac) {
+        if (tacSetStatus(target, 'paralysis', attacker, 1, '投掷斧')) {
+          addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '麻痹!');
+          blog(tname + ' 被麻痹了');
+        }
+      } else {
+        target.paralysis = Math.max(1, Number(target.paralysis) || 0);
+        addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, '麻痹!');
+        blog(tname + ' 被麻痹了，本回合无法行动');
+      }
     }
   }
 
@@ -4105,10 +4121,100 @@ function drawBattleCellNumbers() {
 // Grid uses the existing 13x13 e,s coordinates; 4-neighbour movement, Manhattan range 1.
 const TAC_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TAC_MOV = 4;
+const TAC_SPIRIT_RANGE = 4;
+const TAC_STATUS_LABEL = {
+  poison: '毒', paralysis: '麻痹', stone: '石化', sleep: '睡眠',
+  confusion: '混乱', drunk: '酒醉'
+};
 let AUTO_BATTLE = true; // v8.49: persisted default, shared by the system-menu and in-battle switch
 try { if (localStorage.getItem('sa_auto_battle') === '0') AUTO_BATTLE = false; } catch (e) {}
 const TAC_CRS_DIR = [4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4];
 const BATTLE_SET_CACHE = new Map();
+
+function tacStatusOf(u) {
+  return u && u.status && u.status.remaining > 0 ? u.status : null;
+}
+function tacStatusLabel(type) {
+  return TAC_STATUS_LABEL[type] || type || '异常';
+}
+function tacStatusFloatPos(u) {
+  if (u && u.ax != null) return { x: u.ax, y: u.ay };
+  try { return battleUnitAnchor(u || {}); } catch (e) { return { x: 0, y: 0 }; }
+}
+function tacSetStatus(target, type, source, remaining, label) {
+  if (!target || !tacUnitAlive(target)) return false;
+  if (tacStatusOf(target)) return false;
+  target.status = {
+    type: type,
+    source: source || null,
+    remaining: Math.max(1, Number(remaining) || 1),
+    name: label || '',
+    fresh: true,
+    lastTickRound: B.tac ? B.tac.round : 0
+  };
+  return true;
+}
+function tacClearStatus(target, type) {
+  const st = tacStatusOf(target);
+  if (!st) return false;
+  if (type && type !== 'all' && st.type !== type) return false;
+  target.status = null;
+  return true;
+}
+function tacPoisonDamage(u) {
+  const vals = ['vital', 'str', 'tough', 'dex'].map(k => Number(u && u[k]));
+  if (vals.every(Number.isFinite) && vals.reduce((n, v) => n + v, 0) > 0) {
+    const sum = vals.reduce((n, v) => n + v, 0);
+    return Math.max(1, Math.floor((sum - 20) / 4));
+  }
+  return Math.max(1, Math.floor(tacMaxHp(u) * 0.05));
+}
+function tacTickOneStatus(target, st) {
+  const t = B.tac;
+  if (!t || !target || !st) return;
+  if (!tacUnitAlive(target)) { target.status = null; return; }
+  if (st.type === 'poison') {
+    const raw = tacPoisonDamage(target);
+    const dmg = Math.min(raw, Math.max(0, (Number(target.hp) || 0) - 1));
+    if (dmg > 0) {
+      target.hp = Math.max(1, (Number(target.hp) || 0) - dmg);
+      const p = tacStatusFloatPos(target);
+      addFloat(p.x, p.y - 50, '-' + dmg + ' 毒');
+      blog(tacName(target) + ' 受到 ' + dmg + ' 点中毒伤害');
+    }
+  }
+  st.remaining -= 1;
+  st.lastTickRound = t.round;
+  st.fresh = false;
+  if (st.remaining <= 0) {
+    target.status = null;
+    blog(tacName(target) + ' 的' + tacStatusLabel(st.type) + '状态解除了');
+  }
+}
+function tacTickSourceStatuses(source, fallback) {
+  const t = B.tac;
+  if (!t) return;
+  if (!fallback && !tacUnitAlive(source)) return;
+  for (const u of tacUnits()) {
+    const st = tacStatusOf(u);
+    if (!st) continue;
+    if (fallback) {
+      if (tacUnitAlive(st.source)) continue;
+      if (st.lastTickRound === t.round) continue;
+      if (st.fresh) { st.fresh = false; continue; }
+    } else {
+      if (st.source !== source) continue;
+      if (st.fresh) { st.fresh = false; continue; }
+    }
+    tacTickOneStatus(u, st);
+  }
+}
+function tacEndTurn(source) {
+  tacTickSourceStatuses(source, false);
+}
+function tacTickDeadSourceStatuses() {
+  tacTickSourceStatuses(null, true);
+}
 
 // Sprite sheets use 0=S, 1=SW, 2=W, 3=NW, 4=N, 5=NE, 6=E, 7=SE.
 function tacDirBetween(a, b) {
@@ -4358,12 +4464,31 @@ function drawTacticsOverlay() {
     }
   }
   if (t.phase === 'target' && t.targets) {
-    ctx.fillStyle = t.actionMode === 'capture' ? 'rgba(50,205,145,0.24)' : 'rgba(255,70,55,0.20)';
-    ctx.strokeStyle = t.actionMode === 'capture' ? 'rgba(135,255,205,0.92)' : 'rgba(255,150,100,0.8)';
+    const allySpell = t.actionMode === 'spirit' && t.spirit && ['heal', 'cleanse', 'revive'].includes(t.spirit.kind);
+    ctx.fillStyle = t.actionMode === 'capture' ? 'rgba(50,205,145,0.24)' : (allySpell ? 'rgba(50,205,145,0.20)' : 'rgba(255,70,55,0.20)');
+    ctx.strokeStyle = t.actionMode === 'capture' ? 'rgba(135,255,205,0.92)' : (allySpell ? 'rgba(135,255,205,0.86)' : 'rgba(255,150,100,0.8)');
     for (const e of t.targets) {
-      if (!tacUnitAlive(e)) continue;
+      const allowDead = t.actionMode === 'spirit' && t.spirit && t.spirit.kind === 'revive';
+      if (!tacUnitAlive(e) && !allowDead) continue;
       const p = battleGridAnchor(e.ge, e.gs);
       tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (t.phase === 'target' && t.actionMode === 'spirit' && t.spirit && t.spirit.aoe) {
+    ctx.fillStyle = 'rgba(90,205,255,0.09)';
+    ctx.strokeStyle = 'rgba(145,230,255,0.62)';
+    ctx.lineWidth = 1.4;
+    for (const c of (t.spiritCenters || [])) {
+      const p = battleGridAnchor(c.e, c.s);
+      tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+    }
+    if (t.spiritPreview) {
+      ctx.fillStyle = (t.spirit.kind === 'status') ? 'rgba(255,70,55,0.17)' : 'rgba(50,205,145,0.15)';
+      ctx.strokeStyle = (t.spirit.kind === 'status') ? 'rgba(255,150,100,0.84)' : 'rgba(135,255,205,0.86)';
+      for (let de = -2; de <= 2; de++) for (let ds = -2; ds <= 2; ds++) {
+        const p = battleGridAnchor(t.spiritPreview.e + de, t.spiritPreview.s + ds);
+        tacDiamond(p.x, p.y); ctx.fill(); ctx.stroke();
+      }
     }
   }
   if (t.unit && tacUnitAlive(t.unit) && t.phase !== 'over') {
@@ -4395,20 +4520,21 @@ function updateTacUI() {
   });
   el.innerHTML = html;
   const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
-  const actionLabels = {attack:'攻击', capture:'捕捉', item:'道具', flee:'逃跑', defend:'防御', wait:'待机'};
+  const actionLabels = {attack:'攻击', spirit:'精灵', capture:'捕捉', item:'道具', flee:'逃跑', defend:'防御', wait:'待机'};
   document.querySelectorAll('#tacCmd button').forEach(b => {
     const k = b.dataset.t;
     if (k === 'auto') { b.disabled = t.phase === 'over'; return; }
     let enabled = canAct;
     if (t.phase === 'target') enabled = k === (t.targetAction || 'attack');
-    else if ((k === 'capture' || k === 'item' || k === 'flee') && t.unit !== P) enabled = false;
+    else if ((k === 'spirit' || k === 'capture' || k === 'item' || k === 'flee') && t.unit !== P) enabled = false;
     if (k === 'capture' && enabled && t.phase !== 'target' && t.unit === P && !tacCaptureTargets(P).length) enabled = false;
     b.disabled = !enabled;
-    if (k === 'attack' || k === 'capture') b.textContent = (t.phase === 'target' && k === (t.targetAction || 'attack')) ? '取消' : actionLabels[k];
+    if (k === 'attack' || k === 'spirit' || k === 'capture') b.textContent = (t.phase === 'target' && k === (t.targetAction || 'attack')) ? '取消' : actionLabels[k];
   });
   let msg = '';
   if (t.phase === 'move' && t.unit) msg = '轮到 ' + tacName(t.unit) + '：点蓝色格移动，或直接选右上角行动';
-  else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机' + (t.unit === P ? '/捕捉/道具/逃跑' : '') + '）';
+  else if (t.phase === 'action' && t.unit) msg = tacName(t.unit) + '：选择行动（攻击/防御/待机' + (t.unit === P ? '/精灵/捕捉/道具/逃跑' : '') + '）';
+  else if (t.phase === 'target' && t.unit && t.actionMode === 'spirit') msg = (t.spirit && t.spirit.aoe) ? '选择 5×5 中心格（施法距离 4）· Esc 或点“取消”返回' : '选择精灵目标 · Esc 或点“取消”返回';
   else if (t.phase === 'target' && t.unit && t.actionMode === 'capture') msg = '选择相邻的敌人进行捕捉：目标HP越低、你等级越高，成功率越高 · Esc 或点“取消”返回';
   else if (t.phase === 'target' && t.unit) msg = (t.boomPlans && t.boomPlans.length) ? '回旋镖：点击任意方向高亮的 3×2 范围确认（会转向）· Esc 或点“取消”返回' : (tacAttackRange(t.unit) > 1 ? '选择射程 1~5 内的敌人（相邻目标命中 -20%）· Esc 或点“取消”返回' : '选择相邻（上下左右）的敌人 · Esc 或点“取消”返回');
   else if (t.phase === 'busy' && t.unit) msg = t.unit.walk ? '移动中：' + tacName(t.unit) + '…' : ((tacIsAlly(t.unit) ? '行动中：' : '敌方行动：') + tacName(t.unit) + '…');
@@ -4427,6 +4553,7 @@ function tacticsStartRound() {
     ((a._tid || 0) - (b._tid || 0)));
   t.round++;
   t.at = 0; t.unit = null; t.phase = 'busy'; t.moved = false; t.moveCells = []; t.targets = []; t.boomPlans = null; t.actionMode = ''; t.targetAction = '';
+  t.spirit = null; t.spiritCenters = []; t.spiritPreview = null;
   updateTacUI();
 }
 async function tacticsNextTurn() {
@@ -4434,6 +4561,7 @@ async function tacticsNextTurn() {
     const t = B.tac;
     if (!t || !B.active || t.phase === 'over') return;
     if (t.at >= t.order.length) {
+      tacTickDeadSourceStatuses();
       tacticsStartRound();
       if (!B.tac || !B.tac.order.length) return;
       continue;
@@ -4441,22 +4569,37 @@ async function tacticsNextTurn() {
     const u = t.order[t.at++];
     if (!tacUnitAlive(u)) continue;
     t.unit = u; t.moved = false; t.targets = []; t.moveCells = []; t.boomPlans = null; t.actionMode = ''; t.targetAction = '';
+    t.spirit = null; t.spiritCenters = []; t.spiritPreview = null;
     if (u.defending) u.defending = false; // defend lasts until the start of its next own turn
     if (u.react) u.react = null;
-    if (u.paralysis > 0) {
+    const st0 = tacStatusOf(u);
+    if (st0 && (st0.type === 'paralysis' || st0.type === 'stone' || st0.type === 'sleep')) {
       t.phase = 'busy';
-      u.paralysis = Math.max(0, u.paralysis - 1);
       updateTacUI();
-      blog(tacName(u) + ' 处于麻痹状态，本回合无法行动');
-      if (u.ax != null && u.ay != null) addFloat(u.ax, u.ay - 50, '麻痹');
+      const label = tacStatusLabel(st0.type);
+      blog(tacName(u) + ' 处于' + label + '状态，本回合无法行动');
+      const p = tacStatusFloatPos(u); addFloat(p.x, p.y - 50, label);
       await sleep(620);
       if (B.tac !== t || !B.active) return;
+      tacEndTurn(u);
+      continue;
+    }
+    if (st0 && st0.type === 'confusion') {
+      t.phase = 'busy';
+      updateTacUI();
+      blog(tacName(u) + ' 处于混乱状态，无法正常控制');
+      await sleep(260);
+      if (B.tac !== t || !B.active) return;
+      await tacConfusedAct(u);
+      if (B.tac !== t || !B.active || t.phase === 'over') return;
+      tacEndTurn(u);
       continue;
     }
     if (tacIsAlly(u)) {
       if (AUTO_BATTLE) {
         await tacAutoAllyAct(u);
         if (B.tac !== t || !B.active || t.phase === 'over') return;
+        tacEndTurn(u);
         await sleep(220);
         continue;
       }
@@ -4471,21 +4614,41 @@ async function tacticsNextTurn() {
     if (B.tac !== t || !B.active) return;
     await tacEnemyAct(u);
     if (B.tac !== t || !B.active || t.phase === 'over') return;
+    tacEndTurn(u);
     await sleep(220);
   }
 }
+async function tacConfusedAct(u) {
+  const t = B.tac;
+  if (!t || !B.active || !u) return;
+  const candidates = tacUnits().filter(x => x !== u && tacInAttackRange(u, x));
+  if (!candidates.length) {
+    blog(tacName(u) + ' 混乱中找不到可攻击目标，跳过行动');
+    t.phase = 'busy'; updateTacUI(); await sleep(520);
+    return;
+  }
+  const target = candidates[Math.floor(Math.random() * candidates.length)];
+  blog(tacName(u) + ' 混乱中随机攻击了 ' + tacName(target));
+  await hitEnemy(u, target, tacName(u) + '·混乱', 1, { noCounter: u === P && isPlayerRangedWeapon() });
+  if (B.tac !== t || !B.active) return;
+  tacCheckEnd();
+}
+
 function tacCancelTarget() {
   const t = B.tac; if (!t || t.phase !== 'target') return;
   t.phase = t.moved ? 'action' : 'move';
   t.targets = [];
   t.boomPlans = null;
+  t.spirit = null; t.spiritCenters = []; t.spiritPreview = null;
   t.actionMode = ''; t.targetAction = '';
   updateTacUI();
 }
 function tacFinishAction() {
   const t = B.tac; if (!t) return;
+  const source = t.unit;
   sleep(300).then(() => {
     if (B.tac !== t || !B.active) return;
+    tacEndTurn(source);
     if (t.phase === 'over' || tacCheckEnd()) return;
     tacticsNextTurn();
   });
@@ -4497,6 +4660,11 @@ function tacPlayerCommand(kind) {
   if (!u || !tacIsAlly(u)) return;
   if (t.phase === 'target') { tacCancelTarget(); return; }
   if (t.phase !== 'move' && t.phase !== 'action') return;
+  if (kind === 'spirit') {
+    if (u !== P) return;
+    openTacSpirits();
+    return;
+  }
   if (kind === 'attack') {
     if (u === P && isPlayerBoomerang()) {
       const plans = tacBoomerangPlans(u);
@@ -4583,6 +4751,7 @@ function tacCellClick(e, s) {
     return;
   }
   if (t.phase === 'target') {
+    if (t.actionMode === 'spirit') { tacSpiritClick(e, s); return; }
     if (t.actionMode === 'capture') {
       const capTgt = B.enemies.find(en => !en.dead && en.ge === e && en.gs === s);
       if (capTgt && (t.targets || []).includes(capTgt)) { tacPerformCapture(capTgt); return; }
@@ -4615,6 +4784,7 @@ async function tacPerformAttack(target) {
   updateTacUI();
   await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
   if (B.tac !== t || !B.active) return;
+  tacEndTurn(u);
   if (tacCheckEnd()) return;
   await sleep(250);
   await tacticsNextTurn();
@@ -4627,6 +4797,7 @@ async function tacPerformCapture(target) {
   updateTacUI();
   await tryCapture(target);
   if (B.tac !== t || !B.active) return;
+  tacEndTurn(u);
   if (tacCheckEnd()) return;
   await sleep(180);
   await tacticsNextTurn();
@@ -4659,6 +4830,7 @@ async function tacAttemptFlee() {
   addFloat(P.ax || S.vw * 0.3, (P.ay || S.vh * 0.5) - 55, '逃跑失败');
   await sleep(900);
   if (B.tac !== t || !B.active) return;
+  tacEndTurn(P);
   await tacticsNextTurn();
 }
 function battleItemEffect(meta) {
@@ -4675,6 +4847,215 @@ function battleItemEffect(meta) {
   if (m) return {kind:'mp', amount:Math.max(1, Number(m[1]) || 0), label:'气力 +'+Number(m[1]), scope:'self'};
   return null;
 }
+function tacSpellSupported(sp) {
+  if (!sp) return false;
+  if (sp.kind === 'heal' || sp.kind === 'cleanse' || sp.kind === 'revive') return true;
+  if (sp.kind === 'status') {
+    return ['poison', 'stone', 'sleep', 'confusion', 'paralysis'].includes(sp.status);
+  }
+  return false;
+}
+function tacSpellLabel(sp) {
+  if (!sp) return '';
+  if (sp.kind === 'heal') return '治疗';
+  if (sp.kind === 'cleanse') return '净化';
+  if (sp.kind === 'revive') return '复活';
+  if (sp.kind === 'status') return '状态';
+  return '精灵';
+}
+function tacEquippedSpells() {
+  const out = [];
+  for (const [slot, it] of Object.entries(P.equip || {})) {
+    if (!it || !it.spell) continue;
+    out.push({ spell: it.spell, itemName: it.name || ('装备 ' + it.id), itemId: it.id, slot: slot });
+  }
+  return out;
+}
+async function openTacSpirits() {
+  const t = B.tac;
+  if (!B.active || !t || t.unit !== P || (t.phase !== 'move' && t.phase !== 'action')) return;
+  const panel = document.getElementById('skillPanel'), list = document.getElementById('skList');
+  if (!panel || !list) return;
+  const title = document.getElementById('skTitleText'); if (title) title.textContent = '装备精灵';
+  document.getElementById('skClose').textContent = '返回';
+  document.getElementById('skMp').textContent = 'HP ' + P.hp + ' / ' + P.maxhp + ' · MP ' + P.mp + ' / ' + P.maxmp;
+  list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">读取装备…</div>';
+  panel.classList.add('on');
+  try { await refreshEquippedItemMeta(); } catch (e) {}
+  if (!B.active || !B.tac || B.tac.unit !== P) return;
+  list.innerHTML = '';
+  const entries = tacEquippedSpells();
+  entries.forEach(entry => {
+    const sp = entry.spell;
+    const ok = tacSpellSupported(sp);
+    const cost = Math.max(0, Number(sp.mp) || 0);
+    const poor = P.mp < cost;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.disabled = !ok || poor;
+    b.title = !ok ? '该精灵效果尚未接入' : (poor ? '气力不足' : '');
+    b.innerHTML = '<span><b>' + ui2Esc(entry.itemName + ' · ' + sp.name) + '</b><br><small>' +
+      ui2Esc((sp.description || '') + (ok ? '' : ' · 尚未接入')) + '</small></span>' +
+      '<span class="mp' + (poor ? ' poor' : '') + '">' + cost + ' MP' + (poor ? ' · 不足' : '') + '</span>';
+    b.onclick = () => { closeSkills(); tacBeginSpirit(sp); };
+    list.appendChild(b);
+  });
+  if (!entries.length) list.innerHTML = '<div class="sk-empty">当前装备没有可发动的精灵</div>';
+  else if (!entries.some(e => tacSpellSupported(e.spell) && P.mp >= Math.max(0, Number(e.spell.mp) || 0))) {
+    list.innerHTML += '<div class="sk-empty">暂时没有可用精灵（气力不足或效果尚未接入）</div>';
+  }
+}
+function tacSpellPool(sp) {
+  return sp && sp.kind === 'status' ? B.enemies : [P, P.pets[0]].filter(Boolean);
+}
+function tacSpellTargetsInArea(sp, center) {
+  if (!sp || !center) return [];
+  return tacSpellPool(sp).filter(x => {
+    if (!x || x.ge == null || x.gs == null) return false;
+    if (Math.abs(x.ge - center.e) > 2 || Math.abs(x.gs - center.s) > 2) return false;
+    if (sp.kind === 'status') return !x.dead;
+    if (sp.kind === 'revive') return (Number(x.hp) || 0) <= 0;
+    return (Number(x.hp) || 0) > 0;
+  });
+}
+function tacSpellSingleTargets(sp, u) {
+  if (!sp || !u) return [];
+  return tacSpellPool(sp).filter(x => {
+    if (!x || x.ge == null || x.gs == null) return false;
+    if (Math.abs(x.ge - u.ge) + Math.abs(x.gs - u.gs) > TAC_SPIRIT_RANGE) return false;
+    if (sp.kind === 'status') return !x.dead;
+    if (sp.kind === 'revive') return (Number(x.hp) || 0) <= 0;
+    return (Number(x.hp) || 0) > 0;
+  });
+}
+function tacSpellCenters(sp, u) {
+  const out = [];
+  const R = BATTLE_BOARD_R;
+  for (let e = -R; e <= R; e++) {
+    for (let ss = -R; ss <= R; ss++) {
+      if (Math.abs(e - u.ge) + Math.abs(ss - u.gs) > TAC_SPIRIT_RANGE) continue;
+      const center = { e: e, s: ss };
+      if (tacSpellTargetsInArea(sp, center).length) out.push(center);
+    }
+  }
+  return out;
+}
+function tacBeginSpirit(sp) {
+  const t = B.tac;
+  if (!B.active || !t || t.unit !== P || !sp) return;
+  if (t.phase !== 'move' && t.phase !== 'action') return;
+  if (!tacSpellSupported(sp)) { setHint('该精灵效果尚未接入'); return; }
+  const cost = Math.max(0, Number(sp.mp) || 0);
+  if (P.mp < cost) { setHint('气力不足，无法发动 ' + sp.name); return; }
+  t.spirit = sp; t.spiritCenters = []; t.spiritPreview = null;
+  t.targets = []; t.boomPlans = null; t.actionMode = 'spirit'; t.targetAction = 'spirit';
+  if (Number(sp.target) === 0) {
+    t.phase = 'busy'; updateTacUI();
+    tacCastSpiritAt(sp, [P], null);
+    return;
+  }
+  if (sp.aoe) {
+    const centers = tacSpellCenters(sp, P);
+    if (!centers.length) {
+      t.actionMode = ''; t.targetAction = ''; t.spirit = null;
+      setHint('射程内没有合适的目标');
+      return;
+    }
+    t.phase = 'target'; t.spiritCenters = centers;
+    updateTacUI();
+    return;
+  }
+  const targets = tacSpellSingleTargets(sp, P);
+  if (!targets.length) {
+    t.actionMode = ''; t.targetAction = ''; t.spirit = null;
+    setHint('射程内没有合适的目标');
+    return;
+  }
+  t.phase = 'target'; t.targets = targets;
+  updateTacUI();
+}
+function tacSpiritClick(e, ss) {
+  const t = B.tac;
+  if (!t || !B.active || t.phase !== 'target' || t.actionMode !== 'spirit' || !t.spirit) return;
+  const sp = t.spirit;
+  if (sp.aoe) {
+    const center = (t.spiritCenters || []).find(c => c.e === e && c.s === ss);
+    if (!center) { setHint('请选择高亮的 5×5 中心格'); return; }
+    const targets = tacSpellTargetsInArea(sp, center);
+    if (!targets.length) { setHint('这个范围里没有可作用的目标'); return; }
+    t.phase = 'busy'; updateTacUI();
+    tacCastSpiritAt(sp, targets, center);
+    return;
+  }
+  const target = (t.targets || []).find(x => x.ge === e && x.gs === ss);
+  if (!target) { setHint('请选择高亮的目标'); return; }
+  t.phase = 'busy'; updateTacUI();
+  tacCastSpiritAt(sp, [target], null);
+}
+async function tacCastSpiritAt(sp, targets, center, opts) {
+  const t = B.tac;
+  if (!t || !B.active || !sp) return;
+  const u = t.unit;
+  const cost = Math.max(0, Number(sp.mp) || 0);
+  if (!u || u !== P || P.mp < cost) { t.phase = 'action'; updateTacUI(); return; }
+  P.mp -= cost;
+  t.targets = []; t.spiritCenters = []; t.spiritPreview = null; t.boomPlans = null;
+  t.spirit = null; t.actionMode = ''; t.targetAction = '';
+  updateHudState();
+  blog('你发动了 ' + sp.name + (center ? '（5×5）' : ''));
+  const affected = (targets || []).filter(Boolean);
+  for (const target of affected) {
+    let note = '';
+    if (sp.kind === 'heal') {
+      if (!tacUnitAlive(target)) continue;
+      const max = unitMaxHp(target);
+      const before = Number(target.hp) || 0;
+      const amount = Math.max(0, Number(sp.power) || 0);
+      target.hp = Math.min(max, before + amount);
+      const healed = target.hp - before;
+      note = '+' + healed;
+      blog(tacName(target) + ' 回复了 ' + healed + ' 点耐久力');
+    } else if (sp.kind === 'cleanse') {
+      const st = tacStatusOf(target);
+      if (st && (sp.status === 'all' || !sp.status || st.type === sp.status)) {
+        target.status = null;
+        note = '净化';
+        blog(tacName(target) + ' 的' + tacStatusLabel(st.type) + '状态被净化了');
+      }
+    } else if (sp.kind === 'revive') {
+      if ((Number(target.hp) || 0) > 0) continue;
+      const max = unitMaxHp(target);
+      target.hp = Math.max(1, Math.min(max, Number(sp.power) || 1));
+      delete target.dead; target.downAt = 0; target.react = null; target.status = null;
+      note = '复活';
+      blog(tacName(target) + ' 被复活了');
+    } else if (sp.kind === 'status') {
+      if (!tacUnitAlive(target)) continue;
+      if (tacStatusOf(target)) { blog(tacName(target) + ' 已经有一个异常状态'); continue; }
+      const chance = Math.max(1, Math.min(100, Number(sp.chance) || 100));
+      if (Math.random() * 100 >= chance) { blog(tacName(target) + ' 抵抗了' + sp.name); continue; }
+      if (tacSetStatus(target, sp.status, u, sp.duration || 1, sp.name)) {
+        note = tacStatusLabel(sp.status);
+        blog(tacName(target) + ' 进入了' + note + '状态');
+      }
+    }
+    if (note) {
+      const p = tacStatusFloatPos(target);
+      addFloat(p.x, p.y - 55, note);
+    }
+    await sleep(180);
+    if (B.tac !== t || !B.active) return;
+  }
+  updateTacUI();
+  saveGame(true);
+  await sleep(220);
+  if (B.tac !== t || !B.active) return;
+  if (opts && opts.auto) return;
+  tacEndTurn(u);
+  if (tacCheckEnd()) return;
+  await tacticsNextTurn();
+}
+
 async function openBattleItems() {
   const t = B.tac;
   if (!B.active || !t || t.unit !== P || (t.phase !== 'move' && t.phase !== 'action')) return;
@@ -4743,6 +5124,7 @@ async function tacUseBattleItem(id) {
   saveGame(true);
   await sleep(420);
   if (B.tac !== t || !B.active) return;
+  tacEndTurn(P);
   if (tacCheckEnd()) return;
   await tacticsNextTurn();
 }
@@ -4789,6 +5171,7 @@ async function tacExecuteBoomerang(t, plan) {
   if (plan.face) u.face = { e: plan.face.e, s: plan.face.s };
   await tacBoomerangAttack(u, area, plan.face);
   if (B.tac !== t || !B.active || t.phase === 'over') return;
+  tacEndTurn(u);
   await sleep(160);
   await tacticsNextTurn();
 }
@@ -4987,6 +5370,106 @@ async function tacAutoRangedAct(u) {
   if (B.tac !== t || !B.active) return;
   await tacAutoRangedAdvance(u);
 }
+function tacAutoSpiritPlan(u) {
+  if (!u || u !== P) return null;
+  const entries = tacEquippedSpells().filter(e => {
+    const sp = e.spell;
+    return tacSpellSupported(sp) && P.mp >= Math.max(0, Number(sp.mp) || 0);
+  });
+  if (!entries.length) return null;
+  const allies = [P, P.pets[0]].filter(Boolean);
+  const missing = t => Math.max(0, unitMaxHp(t) - (Number(t.hp) || 0));
+  // 1) revive a fallen ally
+  for (const e of entries) {
+    const sp = e.spell;
+    if (sp.kind !== 'revive') continue;
+    const pool = allies.filter(x => (Number(x.hp) || 0) <= 0);
+    if (!pool.length) continue;
+    if (sp.aoe) {
+      let best = null;
+      for (const c of tacSpellCenters(sp, P)) {
+        const targets = tacSpellTargetsInArea(sp, c);
+        if (!targets.length) continue;
+        if (!best || targets.length > best.targets.length) best = { center: c, targets: targets };
+      }
+      if (best) return { spell: sp, targets: best.targets, center: best.center };
+    } else {
+      const targets = tacSpellSingleTargets(sp, P);
+      if (targets.length) return { spell: sp, targets: targets.slice(0, 1), center: null };
+    }
+  }
+  // 2) heal the most damaged ally
+  let healBest = null;
+  for (const e of entries) {
+    const sp = e.spell;
+    if (sp.kind !== 'heal') continue;
+    if (Number(sp.target) === 0) {
+      if (missing(P) > 0) {
+        const miss = missing(P);
+        if (!healBest || miss > healBest.score) healBest = { spell: sp, targets: [P], center: null, score: miss };
+      }
+    } else if (sp.aoe) {
+      for (const c of tacSpellCenters(sp, P)) {
+        const targets = tacSpellTargetsInArea(sp, c);
+        const score = targets.reduce((n, x) => n + missing(x), 0);
+        if (score > 0 && (!healBest || score > healBest.score)) healBest = { spell: sp, targets: targets, center: c, score: score };
+      }
+    } else {
+      const targets = tacSpellSingleTargets(sp, P).filter(x => missing(x) > 0);
+      if (targets.length) {
+        targets.sort((a, b) => missing(b) - missing(a));
+        const score = missing(targets[0]);
+        if (!healBest || score > healBest.score) healBest = { spell: sp, targets: [targets[0]], center: null, score: score };
+      }
+    }
+  }
+  if (healBest) return healBest;
+  // 3) cleanse an ally's status
+  let cleanseBest = null;
+  for (const e of entries) {
+    const sp = e.spell;
+    if (sp.kind !== 'cleanse') continue;
+    const valid = x => {
+      const st = tacStatusOf(x);
+      return st && (sp.status === 'all' || !sp.status || st.type === sp.status);
+    };
+    if (sp.aoe) {
+      for (const c of tacSpellCenters(sp, P)) {
+        const targets = tacSpellTargetsInArea(sp, c).filter(valid);
+        if (targets.length && (!cleanseBest || targets.length > cleanseBest.targets.length)) cleanseBest = { spell: sp, targets: targets, center: c };
+      }
+    } else {
+      const targets = tacSpellSingleTargets(sp, P).filter(valid);
+      if (targets.length) { cleanseBest = { spell: sp, targets: [targets[0]], center: null }; break; }
+    }
+  }
+  if (cleanseBest) return cleanseBest;
+  // 4) apply a status to an enemy without one
+  let statusBest = null;
+  for (const e of entries) {
+    const sp = e.spell;
+    if (sp.kind !== 'status') continue;
+    const valid = x => !x.dead && !tacStatusOf(x);
+    if (sp.aoe) {
+      for (const c of tacSpellCenters(sp, P)) {
+        const targets = tacSpellTargetsInArea(sp, c).filter(valid);
+        if (targets.length && (!statusBest || targets.length > statusBest.targets.length)) statusBest = { spell: sp, targets: targets, center: c };
+      }
+    } else {
+      const targets = tacSpellSingleTargets(sp, P).filter(valid);
+      if (targets.length) { statusBest = { spell: sp, targets: [targets[0]], center: null }; break; }
+    }
+  }
+  return statusBest;
+}
+
+async function tacAutoUseSpirit(u) {
+  const plan = tacAutoSpiritPlan(u);
+  if (!plan) return false;
+  await tacCastSpiritAt(plan.spell, plan.targets, plan.center, { auto: true });
+  return true;
+}
+
 async function tacAutoAllyAct(u) {
   const t = B.tac;
   if (!t || !B.active) return;
@@ -4994,6 +5477,8 @@ async function tacAutoAllyAct(u) {
   updateTacUI();
   await sleep(160);
   if (B.tac !== t || !B.active) return;
+  if (u === P) { try { await refreshEquippedItemMeta(); } catch (e) {} }
+  if (u === P && await tacAutoUseSpirit(u)) return;
   if (u === P && isPlayerBoomerang()) {
     await tacAutoBoomerangAct(u);
     return;
@@ -5015,6 +5500,7 @@ function tacAutoStartCurrent() {
   (async () => {
     await tacAutoAllyAct(u);
     if (B.tac !== t || !B.active || t.phase === 'over') return;
+    tacEndTurn(u);
     await sleep(220);
     if (B.tac !== t || !B.active) return;
     tacticsNextTurn();
@@ -5051,16 +5537,16 @@ function tacticsBegin() {
   B.enemies.forEach((e, i) => {
     const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
     e.ge = pos.e; e.gs = pos.s; e.mov = combatMovement(e); e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
-    e.paralysis = 0; e.face = { e: 0, s: 1 };
+    e.paralysis = 0; e.status = null; e.face = { e: 0, s: 1 };
     delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
   });
   P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = combatMovement(P);
-  P.defending = false; P.paralysis = 0; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
+  P.defending = false; P.paralysis = 0; P.status = null; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
   P.set = B.playerSet; P.dir = 3; P.face = { e: 0, s: -1 };
   const pet = P.pets[0];
   if (pet) {
     pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = combatMovement(pet);
-    pet.defending = false; pet.paralysis = 0; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
+    pet.defending = false; pet.paralysis = 0; pet.status = null; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
     pet.set = B.petSet; pet.dir = 3; pet.face = { e: 0, s: -1 };
   }
   B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomPlans: null };
@@ -5146,15 +5632,18 @@ function drawUnitPlate(u, name, level, hp, maxHp, options) {
   return { x: x, y: y, w: w, h: h };
 }
 function drawUnitStatusText(u, x, y) {
-  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || !(u.paralysis > 0) || u.dead || (u.hp != null && u.hp <= 0)) return;
+  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || u.dead || (u.hp != null && u.hp <= 0)) return;
+  const st = tacStatusOf(u) || (u.paralysis > 0 ? { type: 'paralysis', remaining: u.paralysis } : null);
+  if (!st) return;
+  const label = tacStatusLabel(st.type) + (st.remaining > 0 ? ' ' + st.remaining : '');
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.font = '800 11px "Microsoft YaHei",sans-serif';
   ctx.save();
   ctx.shadowColor = 'rgba(9,30,44,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.strokeText('麻痹', x, y + 0.5);
+  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.strokeText(label, x, y + 0.5);
   ctx.restore();
-  ctx.fillStyle = '#98580e'; ctx.fillText('麻痹', x, y + 0.5);
+  ctx.fillStyle = '#98580e'; ctx.fillText(label, x, y + 0.5);
   ctx.restore();
 }
 function floatToneInfo(text) {
@@ -5708,12 +6197,22 @@ cv.addEventListener('mousemove', ev => {
   showUnitTooltip(hit, ev.clientX, ev.clientY);
 });
 cv.addEventListener('mouseleave', hideUnitTooltip);
+cv.addEventListener('mousemove', ev => {
+  const t = B.tac;
+  if (!B.active || !t || t.phase !== 'target' || t.actionMode !== 'spirit' || !t.spirit || !t.spirit.aoe) return;
+  const x = ev.clientX / S.zoom, y = ev.clientY / S.zoom;
+  const tx = x - S.vw * 0.5, ty = y - S.vh * BATTLE_GRID_CY;
+  const tsx = HALF_W * BATTLE_GRID_SCALE, tsy = HALF_H * BATTLE_GRID_SCALE;
+  const ce = Math.round((tx / tsx - ty / tsy) / 2), cs = Math.round((tx / tsx + ty / tsy) / 2);
+  t.spiritPreview = (t.spiritCenters || []).some(c => c.e === ce && c.s === cs) ? { e: ce, s: cs } : null;
+});
+cv.addEventListener('mouseleave', () => { if (B.tac) B.tac.spiritPreview = null; });
 document.addEventListener('mousemove', ev => { if (B.active && ev.target !== cv) hideUnitTooltip(); });
 
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
 // into plain {} and the next battle would pass them to drawImage.
-const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","shakeUntil","_tid"];
+const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","status","shakeUntil","_tid"];
 function cleanPetState(pet) {
   const out = Object.assign({}, pet);
   for (const k of PET_RUNTIME_KEYS) delete out[k];
