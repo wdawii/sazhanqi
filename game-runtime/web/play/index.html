@@ -3673,21 +3673,29 @@ function arrowPointAt(a, t) {
 function throwAxeAttackTiming(set) {
   if (!set || !Array.isArray(set.throw) || !set.throw.length) return null;
   const frames = set.throw.length;
-  const total = Math.max(1, Number(set.throwMs) || 1500);
+  const rawTime = Math.max(1, Number(set.throwMs) || 1500);
+  // Original client loadsprbin.cpp: each frame is held for
+  // floor(action_time / frame_count / 16) original ticks of 16 ms.
+  const ticksPerFrame = Math.max(1, Math.floor(rawTime / frames / 16));
+  const frameMs = ticksPerFrame * 16;
+  const total = frames * frameMs;
   const hitIndex = Math.max(0, Math.min(frames - 1, Number.isFinite(Number(set.throwHit)) ? Number(set.throwHit) : 12));
-  const releaseDelay = Math.round(total * hitIndex / frames);
+  const releaseDelay = hitIndex * frameMs;
   const flightMs = 280;
-  return { total: total, frames: frames, hitIndex: hitIndex, releaseDelay: releaseDelay, flightMs: flightMs, damageDelay: releaseDelay + flightMs };
+  return { total: total, frames: frames, frameMs: frameMs, hitIndex: hitIndex, releaseDelay: releaseDelay, flightMs: flightMs, damageDelay: releaseDelay + flightMs };
 }
 
 // Normal physical attacks keep the full original action-0 clip and timing.
 function basicAttackTiming(set) {
   if (!set || !Array.isArray(set.attack) || !set.attack.length) return null;
   const frames = set.attack.length;
-  const total = Math.max(1, Number(set.attackMs) || 1000);
+  const rawTime = Math.max(1, Number(set.attackMs) || 1000);
+  const ticksPerFrame = Math.max(1, Math.floor(rawTime / frames / 16));
+  const frameMs = ticksPerFrame * 16;
+  const total = frames * frameMs;
   const hitIndex = Math.max(0, Math.min(frames - 1, Number.isFinite(Number(set.hit)) ? Number(set.hit) : 0));
-  const hitDelay = Math.ceil(total * hitIndex / frames);
-  return { total: total, frames: frames, hitIndex: hitIndex, hitDelay: hitDelay };
+  const hitDelay = hitIndex * frameMs;
+  return { total: total, frames: frames, frameMs: frameMs, hitIndex: hitIndex, hitDelay: hitDelay };
 }
 
 const THROW_AXE_FX_CACHE = new Map();

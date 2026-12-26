@@ -36,3 +36,31 @@ Soft Focus / xBRZ 只改变像素内容与逻辑等大的 4x 像素密度，不�
 ## 验证
 
 `tools/tests/play_smoke.mjs` 在真实战斗素材上验证玩家斧系 `attackN=10 / attackMs=1000`、`basicAttackTiming={total:1000,frames:10,hitIndex:6,hitDelay:600}`，并用 `unitPose` 检查 0ms→第1帧、600ms→命中第7帧（索引6）、999ms→最后第10帧，且投掷斧 action12 的14帧、1500ms、松手/命中测试继续通过。完整动态冒烟（移动、战斗、捕捉、逃跑、道具、存档、标题人物、Soft Focus、HUD/倒地）通过。
+
+## v8.61 节奏修正：原版16ms拍量化，与呼吸帧无关
+
+上一版直接把 `meta.time` 当毫秒播放仍然不够原版。对照 OpenSA `battle_movie.ts` 顶部说明和 `pattern()` 实现，原版客户端是固定的 **16ms 一拍**，每帧实际停留：
+
+```text
+ticksPerFrame = max(1, floor(动作总时长_ms ÷ 帧数 ÷ 16))
+每帧毫秒       = ticksPerFrame × 16
+实际播放时长   = 帧数 × 每帧毫秒
+命中帧开始时刻 = 命中索引 × 每帧毫秒
+```
+
+因此原版不会按精确1000/1200ms均匀走，而是向下量化到整16ms拍。v8.60 直接用原始毫秒，某些武器仍然偏慢；例如枪原版被量化为每帧32ms、总960ms，而 v8.60 播1200ms。v8.61 的 `basicAttackTiming` 和 `throwAxeAttackTiming` 都按此公式计算，`unitPose` 继续用 `t/total*帧数` 等分，刚好与每帧整拍一致。
+
+| 单位/武器 | 原始 time_ms / 帧数 | ticks/帧 | 每帧ms | 实际总时长 | 命中时刻 |
+|---|---:|---:|---:|---:|---:|
+| 空手 | 1000 / 10 | 6 | 96 | 960ms | 480ms（索引5） |
+| 斧 | 1000 / 10 | 6 | 96 | 960ms | 576ms（索引6） |
+| 棒 | 1000 / 10 | 6 | 96 | 960ms | 576ms |
+| 枪 | 1200 / 30 | 2 | 32 | 960ms | 704ms（索引22） |
+| 弓 | 1000 / 20 | 3 | 48 | 960ms | 720ms（索引15） |
+| 乌力 | 1000 / 9 | 6 | 96 | 864ms | 384ms（索引4） |
+| 巴朵兰恩 | 2000 / 17 | 7 | 112 | 1904ms | 784ms（索引7） |
+| 投掷斧 THROW | 1500 / 14 | 6 | 96 | 1344ms | 松手1152ms（索引12）+飞斧280ms=伤害1432ms |
+
+**呼吸帧改动无关**：`IDLE_FREQUENCY_SCALE=0.7` 只在大地图/战斗的待机呼吸两处乘以相位（`S.idlePhase * ...`、`idleFrame(... phase * ...)`），攻击分支使用 `a.elapsed += S.dt`、`unitPose` 的 `strike` 和 `sleep` 墙钟，从未乘0.7。v8.61的节奏变化来自恢复原版16ms拍量化，不是再改呼吸相位。
+
+冒烟断言同步更新为：斧 `basicAttackTiming={total:960,frameMs:96,frames:10,hitIndex:6,hitDelay:576}`；投掷斧 `total:1344,releaseDelay:1152,damageDelay:1432`，其他动作完整性和实际原版数据检查保留。

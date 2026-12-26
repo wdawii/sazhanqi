@@ -536,11 +536,11 @@ const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
 })()`, context));
 console.log('thrown axe animation:', JSON.stringify(throwAxeProbe));
 if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.attackN !== 10 || throwAxeProbe.setInfo.attackMs !== 1000 ||
-    throwAxeProbe.normalTiming.total !== 1000 || throwAxeProbe.normalTiming.frames !== 10 || throwAxeProbe.normalTiming.hitIndex !== 6 || throwAxeProbe.normalTiming.hitDelay !== 600 ||
+    throwAxeProbe.normalTiming.total !== 960 || throwAxeProbe.normalTiming.frameMs !== 96 || throwAxeProbe.normalTiming.frames !== 10 || throwAxeProbe.normalTiming.hitIndex !== 6 || throwAxeProbe.normalTiming.hitDelay !== 576 ||
     !throwAxeProbe.normalFirst || !throwAxeProbe.normalHit || !throwAxeProbe.normalLast ||
     throwAxeProbe.setInfo.throwMs !== 1500 || throwAxeProbe.setInfo.throwHit !== 12 || !throwAxeProbe.setInfo.distinct ||
-    throwAxeProbe.timing.total !== 1500 || throwAxeProbe.timing.hitIndex !== 12 || throwAxeProbe.timing.releaseDelay !== 1286 ||
-    !throwAxeProbe.firstIsThrow || !throwAxeProbe.hitIsThrow || !throwAxeProbe.activeThrow || throwAxeProbe.activeThrowMs !== 1500 ||
+    throwAxeProbe.timing.total !== 1344 || throwAxeProbe.timing.frameMs !== 96 || throwAxeProbe.timing.hitIndex !== 12 || throwAxeProbe.timing.releaseDelay !== 1152 ||
+    !throwAxeProbe.firstIsThrow || !throwAxeProbe.hitIsThrow || !throwAxeProbe.activeThrow || throwAxeProbe.activeThrowMs !== 1344 ||
     throwAxeProbe.pending !== 1 || throwAxeProbe.ahead < 800 || throwAxeProbe.projectileDrawn < 1 || throwAxeProbe.fxN !== 3) {
   console.log('FAIL: thrown axe did not use original THROW action 12 with hit-frame flying axe'); process.exit(1);
 }
