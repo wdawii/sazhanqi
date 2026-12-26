@@ -64,3 +64,13 @@ ticksPerFrame = max(1, floor(动作总时长_ms ÷ 帧数 ÷ 16))
 **呼吸帧改动无关**：`IDLE_FREQUENCY_SCALE=0.7` 只在大地图/战斗的待机呼吸两处乘以相位（`S.idlePhase * ...`、`idleFrame(... phase * ...)`），攻击分支使用 `a.elapsed += S.dt`、`unitPose` 的 `strike` 和 `sleep` 墙钟，从未乘0.7。v8.61的节奏变化来自恢复原版16ms拍量化，不是再改呼吸相位。
 
 冒烟断言同步更新为：斧 `basicAttackTiming={total:960,frameMs:96,frames:10,hitIndex:6,hitDelay:576}`；投掷斧 `total:1344,releaseDelay:1152,damageDelay:1432`，其他动作完整性和实际原版数据检查保留。
+
+## v8.63 受击方姿势持续到攻击者收招完成
+
+玩家反馈“我方宠物攻击动作没结束，怪物就换回普通站立帧”。根因不是宠物帧被截断（全帧加载/原版时长已生效），而是受击者 `setReact(target,'hurt',380)` 原来固定只持续380ms。宠物原版动作较长，例如巴朵兰恩17帧×112ms=1904ms、命中约784ms，此后它还要播放约1120ms的收招，而怪物380ms后就恢复idle，造成动作错位观感。
+
+修复：
+
+- 新增 `hurtReactionMs(normalAttack, attackClockStart, now)`：`remaining = max(0, total - (now-start))`，返回 `max(380, remaining + 80ms显示缓冲)`；非普通完整动作/投掷斧等保持原380ms。
+- 在 `hitEnemy` 命中且目标存活时使用该时长，所以怪物/任何受击者的 hurt 帧会一直保持到攻击者完整动作（含收招）结束并多留80ms，再回普通站立。目标被打死仍按倒地逻辑；防御目标仍保持guard直到其下回合；目标自己轮到行动时原有 `if(u.react)u.react=null` 照常清理。
+- 该修复对玩家、宠物、敌人的普通物理攻击都一致：攻击者长动作不会让受击者过早站回。冒烟中的 `hurtReactionMs({total:1904},1000,1784)` 断言结果为1200ms（剩余1120+80），并保持原有完整动作/THROW时序测试通过。

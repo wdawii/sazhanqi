@@ -511,6 +511,7 @@ const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
   const normalHit = unitPose(normalFake).fr;
   normalFake.atkAnim.elapsed = normalTiming.total - 1;
   const normalLast = unitPose(normalFake).fr;
+  const petHurtHold = hurtReactionMs({total:1904}, 1000, 1784); // pet hit at 784ms, 1120ms attacker tail left
   const timing = throwAxeAttackTiming(P.set);
   S.dt = 0;
   const fake = {set:P.set, downAt:0, react:null, walk:null, atkAnim:{elapsed:1,total:timing.total,strike:true,clip:'throw'}};
@@ -539,14 +540,14 @@ const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
   e.downAt = saved.downAt; e.react = saved.react; e.status = saved.status;
   P.hp = savedHp; P.equip.arm = oldArm; P.atkAnim = null; B.axeThrows = [];
   const fx = await throwAxeEffectFrames(dir);
-  return JSON.stringify({setInfo, normalTiming, normalFirst:normalFirst === P.set.attack[0], normalHit:normalHit === P.set.attack[normalTiming.hitIndex],
+  return JSON.stringify({setInfo, normalTiming, petHurtHold, normalFirst:normalFirst === P.set.attack[0], normalHit:normalHit === P.set.attack[normalTiming.hitIndex],
     normalLast:normalLast === P.set.attack[P.set.attack.length - 1], timing, firstIsThrow:firstFr === P.set.throw[0], hitIsThrow:hitFr === P.set.throw[timing.hitIndex],
     activeThrow, activeThrowMs, pending, ahead, projectileDrawn, fxN:fx ? fx.length : 0});
 })()`, context));
 console.log('thrown axe animation:', JSON.stringify(throwAxeProbe));
 if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.attackN !== 10 || throwAxeProbe.setInfo.attackMs !== 1000 ||
     throwAxeProbe.normalTiming.total !== 960 || throwAxeProbe.normalTiming.frameMs !== 96 || throwAxeProbe.normalTiming.frames !== 10 || throwAxeProbe.normalTiming.hitIndex !== 6 || throwAxeProbe.normalTiming.hitDelay !== 576 ||
-    !throwAxeProbe.normalFirst || !throwAxeProbe.normalHit || !throwAxeProbe.normalLast ||
+    !throwAxeProbe.normalFirst || !throwAxeProbe.normalHit || !throwAxeProbe.normalLast || throwAxeProbe.petHurtHold !== 1200 ||
     throwAxeProbe.setInfo.throwMs !== 1500 || throwAxeProbe.setInfo.throwHit !== 12 || !throwAxeProbe.setInfo.distinct ||
     throwAxeProbe.timing.total !== 1344 || throwAxeProbe.timing.frameMs !== 96 || throwAxeProbe.timing.hitIndex !== 12 || throwAxeProbe.timing.releaseDelay !== 1152 ||
     !throwAxeProbe.firstIsThrow || !throwAxeProbe.hitIsThrow || !throwAxeProbe.activeThrow || throwAxeProbe.activeThrowMs !== 1344 ||

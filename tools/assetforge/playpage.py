@@ -3663,6 +3663,12 @@ function basicAttackTiming(set) {
   return { total: total, frames: frames, frameMs: frameMs, hitIndex: hitIndex, hitDelay: hitDelay };
 }
 
+function hurtReactionMs(normalAttack, attackClockStart, now) {
+  if (!normalAttack) return 380;
+  const remain = Math.max(0, normalAttack.total - (now - attackClockStart));
+  return Math.max(380, remain + 80);
+}
+
 const THROW_AXE_FX_CACHE = new Map();
 function throwAxeEffectFrames(dir) {
   const d = ((Number(dir) || 0) % 8 + 8) % 8;
@@ -3812,7 +3818,13 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     blog(tname + ' 倒下了');
   } else if (target.defending && target.set && target.set.guard && target.set.guard.length) {
     setReact(target, 'guard', null);
-  } else setReact(target, 'hurt', 380);
+  } else {
+    // Keep the target in its hurt reaction for the attacker's remaining full
+    // clip (+ one small display grace). A pet's longer original action must
+    // not leave the monster popping back to standing while the pet is still
+    // finishing its wind-up/recovery frames.
+    setReact(target, 'hurt', hurtReactionMs(normalAttack, attackClockStart, performance.now()));
+  }
 
   // 投掷斧（type 18）：继承原投石的麻痹控制；25% 概率令目标下回合无法行动。
   if (!opts.noWeaponEffect && target.hp > 0 && attacker === P && isPlayerThrowAxe()) {
