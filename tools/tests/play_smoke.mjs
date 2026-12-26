@@ -482,6 +482,56 @@ if (!downedProbe.skip && (downedProbe.downAlpha.indexOf(0.42) < 0 || !downedProb
     downedProbe.revivedAlpha.length || !downedProbe.revivedNormal || downedProbe.order.join(',') !== 'far,near,down')) {
   console.log('FAIL: downed unit must draw after standing shadows, stay translucent in down pose, and be normal after revive'); process.exit(1);
 }
+
+// v8.59: thrown axe uses original action 12 THROW (not action 0 ATTACK) and
+// launches the original flying-axe effect on the clip's hit/release frame.
+const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
+  const oldArm = P.equip && P.equip.arm ? Object.assign({}, P.equip.arm) : null;
+  const e = B.enemies.find(x => !x.dead);
+  const saved = {hp:e.hp, dead:e.dead, downAt:e.downAt, react:e.react, status:e.status};
+  const savedHp = P.hp;
+  P.equip.arm = Object.assign({}, oldArm, {type:18});
+  P.set = B.playerSet;
+  const setInfo = {throwN:Array.isArray(P.set.throw)?P.set.throw.length:0, attackN:P.set.attack.length,
+    throwMs:P.set.throwMs, throwHit:P.set.throwHit, distinct:!!(P.set.throw && P.set.attack && P.set.throw[0].im !== P.set.attack[0].im)};
+  const timing = throwAxeAttackTiming(P.set);
+  S.dt = 0;
+  const fake = {set:P.set, downAt:0, react:null, walk:null, atkAnim:{elapsed:1,total:timing.total,strike:true,clip:'throw'}};
+  const firstFr = unitPose(fake).fr;
+  fake.atkAnim.elapsed = timing.releaseDelay + 1;
+  const hitFr = unitPose(fake).fr;
+  S.dt = 16.7;
+  const promise = hitEnemy(P, e, '投斧测试', 1, {throwAxe:true, noWeaponEffect:true, noCounter:true});
+  await new Promise(r => setTimeout(r, 40));
+  const activeThrow = P.atkAnim && P.atkAnim.clip === 'throw';
+  const activeThrowMs = P.atkAnim && P.atkAnim.total;
+  const dir = B.lastStrike && B.lastStrike.dir;
+  const pending = B.axeThrows.length;
+  const ahead = pending ? B.axeThrows[0].start - performance.now() : -1;
+  let projectileDrawn = 0;
+  if (pending) {
+    const fx = await throwAxeEffectFrames(dir);
+    B.axeThrows[0].frames = fx;
+    B.axeThrows[0].start = performance.now() - 20;
+    const dc = ctx.trace.draws.length;
+    drawThrownAxes();
+    projectileDrawn = ctx.trace.draws.length - dc;
+  }
+  await promise;
+  e.hp = saved.hp; if (saved.dead) e.dead = true; else delete e.dead;
+  e.downAt = saved.downAt; e.react = saved.react; e.status = saved.status;
+  P.hp = savedHp; P.equip.arm = oldArm; P.atkAnim = null; B.axeThrows = [];
+  const fx = await throwAxeEffectFrames(dir);
+  return JSON.stringify({setInfo, timing, firstIsThrow:firstFr === P.set.throw[0], hitIsThrow:hitFr === P.set.throw[timing.hitIndex],
+    activeThrow, activeThrowMs, pending, ahead, projectileDrawn, fxN:fx ? fx.length : 0});
+})()`, context));
+console.log('thrown axe animation:', JSON.stringify(throwAxeProbe));
+if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.throwMs !== 1500 || throwAxeProbe.setInfo.throwHit !== 12 || !throwAxeProbe.setInfo.distinct ||
+    throwAxeProbe.timing.total !== 1500 || throwAxeProbe.timing.hitIndex !== 12 || throwAxeProbe.timing.releaseDelay !== 1286 ||
+    !throwAxeProbe.firstIsThrow || !throwAxeProbe.hitIsThrow || !throwAxeProbe.activeThrow || throwAxeProbe.activeThrowMs !== 1500 ||
+    throwAxeProbe.pending !== 1 || throwAxeProbe.ahead < 800 || throwAxeProbe.projectileDrawn < 1 || throwAxeProbe.fxN !== 3) {
+  console.log('FAIL: thrown axe did not use original THROW action 12 with hit-frame flying axe'); process.exit(1);
+}
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
 console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));

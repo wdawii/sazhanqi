@@ -3247,7 +3247,7 @@ const P = {
 recalcPlayerStats();
 const B = {
   active: false, bg: null, enemies: [], target: 0, phase: 'idle',
-  playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [], arrows: [],
+  playerSprite: null, petSprite: null, floats: [], hits: [], slashes: [], arrows: [], axeThrows: [],
   log: [], defending: false, petDefending: false, pendingPlayer: null, petAiming: false, playerAiming: false, idlePhase: 0
 };
 
@@ -3361,10 +3361,11 @@ async function loadBattleSet(anim, dir) {
           for (const f of data.list) { const fr = await load(f); if (fr) frames.push(fr); }
           await applyHdOverride(anim, dir, action, frames);
           if (!frames.length) return null;
-          return { frames: frames, ms: data.meta.time || 1000 };
+          return { frames: frames, ms: data.meta.time || 1000, hits: data.meta.hits || [] };
         } catch (e) { return null; }
       };
-      const extra = await Promise.all([loadExtra(1), loadExtra(2), loadExtra(9), loadExtra(10)]);
+      const extra = await Promise.all([loadExtra(1), loadExtra(2), loadExtra(9), loadExtra(10), loadExtra(12)]);
+      const throwClip = extra[4];
       return {
         idle: idle, attack: attack,
         walk: walk.length ? walk : attack,
@@ -3379,7 +3380,12 @@ async function loadBattleSet(anim, dir) {
         fail: extra[2] ? extra[2].frames : null,
         failMs: extra[2] ? extra[2].ms : 1250,
         guard: extra[3] ? extra[3].frames : null,
-        guardMs: extra[3] ? extra[3].ms : 1000
+        guardMs: extra[3] ? extra[3].ms : 1000,
+        // Original action 12 = THROW (shared throw frames inside each look).
+        // It is distinct from action 0 ATTACK and only armed for throw weapons.
+        throw: throwClip ? throwClip.frames : null,
+        throwMs: throwClip ? throwClip.ms : 1500,
+        throwHit: throwClip && throwClip.hits.length ? throwClip.hits[0] : 12
       };
     } catch (e) { /* retry */ }
     await sleep(280);
@@ -3450,7 +3456,7 @@ function unitPose(u) {
   a.elapsed = (a.elapsed || 0) + (S.dt || 16.7);
   const t = a.elapsed;
   if (a.strike) {
-    const sa = u.set.attack || [];
+    const sa = (a.clip === 'throw' && u.set.throw && u.set.throw.length) ? u.set.throw : (u.set.attack || []);
     const stotal = a.total || 560;
     if (!sa.length || t >= stotal) { u.atkAnim = null; return { fr: idleFrame(u.set, B.idlePhase), dx: 0, dy: 0 }; }
     return { fr: sa[Math.min(sa.length - 1, Math.floor(t / stotal * sa.length))], dx: 0, dy: 0 };
@@ -3489,6 +3495,7 @@ async function startBattle(data) {
   B.hits = [];
   B.slashes = [];
   B.arrows = [];
+  B.axeThrows = [];
   B.boom = null;
   B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false; B.tac = null;
   document.getElementById('battle').classList.remove('tactics');
@@ -3622,6 +3629,63 @@ function arrowPointAt(a, t) {
   return { x: x, y: y };
 }
 
+// Original THROW clip timing (action 12): the hit/release frame is the one
+// carrying the >=10000 hit sound in the client animation metadata.
+function throwAxeAttackTiming(set) {
+  if (!set || !Array.isArray(set.throw) || !set.throw.length) return null;
+  const frames = set.throw.length;
+  const total = Math.max(1, Number(set.throwMs) || 1500);
+  const hitIndex = Math.max(0, Math.min(frames - 1, Number.isFinite(Number(set.throwHit)) ? Number(set.throwHit) : 12));
+  const releaseDelay = Math.round(total * hitIndex / frames);
+  const flightMs = 280;
+  return { total: total, frames: frames, hitIndex: hitIndex, releaseDelay: releaseDelay, flightMs: flightMs, damageDelay: releaseDelay + flightMs };
+}
+
+const THROW_AXE_FX_CACHE = new Map();
+function throwAxeEffectFrames(dir) {
+  const d = ((Number(dir) || 0) % 8 + 8) % 8;
+  if (THROW_AXE_FX_CACHE.has(d)) return THROW_AXE_FX_CACHE.get(d);
+  const promise = loadFrames(100504, d, 0).then(async data => {
+    const out = [];
+    for (const f of data.list) {
+      const im = await loadImage('/api/play/image/' + f.image + '.png?v=7');
+      if (im) out.push({ im: im, ox: f.ox, oy: f.oy, w: Number(f.w) || im.width, h: Number(f.h) || im.height });
+    }
+    return out;
+  }).catch(() => null);
+  THROW_AXE_FX_CACHE.set(d, promise);
+  return promise;
+}
+
+// Original thrown-weapon art: axe body = animation 100504, its ground shadow =
+// 100505.  Playback starts at the THROW hit frame and arcs from hand to target.
+function spawnThrownAxe(attacker, target, opts) {
+  opts = opts || {};
+  if (!attacker || !target || !Array.isArray(B.axeThrows) || B.axeThrows.length >= 8) return null;
+  let ax = attacker.ax, ay = attacker.ay, tx = target.ax, ty = target.ay;
+  try {
+    if (!Number.isFinite(ax) || !Number.isFinite(ay)) { const a = battleUnitAnchor(attacker); ax = a.x; ay = a.y; }
+    if (!Number.isFinite(tx) || !Number.isFinite(ty)) { const a = battleUnitAnchor(target); tx = a.x; ty = a.y; }
+  } catch (e) { return null; }
+  const dx = tx - ax, dy = (ty - 32) - (ay - 46), dist = Math.hypot(dx, dy);
+  if (!Number.isFinite(dist) || dist < 1) return null;
+  const dir = opts.dir != null ? opts.dir : (attacker.ge != null && target.ge != null ? tacDirBetween(attacker, target) : (Number(attacker.dir) || 0));
+  const item = {
+    sx: ax + dx * 0.16, sy: ay - 46, ex: tx, ey: ty - 34,
+    lift: Math.max(14, Math.min(46, dist * 0.09)),
+    start: performance.now() + Math.max(0, Number(opts.startDelay) || 0),
+    dur: Math.max(80, Number(opts.dur) || 280), dir: dir, frames: null
+  };
+  B.axeThrows.push(item);
+  throwAxeEffectFrames(dir).then(frames => { if (frames && frames.length) item.frames = frames; });
+  return item;
+}
+
+function thrownAxePointAt(a, t) {
+  t = Math.max(0, Math.min(1, t));
+  return { x: a.sx + (a.ex - a.sx) * t, y: a.sy + (a.ey - a.sy) * t - a.lift * Math.sin(Math.PI * t) };
+}
+
 async function hitEnemyFistCombo(attacker, target, label, mult, opts) {
   const baseMult = Number(mult) || 1;
   for (let i = 1; i <= FIST_COMBO_HITS; i++) {
@@ -3641,6 +3705,7 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     await hitEnemyFistCombo(attacker, target, label, mult, opts);
     return;
   }
+  const wantsThrow = attacker === P && isPlayerThrowAxe() && !!opts.throwAxe;
   AU.sfx('sap_02');
   if (B.tac) {
     // Face the target and turn the victim toward its attacker (original damageAng + 4), loading that direction's sprite set on demand.
@@ -3656,13 +3721,25 @@ async function hitEnemy(attacker, target, label, mult, opts) {
       if (Math.abs(tde) + Math.abs(tds) === 1) target.face = { e: tde, s: tds };
       B.lastStrike = { attacker: tacName(attacker), target: (target === P ? '你' : target.name), dir: fd, targetDir: (fd + 4) % 8 };
     }
-    // Tactical melee is already adjacent: play the attack clip in place instead of running up and back.
+  }
+  // Thrown axes use the original action-12 THROW clip, not the axe-set
+  // action-0 ATTACK swing.  The flying axe launches exactly on the clip's
+  // original hit/release frame and lands before damage is applied.
+  const throwTiming = wantsThrow && attacker.set ? throwAxeAttackTiming(attacker.set) : null;
+  const throwing = !!throwTiming && !opts.noAttackAnim;
+  if (throwing) {
+    attacker.atkAnim = { elapsed: 0, total: throwTiming.total, strike: true, clip: 'throw' };
+  } else if (B.tac) {
+    // Tactical attacks are already in range: play the ordinary attack clip in place.
     if (!opts.noAttackAnim && attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) {
       attacker.atkAnim = { elapsed: 0, total: opts.attackAnimMs || 560, strike: true };
     }
   } else if (!opts.noAttackAnim && target.ax != null) lunge(attacker, { x: target.ax, y: target.ay });
   if (attacker === P && isPlayerBow() && !opts.noProjectile) spawnBowArrow(attacker, target, opts);
-  await sleep(opts.quick ? 170 : 560);
+  if (throwing && !opts.noProjectile) {
+    spawnThrownAxe(attacker, target, { startDelay: throwTiming.releaseDelay, dur: throwTiming.flightMs });
+  }
+  await sleep(throwing ? throwTiming.damageDelay : (opts.quick ? 170 : 560));
 
   const tname = target === P ? '你' : target.name;
   const res = rollAttack(attacker, target, mult);
@@ -3926,7 +4003,7 @@ async function runTurn(action, skill, petCmd, petTargetIndex, playerTargetIndex)
   let target = (playerTargetIndex != null) ? B.enemies[playerTargetIndex] : null;
   if (!target || target.dead) target = currentTarget();
   if (action === 'attack') {
-    await hitEnemy(P, target, '你');
+    await hitEnemy(P, target, '你', 1, isPlayerThrowAxe() ? { throwAxe: true } : undefined);
   } else if (action === 'skill') {
     const cost = skill ? skill.mp : 5;
     if (isHealSkill(skill)) {
@@ -3943,7 +4020,7 @@ async function runTurn(action, skill, petCmd, petTargetIndex, playerTargetIndex)
       const mult = skill ? (1.4 + Math.min(1.2, skill.power / 60)) : 1.8;
       const name = skill ? skill.name : '技能';
       if (P.mp >= cost) { P.mp -= cost; blog('你施放 ' + name); await hitEnemy(P, target, '你·' + name, mult); }
-      else { blog('MP 不足，只能普通攻击'); await hitEnemy(P, target, '你'); }
+      else { blog('MP 不足，只能普通攻击'); await hitEnemy(P, target, '你', 1, isPlayerThrowAxe() ? { throwAxe: true } : undefined); }
     }
   } else if (action === 'item') {
     if (P.potions > 0) { P.potions--; P.hp = Math.min(P.maxhp, P.hp + 25); blog('使用药草，回复 25 HP'); }
@@ -4036,7 +4113,7 @@ function endBattle() {
   P.hp = P.maxhp; P.mp = P.maxmp; P.paralysis = 0;
   (P.pets || []).forEach(pet => { pet.hp = pet.max_hp; delete pet.downAt; pet.paralysis = 0; if (pet.react) pet.react = null; });
   delete P.downAt; if (P.react) P.react = null;
-  B.floats = []; B.boom = null; B.arrows = [];
+  B.floats = []; B.boom = null; B.arrows = []; B.axeThrows = [];
   document.getElementById('battle').classList.remove('on');
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
@@ -4727,7 +4804,7 @@ async function tacConfusedAct(u) {
   }
   const target = candidates[Math.floor(Math.random() * candidates.length)];
   blog(tacName(u) + ' 混乱中随机攻击了 ' + tacName(target));
-  await hitEnemy(u, target, tacName(u) + '·混乱', 1, { noCounter: u === P && isPlayerRangedWeapon() });
+  await hitEnemy(u, target, tacName(u) + '·混乱', 1, { noCounter: u === P && isPlayerRangedWeapon(), throwAxe: u === P && isPlayerThrowAxe() });
   if (B.tac !== t || !B.active) return;
   tacCheckEnd();
 }
@@ -4880,7 +4957,7 @@ async function tacPerformAttack(target) {
   if (!tacInAttackRange(u, target)) return;
   t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
   updateTacUI();
-  await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
+  await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon(), throwAxe: u === P && isPlayerThrowAxe() });
   if (B.tac !== t || !B.active) return;
   tacEndTurn(u);
   if (tacCheckEnd()) return;
@@ -5351,7 +5428,7 @@ async function tacEnemyAct(u, targets) {
     }
   }
   if (adjacent) {
-    await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon() });
+    await hitEnemy(u, target, tacName(u), 1, { noCounter: u === P && isPlayerRangedWeapon(), throwAxe: u === P && isPlayerThrowAxe() });
     if (B.tac !== t || !B.active || t.phase === 'over') return;
     tacCheckEnd();
   }
@@ -5494,7 +5571,7 @@ async function tacAutoRangedAct(u) {
       }
     }
     if (u.ge === plan.cell.e && u.gs === plan.cell.s && plan.target && !plan.target.dead) {
-      await hitEnemy(u, plan.target, tacName(u), 1, { noCounter: true });
+      await hitEnemy(u, plan.target, tacName(u), 1, { noCounter: true, throwAxe: u === P && isPlayerThrowAxe() });
       if (B.tac !== t || !B.active) return;
       tacCheckEnd();
       return;
@@ -5809,6 +5886,34 @@ function drawArrowProjectiles() {
   }
 }
 
+function drawThrownAxes() {
+  if (!Array.isArray(B.axeThrows) || !B.axeThrows.length) return;
+  const now = performance.now();
+  for (let i = B.axeThrows.length - 1; i >= 0; i--) {
+    const a = B.axeThrows[i];
+    if (now < a.start) continue;
+    const t = (now - a.start) / Math.max(1, a.dur);
+    if (t >= 1) { B.axeThrows.splice(i, 1); continue; }
+    const p = thrownAxePointAt(a, t);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, t / 0.08, (1 - t) / 0.08);
+    if (a.frames && a.frames.length) {
+      // Original effect 100504: three-frame spinning axe art, oriented by direction.
+      const fr = a.frames[Math.min(a.frames.length - 1, Math.floor(t * a.frames.length))];
+      blit(fr.im, Math.round(p.x + fr.ox), Math.round(p.y + fr.oy), Math.round(unitFrameW(fr)), Math.round(unitFrameH(fr)));
+    } else {
+      // One-frame startup fallback while the tiny original effect art loads.
+      ctx.translate(p.x, p.y);
+      ctx.rotate(t * Math.PI * 6);
+      ctx.fillStyle = '#9a7654'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-11, -2); ctx.lineTo(10, -2); ctx.lineTo(10, 2); ctx.lineTo(-11, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d6d7cf';
+      ctx.beginPath(); ctx.moveTo(7, -10); ctx.quadraticCurveTo(17, -2, 10, 10); ctx.lineTo(5, 3); ctx.lineTo(5, -3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 function drawBoomerangEffect() {
   const b = B.boom;
   if (!b) return;
@@ -6009,6 +6114,7 @@ function drawBattle() {
 
   // v8.44: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
   drawArrowProjectiles();
+  drawThrownAxes();
 
   for (let i = B.floats.length - 1; i >= 0; i--) {
     const f = B.floats[i];
