@@ -398,6 +398,7 @@ class BrowserApp:
         self._lock = threading.Lock()
         self._png: dict[str, bytes] = {}
         self._maps: dict[int, object] = {}
+        self._play_blocks: dict[int, list[int]] = {}
         self._atlases: dict[int, dict] = {}
         self._frames = sum(len(a.frames) for anim in self.cat.sprite.anims.values() for a in anim)
         self._actions = sum(len(anim) for anim in self.cat.sprite.anims.values())
@@ -923,6 +924,7 @@ class BrowserApp:
             "width": data.width,
             "height": data.height,
             "tiles": tiles,
+            "block": self._play_block_grid(data),
             "npcs": npcs,
             "warps": warps,
             "spawn": spawn,
@@ -969,25 +971,67 @@ class BrowserApp:
     BLOCKED_PROP_IDS = {1, 2, 5, 6, 9, 10}
 
     def _play_walkable(self, data, e: int, s: int) -> bool:
-        if e < 0 or s < 0 or e >= data.width or s >= data.height:
+        if not (0 <= e < data.width and 0 <= s < data.height):
             return False
-        i = s * data.width + e
-        if not (data.flags[i] & 0x8000):
-            return False
-        tile = data.ground[i]
-        prop = data.objects[i]
-        if tile in self.BLOCKED_TILE_IDS or prop in self.BLOCKED_PROP_IDS:
-            return False
-        for value in (tile, prop):
-            if value <= 99:
+        return self._play_block_grid(data)[s * data.width + e] == 0
+
+    def _play_block_grid(self, data) -> list[int]:
+        """Original readHitMap semantics, including hit=2 forced-walk bridges.
+
+        A point check of ground+object is wrong for bridges: water(ground
+        hit0) plus bridge(object hit2) is walkable because 'forced pass' wins.
+        Objects also cover their whole east/south footprint.  Return 1 for
+        blocked and 0 for walkable, matching the original map's block grid.
+        """
+        cached = self._play_blocks.get(data.map_id)
+        if cached is not None:
+            return cached
+        w, h = data.width, data.height
+        adrn = self.cat.adrn
+        small_block = {1, 2, 5, 6, 9, 10}
+
+        def state(no: int) -> int:
+            # 0 = normal walk, 1 = blocks, 2 = forced walk (overrides block)
+            if no > 99 or 60 <= no <= 79:
+                idx = adrn.by_map_id.get(no)
+                hit = adrn[idx].hit if idx is not None else 1
+                return 1 if hit == 0 else (2 if hit == 2 else 0)
+            if no == 0 or no in small_block:
+                return 1
+            return 2 if no == 4 else 0
+
+        ground_states = {no: state(no) for no in set(data.ground)}
+        hm = [ground_states[no] for no in data.ground]
+        covers: dict[int, tuple[int, int, int]] = {}
+        for no in set(data.objects):
+            if not no:
                 continue
-            index = self.cat.adrn.by_map_id.get(value)
-            if index is None:
-                return False
-            rec = self.cat.adrn[index]
-            if rec.hit in (0, 2) and rec.hit == 0:
-                return False
-        return True
+            value = state(no)
+            if not value:
+                continue
+            idx = adrn.by_map_id.get(no) if no > 99 else None
+            if idx is not None:
+                rec = adrn[idx]
+                hx, hy = max(1, rec.occ_e), max(1, rec.occ_s)
+            else:
+                hx = hy = 1
+            covers[no] = (value, hx, hy)
+        for k, no in enumerate(data.objects):
+            cover = covers.get(no)
+            if cover is None:
+                continue
+            value, hx, hy = cover
+            if hx == hy == 1:
+                hm[k] = max(hm[k], value)
+                continue
+            i, j = divmod(k, w)
+            for y in range(i, max(-1, i - hy), -1):
+                for x in range(j, min(w, j + hx)):
+                    idx = y * w + x
+                    hm[idx] = max(hm[idx], value)
+        out = [1 if v == 1 else 0 for v in hm]
+        self._play_blocks[data.map_id] = out
+        return out
 
     def play_layers_bin(self, map_id: int) -> bytes | None:
         data = self.map_data(map_id)

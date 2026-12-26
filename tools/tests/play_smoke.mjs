@@ -1079,11 +1079,14 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
     x:S.player.px, y:S.player.py, hud:S.mapName};
   const baseStart = S.busRide.started;
   S.busRide.started -= 1000;
-  const moved = mammothRidePosition(S.busRide, performance.now());
+  const probeNow = performance.now();
+  const moved = mammothRidePosition(S.busRide, probeNow - MAMMOTH_FOLLOWER_LAG_MS);
+  const busPos = mammothRidePosition(S.busRide, probeNow);
   draw();
   const walks = await Promise.all(Array.from({length:8},(_,d) => ensureMammothWalk(d)));
   const walk = walks[7];
-  ride.moved = Math.round(moved.fx - ride.x); ride.movedY = Math.round(moved.fy - MAMMOTH_RIDER_LIFT - ride.y);
+  ride.moved = Math.round(moved.fx - ride.x); ride.movedY = Math.round(moved.fy - ride.y);
+  ride.busGapX = Math.round(busPos.fx - moved.fx); ride.busGapY = Math.round(busPos.fy - moved.fy); ride.followerLagMs = MAMMOTH_FOLLOWER_LAG_MS;
   ride.gridSteps = S.busRide.cum[S.busRide.cum.length - 1]; ride.msPerStep = S.busRide.stepMs;
   ride.walkFrames = walk.frames.length; ride.walkMs = walk.ms; ride.drawn = true;
   ride.walkFramesAll = walks.map(w => w.frames.length).join(',');
@@ -1113,16 +1116,18 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
     origDir:orig.dir, revDir:rev.dir, origSprite:!!orig.sprite, revSprite:!!rev.sprite, origPos:[orig.e,orig.s], revPos:[rev.e,rev.s],
     origHD:!!(orig.sprite && orig.sprite.soft4x && orig.sprite.w === 96), revHD:!!(rev.sprite && rev.sprite.soft4x && rev.sprite.w === 96),
     origImg:orig.sprite && orig.sprite.im.src,
+    bridgeWalk:walkable(585,363), waterWalk:walkable(0,0), blockLength:S.block && S.block.length, cells:S.W * S.H,
     poor, denied, ride, arrived, revRide, back});
 })()`, context));
 console.log('mammoth bus:', JSON.stringify(mammothBusProbe));
 if (!mammothBusProbe.orig || !mammothBusProbe.rev || !mammothBusProbe.origSprite || !mammothBusProbe.revSprite || !mammothBusProbe.origHD || !mammothBusProbe.revHD || !String(mammothBusProbe.origImg || '').includes('/api/play/unit-image/119172.png') ||
     mammothBusProbe.route.name !== '萨姆吉尔～玛丽那丝' || mammothBusProbe.route.fare !== 50 || mammothBusProbe.route.n !== 66 ||
+    !mammothBusProbe.bridgeWalk || mammothBusProbe.waterWalk || mammothBusProbe.blockLength !== mammothBusProbe.cells ||
     mammothBusProbe.origPos.join(',') !== '627,485' || mammothBusProbe.revPos.join(',') !== '117,654' || mammothBusProbe.origDir !== 7 || mammothBusProbe.revDir !== 7 ||
     mammothBusProbe.d1.kind !== 'bus' || mammothBusProbe.d1.name !== '长毛象公交' || !mammothBusProbe.d1.text.includes('票价 50 G') || !mammothBusProbe.d1.fwd || !mammothBusProbe.dlg.reverse ||
     !mammothBusProbe.poor.still || !mammothBusProbe.poor.text || !mammothBusProbe.denied.still || !mammothBusProbe.denied.text ||
     !mammothBusProbe.ride.active || mammothBusProbe.ride.paid !== 50 || mammothBusProbe.ride.key !== 'bus:forward' || mammothBusProbe.ride.n !== 66 || mammothBusProbe.ride.dir !== 7 || mammothBusProbe.ride.riderDir !== 7 || mammothBusProbe.ride.playerDir !== 7 ||
-    mammothBusProbe.ride.gridSteps !== 698 || mammothBusProbe.ride.msPerStep !== 200 || mammothBusProbe.ride.moved < 155 || mammothBusProbe.ride.moved > 165 || mammothBusProbe.ride.movedY < 115 || mammothBusProbe.ride.movedY > 125 || !(mammothBusProbe.ride.walkFrames > 1) || !mammothBusProbe.ride.drawn ||
+    mammothBusProbe.ride.gridSteps !== 698 || mammothBusProbe.ride.msPerStep !== 200 || mammothBusProbe.ride.moved < 108 || mammothBusProbe.ride.moved > 116 || mammothBusProbe.ride.movedY < 80 || mammothBusProbe.ride.movedY > 88 || mammothBusProbe.ride.busGapX !== 48 || mammothBusProbe.ride.busGapY !== 36 || mammothBusProbe.ride.followerLagMs !== 300 || !(mammothBusProbe.ride.walkFrames > 1) || !mammothBusProbe.ride.drawn ||
     mammothBusProbe.ride.walkFramesAll !== '6,6,6,6,6,6,6,6' || !mammothBusProbe.ride.routeDirs.includes(7) || !mammothBusProbe.ride.routeDirs.includes(0) || !mammothBusProbe.ride.routeDirs.includes(2) || !mammothBusProbe.ride.routeDirs.includes(1) || mammothBusProbe.ride.routeDirs.length < 6 ||
     !mammothBusProbe.arrived.ready || mammothBusProbe.arrived.e !== mammothBusProbe.arrived.wantE || mammothBusProbe.arrived.s !== mammothBusProbe.arrived.wantS ||
     !mammothBusProbe.arrived.reverseParked || !mammothBusProbe.arrived.rideOver ||
@@ -1132,6 +1137,45 @@ if (!mammothBusProbe.orig || !mammothBusProbe.rev || !mammothBusProbe.origSprite
   console.log('FAIL: mammoth bus did not complete original fare/route/ride/return-stop flow'); process.exit(1);
 }
 console.log('OK: mammoth bus six original routes available; forward/reverse ride, fare, luggage refusal, walking frames and arrival passed');
+
+// v8.78: clicking a door/warp portal walks there first; map switch happens
+// only when the player reaches its cell.
+const portalApproachProbe = JSON.parse(await vm.runInContext(`(async () => {
+  const p = S.player, old = {e:p.e, s:p.s, dir:p.dir, map:S.mapId};
+  const cands = S.npcs.filter(n => n.portal && S.warps.some(w => w.src_x === n.e && w.src_y === n.s))
+    .map(n => ({n, d:Math.abs(n.e - old.e) + Math.abs(n.s - old.s)})).sort((a,b) => a.d - b.d);
+  let picked = null, path = null;
+  for (const cand of cands) { const pp = findPath(cand.n.e, cand.n.s, old.e, old.s); if (pp) { picked = cand.n; path = pp; break; } }
+  if (!picked) return JSON.stringify({skip:true});
+  const w = S.warps.find(x => x.src_x === picked.e && x.src_y === picked.s);
+  S.path = []; S.pendingWarp = null;
+  approachNpcWarp(picked);
+  const pending = S.pendingWarp;
+  const start = {mapBefore:S.mapId, target:picked.name || 'door', from:[old.e,old.s], to:[picked.e,picked.s],
+    pendingE:pending && pending.e, pendingS:pending && pending.s, portal:pending && pending.portal, pathN:S.path.length,
+    walkedNotTeleported: S.mapId === old.map && S.ready && !!pending};
+  // Simulate finishing the final step at the portal cell, then the normal
+  // tick arrival hook checkWarp() must be what switches maps.
+  S.player.moving = null;
+  S.player.e = pending.e; S.player.s = pending.s; placePlayer();
+  const fired = checkWarp();
+  let arrived = false;
+  for (let i = 0; i < 300; i++) {
+    await new Promise(r => setTimeout(r, 30));
+    if (S.ready && S.mapId !== old.map) { arrived = true; break; }
+  }
+  const end = {arrived, map:S.mapId, wantMap:w.dst_map, e:S.player.e, s:S.player.s, fired};
+  await loadMap(old.map, {e:old.e, s:old.s, dir:old.dir});
+  return JSON.stringify({skip:false, start, end});
+})()`, context));
+console.log('portal approach:', JSON.stringify(portalApproachProbe));
+if (!portalApproachProbe.skip && (!portalApproachProbe.start.walkedNotTeleported || portalApproachProbe.start.portal !== true ||
+    portalApproachProbe.start.pathN < 1 || portalApproachProbe.start.pendingE !== portalApproachProbe.start.to[0] ||
+    portalApproachProbe.start.pendingS !== portalApproachProbe.start.to[1] || !portalApproachProbe.end.fired ||
+    !portalApproachProbe.end.arrived || portalApproachProbe.end.map !== portalApproachProbe.end.wantMap)) {
+  console.log('FAIL: clicking a door must walk to it and switch only on arrival'); process.exit(1);
+}
+console.log('OK: portal click routes approach; map switch fires only at arrival');
 
 // v8.51: title screen -> new character (20 looks, name, element, four attrs,
 // village) -> roster -> select existing character / exit view.

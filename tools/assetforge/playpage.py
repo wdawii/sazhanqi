@@ -1474,7 +1474,7 @@ function playerAnimId() {
 const FAMILY_LIB = __FAMILY_LIB__;
 
 const S = {
-  mapId: 0, map: null, layers: null, W: 0, H: 0,
+  mapId: 0, map: null, layers: null, block: null, W: 0, H: 0,
   tiles: {}, npcs: [], warps: [],
   player: null, dir: 0, moving: null, playerAnimId: null,
   anims: {},
@@ -1742,6 +1742,7 @@ async function loadMap(id, spawn) {
   }
   S.mapId = id; S.W = w; S.H = h; S.layers = layers;
   S.map = info; S.npcs = info.npcs || []; S.warps = info.warps || [];
+  S.block = info.block || null; S.pendingWarp = null;
   S.buses = info.buses || []; S.busRide = null; S.busWalk = {};
   S.mapName = info.name || ('地图 ' + id);
   document.getElementById('hudMap').textContent = S.mapName;
@@ -1816,7 +1817,9 @@ const MAMMOTH_ANIM = 100355;
 // grid step per loop.  Route waypoints are sparse checkpoints, so timing must
 // be proportional to walked distance, not a fixed delay per waypoint.
 const MAMMOTH_RIDE_STEP_MS = 200;
-const MAMMOTH_RIDER_LIFT = 18;
+// v8.79: the player is a formation follower, not drawn on top of the mammoth.
+// Trail by 1.5 map-grid steps (300ms at the original 200ms/step cadence).
+const MAMMOTH_FOLLOWER_LAG_MS = 300;
 
 function mammothRouteForNpc(npc) {
   if (!npc || npc.kind !== 'bus' || !npc.busRoute) return null;
@@ -1908,16 +1911,18 @@ function boardMammothBus(bus) {
   const ride = {routeId:route.id, reversed, points, key, dir, riderDir:dir, started, stepMs:MAMMOTH_RIDE_STEP_MS};
   S.busRide = ride;
   const pos = mammothRidePosition(ride, started);
+  const follower = mammothRidePosition(ride, started - MAMMOTH_FOLLOWER_LAG_MS);
   // v8.75: face the first segment's movement vector immediately, like the
   // battle/world movement logic; later tick() turns at each waypoint.
-  if (pos.dir != null) { ride.dir = pos.dir; ride.riderDir = pos.dir; }
+  if (pos.dir != null) ride.dir = pos.dir;
+  if (follower.dir != null) ride.riderDir = follower.dir; else if (pos.dir != null) ride.riderDir = pos.dir;
   S.player.dir = ride.riderDir; S.dir = ride.riderDir;
   ensureAnim(ride.riderDir);
   // Prefetch the real walking cycles for all eight headings so a turn at a
   // waypoint never flashes a fallback pose while its frames download.
   for (let d = 0; d < 8; d++) ensureMammothWalk(d);
-  S.player.e = Math.round(pos.e); S.player.s = Math.round(pos.s);
-  S.player.px = pos.fx; S.player.py = pos.fy - MAMMOTH_RIDER_LIFT;
+  S.player.e = Math.round(follower.e); S.player.s = Math.round(follower.s);
+  S.player.px = follower.fx; S.player.py = follower.fy;
   const state = document.getElementById('hudState');
   if (state) state.textContent = route.msgStart || '叭叭叭～～～（出发～～～啰）';
 }
@@ -1987,16 +1992,24 @@ const BLOCKED_PROPS = { 1: 1, 2: 1, 5: 1, 6: 1, 9: 1, 10: 1 };
 function walkable(e, s) {
   if (e < 0 || s < 0 || e >= S.W || s >= S.H) return false;
   const i = s * S.W + e;
-  if (!(S.layers[2][i] & 0x8000)) return false;
-  const tile = S.layers[0][i], obj = S.layers[1][i];
-  if (BLOCKED_TILES[tile] || BLOCKED_PROPS[obj]) return false;
-  for (const v of [tile, obj]) {
-    if (v <= 99) continue;
-    const m = S.tileMeta && S.tileMeta[v];
-    if (!m || m[4]) return false;
+  if (S.block) {
+    // v8.78: original readHitMap block grid (hit2 forced-walk bridges,
+    // multi-cell object footprints, block-overrides already applied).
+    if (S.block[i]) return false;
+  } else {
+    // Compatibility fallback for an older static map JSON.
+    if (!(S.layers[2][i] & 0x8000)) return false;
+    const tile = S.layers[0][i], obj = S.layers[1][i];
+    if (BLOCKED_TILES[tile] || BLOCKED_PROPS[obj]) return false;
+    for (const v of [tile, obj]) {
+      if (v <= 99) continue;
+      const m = S.tileMeta && S.tileMeta[v];
+      if (!m || m[4]) return false;
+    }
   }
   for (let n = 0; n < S.npcs.length; n++) {
-    if (S.npcs[n].e === e && S.npcs[n].s === s) return false;
+    // Walk-through portals can be entered; clicking one walks onto its cell.
+    if (S.npcs[n].e === e && S.npcs[n].s === s && !S.npcs[n].portal) return false;
   }
   return true;
 }
@@ -2068,8 +2081,30 @@ function continuePath() {
 }
 function checkWarp() {
   const p = S.player;
+  const pending = S.pendingWarp;
+  if (pending) {
+    if (pending.mapId !== S.mapId) { S.pendingWarp = null; }
+    else if (p.e === pending.e && p.s === pending.s) {
+      S.pendingWarp = null;
+      if (pending.portal) {
+        const ww = S.warps.find(x => x.src_x === p.e && x.src_y === p.s);
+        if (ww) {
+          loadMap(ww.dst_map, { e: ww.dst_x, s: ww.dst_y, dir: p.dir }).catch(e => fail('传送失败：' + e.message));
+          return true;
+        }
+      }
+      // Scripted (non-walk-through) warp NPC: talk only after reaching it.
+      enterNpcWarp(pending.npc);
+      return true;
+    }
+  }
   const w = S.warps.find(x => x.src_x === p.e && x.src_y === p.s);
-  if (w) loadMap(w.dst_map, { e: w.dst_x, s: w.dst_y, dir: p.dir }).catch(e => fail('传送失败：' + e.message));
+  if (w) {
+    S.pendingWarp = null;
+    loadMap(w.dst_map, { e: w.dst_x, s: w.dst_y, dir: p.dir }).catch(e => fail('传送失败：' + e.message));
+    return true;
+  }
+  return false;
 }
 
 
@@ -6552,13 +6587,14 @@ cv.addEventListener('click', ev => {
   const s = Math.round((wx / HALF_W + wy / HALF_H) / 2);
   const npc = S.npcs.find(n => n.e === e && n.s === s);
   if (npc) {
-    if (npc.warp || npc.kind === 'warp' || npc.kind === 'shop') enterNpcWarp(npc);
-    else openNpc(npc);
+    if (npc.warp || npc.kind === 'warp' || npc.portal) approachNpcWarp(npc);
+    else if (npc.kind === 'shop') { S.pendingWarp = null; enterNpcWarp(npc); }
+    else { S.pendingWarp = null; openNpc(npc); }
     return;
   }
   const origin = S.player.moving ? S.player.moving.to : { e: S.player.e, s: S.player.s };
   const path = findPath(e, s, origin.e, origin.s);
-  if (path) { S.path = path; continuePath(); }
+  if (path) { S.pendingWarp = null; S.path = path; continuePath(); }
 });
 
 // Battle unit hover tooltip: pet → its family traits; player → current weapon traits; enemies → family traits.
@@ -7793,6 +7829,40 @@ function renderClassicPetDetail(host) {
   }).catch(() => {});
 }
 
+function approachNpcWarp(npc) {
+  if (!S.ready || B.active || S.busRide) return;
+  const p = S.player;
+  const origin = p.moving ? p.moving.to : { e: p.e, s: p.s };
+  let dest = null, path = null;
+  if (npc.portal) {
+    path = findPath(npc.e, npc.s, origin.e, origin.s);
+    if (path) dest = { e: npc.e, s: npc.s };
+  }
+  if (!dest) {
+    // NPCs with a graphic occupy their cell. Walk to the nearest reachable
+    // adjacent cell, then talk/trigger the warp script on arrival.
+    let best = null;
+    for (let de = -1; de <= 1; de++) for (let ds = -1; ds <= 1; ds++) {
+      if (!de && !ds) continue;
+      const ne = npc.e + de, ns = npc.s + ds;
+      if (!walkable(ne, ns)) continue;
+      const pp = findPath(ne, ns, origin.e, origin.s);
+      if (!pp) continue;
+      if (!best || pp.length < best.path.length) best = { e: ne, s: ns, path: pp };
+    }
+    if (best) { dest = best; path = best.path; }
+  }
+  if (!dest) {
+    const el = document.getElementById('hudState');
+    if (el) el.textContent = '走不到那个传送点附近…';
+    return;
+  }
+  S.pendingWarp = { mapId:S.mapId, e:dest.e, s:dest.s, portal:!!npc.portal, npc:npc };
+  S.path = path ? path.slice() : [];
+  if (S.path.length) continuePath();
+  else if (!p.moving) checkWarp();
+}
+
 async function enterNpcWarp(npc) {
   if (B.active) return;
   try {
@@ -8082,13 +8152,18 @@ function tick(now) {
         return;
       }
       if (pos.dir != null && pos.dir !== ride.dir) {
-        ride.dir = pos.dir; ride.riderDir = pos.dir;
-        p.dir = pos.dir; S.dir = pos.dir;
-        ensureAnim(pos.dir);
+        ride.dir = pos.dir;
+      }
+      // Formation follower occupies the mammoth's previous path position.
+      const follower = mammothRidePosition(ride, now - MAMMOTH_FOLLOWER_LAG_MS);
+      if (follower.dir != null && follower.dir !== ride.riderDir) {
+        ride.riderDir = follower.dir;
+        p.dir = follower.dir; S.dir = follower.dir;
+        ensureAnim(follower.dir);
       }
       S.walkPhase += dt;
-      p.e = Math.round(pos.e); p.s = Math.round(pos.s);
-      p.px = pos.fx; p.py = pos.fy - MAMMOTH_RIDER_LIFT;
+      p.e = Math.round(follower.e); p.s = Math.round(follower.s);
+      p.px = follower.fx; p.py = follower.fy;
       const hp = document.getElementById('hudPos');
       if (hp) hp.textContent = p.e + ',' + p.s;
       draw();
@@ -8105,7 +8180,10 @@ function tick(now) {
         p.moving = null; p.t = 0;
         document.getElementById('hudPos').textContent = p.e + ',' + p.s;
         placePlayer();
-        checkWarp();
+        if (checkWarp()) {
+          requestAnimationFrame(tick);
+          return;
+        }
         if (S.path && S.path.length) continuePath();
         if (S.encCooldown > 0) {
           S.encCooldown--;
@@ -8118,7 +8196,7 @@ function tick(now) {
       }
     } else {
       const d = keyDir();
-      if (d) { S.path = []; startMove(d); }
+      if (d) { S.pendingWarp = null; S.path = []; startMove(d); }
       else continuePath();
     }
     draw();
