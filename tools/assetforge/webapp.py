@@ -25,7 +25,7 @@ from .render import (
     render_map_thumbnail,
     render_sab_background,
 )
-from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier
+from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier, is_spirit_equipment
 from .unit_styles import styled_unit_exists, styled_unit_png
 
 INDEX_HTML = r"""<!DOCTYPE html>
@@ -1359,7 +1359,7 @@ class BrowserApp:
                 if item_id in seen:
                     continue
                 item = self.data.items.get(item_id)
-                if item is None:
+                if item is None or is_spirit_equipment(item):
                     continue
                 seen.add(item_id)
                 out.append({

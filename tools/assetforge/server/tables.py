@@ -410,6 +410,20 @@ _STANDARD_TIER_LEVELS = (0, 10, 15, 20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 
 _SHOP_ARMOR_PREFIXES = (("兜", "合成兜"), ("帽", "合成帽"), ("铠", "合成铠"), ("服", "合成服"))
 
 
+# Equipment type ids from itemset.txt (weapons, armour, accessories, gloves).
+_EQUIPMENT_TYPES = frozenset({0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15, 17, 18, 27})
+
+
+def is_spirit_equipment(item: Item) -> bool:
+    """True for equipment carrying an elemental spirit effect.
+
+    These items are temporarily hidden from merchant lists while the
+    standard shop tiers are being finished; the item records themselves stay
+    available for later re-introduction.
+    """
+    return item.type in _EQUIPMENT_TYPES and "精灵" in (item.description or "")
+
+
 def _standard_tier_for_level(level: int) -> int:
     """Map an original equipment level to the nearest 1..20 standard tier."""
     level = max(0, int(level or 0))
