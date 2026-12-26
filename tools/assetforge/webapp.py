@@ -1091,7 +1091,15 @@ class BrowserApp:
             try:
                 with Image.open(io.BytesIO(styled)) as src:
                     if src.width == rec.w * 4 and src.height == rec.h * 4:
-                        img = src.convert("RGBA").resize((rec.w, rec.h), Image.Resampling.LANCZOS)
+                        # BOX averages each exact 4x4 block. LANCZOS rings at
+                        # hard tile edges (xBRZ also interpolates alpha), which
+                        # showed a grid of semi-transparent seams between
+                        # neighbouring isometric ground tiles. Restore the
+                        # original alpha mask exactly after the color-only HD
+                        # downsample so tiles abut seamlessly as before.
+                        img = src.convert("RGBA").resize((rec.w, rec.h), Image.Resampling.BOX)
+                        original = self.cat.rgba(index)
+                        img.putalpha(Image.fromarray(original[..., 3], "L"))
                     else:
                         img = None
                 if img is not None:

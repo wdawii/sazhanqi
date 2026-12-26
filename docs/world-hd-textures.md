@@ -60,3 +60,13 @@
 - 新增 `tools/tests/test_world_texture_hd.py` 3项：285,290个ADRN缓存连续齐全且尺寸合理；石墩瓦片12619返回与原始字节不同的HD逻辑尺寸PNG且map tiles标记soft-focus；静态MM graphic16027样式、小斧头4x PNG 176×164、长毛象dir7 384×448/逻辑96×112。
 - `play_smoke.mjs`（`?motion=full`）完整动态冒烟通过：世界/NPC绘制、战斗/商店/宠物/标题/长毛象公交全部原有断言继续通过；NPC停靠贴图新增断言已改为HD `soft4x`，实际HD tile/NPC/item字节由上述Python用例直接请求验证。
 - 最终实现提交后需刷新页面/清理缓存：tile/NPC URL已加`?v=876`，uiart保留原URL但服务器与静态包已替换。
+
+## v8.77 修复高清地面网格线：BOX × 原版硬alpha蒙版
+
+用户截图发现草地出现斜向网格线。实测根因不在软焦点颜色，而在alpha边缘：
+
+- 原版地砖是菱形硬蒙版，alpha只有0/255。xBRZ 4x会把透明边界的alpha插值成0/64/128/159/191/255等多级；旧`play_tile_png`又用LANCZOS从4x缩回1x，产生振铃。607张地面样本全部检测到边界alpha变化，最大75；半透明边线叠加成网格。
+- 修复：地砖缩放改成**按精确4x4块平均的BOX**，然后逐像素把输出alpha替换为原版1x RGBA的alpha。RGB颜色仍来自xBRZ4x+SoftFocus，所以仍是高清柔化色彩，但每张地砖的硬轮廓、透明角、相邻接缝与原版完全一致。
+- 验证：地图1000全部607种地面砖，修复后与原始alpha的最大差=0、差异像素数=0。仍保留高清颜色，不改变isometric尺寸、锚点、排序或碰撞。
+- 客户端tile URL升到`?v=877`清旧缓存。回归测试新增：“HD石墩瓦片的整个alpha通道必须与原始逐像素相同”。
+- 说明：`.tools/unit-softfocus-4x`的world出品颜色/形状有效；曾尝试把140,706张world输出的alpha全部重写，过程中止，仅低编号部分被写为原版硬alpha；其余未改。地面/场景物件实际由`play_tile_png`在返回时统一恢复原alpha，不依赖该部分缓存状态；单位/NPC行走帧仍走已批准的单位软焦轮廓规则。

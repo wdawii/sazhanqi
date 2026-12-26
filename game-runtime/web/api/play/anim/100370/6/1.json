@@ -1,1 +1,1 @@
-{"anim": 100370, "dir": 6, "action": 1, "time": 100, "frames": [{"image": 121759, "ox": -32, "oy": -111}, {"image": 121760, "ox": -54, "oy": -92}], "hits": []}
+{"anim": 100370, "dir": 6, "action": 1, "time": 100, "frames": [{"image": 121759, "ox": -32, "oy": -111, "w": 76, "h": 135, "unitStyle": "soft-focus"}, {"image": 121760, "ox": -54, "oy": -92, "w": 96, "h": 117, "unitStyle": "soft-focus"}], "hits": []}

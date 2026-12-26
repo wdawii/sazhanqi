@@ -1,6 +1,7 @@
 import io
 import unittest
 
+import numpy as np
 from PIL import Image
 
 from assetforge.unit_styles import styled_unit_exists
@@ -35,6 +36,9 @@ class WorldTextureHDTests(unittest.TestCase):
         with Image.open(io.BytesIO(png)) as im:
             self.assertEqual(im.size, (rec.w, rec.h))
             self.assertEqual(im.mode, "RGBA")
+            # v8.77: color HD only; the original hard alpha silhouette is
+            # restored exactly so adjacent ground tiles never show seams.
+            self.assertTrue(np.array_equal(np.asarray(im)[..., 3], self.app.cat.rgba(idx)[..., 3]))
         meta = self.app.play_map(100)["tiles"][str(tid)]
         self.assertEqual(meta[:4], [rec.ox, rec.oy, rec.w, rec.h])
         self.assertEqual(meta[9], "soft-focus")

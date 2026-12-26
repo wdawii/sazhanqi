@@ -1972,7 +1972,7 @@ function ensureTile(tid) {
   if (S.tiles[tid]) return Promise.resolve(S.tiles[tid]);
   if (S.loading.has(tid)) return S.loading.get(tid);
   const m = S.tileMeta[tid];
-  const p = loadImage('/api/play/tile/' + tid + '.png?v=876').then(im => {
+  const p = loadImage('/api/play/tile/' + tid + '.png?v=877').then(im => {
     S.loading.delete(tid);
     if (im && m) S.tiles[tid] = {
       img: im, ox: m[0], oy: m[1], w: m[2], h: m[3], solid: m[4], hit: m[5],
