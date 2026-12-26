@@ -1,1 +1,1 @@
-{"anim": 100841, "dir": 5, "action": 9, "time": 500, "frames": [{"image": 168512, "ox": -37, "oy": -59}, {"image": 168513, "ox": -56, "oy": -47}, {"image": 168514, "ox": -32, "oy": -39}], "hits": []}
+{"anim": 100841, "dir": 5, "action": 9, "time": 500, "frames": [{"image": 168512, "ox": -37, "oy": -59, "w": 72, "h": 78, "unitStyle": "soft-focus"}, {"image": 168513, "ox": -56, "oy": -47, "w": 60, "h": 78, "unitStyle": "soft-focus"}, {"image": 168514, "ox": -32, "oy": -39, "w": 60, "h": 54, "unitStyle": "soft-focus"}], "hits": []}

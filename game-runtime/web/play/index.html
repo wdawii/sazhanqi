@@ -3538,8 +3538,8 @@ async function startBattle(data) {
   B.boom = null;
   B.defending = false; B.petDefending = false; B.pendingPlayer = null; B.petAiming = false; B.playerAiming = false; B.tac = null;
   document.getElementById('battle').classList.remove('tactics');
-  delete P.downAt; P.paralysis = 0; P.face = { e: 0, s: -1 }; if (P.react) P.react = null;
-  (P.pets || []).forEach(p => { delete p.downAt; p.paralysis = 0; p.face = { e: 0, s: -1 }; if (p.react) p.react = null; });
+  delete P.downAt; delete P.falling; P.paralysis = 0; P.face = { e: 0, s: -1 }; if (P.react) P.react = null;
+  (P.pets || []).forEach(p => { delete p.downAt; delete p.falling; p.paralysis = 0; p.face = { e: 0, s: -1 }; if (p.react) p.react = null; });
   document.getElementById('battle').classList.remove('petphase');
   document.getElementById('battle').classList.remove('targeting');
   document.getElementById('battle').classList.add('on');
@@ -3847,10 +3847,19 @@ async function hitEnemy(attacker, target, label, mult, opts) {
     blog(label + ' 吸血回复 ' + healed + ' 点 HP');
   }
 
+  let pendingDeath = false;
   if (target.hp <= 0) {
-    target.hp = 0; target.dead = true;
-    setDown(target);
+    target.hp = 0;
     blog(tname + ' 倒下了');
+    if (normalAttack) {
+      // Do not collapse yet: stay in the hit reaction while the attacker's
+      // original clip finishes, then start the actual down animation.
+      pendingDeath = true; target.falling = true;
+      setReact(target, 'hurt', hurtReactionMs(normalAttack, attackClockStart, performance.now()));
+    } else {
+      target.dead = true;
+      setDown(target);
+    }
   } else if (target.defending && target.set && target.set.guard && target.set.guard.length) {
     setReact(target, 'guard', null);
   } else {
@@ -3888,9 +3897,18 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   }
   if (normalAttack) {
     // Let the complete original recovery/收招 tail play before the turn ends.
-    const remain = normalAttack.total - (performance.now() - attackClockStart);
+    // On a killing blow, keep the victim standing in hurt pose through that
+    // tail (+80ms grace) and only then mark dead and start the falling clip.
+    const remain = normalAttack.total + (pendingDeath ? 80 : 0) - (performance.now() - attackClockStart);
     if (remain > 0) await sleep(remain);
   } else await sleep(opts.quick ? 80 : 230);
+  if (pendingDeath) {
+    target.falling = false;
+    if ((Number(target.hp) || 0) <= 0) {
+      target.dead = true;
+      setDown(target);
+    }
+  }
 }
 
 function checkVictory() {
@@ -6130,7 +6148,7 @@ function drawBattle() {
   }
 
   const pet = P.pets[0];
-  if (pet && (pet.hp > 0 || pet.downAt)) {
+  if (pet && (pet.hp > 0 || pet.downAt || pet.falling)) {
     const myPetSlot = OUR_PARTY_SLOTS.pets[0];
     const tge = pet.ge != null ? pet.ge : myPetSlot.e, tgs = pet.gs != null ? pet.gs : myPetSlot.s;
     const pa = battleUnitAnchor(pet);
@@ -6443,7 +6461,7 @@ document.addEventListener('mousemove', ev => { if (B.active && ev.target !== cv)
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
 // into plain {} and the next battle would pass them to drawImage.
-const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","status","reversed","shakeUntil","_tid"];
+const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","falling","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","status","reversed","shakeUntil","_tid"];
 function cleanPetState(pet) {
   const out = Object.assign({}, pet);
   for (const k of PET_RUNTIME_KEYS) delete out[k];

@@ -74,3 +74,14 @@ ticksPerFrame = max(1, floor(动作总时长_ms ÷ 帧数 ÷ 16))
 - 新增 `hurtReactionMs(normalAttack, attackClockStart, now)`：`remaining = max(0, total - (now-start))`，返回 `max(380, remaining + 80ms显示缓冲)`；非普通完整动作/投掷斧等保持原380ms。
 - 在 `hitEnemy` 命中且目标存活时使用该时长，所以怪物/任何受击者的 hurt 帧会一直保持到攻击者完整动作（含收招）结束并多留80ms，再回普通站立。目标被打死仍按倒地逻辑；防御目标仍保持guard直到其下回合；目标自己轮到行动时原有 `if(u.react)u.react=null` 照常清理。
 - 该修复对玩家、宠物、敌人的普通物理攻击都一致：攻击者长动作不会让受击者过早站回。冒烟中的 `hurtReactionMs({total:1904},1000,1784)` 断言结果为1200ms（剩余1120+80），并保持原有完整动作/THROW时序测试通过。
+
+## v8.65 致命一击也等攻击动画播完才倒地
+
+v8.63 只延长了存活目标的hurt姿势；如果伤害直接击杀，旧代码仍在命中帧立刻 `dead=true; setDown(target)`，所以攻击者后面还有收招帧但目标已经趴下。现在 `hitEnemy` 在普通完整动作（`normalAttack`）命中并击杀时：
+
+1. 命中帧仍立即把HP归0、记日志，但不马上置dead/进入down，也不提前消失；新增运行时 `target.falling=true`，目标继续显示hurt受击帧。
+2. 不触发对死者的麻痹/反击等后续；`pet`渲染条件也确保HP已0但正在等待倒地的宠物仍被绘制。
+3. 等攻击者的完整 `normalAttack.total` 收招结束，再加80ms显示缓冲后，才执行 `target.dead=true; setDown(target)`，此时才真正切换为趴下帧并开始随后420ms→280ms的淡出流程。
+4. 快捷/THROW路径保持原逻辑：投掷斧伤害在松手1152ms+飞行280ms=1432ms时已晚于1344ms动作结束，不需要额外延迟。
+
+冒烟测试用真实计时击杀一次：起手后650ms（已过命中但未到结束）检查 `hp=0`、`dead=false`、`falling=true`、`downAt=false`、仍为hurt帧、还未进入down帧；等完整攻击完成并置倒后检查 `dead=true/downAt=true/poseDown=true`，总耗时≥900ms。之后恢复测试单位状态，其余全部回归继续通过。

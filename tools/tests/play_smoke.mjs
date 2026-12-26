@@ -562,6 +562,29 @@ if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.attackN !== 10 
     throwAxeProbe.pending !== 1 || throwAxeProbe.ahead < 800 || throwAxeProbe.projectileDrawn < 1 || throwAxeProbe.fxN !== 3) {
   console.log('FAIL: thrown axe did not use original THROW action 12 with hit-frame flying axe'); process.exit(1);
 }
+const deathDelayProbe = JSON.parse(await vm.runInContext(`(async () => {
+  const e = B.enemies.find(x => !x.dead);
+  const saved = {hp:e.hp, dead:e.dead, downAt:e.downAt, react:e.react, status:e.status};
+  const hp0 = P.hp;
+  const t0 = performance.now();
+  const promise = hitEnemy(P, e, '致命延迟测试', 999, {noWeaponEffect:true, noCounter:true});
+  await new Promise(r => setTimeout(r, 650));
+  const mid = {elapsed:performance.now()-t0, hp:e.hp, dead:!!e.dead, falling:!!e.falling, downAt:!!e.downAt,
+    react:e.react && e.react.key, poseDown:!!(unitPose(e).fr && e.set.down && e.set.down.includes(unitPose(e).fr))};
+  await promise;
+  const end = {elapsed:performance.now()-t0, dead:!!e.dead, falling:!!e.falling, downAt:!!e.downAt,
+    poseDown:!!(unitPose(e).fr && e.set.down && e.set.down.includes(unitPose(e).fr))};
+  e.hp = saved.hp; if (saved.dead) e.dead = true; else delete e.dead;
+  e.downAt = saved.downAt; e.react = saved.react; e.status = saved.status; delete e.falling;
+  P.hp = hp0; P.atkAnim = null;
+  return JSON.stringify({mid, end});
+})()`, context));
+console.log('killing-blow fall timing:', JSON.stringify(deathDelayProbe));
+if (deathDelayProbe.mid.hp !== 0 || deathDelayProbe.mid.dead || !deathDelayProbe.mid.falling || deathDelayProbe.mid.downAt ||
+    deathDelayProbe.mid.react !== 'hurt' || deathDelayProbe.mid.poseDown || !deathDelayProbe.end.dead || deathDelayProbe.end.falling ||
+    !deathDelayProbe.end.downAt || !deathDelayProbe.end.poseDown || deathDelayProbe.end.elapsed < 900) {
+  console.log('FAIL: killing blow started the fall before the attacker clip finished'); process.exit(1);
+}
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
 console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));
