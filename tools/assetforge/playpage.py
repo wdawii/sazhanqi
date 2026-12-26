@@ -4886,6 +4886,8 @@ async function tacPerformAttack(target) {
 async function tacPerformCapture(target) {
   const t = B.tac;
   if (!t || !B.active || !target || target.dead) return;
+  const u = t.unit;
+  if (!u || !tacIsAlly(u)) return;
   t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
   t.actionMode = ''; t.targetAction = '';
   updateTacUI();
