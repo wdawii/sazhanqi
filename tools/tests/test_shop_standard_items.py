@@ -29,6 +29,10 @@ class ShopStandardItemTests(unittest.TestCase):
         self.assertTrue(standardize_shop_item(big))
         self.assertEqual((big.attack, big.defence, big.agility), (25, -8, -8))
 
+        high = item(80, "加加的斧头", "攻 +54 防 -18 敏 -18", 54, -18, -18, 1, 50, price=41600)
+        self.assertTrue(standardize_shop_item(high))
+        self.assertEqual((high.attack, high.defence, high.agility), (45, -14, -14))
+
     def test_armor_category_and_element_text_are_kept(self):
         helm = item(810, "普通普通的兜", "防 +4", 0, 4, 0, 6, 10)
         self.assertTrue(standardize_shop_item(helm))
