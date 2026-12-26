@@ -1121,6 +1121,10 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 .ui2-unit-tooltip[hidden] { display:none !important; }
 .ui2-tip-title { font-size:13px; font-weight:700; color:#1f4054; line-height:1.3; }
 .ui2-tip-sub { margin:2px 0 5px; font-size:10px; color:#5d7787; }
+.ui2-tip-stats { display:flex; flex-direction:column; gap:2px; margin:5px 0 6px; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,.36); border:1px solid rgba(255,255,255,.62); }
+.ui2-tip-stat { display:flex; justify-content:space-between; align-items:baseline; gap:16px; font-size:11px; color:#456378; }
+.ui2-tip-stat b { color:#183b50; font-weight:700; font-variant-numeric:tabular-nums; }
+.ui2-tip-stat.hp b { color:#276248; } .ui2-tip-stat.mp b { color:#1f6481; } .ui2-tip-stat.status b { color:#98580e; }
 .ui2-unit-tooltip .ui2-trait-tags { flex-direction:column; align-items:flex-start; gap:4px; }
 .ui2-unit-tooltip .ui2-trait-tag { width:100%; box-sizing:border-box; }
 </style>
@@ -4921,6 +4925,8 @@ async function tacPerformAttack(target) {
 async function tacPerformCapture(target) {
   const t = B.tac;
   if (!t || !B.active || !target || target.dead) return;
+  const u = t.unit;
+  if (!u || !tacIsAlly(u)) return;
   t.phase = 'busy'; t.targets = []; t.moveCells = []; t.boomPlans = null;
   t.actionMode = ''; t.targetAction = '';
   updateTacUI();
@@ -5647,67 +5653,43 @@ function drawUnitPlate(u, name, level, hp, maxHp, options) {
   options = options || {};
   if (!u || !Number.isFinite(u.cx) || !Number.isFinite(u.dy)) return null;
   const isPlayer = !!options.player;
-  const label = (name || '') + ' Lv' + (level || 1);
-  ctx.save();
-  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
-  const tw = ctx.measureText(label).width;
-  const w = Math.max(74, Math.ceil(tw) + 16);
-  const h = isPlayer ? 31 : 28;
+  // v8.57: overhead shows ONLY resource meters. Name, level and exact values
+  // live in the hover tooltip; do not draw text or a nameplate bubble here.
+  const maxMp = Number(options.maxmp != null ? options.maxmp : (isPlayer ? P.maxmp : (u.max_mp != null ? u.max_mp : u.maxmp)));
+  const hasMana = Number.isFinite(maxMp) && maxMp > 0;
+  const w = isPlayer ? 68 : 60;
+  const hpBarH = 5.2, mpBarH = 3.4, gap = 2.2;
+  const h = hasMana ? hpBarH + gap + mpBarH : hpBarH;
   const x = Math.round(u.cx - w / 2);
-  const y = Math.round(u.dy - h - 5);
-  // 去掉名牌气泡：只保留带柔光描边的文字与独立的血条/气力条。
-  const ink = options.tone === 'enemy' ? '#512f29' : (options.tone === 'pet' ? '#1f4d3c' : '#183b50');
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const y = Math.round(u.dy - h - 6);
+  const meter = (my, mh, ratio, top, bottom, bg, stroke) => {
+    canvasRoundRectPath(x, my, w, mh, mh / 2);
+    ctx.fillStyle = bg; ctx.fill();
+    const pct = Math.max(0, Math.min(1, ratio));
+    if (pct > 0) {
+      const g = ctx.createLinearGradient(0, my, 0, my + mh);
+      g.addColorStop(0, top); g.addColorStop(1, bottom);
+      const inset = mh > 4 ? 0.8 : 0.6;
+      const innerW = w - inset * 2;
+      canvasRoundRectPath(x + inset, my + inset, Math.max(mh - inset * 2, innerW * pct), mh - inset * 2, Math.max(0.4, (mh - inset * 2) / 2));
+      ctx.fillStyle = g; ctx.fill();
+    }
+    canvasRoundRectPath(x, my, w, mh, mh / 2);
+    ctx.lineWidth = mh > 4 ? 1.05 : 0.85; ctx.strokeStyle = stroke; ctx.stroke();
+  };
   ctx.save();
-  ctx.shadowColor = 'rgba(9,30,44,.26)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-  ctx.font = '800 12px "Microsoft YaHei",sans-serif';
-  ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(255,255,255,.94)';
-  ctx.strokeText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
-  ctx.restore();
-  ctx.font = '800 12px "Microsoft YaHei",sans-serif'; ctx.fillStyle = ink;
-  ctx.fillText(label, x + w / 2, y + (isPlayer ? 8 : 8.5));
-  const bx = x + 5, bw = w - 10, by = y + (isPlayer ? 16 : 17.5), bh = 5.2;
-  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
-  ctx.fillStyle = 'rgba(28,56,75,.38)'; ctx.fill();
   const pct = Math.max(0, Math.min(1, (Number(hp) || 0) / Math.max(1, Number(maxHp) || 1)));
-  if (pct > 0) {
-    const g = ctx.createLinearGradient(0, by, 0, by + bh);
-    if (options.tone === 'enemy') { g.addColorStop(0, '#f09a85'); g.addColorStop(1, '#d25f50'); }
-    else if (pct < 0.3) { g.addColorStop(0, '#f2b56d'); g.addColorStop(1, '#d77c45'); }
-    else { g.addColorStop(0, '#8edb8a'); g.addColorStop(1, '#4ca869'); }
-    const innerH = bh - 1.6;
-    canvasRoundRectPath(bx + .8, by + .8, Math.max(innerH, (bw - 1.6) * pct), innerH, innerH / 2);
-    ctx.fillStyle = g; ctx.fill();
-  }
-  canvasRoundRectPath(bx, by, bw, bh, bh / 2);
-  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,255,255,.90)'; ctx.stroke();
-  if (isPlayer) {
-    const my = by + bh + 2.2, mh = 3.2;
-    const mpct = Math.max(0, Math.min(1, (Number(options.mp) || 0) / Math.max(1, Number(options.maxmp) || 1)));
-    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.fillStyle = 'rgba(28,56,75,.28)'; ctx.fill();
-    if (mpct > 0) { const ih = mh - 1.4; canvasRoundRectPath(bx + .7, my + .7, Math.max(ih, (bw - 1.4) * mpct), ih, ih / 2); ctx.fillStyle = '#4fb2d4'; ctx.fill(); }
-    canvasRoundRectPath(bx, my, bw, mh, mh / 2); ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.stroke();
+  if (options.tone === 'enemy') meter(y, hpBarH, pct, '#f09a85', '#d25f50', 'rgba(40,47,50,.48)', 'rgba(255,244,234,.92)');
+  else if (pct < 0.3) meter(y, hpBarH, pct, '#f2b56d', '#d77c45', 'rgba(28,56,75,.40)', 'rgba(255,255,255,.90)');
+  else meter(y, hpBarH, pct, '#8edb8a', '#4ca869', 'rgba(28,56,75,.40)', 'rgba(255,255,255,.90)');
+  if (hasMana) {
+    const mpct = Math.max(0, Math.min(1, (Number(isPlayer ? options.mp : u.mp) || 0) / Math.max(1, maxMp)));
+    meter(y + hpBarH + gap, mpBarH, mpct, '#7bc9df', '#3f86a2', 'rgba(28,56,75,.34)', 'rgba(255,255,255,.82)');
   }
   ctx.restore();
-  return { x: x, y: y, w: w, h: h };
-}
-function drawUnitStatusText(u, x, y) {
-  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || u.dead || (u.hp != null && u.hp <= 0)) return;
-  const st = tacStatusOf(u) || (u.paralysis > 0 ? { type: 'paralysis', remaining: u.paralysis } : null);
-  if (!st && !u.reversed) return;
-  const parts = [];
-  if (st) parts.push(tacStatusLabel(st.type) + (st.remaining > 0 ? ' ' + st.remaining : ''));
-  if (u.reversed) parts.push('反转');
-  const label = parts.join(' ');
-  ctx.save();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.font = '800 11px "Microsoft YaHei",sans-serif';
-  ctx.save();
-  ctx.shadowColor = 'rgba(9,30,44,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.94)'; ctx.strokeText(label, x, y + 0.5);
-  ctx.restore();
-  ctx.fillStyle = '#98580e'; ctx.fillText(label, x, y + 0.5);
-  ctx.restore();
+  const plate = { x: x, y: y, w: w, h: h, hasMana: hasMana };
+  u.plate = plate;
+  return plate;
 }
 function floatToneInfo(text) {
   const raw = String(text == null ? '' : text);
@@ -6004,6 +5986,8 @@ function drawBattle() {
   for (const u of units) {
     if (u.kind === 'enemy') {
       const e = u.e;
+      ctx.save();
+      if (u.down) ctx.globalAlpha = 0.42;
       if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(120,90,70,.85)';
@@ -6011,9 +5995,9 @@ function drawBattle() {
         ctx.fillStyle = 'rgba(230,210,170,.35)';
         ctx.fillRect(u.dx + 10, u.dy + 12, 32, 50);
       }
+      ctx.restore();
       const plate = drawUnitPlate(u, e.name, e.level, e.hp, e.max_hp, { tone: 'enemy' });
       if (plate) {
-        drawUnitStatusText(e, u.cx, plate.y - 10);
         if (!B.tac && !e.dead && u.i === B.target) {
           ctx.fillStyle = '#d29231';
           ctx.beginPath();
@@ -6022,18 +6006,22 @@ function drawBattle() {
         }
       }
     } else if (u.kind === 'player') {
+      ctx.save();
+      if (u.down) ctx.globalAlpha = 0.42;
       blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
-      const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
-      if (plate) drawUnitStatusText(P, u.cx, plate.y - 10);
+      ctx.restore();
+      drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
     } else {
       const pt = P.pets[0];
+      ctx.save();
+      if (u.down) ctx.globalAlpha = 0.42;
       if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(130,100,70,.85)';
         ctx.fillRect(u.dx, u.dy, 40, 52);
       }
-      const plate = drawUnitPlate(u, pt.name, pt.level, pt.hp, pt.max_hp, { tone: 'pet' });
-      if (plate) drawUnitStatusText(pt, u.cx, plate.y - 10);
+      ctx.restore();
+      drawUnitPlate(u, pt.name, pt.level, pt.hp, pt.max_hp, { tone: 'pet' });
     }
   }
 
@@ -6041,7 +6029,7 @@ function drawBattle() {
     const w = u.fr ? unitFrameW(u.fr) * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
     const h = u.fr ? unitFrameH(u.fr) * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
     const unit = u.kind === "enemy" ? u.e : (u.kind === "player" ? P : P.pets[0]);
-    return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h };
+    return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h, bar: u.plate ? { x:u.plate.x, y:u.plate.y, w:u.plate.w, h:u.plate.h } : null };
   });
 
   // v8.44: grid shows only inside the playable board; coordinate labels are intentionally not drawn.
@@ -6254,7 +6242,10 @@ cv.addEventListener('mousemove', ev => {
   let hit = null;
   for (let i = boxes.length - 1; i >= 0; i--) {
     const b = boxes[i];
-    if (x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 20 && y <= b.y + b.h + 8) { hit = b; break; }
+    const bar = b.bar;
+    const inSprite = x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 20 && y <= b.y + b.h + 8;
+    const inBar = !!bar && x >= bar.x - 4 && x <= bar.x + bar.w + 4 && y >= bar.y - 4 && y <= bar.y + bar.h + 4;
+    if (inSprite || inBar) { hit = b; break; }
   }
   if (!hit) { hideUnitTooltip(); return; }
   showUnitTooltip(hit, ev.clientX, ev.clientY);
@@ -6969,16 +6960,33 @@ function ui2TraitTagsHtml(list, cls) {
 }
 function unitTooltipData(hit) {
   if (!hit || !hit.unit) return null;
+  const u = hit.unit;
+  let data;
   if (hit.kind === "player") {
     const arm = P.equip && P.equip.arm;
     const wt = arm ? weaponTraitForType(arm.type) : null;
-    return { title: "你", sub: arm ? ("当前武器：" + (arm.name || "武器")) : "当前武器：无", traits: wt ? [wt] : [], cls: "weapon" };
+    data = { title: u.name || "你", sub: "Lv" + (u.level || 1) + " · " + (arm ? ("当前武器：" + (arm.name || "武器")) : "当前武器：无"), traits: wt ? [wt] : [], cls: "weapon" };
+  } else {
+    const fam = familyForAnim(u.anim);
+    const traits = fam && Array.isArray(fam.traits) ? fam.traits : [];
+    if (hit.kind === "pet") data = { title: u.name || "宠物", sub: "Lv" + (u.level || 1) + (fam ? (" · 族：" + fam.name) : ""), traits: traits, cls: "" };
+    else data = { title: u.name || "敌方单位", sub: "Lv" + (u.level || 1) + (fam ? " · " + fam.name : ""), traits: traits, cls: "" };
   }
-  const u = hit.unit;
-  const fam = familyForAnim(u.anim);
-  const traits = fam && Array.isArray(fam.traits) ? fam.traits : [];
-  if (hit.kind === "pet") return { title: u.name || "宠物", sub: fam ? ("族：" + fam.name) : "宠物", traits: traits, cls: "" };
-  return { title: u.name || "敌方单位", sub: "Lv" + (u.level || 1) + (fam ? " · " + fam.name : ""), traits: traits, cls: "" };
+  // Overhead plates show only the two meters.  Name/level and exact resource
+  // numbers (plus statuses that used to sit above the bars) live here.
+  const maxHp = Math.max(1, Number(unitMaxHp(u)) || 1);
+  const hp = Math.max(0, Math.round(Number(u.hp) || 0));
+  const maxMp = Number(u === P ? P.maxmp : (u.max_mp != null ? u.max_mp : u.maxmp)) || 0;
+  const mp = Math.max(0, Math.round(Number(u.mp) || 0));
+  data.stats = [{ label: "耐久力", value: hp + " / " + maxHp, tone: "hp" }];
+  if (maxMp > 0) data.stats.push({ label: "气力", value: mp + " / " + maxMp, tone: "mp" });
+  const st = tacStatusOf(u) || (u.paralysis > 0 ? { type: "paralysis", remaining: u.paralysis } : null);
+  const flags = [];
+  if (st) flags.push(tacStatusLabel(st.type) + (st.remaining > 0 ? " · " + st.remaining + "回合" : ""));
+  if (u.reversed) flags.push("属性反转");
+  if (u.dead || hp <= 0) flags.push("倒下 · 等待复活");
+  if (flags.length) data.stats.push({ label: "状态", value: flags.join(" · "), tone: "status" });
+  return data;
 }
 function ensureUnitTooltip() {
   let tip = document.getElementById("unitTooltip");
@@ -6994,7 +7002,9 @@ function showUnitTooltip(hit, clientX, clientY) {
   if (!data) { hideUnitTooltip(); return; }
   const tip = ensureUnitTooltip();
   const tags = data.traits && data.traits.length ? ui2TraitTagsHtml(data.traits, data.cls) : `<span class="ui2-trait-none">无特性</span>`;
-  tip.innerHTML = `<div class="ui2-tip-title">${ui2Esc(data.title)}</div><div class="ui2-tip-sub">${ui2Esc(data.sub)}</div>` + tags;
+  const stats = (data.stats || []).map(row => `<div class="ui2-tip-stat ${ui2Esc(row.tone || "")}"><span>${ui2Esc(row.label)}</span><b>${ui2Esc(row.value)}</b></div>`).join("");
+  tip.innerHTML = `<div class="ui2-tip-title">${ui2Esc(data.title)}</div><div class="ui2-tip-sub">${ui2Esc(data.sub)}</div>` +
+    (stats ? `<div class="ui2-tip-stats">${stats}</div>` : "") + tags;
   tip.hidden = false;
   const r = tip.getBoundingClientRect();
   let x = clientX + 16, y = clientY + 16;

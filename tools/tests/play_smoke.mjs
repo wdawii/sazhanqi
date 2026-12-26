@@ -60,15 +60,20 @@ function el(id) {
 }
 
 let drawCalls = 0;
+const ctxTrace = { textCalls: 0, gradientCalls: 0, draws: [] };
+const ctxStates = [];
 const ctx = {
-  imageSmoothingEnabled: true, textAlign: 'left', font: '', fillStyle: '',
-  setTransform() {}, scale() {}, clearRect() {}, fillRect() {}, save() {}, restore() {},
+  trace: ctxTrace,
+  imageSmoothingEnabled: true, imageSmoothingQuality: 'low', globalAlpha: 1, textAlign: 'left', font: '', fillStyle: '',
+  setTransform() {}, scale() {}, clearRect() {}, fillRect() {},
+  save() { ctxStates.push({ globalAlpha: this.globalAlpha, imageSmoothingEnabled: this.imageSmoothingEnabled, imageSmoothingQuality: this.imageSmoothingQuality }); },
+  restore() { const s = ctxStates.pop(); if (s) Object.assign(this, s); },
   translate() {}, rotate() {}, stroke() {}, arc() {}, ellipse() {}, quadraticCurveTo() {},
   arcTo() {}, roundRect() {}, clip() {}, rect() {},
-  drawImage() { drawCalls++; },
-  fillText() {}, strokeText() {}, measureText: s => ({ width: String(s).length * 6 }),
+  drawImage(...args) { drawCalls++; ctxTrace.draws.push({ alpha: this.globalAlpha, w: args[3], h: args[4] }); if (ctxTrace.draws.length > 4000) ctxTrace.draws.splice(0, 1000); },
+  fillText() { ctxTrace.textCalls++; }, strokeText() { ctxTrace.textCalls++; }, measureText: s => ({ width: String(s).length * 6 }),
   beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
-  createLinearGradient() { return { addColorStop() {} }; },
+  createLinearGradient() { ctxTrace.gradientCalls++; return { addColorStop() {} }; },
 };
 
 let rafCb = null;
@@ -174,6 +179,36 @@ const idleTimingProbe = JSON.parse(vm.runInContext(`(() => {
 console.log('idle timing:', JSON.stringify(idleTimingProbe));
 if (idleTimingProbe.old100 !== 'b' || idleTimingProbe.new100 !== 'a' || idleTimingProbe.new200 !== 'b') {
   console.log('FAIL: idle/breathing frames did not slow to 70% frequency'); process.exit(1);
+}
+const overheadProbe = JSON.parse(vm.runInContext(`(() => {
+  const t0 = {text:ctx.trace.textCalls, grad:ctx.trace.gradientCalls};
+  const ep = drawUnitPlate({cx:200,dy:140}, '长名字敌人', 9, 25, 100, {tone:'enemy'});
+  const t1 = {text:ctx.trace.textCalls, grad:ctx.trace.gradientCalls};
+  const pp = drawUnitPlate({cx:200,dy:140}, '长名字玩家', 5, 26, 35, {tone:'player',player:true,mp:7,maxmp:20});
+  const t2 = {text:ctx.trace.textCalls, grad:ctx.trace.gradientCalls};
+  return JSON.stringify({enemy:ep, player:pp, enemyText:t1.text-t0.text, enemyGrad:t1.grad-t0.grad,
+    playerText:t2.text-t1.text, playerGrad:t2.grad-t1.grad});
+})()`, context));
+console.log('overhead meters:', JSON.stringify(overheadProbe));
+if (overheadProbe.enemyText || overheadProbe.playerText || overheadProbe.enemyGrad !== 1 || overheadProbe.playerGrad !== 2 ||
+    overheadProbe.enemy.hasMana || !overheadProbe.player.hasMana || !(overheadProbe.enemy.h < overheadProbe.player.h)) {
+  console.log('FAIL: overhead plates must draw only HP/MP meters and no name/level/value text'); process.exit(1);
+}
+const tooltipProbe = JSON.parse(vm.runInContext(`(() => {
+  const e = {name:'测试怪',level:9,hp:25,max_hp:100,anim:100250};
+  const ed = unitTooltipData({kind:'enemy',unit:e});
+  const pd = unitTooltipData({kind:'player',unit:P});
+  const pt = unitTooltipData({kind:'pet',unit:P.pets[0]});
+  return JSON.stringify({enemy:ed,player:pd,pet:pt,expected:{hp:P.hp + ' / ' + P.maxhp, mp:P.mp + ' / ' + P.maxmp, petHp:P.pets[0].hp + ' / ' + P.pets[0].max_hp}});
+})()`, context));
+console.log('tooltip stats:', JSON.stringify({enemy:{title:tooltipProbe.enemy.title,sub:tooltipProbe.enemy.sub,stats:tooltipProbe.enemy.stats},
+  player:{title:tooltipProbe.player.title,sub:tooltipProbe.player.sub,stats:tooltipProbe.player.stats},
+  pet:{title:tooltipProbe.pet.title,sub:tooltipProbe.pet.sub,stats:tooltipProbe.pet.stats}}));
+if (tooltipProbe.enemy.title !== '测试怪' || !tooltipProbe.enemy.sub.includes('Lv9') || tooltipProbe.enemy.stats[0].value !== '25 / 100' ||
+    !tooltipProbe.player.sub.includes('Lv') || tooltipProbe.player.stats[0].value !== tooltipProbe.expected.hp ||
+    tooltipProbe.player.stats[1].value !== tooltipProbe.expected.mp || !tooltipProbe.pet.sub.includes('Lv') ||
+    tooltipProbe.pet.stats[0].value !== tooltipProbe.expected.petHp) {
+  console.log('FAIL: tooltip must include unit name, level and exact HP/MP values'); process.exit(1);
 }
 
 // Startup autosave: a freshly rolled starter must be written immediately (not
@@ -418,6 +453,33 @@ if (styledUnits.world && styledUnits.worldLogical !== styledUnits.worldMeta) {
   console.log('FAIL: styled unit frame does not keep original logical dimensions'); process.exit(1);
 }
 console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.hurt&&B.petSet.hurt.length,B.petSet.down&&B.petSet.down.length,B.petSet.fail&&B.petSet.fail.length,B.petSet.guard&&B.petSet.guard.length], player:B.playerSet&&[B.playerSet.hurt&&B.playerSet.hurt.length,B.playerSet.down&&B.playerSet.down.length], enemy:B.enemies.map(e=>e.set&&[e.set.hurt&&e.set.hurt.length,e.set.down&&e.set.down.length])})", context));
+const downedProbe = JSON.parse(vm.runInContext(`(() => {
+  const e = B.enemies.find(x => x.set && x.set.down && x.set.down.length);
+  if (!e) return JSON.stringify({skip:true});
+  const saved = {hp:e.hp, dead:e.dead, downAt:e.downAt, react:e.react, atkAnim:e.atkAnim, status:e.status};
+  e.hp = 0; e.dead = true; setDown(e);
+  const a = ctx.trace.draws.length;
+  drawBattle();
+  const downDraws = ctx.trace.draws.slice(a);
+  const downPose = unitPose(e).fr;
+  // Mirror the revive-spirit transition: hp>0, clear dead, downAt=0, react/status null.
+  e.hp = Math.max(1, Math.floor(e.max_hp / 2)); delete e.dead; e.downAt = 0; e.react = null; e.status = null;
+  const b = ctx.trace.draws.length;
+  drawBattle();
+  const revivedDraws = ctx.trace.draws.slice(b);
+  const revivedPose = unitPose(e).fr;
+  e.hp = saved.hp; if (saved.dead) e.dead = true; else delete e.dead;
+  e.downAt = saved.downAt; e.react = saved.react; e.atkAnim = saved.atkAnim; e.status = saved.status;
+  drawBattle();
+  return JSON.stringify({name:e.name, downAlpha:downDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
+    downIsDown:e.set.down.includes(downPose), revivedAlpha:revivedDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
+    revivedNormal:revivedPose !== undefined && !e.set.down.includes(revivedPose)});
+})()`, context));
+console.log('downed visual:', JSON.stringify(downedProbe));
+if (!downedProbe.skip && (downedProbe.downAlpha.indexOf(0.42) < 0 || !downedProbe.downIsDown ||
+    downedProbe.revivedAlpha.length || !downedProbe.revivedNormal)) {
+  console.log('FAIL: knocked-down unit must be translucent in down pose and opaque/normal after revive'); process.exit(1);
+}
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
 console.log('tactics state', vm.runInContext("JSON.stringify({round:B.tac.round,at:B.tac.at,phase:B.tac.phase,unit:B.tac.unit&&tacName(B.tac.unit),moves:B.tac.moveCells.length,mov:B.tac.unit&&B.tac.unit.mov})", context));
