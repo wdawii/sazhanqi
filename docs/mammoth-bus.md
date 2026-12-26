@@ -67,6 +67,30 @@
 - 玩家骑手不再用正右`dir6`：`mammothRiderDir(6)=7`（右下）、`mammothRiderDir(2)=1`（左下），上象时同步`S.dir/S.player.dir`并加载对应斜向帧；原来`ride.dir`仍是长毛象底图正方向6/2。
 - 冒烟增加断言：原版萨姆吉尔停靠象和玛丽那丝返程象`busTurn=+π/4`，左右纯方向转换函数分别为`+π/4/-π/4`，去/返程骑手方向均为7；仍验证6帧朝右底图、路径移动和到站。
 
+### v8.73 研究原版后纠正：100355本来就有八方向斜帧，不需要画布旋转
+
+v8.72的旋转是在错误前提下补偿：之前只抽样了`100355`的0/2/4/6方向，误以为只有四个正方向。重新检查原版资源后确认 **100355全部8个方向都有帧**，包括美术编号7（右下）和1（左下），动作4行走每方向6帧。用户截图觉得旋转后位置/身体不对劲是完全合理的，已撤掉所有画布旋转。
+
+原始参考：
+
+- `research/opensa-web/game/src/world/world.ts` Actor构造：`root`放在地图格脚的等距坐标`iso(gx,gy)`；`refresh()`中`body.position=(meta.ox+dx, meta.oy+dy)`，`body.width/height=meta.w/h`。`dx/dy`是原版动作帧相对位移；100355这些偏移为0但**每帧`ox/oy`不同**（例如dir7行走6帧ox在-72..-37变化，不能统一绕脚底旋转来替代）。
+- 同文件`refresh()`：`anim = act[String((this.dir + 3) % 8)]`，注释明确来自原版`system/netproc.cpp: dir=(服务端方向+3)%8`。`SCREEN_TO_DIR`里服务端方向4=屏幕右下、6=屏幕左下。因此原版create文件`dir4`→造型帧方向 **7（右下45°）**；`dir6`→造型帧方向 **1（左下45°）**。我们之前直接把raw4当美术dir4，才显示成背面，再手工转45°，属于双重错误。
+- 修复：`_play_buses`保存`originalDir`为raw服务端方向，输出实际美术`dir=(originalDir+3)%8`；参考附近的站务员MM同样按raw+3转成视觉朝向。`stop_facing`不再特判16027/旋转；静态guide的美术朝向与这个转换一致（红发16027 raw4→down-right7）。
+- 客户端撤销`mammothBusTurn`、`mammothRiderDir`、`ctx.rotate(a.rot)`及`busTurn/turn`；停靠NPC直接用`play_graphic(100355,dir)`的真实斜向首帧，骑乘`ensureMammothWalk(dir)`取原版6帧真实斜向行走帧，位置用各帧原版`ox/oy`。玩家骑手也直接用真实的`dir7`（右下）或`dir1`（左下）角色帧，无旋转。
+
+最终美术方向：
+
+| 路线 | 去程（按同站MM） | 返程（按终点MM） |
+|---|---:|---:|
+| bus 萨姆吉尔～玛丽那丝 | 7 右下 | 7 右下 |
+| bus2 加加～卡鲁它那 | 1 左下 | 1 左下 |
+| bus3 萨姆吉尔～柯奥 | 7 右下 | 5 右上（柯奥MM raw2→5） |
+| bus4 玛丽那丝～柯奥 | 7 右下 | 5 右上 |
+| bus5 加加～塔姆塔姆 | 1 左下 | 1 左下 |
+| bus6 卡鲁它那～塔姆塔姆 | 1 左下（按卡鲁它那MM，raw6→1） | 1 左下 |
+
+注：`dir5`是右上斜向美术帧（raw服务端方向2=屏幕右上）；柯奥MM是静态16026，按原版同一转换取5。原版raw bus6为4，若只看它自身会得到7；这里按用户“跟旁边MM一致”的规则以卡鲁它那站务员raw6的视觉方向1为准，`originalDir`仍保留raw4供核对。冒烟改断言萨姆吉尔/玛丽那丝方向均7、骑手7、6帧真实帧可用；后端test断言六条往返映射。
+
 ### 接口
 
 - `GET /api/play/map/100|200` 新增 `buses: [...]`：`id,name,fare,wait,points,npcE,npcS,dir,reverseDir,arrivalForward,arrivalReverse,msg*,deniedItems`。

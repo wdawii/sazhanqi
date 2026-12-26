@@ -752,6 +752,10 @@ class BrowserApp:
             mdir = re.match(r"\s*(\d+)", str((n.raw or {}).get("dir", "")))
             facing = int(mdir.group(1)) if mdir else 0
             facing = facing if 0 <= facing <= 7 else 0
+            # Original netproc.cpp: sprite animation direction is
+            # (server direction + 3) % 8.  The old create-file raw dir4 is
+            # server down-right -> art dir7, not art dir4 (up/rear view).
+            art_facing = (facing + 3) % 8
             try:
                 fare = int(val("needstone"))
             except ValueError:
@@ -763,7 +767,8 @@ class BrowserApp:
             routes.append({
                 "id": stem, "map": n.floor, "name": self._BUS_NAMES.get(stem, val("routename1")),
                 "fare": fare, "wait": waittime,
-                "npcE": n.x, "npcS": n.y, "dir": facing, "reverseDir": (facing + 4) % 8,
+                "npcE": n.x, "npcS": n.y, "dir": art_facing, "reverseDir": (art_facing + 4) % 8,
+                "originalDir": facing,
                 "points": pts,
                 "msgGettingOn": val("msg_gettingon"), "msgNotParty": val("msg_notparty"),
                 "msgOverParty": val("msg_overparty"), "msgDeniedItem": val("msg_denieditem"),
@@ -803,11 +808,11 @@ class BrowserApp:
             r["arrivalForward"] = nearby(r["map"], r["points"][-1]) or dict(r["points"][-1], dir=0)
             r["arrivalReverse"] = nearby(r["map"], r["points"][0]) or dict(r["points"][0], dir=0)
 
-        # v8.71: face the nearby human station guide (the "MM" in the
-        # screenshot), not the old rear-facing bus art.  Static guide sprites
-        # do not all use their raw dir as a visual heading: graphic 16027
-        # faces right despite raw dir4.  Buses then all face right (dir6)
-        # except the left-facing guide 16026's Kao terminal (dir2).
+        # v8.73: research of the original client (World.ts Actor.refresh and
+        # netproc.cpp) shows that raw create-file server direction + 3 is the
+        # sprite art direction.  raw4 -> art7 (down-right diagonal, exactly
+        # the MM's painted heading) and raw6 -> art1 (down-left).  Use that
+        # conversion for the nearby guide/MM's heading (no canvas rotation).
         def stop_facing(map_id: int, pt: dict, fallback: int) -> int:
             guides: list[tuple[int, int]] = []
             for g in self.data.npcs:
@@ -819,9 +824,8 @@ class BrowserApp:
                 if dist > 12:
                     continue
                 m = re.match(r"\s*(\d+)", str((g.raw or {}).get("dir", "")))
-                fd = int(m.group(1)) if m and 0 <= int(m.group(1)) <= 7 else 0
-                if g.graphic == 16027:
-                    fd = 6  # visual heading of the red-haired guide sprite
+                raw = int(m.group(1)) if m and 0 <= int(m.group(1)) <= 7 else 5
+                fd = (raw + 3) % 8
                 guides.append((dist, fd))
             if guides:
                 return min(guides)[1]
@@ -831,11 +835,10 @@ class BrowserApp:
                     continue
                 dist = max(abs(other["npcE"] - pt["e"]), abs(other["npcS"] - pt["s"]))
                 if dist <= 6:
-                    originals.append((dist, other.get("originalDir", other["dir"])))
+                    originals.append((dist, (other.get("originalDir", 0) + 3) % 8))
             return min(originals)[1] if originals else fallback
 
         for r in routes:
-            r["originalDir"] = r["dir"]
             r["dir"] = stop_facing(r["map"], r["points"][0], r["dir"])
             r["reverseDir"] = stop_facing(r["map"], r["points"][-1], (r["dir"] + 4) % 8)
         self._bus_routes_cache = routes

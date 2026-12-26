@@ -1080,7 +1080,7 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
   S.busRide.started -= 1000;
   const moved = mammothRidePosition(S.busRide, performance.now());
   draw();
-  const walk = await ensureMammothWalk(6); // all guides face right except Kao left
+  const walk = await ensureMammothWalk(7); // original art direction for raw server dir4: down-right diagonal
   ride.moved = Math.round(moved.fx - ride.x); ride.movedY = Math.round(moved.fy - MAMMOTH_RIDER_LIFT - ride.y);
   ride.walkFrames = walk.frames.length; ride.walkMs = walk.ms; ride.drawn = true;
   finishMammothRide(S.busRide);
@@ -1094,7 +1094,7 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
     dir:S.busRide && S.busRide.dir, firstE:S.busRide && S.busRide.points[0].e, firstS:S.busRide && S.busRide.points[0].s,
     turn:S.busRide && S.busRide.turn, riderDir:S.busRide && S.busRide.riderDir, playerDir:S.player.dir,
     paid:150 - P.gold};
-  const walkBack = await ensureMammothWalk(6); revRide.walkFrames = walkBack.frames.length; // Marina forward/return buses face right like the guide MM
+  const walkBack = await ensureMammothWalk(7); revRide.walkFrames = walkBack.frames.length; // Marina forward/return buses use real diagonal art dir7
   finishMammothRide(S.busRide);
   for (let i = 0; i < 240 && !(S.ready && S.player.e === route.arrivalReverse.e && S.player.s === route.arrivalReverse.s); i++) await new Promise(r => setTimeout(r, 30));
   const back = {ready:S.ready, e:S.player.e, s:S.player.s, wantE:route.arrivalReverse.e, wantS:route.arrivalReverse.s, rideOver:!S.busRide};
@@ -1102,27 +1102,19 @@ const mammothBusProbe = JSON.parse(await vm.runInContext(`(async () => {
   return JSON.stringify({route:{name:route.name,fare:route.fare,n:route.points.length,arrival:route.arrivalForward,back:route.arrivalReverse},
     orig:!!orig, rev:!!rev, d1:{kind:d1.kind,name:d1.name,text:d1.text,fwd:!d1.bus.reverse}, dlg:{reverse:dlg.bus.reverse},
     origDir:orig.dir, revDir:rev.dir, origSprite:!!orig.sprite, revSprite:!!rev.sprite, origPos:[orig.e,orig.s], revPos:[rev.e,rev.s],
-    origTurn:orig.busTurn, revTurn:rev.busTurn, turns:{right:mammothBusTurn(6),left:mammothBusTurn(2),riderRight:mammothRiderDir(6),riderLeft:mammothRiderDir(2)},
     poor, denied, ride, arrived, revRide, back});
 })()`, context));
 console.log('mammoth bus:', JSON.stringify(mammothBusProbe));
-if (Math.abs(mammothBusProbe.origTurn - Math.PI/4) > 1e-9 || Math.abs(mammothBusProbe.revTurn - Math.PI/4) > 1e-9 ||
-    Math.abs(mammothBusProbe.turns.right - Math.PI/4) > 1e-9 || Math.abs(mammothBusProbe.turns.left + Math.PI/4) > 1e-9 ||
-    mammothBusProbe.turns.riderRight !== 7 || mammothBusProbe.turns.riderLeft !== 1 ||
-    Math.abs(mammothBusProbe.ride.turn - Math.PI/4) > 1e-9 || mammothBusProbe.ride.riderDir !== 7 || mammothBusProbe.ride.playerDir !== 7 ||
-    Math.abs(mammothBusProbe.revRide.turn - Math.PI/4) > 1e-9 || mammothBusProbe.revRide.riderDir !== 7 || mammothBusProbe.revRide.playerDir !== 7) {
-  console.log('FAIL: mammoth bus is not rotated 45 degrees down-right with diagonal rider like MM'); process.exit(1);
-}
 if (!mammothBusProbe.orig || !mammothBusProbe.rev || !mammothBusProbe.origSprite || !mammothBusProbe.revSprite ||
     mammothBusProbe.route.name !== '萨姆吉尔～玛丽那丝' || mammothBusProbe.route.fare !== 50 || mammothBusProbe.route.n !== 66 ||
-    mammothBusProbe.origPos.join(',') !== '627,485' || mammothBusProbe.revPos.join(',') !== '117,654' || mammothBusProbe.origDir !== 6 || mammothBusProbe.revDir !== 6 ||
+    mammothBusProbe.origPos.join(',') !== '627,485' || mammothBusProbe.revPos.join(',') !== '117,654' || mammothBusProbe.origDir !== 7 || mammothBusProbe.revDir !== 7 ||
     mammothBusProbe.d1.kind !== 'bus' || mammothBusProbe.d1.name !== '长毛象公交' || !mammothBusProbe.d1.text.includes('票价 50 G') || !mammothBusProbe.d1.fwd || !mammothBusProbe.dlg.reverse ||
     !mammothBusProbe.poor.still || !mammothBusProbe.poor.text || !mammothBusProbe.denied.still || !mammothBusProbe.denied.text ||
-    !mammothBusProbe.ride.active || mammothBusProbe.ride.paid !== 50 || mammothBusProbe.ride.key !== 'bus:forward' || mammothBusProbe.ride.n !== 66 || mammothBusProbe.ride.dir !== 6 ||
+    !mammothBusProbe.ride.active || mammothBusProbe.ride.paid !== 50 || mammothBusProbe.ride.key !== 'bus:forward' || mammothBusProbe.ride.n !== 66 || mammothBusProbe.ride.dir !== 7 || mammothBusProbe.ride.riderDir !== 7 || mammothBusProbe.ride.playerDir !== 7 ||
     !(Math.abs(mammothBusProbe.ride.moved) > 100) || !(Math.abs(mammothBusProbe.ride.movedY) > 50) || !(mammothBusProbe.ride.walkFrames > 1) || !mammothBusProbe.ride.drawn ||
     !mammothBusProbe.arrived.ready || mammothBusProbe.arrived.e !== mammothBusProbe.arrived.wantE || mammothBusProbe.arrived.s !== mammothBusProbe.arrived.wantS ||
     !mammothBusProbe.arrived.reverseParked || !mammothBusProbe.arrived.rideOver ||
-    !mammothBusProbe.revRide.active || !mammothBusProbe.revRide.reversed || mammothBusProbe.revRide.key !== 'bus:reverse' || mammothBusProbe.revRide.dir !== 6 ||
+    !mammothBusProbe.revRide.active || !mammothBusProbe.revRide.reversed || mammothBusProbe.revRide.key !== 'bus:reverse' || mammothBusProbe.revRide.dir !== 7 || mammothBusProbe.revRide.riderDir !== 7 || mammothBusProbe.revRide.playerDir !== 7 ||
     mammothBusProbe.revRide.firstE !== 117 || mammothBusProbe.revRide.firstS !== 654 || mammothBusProbe.revRide.paid !== 50 || !(mammothBusProbe.revRide.walkFrames > 1) ||
     !mammothBusProbe.back.ready || mammothBusProbe.back.e !== mammothBusProbe.back.wantE || mammothBusProbe.back.s !== mammothBusProbe.back.wantS || !mammothBusProbe.back.rideOver) {
   console.log('FAIL: mammoth bus did not complete original fare/route/ride/return-stop flow'); process.exit(1);
