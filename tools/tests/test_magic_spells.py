@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from assetforge.server.tables import _parse_magic_effect, _parse_skills
+from assetforge.server.tables import Skill, _parse_magic_effect, _parse_skills, _standard_spirit_mp
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,7 +37,29 @@ class MagicSpellTests(unittest.TestCase):
         self.assertEqual(items[1011]["spell"]["kind"], "heal")
         self.assertEqual(items[1011]["spell"]["power"], 80)
         self.assertEqual(items[4]["spell"]["status"], "drunk")
+        self.assertEqual(items[4]["spell"]["mp"], 0)
+        self.assertEqual(items[912]["spell"]["mp"], 9)
+        self.assertEqual(items[1113]["spell"]["mp"], 20)
+        self.assertEqual(items[1257]["spell"]["mp"], 4)
 
+    def test_standard_mp_cost_table(self):
+        def skill(name, kind):
+            return Skill(id=0, name=name, description="", code="", power=0, level=0, effect_kind=kind)
+        self.assertEqual(_standard_spirit_mp(skill("治愈的精灵 Lv5", "heal")), 17)
+        self.assertEqual(_standard_spirit_mp(skill("滋润的精灵 Lv5", "heal")), 24)
+        self.assertEqual(_standard_spirit_mp(skill("恩惠的精灵Lv5", "heal")), 60)
+        self.assertEqual(_standard_spirit_mp(skill("复活精灵 Lv4", "revive")), 65)
+        self.assertEqual(_standard_spirit_mp(skill("猛毒的精灵 Lv5", "status")), 8)
+        self.assertEqual(_standard_spirit_mp(skill("毒雾的精灵 Lv5", "status")), 14)
+        self.assertEqual(_standard_spirit_mp(skill("混乱的精灵 Lv5", "status")), 8)
+        self.assertEqual(_standard_spirit_mp(skill("混迷的精灵 Lv5", "status")), 12)
+        self.assertEqual(_standard_spirit_mp(skill("净化精灵(毒)Lv2", "cleanse")), 9)
+        self.assertEqual(_standard_spirit_mp(skill("净化精灵(剧毒)Lv2", "cleanse")), 15)
+        self.assertEqual(_standard_spirit_mp(skill("高等净化精灵Lv2", "cleanse")), 21)
+        self.assertEqual(_standard_spirit_mp(skill("大地的精灵 Lv5", "field")), 10)
+        self.assertEqual(_standard_spirit_mp(skill("调和的精灵", "field")), 2)
+        self.assertEqual(_standard_spirit_mp(skill("彩虹的精灵", "reverse")), 20)
+        self.assertEqual(_standard_spirit_mp(skill("极光的精灵", "reverse")), 40)
 
 if __name__ == "__main__":
     unittest.main()

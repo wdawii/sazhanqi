@@ -40,7 +40,8 @@
         "chance": 20,
         "power": 0,
         "mp": 0,
-        "aoe": false
+        "aoe": false,
+        "element": ""
       }
     },
     {

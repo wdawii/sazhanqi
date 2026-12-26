@@ -822,6 +822,102 @@ def _parse_magic_effect(code: str, option: str, power: int) -> tuple[str, str, i
     return "unsupported", "", 0, 0, 0
 
 
+_SPIRIT_MP_TABLE = {
+    "治愈": (5, 8, 11, 14, 17),
+    "滋润": (8, 12, 16, 20, 24),
+    "恩惠": (20, 30, 40, 50, 60),
+    "复活": (20, 35, 50, 65),
+    "单状态": (0, 2, 4, 6, 8),
+    "毒雾": (6, 8, 10, 12, 14),
+    "石化": (5, 7, 9, 11, 13),
+    "混迷": (4, 6, 8, 10, 12),
+    "昏睡": (6, 8, 10, 12, 14),
+    "酩酊": (4, 6, 8, 10, 12),
+    "净化": (3, 9),
+    "高等净化": (10, 21),
+    "净化特殊": (10, 15),
+    "场地": (2, 4, 6, 8, 10),
+    "调和": (2,),
+    "彩虹": (20,),
+    "极光": (40,),
+}
+
+
+def _standard_spirit_mp(skill: Skill) -> int | None:
+    """Fixed MP cost by spirit family and level for supported spirit types."""
+    if skill is None:
+        return None
+    name = skill.name or ""
+    kind = skill.effect_kind
+    m = re.search(r"Lv\s*(\d+)", name)
+    level = int(m.group(1)) if m else 0
+    def pick(key: str) -> int | None:
+        costs = _SPIRIT_MP_TABLE.get(key)
+        if not costs:
+            return None
+        idx = max(1, level) - 1
+        if idx >= len(costs):
+            idx = len(costs) - 1
+        return costs[idx]
+    if kind == "heal":
+        if name.startswith("治愈"):
+            return pick("治愈")
+        if name.startswith("滋润"):
+            return pick("滋润")
+        if name.startswith("恩惠"):
+            return pick("恩惠")
+        return None
+    if kind == "revive":
+        if name.startswith("复活精灵"):
+            return pick("复活")
+        return None
+    if kind == "cleanse":
+        if name.startswith("高等净化"):
+            return pick("高等净化")
+        if name.startswith("净化精灵"):
+            token = re.search(r"净化精灵\(([^)]+)\)", name)
+            if token and token.group(1) in ("剧毒", "虚弱", "魔障", "沉默"):
+                return pick("净化特殊")
+            return pick("净化")
+        return None
+    if kind == "status":
+        if name.startswith("猛毒") or name.startswith("硬化") or name.startswith("混乱") or name.startswith("睡眠") or name.startswith("酒"):
+            return pick("单状态")
+        if name.startswith("毒雾") or name.startswith("昏睡"):
+            return pick("毒雾")
+        if name.startswith("石化"):
+            return pick("石化")
+        if name.startswith("混迷"):
+            return pick("混迷")
+        if name.startswith("酩酊"):
+            return pick("酩酊")
+        return None
+    if kind == "field":
+        if name.startswith("调和"):
+            return pick("调和")
+        if name.startswith("大地") or name.startswith("水") or name.startswith("火炎") or name.startswith("疾风"):
+            return pick("场地")
+        return None
+    if kind == "reverse":
+        if name.startswith("彩虹"):
+            return pick("彩虹")
+        if name.startswith("极光"):
+            return pick("极光")
+        return None
+    return None
+
+
+def _standardize_spirit_mp(items: dict[int, Item], skills: dict[int, Skill]) -> None:
+    by_magic = {sk.magic_id: sk for sk in skills.values() if sk.magic_id >= 0}
+    for item in items.values():
+        skill = by_magic.get(item.magic_id)
+        if skill is None:
+            continue
+        mp = _standard_spirit_mp(skill)
+        if mp is not None:
+            item.magic_mp = mp
+
+
 def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
     out: dict[int, Skill] = {}
     for i, f in enumerate(rows):
@@ -1088,6 +1184,7 @@ def load_server_data(root: Path | None = None) -> ServerData:
     monsters = _parse_monsters(rows("enemybase.txt"))
     items = _parse_items(rows("itemset.txt"))
     skills = _parse_skills(rows("magic.txt"))
+    _standardize_spirit_mp(items, skills)
     groups = _parse_encounter_groups(rows("group.txt"))
     encounters = _parse_encounters(rows("encount.txt"), groups)
     # The shared data set contains later 8.0 group references whose monster rows
