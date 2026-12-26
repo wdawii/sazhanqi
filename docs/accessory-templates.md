@@ -50,3 +50,7 @@ value(t) = round(1 + (30 - 1) × (t - 1) / 9)
 ## 实现
 
 代码在 `tools/assetforge/server/tables.py` 的 `_CRAFT_BRACER_VALUES` 与 `_craft_bracer_stats()`。
+
+## 商店映射
+
+商店中的原版手环、乐器、首饰、戒指、耳饰、护身符不属于 20 档武器/防具标准，暂不映射，保留原版数值。

@@ -7,6 +7,7 @@ importers keep the raw field list and expose the columns we have verified.
 from __future__ import annotations
 
 import math
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -263,8 +264,8 @@ _DEFENCE_TEXT_RE = re.compile(r"(防\s*)[+-]?\s*\d+")
 _AGILITY_TEXT_RE = re.compile(r"(敏\s*)[+-]?\s*\d+")
 
 # v8.47: standard crafted-weapon tiers. Each tier has one fixed standard
-# value; shop/quest items do not use this generator. Endpoints are
-# (attack, defence, agility).
+# value. Original shop equipment is mapped separately below; quest-only
+# equipment keeps its original values. Endpoints are (attack, defence, agility).
 _CRAFT_WEAPON_ENDPOINTS: dict[int, tuple[tuple[int, int, int], tuple[int, int, int]]] = {
     0: ((2, 0, 1), (50, 0, 15)),    # 拳套
     1: ((5, -2, -2), (100, -30, -30)),  # 斧
@@ -400,6 +401,120 @@ def _set_stat_text(description: str, regex: re.Pattern[str], value: int) -> str:
         sign = "+" if value > 0 else ""
         return match.group(1) + sign + str(value)
     return regex.sub(repl, description)
+
+
+# Shop equipment uses the same 20-tier standard as crafted gear.  Original
+# weapons/armour do not carry a tier in their name, so their original required
+# level identifies the tier (0 -> 1, 10 -> 2, 15 -> 3, 20 -> 4, 25 -> 5, ...).
+_STANDARD_TIER_LEVELS = (0, 10, 15, 20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110)
+_SHOP_ARMOR_PREFIXES = (("兜", "合成兜"), ("帽", "合成帽"), ("铠", "合成铠"), ("服", "合成服"))
+
+
+def _standard_tier_for_level(level: int) -> int:
+    """Map an original equipment level to the nearest 1..20 standard tier."""
+    level = max(0, int(level or 0))
+    return min(range(1, 21), key=lambda t: (abs(_STANDARD_TIER_LEVELS[t - 1] - level), t))
+
+
+def _standard_armor_prefix(name: str) -> str | None:
+    for marker, prefix in _SHOP_ARMOR_PREFIXES:
+        if marker in name:
+            return prefix
+    return None
+
+
+def standardize_shop_item(item: Item) -> bool:
+    """Map one original NPC-shop weapon/armour onto the 20-tier standard.
+
+    The caller only invokes this for items present in an NPC shop's ItemList;
+    synthetic items and accessories are left alone.  Names, prices, levels,
+    icons and elemental/effect text are kept.
+    """
+    if item.type in _CRAFT_WEAPON_PREFIX:
+        if _craft_tier(item.type, item.name) is not None:
+            return False
+        stats = _craft_weapon_stats(item.type, _standard_tier_for_level(item.level))
+        if stats is None:
+            return False
+        attack, defence, agility = stats
+        item.description = _set_stat_text(item.description, _ATTACK_TEXT_RE, attack)
+        item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, defence)
+        item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, agility)
+        item.attack, item.defence, item.agility = stats
+        return True
+    if item.type in (6, 7):
+        prefix = _standard_armor_prefix(item.name)
+        if prefix is None or _craft_armor_stats(item.name) is not None:
+            return False
+        stats = _craft_armor_stats(f"{prefix} {_standard_tier_for_level(item.level)}")
+        if stats is None:
+            return False
+        _attack, defence, agility = stats
+        item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, defence)
+        item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, agility)
+        item.attack, item.defence, item.agility = 0, defence, agility
+        return True
+    return False
+
+
+def _itemlist_ranges(spec: str) -> list[list[int]]:
+    out: list[list[int]] = []
+    for part in str(spec or "").replace(" ", "").split(","):
+        if not part:
+            continue
+        if "-" in part:
+            bits = part.split("-", 1)
+            if not bits[0].isdigit() or not bits[1].isdigit():
+                continue
+            a, b = int(bits[0]), int(bits[1])
+            if a > b:
+                a, b = b, a
+            out.append([a, b])
+        elif part.isdigit():
+            value = int(part)
+            out.append([value, value])
+    return out
+
+
+def _shop_script_values(npc: NpcSpawn, root: Path) -> dict[str, str]:
+    """Read the original NPC script values used by item-shop merchants."""
+    enemy = npc.enemy_file or ""
+    if "file:" not in enemy:
+        return {}
+    rel = enemy.split("file:", 1)[1].strip().replace("/", os.sep)
+    path = root / "npc" / rel
+    if not path.exists():
+        return {}
+    values: dict[str, str] = {}
+    for line in decode_text(path.read_bytes()).splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or ":" not in stripped:
+            continue
+        key, value = stripped.split(":", 1)
+        values[key.strip().lower()] = value.strip()
+    return values
+
+
+def _collect_shop_equipment_ids(npcs: list[NpcSpawn], root: Path) -> set[int]:
+    ids: set[int] = set()
+    for npc in npcs:
+        enemy = npc.enemy_file or ""
+        if not (enemy.startswith("npcgen_shop") or enemy.startswith("npcgen_limitshop")):
+            continue
+        specs = [npc.raw.get("itemlist", ""), _shop_script_values(npc, root).get("itemlist", "")]
+        for spec in specs:
+            for start, end in _itemlist_ranges(spec):
+                ids.update(range(start, end + 1))
+    return ids
+
+
+def _standardize_shop_equipment(items: dict[int, Item], npcs: list[NpcSpawn], root: Path) -> int:
+    count = 0
+    for item_id in _collect_shop_equipment_ids(npcs, root):
+        item = items.get(item_id)
+        if item is not None and standardize_shop_item(item):
+            count += 1
+    return count
 
 
 def _bow_attack_text(description: str, attack: int) -> str:
@@ -717,6 +832,7 @@ def load_server_data(root: Path | None = None) -> ServerData:
         enc.min_level = min(levels, default=0)
         enc.max_level = max(levels, default=0)
     npcs = _parse_npcs(root / "npc")
+    _standardize_shop_equipment(items, npcs, root)
     warps = _parse_warps(root / "map" / "mapwarp.txt")
     race_by_anim = _parse_races(root / "raceman.txt")
     exp_table = _parse_exp(root / "exp.txt")

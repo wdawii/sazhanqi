@@ -37,3 +37,9 @@ value(t) = round(value(1) + (value(20) - value(1)) × (t - 1) / 19)
 ```
 
 脚本实现位置：`tools/assetforge/server/tables.py` 的 `_CRAFT_ARMOR_ENDPOINTS` 与 `_craft_armor_stats()`。
+
+## 商店原版防具映射
+
+商店中出售的原版兜/帽/铠/服也使用本标准的 20 档属性。映射按名称识别部位（兜/帽/铠/服），按原版等级映射档位；名称、等级、价格、元素后缀和精灵效果保留。
+
+详见 [商店原版装备标准映射](shop-standard-equipment.md)。
