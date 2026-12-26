@@ -108,6 +108,22 @@ v8.72的旋转是在错误前提下补偿：之前只抽样了`100355`的0/2/4/6
 - 行走动画仍是原版100355真实斜向6帧（166.7ms/帧），foot步进200ms/格；没有再改呼吸或旋转。
 - 冒烟断言萨姆吉尔bus总距离698格、200ms/格，1秒只走5格：屏移`dx=160,dy=120`（旧版1秒横飞6674px）；同时仍验证真实dir7/骑手7/到达。Python test断言六条去返石墩映射。
 
+### v8.75 行驶时头朝移动方向＋大象停靠/行驶全用高清帧
+
+**行驶朝向**
+
+- 停靠时仍顺着石墩（见v8.74）；但上车出发后不再固定停靠朝向，而是每一步的移动向量决定大象头部朝向，规则完全复用角色移动的`DIRS/DELTA_DIR/dirForDelta`。例如沿地图`+s`走→右下`dir7`；反向回程第一段往`(-s)`→左上`dir3`。
+- `mammothRidePosition`现在除坐标外返回当前折线路段的`dir=dirForDelta(sign(Δe),sign(Δs))`。`boardMammothBus`用起点第一段的方向立即设置`ride.dir/ride.riderDir/S.dir/S.player.dir`；主循环`tick`每帧算位置，到路标换段时`ride.dir`变化就切换100355的斜向行走帧、骑手角色帧和`S.dir`。
+- 因为路线会转弯，不再拿一个站台固定方向播到底。萨姆吉尔去程实际会依次用到7、0、2、3、1、6等多个真实方向；逆向回程起步第一段是3，随后也会随路线转。
+- 上车时并行预取8个方向×6帧的100355行走动作，转弯不闪回旧方向或空白。骑手使用与当前移动方向相同的角色8方向帧。
+
+**高清大象**
+
+- 后端`play_graphic`返回帧原版逻辑宽高`w/h`及`unitStyle:"soft-focus"`（前帧图片119172：w96/h112/ox-41/oy-81）。行走`ensureMammothWalk`原先已走`unitFrameSrc`拿4x软焦帧；这次把停靠的NPC也换了。
+- `loadMap`加载`kind==='bus'`的原版去程象和终点返程象时，若该帧有Soft Focus成品就请求`/api/play/unit-image/<帧>.png`而不是旧的`/api/play/image`。`n.sprite`保存逻辑宽高与`soft4x`，世界actor绘制走高质量缩放，w/h保持96×112逻辑尺寸，4x原始像素缩回原大小；不再把4x位图当1x放大。
+- 行走/停靠的4x软焦帧都已完成（100355全部方向/动作均在144,584帧缓存中）。其他普通静态NPC仍用原版图，不扩大改动范围。
+- 冒烟新增：停靠的两只大象`sprite.soft4x=true,w=96`，src为`/api/play/unit-image/119172.png`；8方向行走全部6帧；bus1去程方向集合至少含6种并覆盖7/0/2/1；返程起步方向/骑手均为3；原有石墩停靠朝向、200ms/格、路线/票价/拒绝规则继续通过。后端test新增8方向6帧与原版帧元数据/soft-focus断言。
+
 ### 接口
 
 - `GET /api/play/map/100|200` 新增 `buses: [...]`：`id,name,fare,wait,points,npcE,npcS,dir,reverseDir,arrivalForward,arrivalReverse,msg*,deniedItems`。

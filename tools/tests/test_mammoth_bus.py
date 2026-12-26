@@ -82,6 +82,15 @@ class MammothBusTests(unittest.TestCase):
                 self.assertEqual(npc["kind"], "bus")
                 self.assertEqual(npc["name"], "长毛象公交")
 
+    def test_all_eight_original_directions_and_hd_graphic_metadata(self):
+        for direction in range(8):
+            walked = self.app.play_anim(100355, direction, 4)
+            self.assertEqual(len(walked["frames"]), 6, direction)
+        down_right = self.app.play_graphic(100355, 7)
+        self.assertEqual(down_right["image"], 119172)
+        self.assertEqual((down_right["w"], down_right["h"], down_right["ox"], down_right["oy"]), (96, 112, -41, -81))
+        self.assertEqual(down_right.get("unitStyle"), "soft-focus")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1384,7 +1384,10 @@ class BrowserApp:
                 if fid == 0xFFFFFFFF:
                     continue
                 rec = self.cat.adrn[fid]
-                return {"image": fid, "ox": rec.ox, "oy": rec.oy}
+                out = {"image": fid, "ox": rec.ox, "oy": rec.oy, "w": rec.w, "h": rec.h}
+                if styled_unit_exists(fid):
+                    out["unitStyle"] = "soft-focus"
+                return out
             return None
         # Legacy static NPCs use a *map image number* below 100000 (e.g.
         # graphicname=16017 for a villager).  It is NOT an ADRN record
@@ -1394,7 +1397,10 @@ class BrowserApp:
         index = self.cat.adrn.by_map_id.get(graphic)
         if index is not None:
             rec = self.cat.adrn[index]
-            return {"image": index, "ox": rec.ox, "oy": rec.oy}
+            out = {"image": index, "ox": rec.ox, "oy": rec.oy, "w": rec.w, "h": rec.h}
+            if styled_unit_exists(index):
+                out["unitStyle"] = "soft-focus"
+            return out
         return None
 
     def play_npc(self, map_id: int, e: int, s: int) -> dict | None:

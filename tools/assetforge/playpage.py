@@ -1779,8 +1779,11 @@ async function loadMap(id, spawn) {
     try {
       const facing = (Number.isInteger(Number(x.dir)) && Number(x.dir) >= 0 && Number(x.dir) <= 7) ? Number(x.dir) : 0;
       const g = await getJSON('/api/play/graphic/' + x.graphic + '?dir=' + facing);
-      const im = await loadImage('/api/play/image/' + g.image + '.png');
-      if (im) x.sprite = { im, ox: g.ox, oy: g.oy };
+      // v8.75: mammoth buses use the completed Soft Focus 4x frames also
+      // while parked.  Other legacy static NPCs keep their original map art.
+      const busStyled = x.kind === 'bus' && g.unitStyle === 'soft-focus';
+      const im = await loadImage(busStyled ? ('/api/play/unit-image/' + g.image + '.png?v=856') : ('/api/play/image/' + g.image + '.png'));
+      if (im) x.sprite = { im, ox: g.ox, oy: g.oy, w:Number(g.w) || im.width, h:Number(g.h) || im.height, soft4x:busStyled };
     } catch (e) { /* missing static graphic */ }
   }, (d, t) => progress(d, t, 'NPC'));
 
@@ -1837,19 +1840,24 @@ async function ensureMammothWalk(dir) {
   if (old && old.frames) return old;
   if (old && old.then) return old;
   const job = (async () => {
-    try {
-      const meta = await getJSON('/api/play/anim/' + MAMMOTH_ANIM + '/' + dir + '/4.json');
-      const frames = [];
-      for (const f of (meta.frames || [])) {
-        const im = await loadImage(unitFrameSrc(f, '/api/play/image/' + f.image + '.png'));
-        if (im) frames.push({im, ox:f.ox, oy:f.oy, w:Number(f.w) || im.width, h:Number(f.h) || im.height, soft4x:f.unitStyle === 'soft-focus'});
-      }
-      return {frames, ms:Math.max(40, Number(meta.time) / Math.max(1, frames.length))};
-    } catch (e) { return {frames:[], ms:166}; }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const meta = await getJSON('/api/play/anim/' + MAMMOTH_ANIM + '/' + dir + '/4.json');
+        const frames = [];
+        for (const f of (meta.frames || [])) {
+          const im = await loadImage(unitFrameSrc(f, '/api/play/image/' + f.image + '.png'));
+          if (im) frames.push({im, ox:f.ox, oy:f.oy, w:Number(f.w) || im.width, h:Number(f.h) || im.height, soft4x:f.unitStyle === 'soft-focus'});
+        }
+        if (frames.length) return {frames, ms:Math.max(40, Number(meta.time) / Math.max(1, frames.length))};
+      } catch (e) { /* transient request failure: retry below */ }
+      if (attempt < 2) await new Promise(r => setTimeout(r, 80));
+    }
+    return {frames:[], ms:166};
   })();
   S.busWalk[dir] = job;
   const out = await job;
-  S.busWalk[dir] = out;
+  if (out.frames.length) S.busWalk[dir] = out;
+  else if (S.busWalk[dir] === job) delete S.busWalk[dir];
   return out;
 }
 function mammothRidePosition(ride, now) {
@@ -1868,7 +1876,8 @@ function mammothRidePosition(ride, now) {
   const t = Math.max(0, Math.min(1, (u - cum[i]) / dist));
   const a = ride.points[i], b = ride.points[Math.min(ride.points.length - 1, i + 1)] || a;
   const e = a.e + (b.e - a.e) * t, s = a.s + (b.s - a.s) * t;
-  return {e, s, fx:(e + s) * HALF_W, fy:(s - e) * HALF_H, u, total};
+  const mdir = dirForDelta(Math.sign(b.e - a.e), Math.sign(b.s - a.s));
+  return {e, s, fx:(e + s) * HALF_W, fy:(s - e) * HALF_H, u, total, dir:Number.isInteger(mdir) ? mdir : null};
 }
 function boardMammothBus(bus) {
   if (!bus || S.busRide || B.active) return;
@@ -1891,16 +1900,22 @@ function boardMammothBus(bus) {
   const reversed = bus.reverse === true;
   const points = (reversed ? route.points.slice().reverse() : route.points).map(p => ({e:p.e, s:p.s}));
   const dir = reversed ? route.reverseDir : route.dir;
-  const riderDir = dir; // dir7/dir1 are real diagonal art frames for the rider too
   const key = route.id + ':' + (reversed ? 'reverse' : 'forward');
   S.path = []; S.keys = {};
-  S.player.moving = null; S.player.t = 0; S.player.dir = riderDir; S.dir = riderDir;
-  ensureAnim(riderDir);
+  S.player.moving = null; S.player.t = 0;
   S.walkPhase = 0;
-  const ride = {routeId:route.id, reversed, points, key, dir, riderDir, started:performance.now(), stepMs:MAMMOTH_RIDE_STEP_MS};
+  const started = performance.now();
+  const ride = {routeId:route.id, reversed, points, key, dir, riderDir:dir, started, stepMs:MAMMOTH_RIDE_STEP_MS};
   S.busRide = ride;
-  ensureMammothWalk(dir);
-  const pos = mammothRidePosition(ride, performance.now());
+  const pos = mammothRidePosition(ride, started);
+  // v8.75: face the first segment's movement vector immediately, like the
+  // battle/world movement logic; later tick() turns at each waypoint.
+  if (pos.dir != null) { ride.dir = pos.dir; ride.riderDir = pos.dir; }
+  S.player.dir = ride.riderDir; S.dir = ride.riderDir;
+  ensureAnim(ride.riderDir);
+  // Prefetch the real walking cycles for all eight headings so a turn at a
+  // waypoint never flashes a fallback pose while its frames download.
+  for (let d = 0; d < 8; d++) ensureMammothWalk(d);
   S.player.e = Math.round(pos.e); S.player.s = Math.round(pos.s);
   S.player.px = pos.fx; S.player.py = pos.fy - MAMMOTH_RIDER_LIFT;
   const state = document.getElementById('hudState');
@@ -2720,10 +2735,11 @@ function draw() {
     // NPCs and signboards are static map units: draw at their exact foot
     // anchor, with no synthetic breathing/bobbing offset.
     const y = fy - camY + n.sprite.oy;
-    if (x < S.vw && y < S.vh && x + n.sprite.im.width > 0 && y + n.sprite.im.height > 0)
+    const npcW = n.sprite.w || n.sprite.im.width, npcH = n.sprite.h || n.sprite.im.height;
+    if (x < S.vw && y < S.vh && x + npcW > 0 && y + npcH > 0)
       actors.push({
         layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
-        x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height
+        x: x, y: y, w: npcW, h: npcH, soft4x: !!n.sprite.soft4x
       });
   }
   if (S.busRide) {
@@ -2736,7 +2752,7 @@ function draw() {
       rideFrame = wv.frames[Math.floor(S.walkPhase / (wv.ms || 166)) % wv.frames.length];
     } else if (parked && parked.sprite) {
       const s = parked.sprite;
-      rideFrame = {im:s.im, ox:s.ox, oy:s.oy, w:s.im.width, h:s.im.height};
+      rideFrame = {im:s.im, ox:s.ox, oy:s.oy, w:s.w || s.im.width, h:s.h || s.im.height, soft4x:!!s.soft4x};
     }
     if (rideFrame) {
       const fx = pos.fx, fy = pos.fy;
@@ -8064,6 +8080,11 @@ function tick(now) {
         finishMammothRide(ride);
         requestAnimationFrame(tick);
         return;
+      }
+      if (pos.dir != null && pos.dir !== ride.dir) {
+        ride.dir = pos.dir; ride.riderDir = pos.dir;
+        p.dir = pos.dir; S.dir = pos.dir;
+        ensureAnim(pos.dir);
       }
       S.walkPhase += dt;
       p.e = Math.round(pos.e); p.s = Math.round(pos.s);
