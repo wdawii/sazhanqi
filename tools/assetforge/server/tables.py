@@ -110,7 +110,6 @@ class Item:
     base_tier: int = 0
     spirit_name: str = ""
     spirit_level: int = 0
-    element: str = ""
     magic_id: int = -1
     magic_mp: int = 0
 
@@ -134,6 +133,7 @@ class Skill:
     effect_chance: int = 0
     effect_power: int = 0
     effect_option: str = ""
+    effect_element: str = ""
 
 
 @dataclass
@@ -430,7 +430,7 @@ def _strip_charm_text(description: str) -> str:
 
 _CN_DIGITS = "零一二三四五六七八九"
 _SPIRIT_EXTRACT_RE = re.compile(r"([\u4e00-\u9fff]+?)精灵(?:\(([^)]*)\))?(?:\s*Lv\s*(\d+))?")
-_ELEMENT_RE = re.compile(r"\[([地水火风])(?:[^\]]*)?\]")
+_ELEMENT_GEAR_RE = re.compile(r"\[[地水火风]\]")
 _TYPE_DISPLAY = {
     "斧头": "斧", "棍棒": "棒", "枪": "枪", "弓箭": "弓", "爪": "爪",
     "回旋标": "回旋镖", "投掷斧头": "投掷斧",
@@ -451,11 +451,6 @@ def _chinese_tier(n: int) -> str:
     if n == 20:
         return "二十"
     return str(n)
-
-
-def _extract_element(name: str) -> str:
-    match = _ELEMENT_RE.search(name or "")
-    return match.group(1) if match else ""
 
 
 def _strip_element_suffix(name: str) -> str:
@@ -506,7 +501,6 @@ def _display_name(name: str, base_tier: int, synthetic: bool = False) -> str:
 
 def _decorate_standard_item(item: Item, base_tier: int, synthetic: bool = False) -> None:
     item.base_tier = base_tier
-    item.element = _extract_element(item.name)
     spirit_name, spirit_level = _extract_spirit(item.description)
     if spirit_name or not item.spirit_name:
         item.spirit_name, item.spirit_level = spirit_name, spirit_level
@@ -710,6 +704,10 @@ def _standardize_shop_equipment(items: dict[int, Item], npcs: list[NpcSpawn], ro
     return count
 
 
+def _is_element_equipment_name(name: str, item_type: int) -> bool:
+    return item_type in _EQUIPMENT_TYPES and bool(_ELEMENT_GEAR_RE.search(name or ""))
+
+
 def _bow_attack_text(description: str, attack: int) -> str:
     return _set_stat_text(description, _ATTACK_TEXT_RE, attack)
 
@@ -732,6 +730,8 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
         defence = _int(f[39]) if len(f) > 39 else 0
         agility = _int(f[41]) if len(f) > 41 else 0
         name = _normalize_craft_armor_name(f[0].strip())
+        if _is_element_equipment_name(name, item_type):
+            continue
         if item_type == 4:
             attack *= _BOW_ATTACK_MULTIPLIER
             description = _bow_attack_text(description, attack)
@@ -774,7 +774,6 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
             magic_id=_int(f[55], -1) if len(f) > 55 else -1,
             magic_mp=_int(f[57]) if len(f) > 57 else 0,
         )
-        item.element = _extract_element(name)
         item.spirit_name, item.spirit_level = _extract_spirit(description)
         base_tier = _synthetic_base_tier(item)
         if base_tier is not None:
@@ -816,8 +815,10 @@ def _parse_magic_effect(code: str, option: str, power: int) -> tuple[str, str, i
         return "status", status, duration, chance, 0
     if code == "MAGIC_FieldAttChange":
         return "field", "", 0, 0, 0
-    if code in ("MAGIC_MagicDef", "MAGIC_ResAndDef", "MAGIC_AttReverse"):
+    if code in ("MAGIC_MagicDef", "MAGIC_ResAndDef"):
         return "defense", "", 0, 0, 0
+    if code == "MAGIC_AttReverse":
+        return "reverse", "", 0, 0, 0
     return "unsupported", "", 0, 0, 0
 
 
@@ -830,6 +831,19 @@ def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
         option = f[3].strip()
         power = _int(option)
         kind, status, duration, chance, effect_power = _parse_magic_effect(code, option, power)
+        effect_element = ""
+        if kind == "field":
+            mfield = re.match(r"^\s*([地水火风无])\s*(\d+)?\s*(?:turn\s*(\d+))?", option)
+            if mfield:
+                token = mfield.group(1)
+                if token == "无":
+                    effect_element = "none"
+                    effect_power = 0
+                    duration = 0
+                else:
+                    effect_element = {"地": "earth", "水": "water", "火": "fire", "风": "wind"}[token]
+                    effect_power = int(mfield.group(2) or 0)
+                    duration = int(mfield.group(3) or 0)
         out[i] = Skill(
             id=i,
             name=f[0].strip(),
@@ -848,6 +862,7 @@ def _parse_skills(rows: list[list[str]]) -> dict[int, Skill]:
             effect_chance=chance,
             effect_power=effect_power,
             effect_option=option,
+            effect_element=effect_element,
         )
     return out
 

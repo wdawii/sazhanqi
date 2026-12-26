@@ -731,8 +731,8 @@ if (petPanelCheck.elements.length !== 4 || petPanelCheck.elements.map(x => x.key
   console.log('FAIL: pet element bars are not the four original-style 地水火风 rows');
   process.exit(1);
 }
-if (petPanelCheck.barMaxes.length !== 4 || petPanelCheck.barMaxes.some(x => x !== 100)) {
-  console.log('FAIL: pet element bars should still use the 0–100 original profile scale');
+if (petPanelCheck.barMaxes.length !== 4 || petPanelCheck.barMaxes.some(x => x !== 10)) {
+  console.log('FAIL: pet element bars should use the unified 10-point scale');
   process.exit(1);
 }
 for (const e of petPanelCheck.elements) {
@@ -759,7 +759,7 @@ for (const row of petPanelCheck.rows) {
 vm.runInContext("closeMenu('pets'); openMenu('char');", context);
 const previousElements = vm.runInContext('JSON.stringify(P.elements)', context);
 // v8.53 regression: a 5-point character element must draw a HALF bar
-// (5/10), not a 5/100 sliver. Pet bars stay on their 0–100 scale above.
+// (5/10), not a 5/100 sliver. Pet bars also use the 10-point scale above.
 vm.runInContext("P.elements={earth:0,water:5,fire:5,wind:0}; renderMenu(true, 'char')", context);
 const charPanelCheck = JSON.parse(vm.runInContext(`JSON.stringify((() => {
   const html = panelHost('char').innerHTML;

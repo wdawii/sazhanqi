@@ -96,9 +96,9 @@ class ServerTests(unittest.TestCase):
 
     def test_counts(self):
         self.assertEqual(len(self.data.monsters), 952)
-        # The shared 2.5/8.0 table snapshot currently resolves 11,917 items.
-        # Keep a broad guard instead of pinning a count that drifts with data.
-        self.assertGreater(len(self.data.items), 10000)
+        # Element-suffixed equipment is intentionally removed from the
+        # standardized data set; keep a broad guard for the remaining items.
+        self.assertGreater(len(self.data.items), 5000)
         self.assertEqual(len(self.data.skills), 181)
 
     def test_first_monster(self):

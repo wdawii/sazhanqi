@@ -1112,6 +1112,7 @@ class BrowserApp:
             "power": skill.effect_power,
             "mp": item.magic_mp,
             "aoe": skill.target_type in (2, 3, 4, 8),
+            "element": skill.effect_element,
         }
 
     def play_items(self, ids: list[int]) -> list[dict]:
@@ -1126,7 +1127,7 @@ class BrowserApp:
                 "attack": item.attack, "defence": item.defence, "agility": item.agility,
                 "type": item.type, "hp": item.hp, "mp": item.mp, "level": item.level,
                 "baseTier": item.base_tier, "spiritName": item.spirit_name,
-                "spiritLevel": item.spirit_level, "element": item.element,
+                "spiritLevel": item.spirit_level,
                 "spell": self._spell_payload(item),
                 # price > 0 is the original item-table cost criterion.  Zero-cost
                 # quest / bound items are never offered to merchants.
@@ -1156,7 +1157,7 @@ class BrowserApp:
                 "type": chosen.type, "hp": chosen.hp, "mp": chosen.mp,
                 "tier": tier, "level": chosen.level,
                 "baseTier": chosen.base_tier, "spiritName": chosen.spirit_name,
-                "spiritLevel": chosen.spirit_level, "element": chosen.element,
+                "spiritLevel": chosen.spirit_level,
                 "spell": self._spell_payload(chosen),
             })
         return out
@@ -1393,8 +1394,12 @@ class BrowserApp:
                 if item_id in seen:
                     continue
                 item = self.data.items.get(item_id)
-                if item is None or is_hidden_spirit_equipment(item):
+                if item is None:
                     continue
+                if is_hidden_spirit_equipment(item):
+                    sk = getattr(self, "_magic_by_id", {}).get(item.magic_id)
+                    if not (sk and sk.effect_kind in ("field", "reverse")):
+                        continue
                 seen.add(item_id)
                 out.append({
                     "id": item.id, "name": item.display_name or item.name,
@@ -1402,7 +1407,7 @@ class BrowserApp:
                     "base_price": item.price,
                     "description": item.description,
                     "baseTier": item.base_tier, "spiritName": item.spirit_name,
-                    "spiritLevel": item.spirit_level, "element": item.element,
+                    "spiritLevel": item.spirit_level,
                     "spell": self._spell_payload(item),
                 })
                 if len(out) >= 33:

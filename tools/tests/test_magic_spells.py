@@ -41,3 +41,39 @@ class MagicSpellTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ElementSystemTests(unittest.TestCase):
+    def test_family_public_elements_are_ten_integer_points(self):
+        from assetforge.families import family_public, load_families
+        for family in load_families()["families"]:
+            public = family_public(family)
+            vals = public["elements"]
+            self.assertEqual(sum(vals.values()), 10, family["name"])
+            self.assertTrue(all(isinstance(v, int) for v in vals.values()), family["name"])
+            for profile in public["pet_profiles"].values():
+                total = 0
+                for part in profile.split("/"):
+                    total += int(part[-1]) if len(part) == 2 else int(part[1:])
+                self.assertEqual(total, 10, family["name"])
+
+    def test_field_and_reverse_skills(self):
+        self.assertEqual(_parse_magic_effect("MAGIC_FieldAttChange", "地 60  turn 3", 0)[0], "field")
+        self.assertEqual(_parse_magic_effect("MAGIC_AttReverse", "", 0)[0], "reverse")
+
+    def test_no_element_equipment_or_legacy_element_field(self):
+        import re
+        data = json.loads((ROOT / "assets-build" / "content.json").read_text(encoding="utf-8"))
+        equipment = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15, 17, 18, 27}
+        for it in data["items"]:
+            if it.get("type") in equipment:
+                self.assertIsNone(re.search(r"\[[地水火风]\]", it.get("name", "")), it.get("name"))
+            self.assertNotIn("element", it)
+        static = json.loads((ROOT / "game-runtime" / "web" / "api" / "play" / "items" / "all.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(it.get("spell", {}).get("kind") == "field" for it in static["items"] if it.get("spell")))
+
+    def test_portable_item_shop_sells_field_accessories(self):
+        shop = json.loads((ROOT / "game-runtime" / "web" / "api" / "play" / "npc" / "1002" / "18" / "15").read_text(encoding="utf-8"))
+        ids = {it["id"]: it for it in shop["shop"]}
+        self.assertEqual(ids[1250]["spell"]["kind"], "field")
+        self.assertEqual(ids[1250]["spell"]["element"], "earth")

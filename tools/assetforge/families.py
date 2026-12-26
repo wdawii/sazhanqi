@@ -89,6 +89,48 @@ def family_for_anim(anim_id: int | None) -> dict | None:
         return None
 
 
+_ELEMENT_KEYS = ("earth", "water", "fire", "wind")
+_ELEMENT_LABEL = {"earth": "地", "water": "水", "fire": "火", "wind": "风"}
+
+
+def _parse_element_profile(profile) -> dict[str, float]:
+    out = {k: 0.0 for k in _ELEMENT_KEYS}
+    if isinstance(profile, str):
+        import re
+        for part in re.split(r"[\/、,，\s]+", profile):
+            m = re.match(r"^([地水火风])\s*(\d+(?:\.\d+)?)$", part)
+            if m:
+                key = {"地": "earth", "水": "water", "火": "fire", "风": "wind"}[m.group(1)]
+                out[key] = float(m.group(2))
+    elif isinstance(profile, dict):
+        for k in _ELEMENT_KEYS:
+            try:
+                out[k] = float(profile.get(k, 0) or 0)
+            except (TypeError, ValueError):
+                out[k] = 0.0
+    return out
+
+
+def _elements10(profile) -> dict[str, int]:
+    """Normalize any source profile to ten integer points, sum exactly 10."""
+    vals = _parse_element_profile(profile)
+    total = sum(vals.values())
+    if total <= 0:
+        return {"earth": 10, "water": 0, "fire": 0, "wind": 0}
+    raw = {k: vals[k] * 10.0 / total for k in _ELEMENT_KEYS}
+    out = {k: int(raw[k]) for k in _ELEMENT_KEYS}
+    left = 10 - sum(out.values())
+    for k in sorted(_ELEMENT_KEYS, key=lambda k: (-(raw[k] - out[k]), _ELEMENT_KEYS.index(k)))[:left]:
+        out[k] += 1
+    return out
+
+
+def _elements10_profile(profile) -> str:
+    vals = _elements10(profile)
+    parts = [f"{_ELEMENT_LABEL[k]}{vals[k]}" for k in _ELEMENT_KEYS if vals[k] > 0]
+    return "/".join(parts) if parts else "地10"
+
+
 def family_public(family: dict | None) -> dict | None:
     """Return the family fields the browser API and battle UI need."""
     if not family:
@@ -102,8 +144,8 @@ def family_public(family: dict | None) -> dict | None:
         "growth": family.get("growth", {}),
         "growth_total": family.get("growth_total"),
         "pet_growth": family.get("pet_growth", {}),
-        "pet_profiles": family.get("pet_profiles", {}),
-        "elements": family.get("elements", {}),
+        "pet_profiles": {str(k): _elements10_profile(v) for k, v in (family.get("pet_profiles") or {}).items()},
+        "elements": _elements10(family.get("elements", {})),
         "status_resist": family.get("status_resist", {}),
         "talent": family.get("talent"),
         "member_count": family.get("monster_count"),

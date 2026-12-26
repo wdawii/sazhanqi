@@ -17,7 +17,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -39,7 +38,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -61,7 +59,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -83,7 +80,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -105,7 +101,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -127,7 +122,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -149,7 +143,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -171,7 +164,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -193,7 +185,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -215,7 +206,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -237,7 +227,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -259,7 +248,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -281,7 +269,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -303,7 +290,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -325,7 +311,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -347,7 +332,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -369,7 +353,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -391,7 +374,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -413,7 +395,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -435,7 +416,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -457,7 +437,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -479,7 +458,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -501,7 +479,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -523,7 +500,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -545,7 +521,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -567,7 +542,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -589,7 +563,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -611,7 +584,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -633,7 +605,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -655,7 +626,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -677,7 +647,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -699,7 +668,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -721,7 +689,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -743,7 +710,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -765,7 +731,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -787,7 +752,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -809,7 +773,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -831,7 +794,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -853,7 +815,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -875,7 +836,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -897,7 +857,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -919,7 +878,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -941,7 +899,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -963,7 +920,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -985,7 +941,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1007,7 +962,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1029,7 +983,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1051,7 +1004,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1073,7 +1025,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1095,7 +1046,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1117,7 +1067,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1139,7 +1088,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1161,7 +1109,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1183,7 +1130,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1205,7 +1151,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1227,7 +1172,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1249,7 +1193,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1271,7 +1214,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1293,7 +1235,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1315,7 +1256,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1337,7 +1277,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1359,7 +1298,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1381,7 +1319,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1403,7 +1340,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1425,7 +1361,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1447,7 +1382,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1469,7 +1403,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1491,7 +1424,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1513,7 +1445,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1535,7 +1466,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1557,7 +1487,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1579,7 +1508,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1601,7 +1529,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1623,7 +1550,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1645,7 +1571,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1667,7 +1592,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1689,7 +1613,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1711,7 +1634,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1733,7 +1655,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1755,7 +1676,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1777,7 +1697,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1799,7 +1718,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1821,7 +1739,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1843,7 +1760,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1865,7 +1781,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1887,7 +1802,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1909,7 +1823,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1931,7 +1844,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1953,7 +1865,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1975,7 +1886,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -1997,7 +1907,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2019,7 +1928,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2041,7 +1949,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2063,7 +1970,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2085,7 +1991,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2107,7 +2012,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2129,7 +2033,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2151,7 +2054,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2173,7 +2075,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2195,7 +2096,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2217,7 +2117,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2239,7 +2138,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2261,7 +2159,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2283,7 +2180,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2305,7 +2201,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2327,7 +2222,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2349,7 +2243,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2371,7 +2264,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2393,7 +2285,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2415,7 +2306,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2437,7 +2327,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2459,7 +2348,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2481,7 +2369,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2503,7 +2390,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2525,7 +2411,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2547,7 +2432,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2569,7 +2453,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2591,7 +2474,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2613,7 +2495,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2635,7 +2516,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2657,7 +2537,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2679,7 +2558,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2701,7 +2579,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2723,7 +2600,6 @@
       "baseTier": 4,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2745,7 +2621,6 @@
       "baseTier": 5,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2767,7 +2642,6 @@
       "baseTier": 6,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2789,7 +2663,6 @@
       "baseTier": 7,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2811,7 +2684,6 @@
       "baseTier": 8,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2833,7 +2705,6 @@
       "baseTier": 9,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2855,7 +2726,6 @@
       "baseTier": 10,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2877,7 +2747,6 @@
       "baseTier": 11,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2899,7 +2768,6 @@
       "baseTier": 12,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2921,7 +2789,6 @@
       "baseTier": 13,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2943,7 +2810,6 @@
       "baseTier": 14,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2965,7 +2831,6 @@
       "baseTier": 15,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -2987,7 +2852,6 @@
       "baseTier": 16,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -3009,7 +2873,6 @@
       "baseTier": 17,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -3031,7 +2894,6 @@
       "baseTier": 18,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -3053,7 +2915,6 @@
       "baseTier": 19,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -3075,7 +2936,6 @@
       "baseTier": 20,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null

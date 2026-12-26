@@ -2885,6 +2885,77 @@ function elementProfileValues(profile) {
   }
   return out;
 }
+function elementVector10(profile) {
+  const vals = elementProfileValues(profile);
+  const keys = ['earth', 'water', 'fire', 'wind'];
+  let total = 0;
+  for (const k of keys) total += Math.max(0, Number(vals[k]) || 0);
+  if (total <= 0) return { earth: 10, water: 0, fire: 0, wind: 0 };
+  const raw = {}, out = {};
+  let used = 0;
+  for (const k of keys) {
+    raw[k] = Math.max(0, Number(vals[k]) || 0) * 10 / total;
+    out[k] = Math.floor(raw[k]);
+    used += out[k];
+  }
+  const order = keys.slice().sort((a, b) => {
+    const ra = raw[a] - Math.floor(raw[a]), rb = raw[b] - Math.floor(raw[b]);
+    return rb - ra || keys.indexOf(a) - keys.indexOf(b);
+  });
+  let left = Math.max(0, 10 - used);
+  for (let i = 0; left > 0; i = (i + 1) % keys.length) { out[order[i]]++; left--; }
+  return out;
+}
+function unitElementProfile(unit) {
+  if (!unit) return '';
+  if (unit === P) return P.elements;
+  const fam = unitFamily(unit);
+  if (fam) {
+    const mid = unit.monsterId != null ? String(unit.monsterId) : (unit.id != null ? String(unit.id) : '');
+    if (fam.pet_profiles && mid && fam.pet_profiles[mid]) return fam.pet_profiles[mid];
+    if (fam.elements) return fam.elements;
+  }
+  return unit.elements || '';
+}
+function unitElementVector(unit) {
+  const v = elementVector10(unitElementProfile(unit));
+  if (unit && unit.reversed) {
+    return { earth: v.fire, fire: v.earth, water: v.wind, wind: v.water };
+  }
+  return v;
+}
+function elementRelation(att, def) {
+  const beats = { earth: 'water', water: 'fire', fire: 'wind', wind: 'earth' };
+  if (att === def) return 1;
+  if (beats[att] === def) return 1.5;
+  if (beats[def] === att) return 0.6;
+  return 1;
+}
+function elementAffinityMultiplier(attacker, defender) {
+  const a = unitElementVector(attacker), d = unitElementVector(defender);
+  const keys = ['earth', 'water', 'fire', 'wind'];
+  let total = 0;
+  for (const i of keys) for (const j of keys) {
+    total += (Number(a[i]) || 0) * (Number(d[j]) || 0) * elementRelation(i, j);
+  }
+  return total / 100;
+}
+function elementFieldFactor(vec) {
+  const f = B.tac && B.tac.field;
+  if (!f || !f.element || f.element === 'none') return 0.5;
+  return 0.5 + (Number(vec[f.element]) || 0) / 10 * (Number(f.power) || 0) / 100 * 0.5;
+}
+function elementDamageMultiplier(attacker, defender) {
+  let ratio = elementAffinityMultiplier(attacker, defender);
+  if (B.tac && B.tac.field) {
+    const a = unitElementVector(attacker), d = unitElementVector(defender);
+    ratio *= elementFieldFactor(a) / elementFieldFactor(d);
+  }
+  return ratio;
+}
+function elementLabel(key) {
+  return ({ earth: '地', water: '水', fire: '火', wind: '风' })[key] || '';
+}
 function elementBarsHtml(profile, maxValue) {
   const vals = elementProfileValues(profile);
   const max = Math.max(1, Number(maxValue) || 100);
@@ -3040,7 +3111,7 @@ function damageOf(attacker, defender, mult) {
   if (defender.status && defender.status.type === 'stone') def *= 2;
   if (attacker === P && isPlayerClub()) def *= (1 - CLUB_ARMOR_PENETRATION);
   const base = atk * K / (K + def);
-  return Math.max(1, Math.round(base * (1 + combatDerived(attacker).mods.outgoing) * (1 + combatDerived(defender).mods.incoming) * (mult || 1)));
+  return Math.max(1, Math.round(base * (1 + combatDerived(attacker).mods.outgoing) * (1 + combatDerived(defender).mods.incoming) * (mult || 1) * elementDamageMultiplier(attacker, defender)));
 }
 function rollAttack(attacker, defender, mult) {
   if (Math.random() >= attackChance(attacker, defender)) return { miss: true, crit: false, damage: 0 };
@@ -3077,7 +3148,7 @@ function applyRoundRegen(units) {
 }
 
 const EQUIP_SLOTS = [["arm", "武器"], ["head", "头部"], ["body", "身体"], ["decoration1", "饰品1"], ["decoration2", "饰品2"]];
-const STARTER_ARM = { id: 0, name: '小斧头一', type: 1, attack: 9, defence: -3, agility: -3, hp: 0, mp: 0, baseTier: 1, spiritName: '', spiritLevel: 0, element: '' };
+const STARTER_ARM = { id: 0, name: '小斧头一', type: 1, attack: 9, defence: -3, agility: -3, hp: 0, mp: 0, baseTier: 1, spiritName: '', spiritLevel: 0 };
 
 function equipSlotLabel(slot) {
   const row = EQUIP_SLOTS.find(x => x[0] === slot);
@@ -3483,7 +3554,7 @@ function damageOf(attacker, defender, mult) {
   let def = Number(defender.defence) || 0;
   if (defender.status && defender.status.type === 'stone') def *= 2;
   const base = attacker.attack * 1.2 - def * 0.6;
-  return Math.max(1, Math.round((base + rand(5)) * (mult || 1)));
+  return Math.max(1, Math.round((base + rand(5)) * (mult || 1) * elementDamageMultiplier(attacker, defender)));
 }
 
 function lunge(from, to) {
@@ -4209,11 +4280,31 @@ function tacTickSourceStatuses(source, fallback) {
     tacTickOneStatus(u, st);
   }
 }
+function tacTickField(source, fallback) {
+  const t = B.tac, f = t && t.field;
+  if (!f) return;
+  if (fallback) {
+    if (f.source && tacUnitAlive(f.source)) return;
+    if (f.lastTickRound === t.round) return;
+    if (f.fresh) { f.fresh = false; return; }
+  } else {
+    if (!source || f.source !== source) return;
+    if (f.fresh) { f.fresh = false; return; }
+  }
+  f.remaining -= 1;
+  f.lastTickRound = t.round;
+  if (f.remaining <= 0) {
+    t.field = null;
+    blog('属性场消失了');
+  }
+}
 function tacEndTurn(source) {
   tacTickSourceStatuses(source, false);
+  tacTickField(source, false);
 }
 function tacTickDeadSourceStatuses() {
   tacTickSourceStatuses(null, true);
+  tacTickField(null, true);
 }
 
 // Sprite sheets use 0=S, 1=SW, 2=W, 3=NW, 4=N, 5=NE, 6=E, 7=SE.
@@ -4518,6 +4609,9 @@ function updateTacUI() {
     const lab = (tacIsAlly(u) ? '我·' : '敌·') + tacName(u) + ' ' + (u.agility || 0);
     html += '<span' + (i === 0 ? ' class="cur"' : '') + '>' + lab.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
   });
+  if (t.field && t.field.element) {
+    html += ' · 场地：' + elementLabel(t.field.element) + ' ' + (Number(t.field.power) || 0) + '% (' + t.field.remaining + ')';
+  }
   el.innerHTML = html;
   const canAct = !!(t.unit && tacIsAlly(t.unit) && (t.phase === 'move' || t.phase === 'action' || t.phase === 'target'));
   const actionLabels = {attack:'攻击', spirit:'精灵', capture:'捕捉', item:'道具', flee:'逃跑', defend:'防御', wait:'待机'};
@@ -4850,6 +4944,7 @@ function battleItemEffect(meta) {
 function tacSpellSupported(sp) {
   if (!sp) return false;
   if (sp.kind === 'heal' || sp.kind === 'cleanse' || sp.kind === 'revive') return true;
+  if (sp.kind === 'field' || sp.kind === 'reverse') return true;
   if (sp.kind === 'status') {
     return ['poison', 'stone', 'sleep', 'confusion', 'paralysis'].includes(sp.status);
   }
@@ -4861,6 +4956,8 @@ function tacSpellLabel(sp) {
   if (sp.kind === 'cleanse') return '净化';
   if (sp.kind === 'revive') return '复活';
   if (sp.kind === 'status') return '状态';
+  if (sp.kind === 'field') return '属性场';
+  if (sp.kind === 'reverse') return '属性反转';
   return '精灵';
 }
 function tacEquippedSpells() {
@@ -4906,7 +5003,9 @@ async function openTacSpirits() {
   }
 }
 function tacSpellPool(sp) {
-  return sp && sp.kind === 'status' ? B.enemies : [P, P.pets[0]].filter(Boolean);
+  if (sp && sp.kind === 'status') return B.enemies;
+  if (sp && sp.kind === 'reverse') return tacUnits();
+  return [P, P.pets[0]].filter(Boolean);
 }
 function tacSpellTargetsInArea(sp, center) {
   if (!sp || !center) return [];
@@ -4949,6 +5048,11 @@ function tacBeginSpirit(sp) {
   if (P.mp < cost) { setHint('气力不足，无法发动 ' + sp.name); return; }
   t.spirit = sp; t.spiritCenters = []; t.spiritPreview = null;
   t.targets = []; t.boomPlans = null; t.actionMode = 'spirit'; t.targetAction = 'spirit';
+  if (sp.kind === 'field') {
+    t.phase = 'busy'; updateTacUI();
+    tacCastSpiritAt(sp, [], null);
+    return;
+  }
   if (Number(sp.target) === 0) {
     t.phase = 'busy'; updateTacUI();
     tacCastSpiritAt(sp, [P], null);
@@ -5004,6 +5108,29 @@ async function tacCastSpiritAt(sp, targets, center) {
   updateHudState();
   blog('你发动了 ' + sp.name + (center ? '（5×5）' : ''));
   const affected = (targets || []).filter(Boolean);
+  if (sp.kind === 'field') {
+    if (!sp.element || sp.element === 'none') {
+      t.field = null;
+      blog('属性场被调和清除了');
+    } else {
+      t.field = {
+        element: sp.element, power: Math.max(0, Number(sp.power) || 0),
+        source: u, remaining: Math.max(1, Number(sp.duration) || 1),
+        fresh: true, lastTickRound: t.round
+      };
+      blog('属性场：' + elementLabel(sp.element) + ' ' + Math.max(0, Number(sp.power) || 0) + '%');
+    }
+  } else if (sp.kind === 'reverse') {
+    for (const target of affected) {
+      if (!tacUnitAlive(target)) continue;
+      target.reversed = !target.reversed;
+      blog(tacName(target) + (target.reversed ? ' 的属性反转了' : ' 的属性恢复了'));
+      const p = tacStatusFloatPos(target);
+      addFloat(p.x, p.y - 55, target.reversed ? '反转' : '恢复');
+      await sleep(180);
+      if (B.tac !== t || !B.active) return;
+    }
+  } else {
   for (const target of affected) {
     let note = '';
     if (sp.kind === 'heal') {
@@ -5045,6 +5172,7 @@ async function tacCastSpiritAt(sp, targets, center) {
     }
     await sleep(180);
     if (B.tac !== t || !B.active) return;
+  }
   }
   updateTacUI();
   saveGame(true);
@@ -5434,19 +5562,19 @@ function tacticsBegin() {
   B.enemies.forEach((e, i) => {
     const pos = es[i] || es[es.length - 1] || { e: 0, s: BATTLE_ROW.enemyFront };
     e.ge = pos.e; e.gs = pos.s; e.mov = combatMovement(e); e.defending = false; e.atkAnim = null; e.walk = null; e.shakeUntil = 0;
-    e.paralysis = 0; e.status = null; e.face = { e: 0, s: 1 };
+    e.paralysis = 0; e.status = null; e.reversed = false; e.face = { e: 0, s: 1 };
     delete e.dead; // rebuilt as alive enemies in this battle; dead enemies have already been filtered above
   });
   P.ge = OUR_PARTY_SLOTS.people[0].e; P.gs = OUR_PARTY_SLOTS.people[0].s; P.mov = combatMovement(P);
-  P.defending = false; P.paralysis = 0; P.status = null; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
+  P.defending = false; P.paralysis = 0; P.status = null; P.reversed = false; P.atkAnim = null; P.walk = null; P.shakeUntil = 0; delete P.dead;
   P.set = B.playerSet; P.dir = 3; P.face = { e: 0, s: -1 };
   const pet = P.pets[0];
   if (pet) {
     pet.ge = OUR_PARTY_SLOTS.pets[0].e; pet.gs = OUR_PARTY_SLOTS.pets[0].s; pet.mov = combatMovement(pet);
-    pet.defending = false; pet.paralysis = 0; pet.status = null; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
+    pet.defending = false; pet.paralysis = 0; pet.status = null; pet.reversed = false; pet.atkAnim = null; pet.walk = null; pet.shakeUntil = 0; delete pet.dead;
     pet.set = B.petSet; pet.dir = 3; pet.face = { e: 0, s: -1 };
   }
-  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomPlans: null };
+  B.tac = { round: 0, order: [], at: 0, unit: null, phase: 'busy', moved: false, moveCells: [], targets: [], boomPlans: null, field: null };
   B.boom = null;
   document.getElementById('battle').classList.add('tactics');
   B.phase = 'tactics';
@@ -5531,8 +5659,11 @@ function drawUnitPlate(u, name, level, hp, maxHp, options) {
 function drawUnitStatusText(u, x, y) {
   if (!u || !Number.isFinite(x) || !Number.isFinite(y) || u.dead || (u.hp != null && u.hp <= 0)) return;
   const st = tacStatusOf(u) || (u.paralysis > 0 ? { type: 'paralysis', remaining: u.paralysis } : null);
-  if (!st) return;
-  const label = tacStatusLabel(st.type) + (st.remaining > 0 ? ' ' + st.remaining : '');
+  if (!st && !u.reversed) return;
+  const parts = [];
+  if (st) parts.push(tacStatusLabel(st.type) + (st.remaining > 0 ? ' ' + st.remaining : ''));
+  if (u.reversed) parts.push('反转');
+  const label = parts.join(' ');
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.font = '800 11px "Microsoft YaHei",sans-serif';
@@ -6109,7 +6240,7 @@ document.addEventListener('mousemove', ev => { if (B.active && ev.target !== cv)
 // Battle/tactics attach runtime-only fields to pet objects (notably .set, which holds
 // HTMLImageElements). Never serialize those into localStorage: JSON turns image objects
 // into plain {} and the next battle would pass them to drawImage.
-const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","status","shakeUntil","_tid"];
+const PET_RUNTIME_KEYS = ["set","sprite","spriteInfo","react","downAt","atkAnim","walk","defending","dead","ge","gs","mov","gridPos","ax","ay","pos","dir","face","paralysis","status","reversed","shakeUntil","_tid"];
 function cleanPetState(pet) {
   const out = Object.assign({}, pet);
   for (const k of PET_RUNTIME_KEYS) delete out[k];
@@ -6204,6 +6335,7 @@ function loadSave() {
     } else {
       P.equip = Object.assign({ head: null, body: null, arm: null, decoration1: null, decoration2: null }, P.equip || {});
     }
+    Object.values(P.equip || {}).forEach(it => { if (it) delete it.element; });
     // v8.46: stone (type 19) is removed; drop a legacy equipped stone from old saves.
     if (P.equip && P.equip.arm && Number(P.equip.arm.type) === 19) P.equip.arm = null;
     // v8.46: bows were doubled in the new item table. Upgrade a bow stored in
@@ -6787,7 +6919,6 @@ function ui2Esc(s) {
 function itemSpiritTitle(meta) {
   if (!meta) return "";
   const bits = [];
-  if (meta.element) bits.push(meta.element + "属性");
   if (meta.spiritName) bits.push("精灵：" + meta.spiritName + (meta.spiritLevel ? " " + meta.spiritLevel : ""));
   return bits.join(" · ");
 }
@@ -7120,6 +7251,7 @@ async function refreshEquippedItemMeta() {
     const meta = M.items && M.items[cur.id];
     if (!meta) continue;
     const next = Object.assign({}, cur, meta, { id: cur.id });
+    delete next.element;
     if (cur.uid) next.uid = cur.uid;
     if (next.attack !== cur.attack || next.defence !== cur.defence || next.agility !== cur.agility ||
         next.hp !== cur.hp || next.mp !== cur.mp || next.type !== cur.type) changed = true;
@@ -7239,7 +7371,7 @@ function renderClassicPetDetail(host) {
         `<span class="k">${label}</span><span class="ui2-growth-val">${init}</span><span class="ui2-growth-val">${cur}</span><span class="ui2-growth-val ui2-growth-rate">${perText}</span></div>`;
     }).join('');
   }
-  const petElementSheet = `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性</div>${elementBarsHtml(petElement)}</div>`;
+  const petElementSheet = `<div class="ui2-sheet ui2-elem-sheet"><div class="ui2-sheet-title">元素属性</div>${elementBarsHtml(petElement, 10)}</div>`;
   const petGrowthSheet = initialTriple ? `<div class="ui2-sheet ui2-growth-sheet">` +
       `<div class="ui2-sheet-title">三围与成长 <span class="ui2-growth-formula">(当前 − 初始) ÷ (Lv − 1)</span></div>` +
       `<div class="ui2-growth-grid ui2-growth-head"><span>属性</span><span>初始</span><span>当前 Lv.${petLevel}</span><span>成长 / 级</span></div>` +

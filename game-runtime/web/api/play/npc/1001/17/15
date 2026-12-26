@@ -12,7 +12,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -26,7 +25,6 @@
       "baseTier": 2,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -40,7 +38,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -54,7 +51,6 @@
       "baseTier": 5,
       "spiritName": "净化(毒)",
       "spiritLevel": 1,
-      "element": "",
       "magicId": 70,
       "magicMp": 3,
       "spell": {
@@ -82,7 +78,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -96,7 +91,6 @@
       "baseTier": 2,
       "spiritName": "净化(石化)",
       "spiritLevel": 2,
-      "element": "",
       "magicId": 91,
       "magicMp": 9,
       "spell": {
@@ -124,7 +118,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -138,7 +131,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -152,7 +144,6 @@
       "baseTier": 2,
       "spiritName": "治愈",
       "spiritLevel": 1,
-      "element": "",
       "magicId": 0,
       "magicMp": 5,
       "spell": {
@@ -180,7 +171,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -194,7 +184,6 @@
       "baseTier": 1,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
@@ -208,7 +197,6 @@
       "baseTier": 2,
       "spiritName": "恩惠",
       "spiritLevel": 1,
-      "element": "",
       "magicId": 20,
       "magicMp": 20,
       "spell": {
@@ -236,7 +224,6 @@
       "baseTier": 3,
       "spiritName": "",
       "spiritLevel": 0,
-      "element": "",
       "magicId": -1,
       "magicMp": 0,
       "spell": null
