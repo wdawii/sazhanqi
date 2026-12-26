@@ -492,8 +492,16 @@ const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
   const savedHp = P.hp;
   P.equip.arm = Object.assign({}, oldArm, {type:18});
   P.set = B.playerSet;
-  const setInfo = {throwN:Array.isArray(P.set.throw)?P.set.throw.length:0, attackN:P.set.attack.length,
+  const setInfo = {throwN:Array.isArray(P.set.throw)?P.set.throw.length:0, attackN:P.set.attack.length, attackMs:P.set.attackMs,
     throwMs:P.set.throwMs, throwHit:P.set.throwHit, distinct:!!(P.set.throw && P.set.attack && P.set.throw[0].im !== P.set.attack[0].im)};
+  const normalTiming = basicAttackTiming(P.set);
+  S.dt = 0.0001;
+  const normalFake = {set:P.set, downAt:0, react:null, walk:null, atkAnim:{elapsed:0,total:normalTiming.total,strike:true,clip:'attack'}};
+  const normalFirst = unitPose(normalFake).fr;
+  normalFake.atkAnim.elapsed = normalTiming.hitDelay;
+  const normalHit = unitPose(normalFake).fr;
+  normalFake.atkAnim.elapsed = normalTiming.total - 1;
+  const normalLast = unitPose(normalFake).fr;
   const timing = throwAxeAttackTiming(P.set);
   S.dt = 0;
   const fake = {set:P.set, downAt:0, react:null, walk:null, atkAnim:{elapsed:1,total:timing.total,strike:true,clip:'throw'}};
@@ -522,11 +530,15 @@ const throwAxeProbe = JSON.parse(await vm.runInContext(`(async () => {
   e.downAt = saved.downAt; e.react = saved.react; e.status = saved.status;
   P.hp = savedHp; P.equip.arm = oldArm; P.atkAnim = null; B.axeThrows = [];
   const fx = await throwAxeEffectFrames(dir);
-  return JSON.stringify({setInfo, timing, firstIsThrow:firstFr === P.set.throw[0], hitIsThrow:hitFr === P.set.throw[timing.hitIndex],
+  return JSON.stringify({setInfo, normalTiming, normalFirst:normalFirst === P.set.attack[0], normalHit:normalHit === P.set.attack[normalTiming.hitIndex],
+    normalLast:normalLast === P.set.attack[P.set.attack.length - 1], timing, firstIsThrow:firstFr === P.set.throw[0], hitIsThrow:hitFr === P.set.throw[timing.hitIndex],
     activeThrow, activeThrowMs, pending, ahead, projectileDrawn, fxN:fx ? fx.length : 0});
 })()`, context));
 console.log('thrown axe animation:', JSON.stringify(throwAxeProbe));
-if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.throwMs !== 1500 || throwAxeProbe.setInfo.throwHit !== 12 || !throwAxeProbe.setInfo.distinct ||
+if (throwAxeProbe.setInfo.throwN !== 14 || throwAxeProbe.setInfo.attackN !== 10 || throwAxeProbe.setInfo.attackMs !== 1000 ||
+    throwAxeProbe.normalTiming.total !== 1000 || throwAxeProbe.normalTiming.frames !== 10 || throwAxeProbe.normalTiming.hitIndex !== 6 || throwAxeProbe.normalTiming.hitDelay !== 600 ||
+    !throwAxeProbe.normalFirst || !throwAxeProbe.normalHit || !throwAxeProbe.normalLast ||
+    throwAxeProbe.setInfo.throwMs !== 1500 || throwAxeProbe.setInfo.throwHit !== 12 || !throwAxeProbe.setInfo.distinct ||
     throwAxeProbe.timing.total !== 1500 || throwAxeProbe.timing.hitIndex !== 12 || throwAxeProbe.timing.releaseDelay !== 1286 ||
     !throwAxeProbe.firstIsThrow || !throwAxeProbe.hitIsThrow || !throwAxeProbe.activeThrow || throwAxeProbe.activeThrowMs !== 1500 ||
     throwAxeProbe.pending !== 1 || throwAxeProbe.ahead < 800 || throwAxeProbe.projectileDrawn < 1 || throwAxeProbe.fxN !== 3) {

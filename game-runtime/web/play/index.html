@@ -3363,7 +3363,9 @@ async function loadBattleSet(anim, dir) {
       idle = idleFrames[0];
       let attack = [];
       if (atkData) {
-        const need = Math.min(atkData.list.length, hit + 2);
+        // Keep the complete original action-0 clip, including wind-up,
+        // hit frame(s) and recovery/follow-through frames.
+        const need = atkData.list.length;
         for (let i = 0; i < need; i++) {
           const fr = i === 0 ? await load(atkData.list[0]) : await load(atkData.list[i]);
           if (fr) attack.push(fr);
@@ -3409,6 +3411,7 @@ async function loadBattleSet(anim, dir) {
         idleFrames: idleFrames,
         idleMs: Math.max(50, 1000 / Math.max(2, (idleFrames.length - 1) * 2)),
         hit: hit,
+        attackMs: atkData ? Math.max(1, Number(atkData.meta.time) || 1000) : 1000,
         hurt: extra[0] ? extra[0].frames : null,
         hurtMs: extra[0] ? extra[0].ms : 380,
         down: extra[1] ? extra[1].frames : null,
@@ -3677,6 +3680,16 @@ function throwAxeAttackTiming(set) {
   return { total: total, frames: frames, hitIndex: hitIndex, releaseDelay: releaseDelay, flightMs: flightMs, damageDelay: releaseDelay + flightMs };
 }
 
+// Normal physical attacks keep the full original action-0 clip and timing.
+function basicAttackTiming(set) {
+  if (!set || !Array.isArray(set.attack) || !set.attack.length) return null;
+  const frames = set.attack.length;
+  const total = Math.max(1, Number(set.attackMs) || 1000);
+  const hitIndex = Math.max(0, Math.min(frames - 1, Number.isFinite(Number(set.hit)) ? Number(set.hit) : 0));
+  const hitDelay = Math.ceil(total * hitIndex / frames);
+  return { total: total, frames: frames, hitIndex: hitIndex, hitDelay: hitDelay };
+}
+
 const THROW_AXE_FX_CACHE = new Map();
 function throwAxeEffectFrames(dir) {
   const d = ((Number(dir) || 0) % 8 + 8) % 8;
@@ -3763,8 +3776,15 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   // original hit/release frame and lands before damage is applied.
   const throwTiming = wantsThrow && attacker.set ? throwAxeAttackTiming(attacker.set) : null;
   const throwing = !!throwTiming && !opts.noAttackAnim;
+  const normalAttack = (!throwing && !opts.quick && !opts.noAttackAnim && attacker && attacker.set)
+    ? basicAttackTiming(attacker.set) : null;
+  let attackClockStart = 0;
   if (throwing) {
     attacker.atkAnim = { elapsed: 0, total: throwTiming.total, strike: true, clip: 'throw' };
+    attackClockStart = performance.now();
+  } else if (normalAttack) {
+    attacker.atkAnim = { elapsed: 0, total: normalAttack.total, strike: true, clip: 'attack' };
+    attackClockStart = performance.now();
   } else if (B.tac) {
     // Tactical attacks are already in range: play the ordinary attack clip in place.
     if (!opts.noAttackAnim && attacker && attacker.set && attacker.set.attack && attacker.set.attack.length) {
@@ -3775,14 +3795,18 @@ async function hitEnemy(attacker, target, label, mult, opts) {
   if (throwing && !opts.noProjectile) {
     spawnThrownAxe(attacker, target, { startDelay: throwTiming.releaseDelay, dur: throwTiming.flightMs });
   }
-  await sleep(throwing ? throwTiming.damageDelay : (opts.quick ? 170 : 560));
+  const arrivalDelay = throwing ? throwTiming.damageDelay : (normalAttack ? normalAttack.hitDelay : (opts.quick ? 170 : 560));
+  await sleep(arrivalDelay);
 
   const tname = target === P ? '你' : target.name;
   const res = rollAttack(attacker, target, mult);
   if (res.miss) {
     addFloat(target.ax || S.vw * 0.65, (target.ay || S.vh * 0.45) - 50, 'MISS');
     blog(label + ' 的攻击被 ' + tname + ' 闪避了');
-    await sleep(opts.quick ? 80 : 230);
+    if (normalAttack) {
+      const remain = normalAttack.total - (performance.now() - attackClockStart);
+      if (remain > 0) await sleep(remain);
+    } else await sleep(opts.quick ? 80 : 230);
     return;
   }
 
@@ -3842,7 +3866,11 @@ async function hitEnemy(attacker, target, label, mult, opts) {
       await hitEnemy(target, attacker, tname, 1, { noCounter: true, counter: true });
     }
   }
-  await sleep(opts.quick ? 80 : 230);
+  if (normalAttack) {
+    // Let the complete original recovery/收招 tail play before the turn ends.
+    const remain = normalAttack.total - (performance.now() - attackClockStart);
+    if (remain > 0) await sleep(remain);
+  } else await sleep(opts.quick ? 80 : 230);
 }
 
 function checkVictory() {
