@@ -285,9 +285,9 @@ _CRAFT_WEAPON_PREFIX = {
 }
 _CRAFT_ARMOR_ENDPOINTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "合成兜": ((2, -1), (36, -9)),
-    "合成帽": ((1, 0), (18, 0)),
+    "合成帽": ((1, 0), (27, 0)),
     "合成铠": ((3, -2), (72, -22)),
-    "合成服": ((2, 0), (45, 0)),
+    "合成服": ((2, 0), (50, 0)),
 }
 _CRAFT_ARMOR_RENAME = {
     "合成防具": "合成帽",
