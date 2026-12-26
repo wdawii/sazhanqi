@@ -5892,6 +5892,15 @@ function drawBoomerangEffect() {
   ctx.restore();
 }
 
+function battleUnitDrawOrder(a, b) {
+  // Shadows are baked into each unit frame.  Drawing a standing unit after a
+  // downed one lets its opaque/soft shadow cover the fallen body, which is
+  // what the 4x Soft Focus art exposed.  Keep the living layer depth-sorted
+  // first, then draw downed units on top (still depth-sorted among themselves)
+  // so another unit's baked shadow cannot paint over a fallen unit.
+  return (a.down ? 1 : 0) - (b.down ? 1 : 0) || a.base - b.base;
+}
+
 function drawBattle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#0c0b08';
@@ -5980,9 +5989,10 @@ function drawBattle() {
     units.push({ kind: 'pet', fr: fr, dx: dx, dy: dy, base: base, ax: ax, ay: ay, sc: sc, cx: ax + ppose.dx, down: !!pet.downAt });
   }
 
-  // v8.44: standing units always draw above downed units; within each layer sort by
-  // bottom edge (the unit lower on screen is closer to the camera and covers the one above).
-  units.sort((a, b) => (a.down ? 0 : 1) - (b.down ? 0 : 1) || a.base - b.base);
+  // v8.58: standing layer first, downed units last so baked-in shadows of
+  // standing units cannot dim/cover a fallen unit.  Within each layer keep the
+  // original bottom-edge depth order.
+  units.sort(battleUnitDrawOrder);
   for (const u of units) {
     if (u.kind === 'enemy') {
       const e = u.e;

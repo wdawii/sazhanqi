@@ -471,14 +471,16 @@ const downedProbe = JSON.parse(vm.runInContext(`(() => {
   e.hp = saved.hp; if (saved.dead) e.dead = true; else delete e.dead;
   e.downAt = saved.downAt; e.react = saved.react; e.atkAnim = saved.atkAnim; e.status = saved.status;
   drawBattle();
+  const order = [{name:'far',down:false,base:10},{name:'down',down:true,base:50},{name:'near',down:false,base:90}]
+    .sort(battleUnitDrawOrder).map(x => x.name);
   return JSON.stringify({name:e.name, downAlpha:downDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
     downIsDown:e.set.down.includes(downPose), revivedAlpha:revivedDraws.filter(x => x.alpha < 0.99).map(x => x.alpha),
-    revivedNormal:revivedPose !== undefined && !e.set.down.includes(revivedPose)});
+    revivedNormal:revivedPose !== undefined && !e.set.down.includes(revivedPose), order});
 })()`, context));
 console.log('downed visual:', JSON.stringify(downedProbe));
 if (!downedProbe.skip && (downedProbe.downAlpha.indexOf(0.42) < 0 || !downedProbe.downIsDown ||
-    downedProbe.revivedAlpha.length || !downedProbe.revivedNormal)) {
-  console.log('FAIL: knocked-down unit must be translucent in down pose and opaque/normal after revive'); process.exit(1);
+    downedProbe.revivedAlpha.length || !downedProbe.revivedNormal || downedProbe.order.join(',') !== 'far,near,down')) {
+  console.log('FAIL: downed unit must draw after standing shadows, stay translucent in down pose, and be normal after revive'); process.exit(1);
 }
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));
