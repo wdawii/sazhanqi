@@ -257,7 +257,13 @@ def main() -> int:
                     for fr in json.loads(raw).get("frames", []):
                         img = fr.get("image")
                         if img is not None:
-                            put(f"/api/play/image/{img}.png", fetch(base, f"/api/play/image/{img}.png"), "image/png")
+                            if fr.get("unitStyle") == "soft-focus":
+                                # 4x Soft Focus overlay lives in its own static
+                                # namespace so original NPC/tile images with a
+                                # shared ADRN id are not rewritten accidentally.
+                                put(f"/api/play/unit-image/{img}.png", fetch(base, f"/api/play/unit-image/{img}.png"), "image/png")
+                            else:
+                                put(f"/api/play/image/{img}.png", fetch(base, f"/api/play/image/{img}.png"), "image/png")
                 except Exception:
                     pass
 

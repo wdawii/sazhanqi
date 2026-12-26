@@ -403,6 +403,20 @@ console.log('battle', vm.runInContext("JSON.stringify({enemies:B.enemies.map(e=>
 console.log('sprites', vm.runInContext("JSON.stringify({player:!!B.playerSprite,pet:!!B.petSprite,enemies:B.enemies.map(e=>!!e.sprite),petAnim:P.pets[0]&&P.pets[0].anim,enemyAnims:B.enemies.map(e=>e.anim)})", context));
 console.log('sets', vm.runInContext("JSON.stringify({player:B.playerSet&&[B.playerSet.attack.length,B.playerSet.walk.length],pet:B.petSet&&[B.petSet.attack.length,B.petSet.walk.length],enemies:B.enemies.map(e=>e.set&&[e.set.attack.length,e.set.walk.length]),hits:B.enemies.map(e=>e.set&&e.set.hit)})", context));
 console.log('idle', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.idleFrames.length,B.petSet.idleMs],player:B.playerSet&&[B.playerSet.idleFrames.length,B.playerSet.idleMs],enemies:B.enemies.map(e=>e.set&&[e.set.idleFrames.length,e.set.idleMs])})", context));
+const styledUnits = JSON.parse(vm.runInContext(`(() => {
+  const s = S.anims[S.dir] || S.anims[0];
+  const wf = s && (s.idleFrames[0] || s.idle);
+  return JSON.stringify({
+    world: !!(wf && wf.soft4x), worldLogical: wf && unitFrameW(wf), worldMeta: wf && wf.w,
+    player: !!(B.playerSet && B.playerSet.idle.soft4x),
+    pet: !!(B.petSet && B.petSet.idle.soft4x),
+    enemies: B.enemies.map(e => !!(e.set && e.set.idle.soft4x))
+  });
+})()`, context));
+console.log('styled unit frames:', JSON.stringify(styledUnits));
+if (styledUnits.world && styledUnits.worldLogical !== styledUnits.worldMeta) {
+  console.log('FAIL: styled unit frame does not keep original logical dimensions'); process.exit(1);
+}
 console.log('extraAnim', vm.runInContext("JSON.stringify({pet:B.petSet&&[B.petSet.hurt&&B.petSet.hurt.length,B.petSet.down&&B.petSet.down.length,B.petSet.fail&&B.petSet.fail.length,B.petSet.guard&&B.petSet.guard.length], player:B.playerSet&&[B.playerSet.hurt&&B.playerSet.hurt.length,B.playerSet.down&&B.playerSet.down.length], enemy:B.enemies.map(e=>e.set&&[e.set.hurt&&e.set.hurt.length,e.set.down&&e.set.down.length])})", context));
 rafCb(Date.now());
 console.log('tactics order', vm.runInContext("JSON.stringify(B.tac.order.map(u=>({name:tacName(u),spd:u.agility,ally:tacIsAlly(u),e:u.ge,s:u.gs})))", context));

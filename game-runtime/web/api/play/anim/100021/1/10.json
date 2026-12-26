@@ -1,1 +1,1 @@
-{"anim": 100021, "dir": 1, "action": 10, "time": 1000, "frames": [{"image": 15456, "ox": -30, "oy": -57}], "hits": []}
+{"anim": 100021, "dir": 1, "action": 10, "time": 1000, "frames": [{"image": 15456, "ox": -30, "oy": -57, "w": 56, "h": 71, "unitStyle": "soft-focus"}], "hits": []}

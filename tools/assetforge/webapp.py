@@ -26,6 +26,7 @@ from .render import (
     render_sab_background,
 )
 from .server.tables import NpcSpawn, decode_text, load_server_data, _craft_tier
+from .unit_styles import styled_unit_exists, styled_unit_png
 
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1136,16 +1137,24 @@ class BrowserApp:
             return None
         return self.play_image_png(index)
 
-    def play_image_png(self, index: int) -> bytes | None:
-        key = f"img:{index}"
+    def play_image_png(self, index: int, styled: bool = False) -> bytes | None:
+        key = f"unit4x:{index}" if styled else f"img:{index}"
         cached = self._png.get(key)
         if cached:
             return cached
         if not 0 <= index < len(self.cat.adrn):
             return None
-        return self._image_png(index, key)
+        return self._image_png(index, key, styled=styled)
 
-    def _image_png(self, index: int, key: str) -> bytes:
+    def _image_png(self, index: int, key: str, styled: bool = False) -> bytes:
+        # The xBRZ 4x / Soft Focus cache is local-only (~4 GB) and is used only
+        # by the dedicated unit-frame loader.  NPC graphics, map tiles, items
+        # and other images keep using the untouched original client records.
+        if styled:
+            processed = styled_unit_png(index)
+            if processed is not None:
+                self._cache(key, processed)
+                return processed
         arr = self.cat.rgba(index)
         img = Image.fromarray(arr, "RGBA")
         buf = io.BytesIO()
@@ -1377,7 +1386,11 @@ class BrowserApp:
             else:
                 rec = self.cat.adrn[fid]
                 fx, fy = rec.ox, rec.oy
-            frames.append({"image": fid, "ox": fx, "oy": fy})
+            rec = self.cat.adrn[fid]
+            frame = {"image": fid, "ox": fx, "oy": fy, "w": rec.w, "h": rec.h}
+            if styled_unit_exists(fid):
+                frame["unitStyle"] = "soft-focus"
+            frames.append(frame)
         hits = [n for n, sound in enumerate(act.sounds) if sound >= 10000]
         return {"anim": anim_id, "dir": direction, "action": action,
                 "time": act.time_ms, "frames": frames, "hits": hits}
@@ -1714,6 +1727,14 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/play/image/(\d+)\.png", path)
             if m:
                 payload = self.app.play_image_png(int(m.group(1)))
+                if payload:
+                    self._send(payload, "image/png")
+                else:
+                    self._not_found()
+                return
+            m = re.fullmatch(r"/api/play/unit-image/(\d+)\.png", path)
+            if m:
+                payload = self.app.play_image_png(int(m.group(1)), styled=True)
                 if payload:
                     self._send(payload, "image/png")
                 else:

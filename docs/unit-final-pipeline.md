@@ -111,3 +111,27 @@ python3.11 -m venv .venv-upscale
 ## 柔和风格替代
 
 当前正式选择是 **Soft Focus**；Oil R7、Watercolor、Gouache 等完整对比见 [单位柔和风格对比](unit-soft-style-lab.md)。
+
+## 全量正式落地（2026-12-26）
+
+正式选择已经按本页固定顺序在本机跑完并接入动态运行时：
+
+`原版 1x RGBA → xBRZ 4x → Soft Focus → alpha 4 邻域 erosion 2 次 → 不透明近黑中性色替换 RGB(58,44,34)`
+
+- 范围：人物 25 套（100000–100024）＋怪物/宠物 275 套，共 294 套动画、75,136 个有效唯一帧；跳过了 1 个无效 `0xFFFFFFFF` 帧引用及全部非单位场景/物件/UI。
+- 抽取全部原始 1x RGBA：60.5 秒，暂存 `.tools/unit-softfocus-src-1x/`。
+- 16 个独立进程（每个内部 `--jobs 1`；本机 Windows 的 multiprocessing 管道不可用）实际监控耗时 **480 秒（8 分钟）**完成 75,136 帧。
+- 成品缓存 `.tools/unit-softfocus-4x/`：**75,136 个 PNG，5,112,712,540 字节 ≈ 4.76 GiB**（最小 9,034 B / 最大 586,701 B）。连同原版源码数据都只在本机，不提交 5GB 生成物。
+- 验证：输入/输出帧集合完全一致，缺失 0、多余 0、零字节 0；24 个分层抽样逐像素与 `finalize_rgba` 重新计算一致，尺寸均为原 1x 的 4 倍，RGBA；样本中不透明近黑中性色残留为 0；深棕替换像素实际存在。
+- 抽取输入依赖 `tools/requirements-upscale.txt`（numpy/Pillow/scipy/scalerack），本机依赖安装在 ignored `.tools/upscale-deps/`；脚本本体仍是 `tools/xbrz_finalize_units.py`。
+
+### 运行时如何读取
+
+新增 `tools/assetforge/unit_styles.py`：只负责查找本地成品，默认目录 `.tools/unit-softfocus-4x`，可用 `SA_UNIT_STYLE_DIR` 指向其他缓存；缓存不在时透明回退原版 1x，绝不在请求中跑滤镜。
+
+- `/api/play/anim/<anim>/<dir>/<action>.json` 的每帧新增原始逻辑尺寸 `w/h`；若该帧已有成品，再附 `unitStyle:"soft-focus"`。
+- 前端 `ensureAnim`（大地图玩家）与 `loadBattleSet`（战棋中的玩家/宠物/敌人）仅对带标记的帧请求专用 `/api/play/unit-image/<id>.png?v=856`；其他图片（NPC、看板、地图、道具等）仍走 `/api/play/image/<id>.png`，不受影响。
+- **4x 像素密度但保持原版逻辑尺寸**：`unitFrameW/H` 取元数据 `w/h`，`blitUnitFrame` 用原偏移与原逻辑宽高绘制；4x 源图缩回原显示大小，并对 Soft Focus 单位临时启用高质量双线性平滑，避免最近邻只取到 1/4 的像素而丢失滤镜。世界玩家粒子/裁剪/遮挡、战棋底边排序/受击框/名牌/点击框均改用逻辑尺寸。这样单位不会变成4倍大，也不会错位。
+- `/api/play/unit-image/` 是单独命名空间，避免与同 ADRN 编号的 NPC/场景图互相覆盖；`play_image_png(..., styled=False)` 默认路径仍是原版。
+- `tools/export_static.py` 已同步：只把带 `unitStyle` 的动画帧导入便携包 `api/play/unit-image/`（2,264 张，144.4 MB），页面与其他 JSON 同步更新；便携包总大小约209.4 MB。
+- 测试：Python 全量回归 **60 项通过**（新增 overlay 选择/回退/路径测试）；动态版 `play_smoke.mjs` 全通过，并新增 styled world/battle 帧标记及逻辑宽度检查。动态和便携接口均已实际返回4x成品与原逻辑元数据。

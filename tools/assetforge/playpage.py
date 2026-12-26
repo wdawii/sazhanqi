@@ -2467,8 +2467,8 @@ async function ensureAnim(dir) {
       const frames = [];
       for (let i = 0; i < meta.frames.length; i++) {
         const f = meta.frames[i];
-        const im = await loadImage('/api/play/image/' + f.image + '.png');
-        if (im) frames.push({ im, ox: f.ox, oy: f.oy });
+        const im = await loadImage(unitFrameSrc(f, '/api/play/image/' + f.image + '.png'));
+        if (im) frames.push({ im, ox: f.ox, oy: f.oy, w: Number(f.w) || im.width, h: Number(f.h) || im.height, soft4x: f.unitStyle === 'soft-focus' });
       }
       if (action === 4) { await applyHdOverride(animId, dir, 4, frames); set.walk = frames; set.frameMs = Math.max(40, meta.time / Math.max(1, frames.length)); }
       else if (frames.length) {
@@ -2497,6 +2497,26 @@ function partCoversChar(part, actor) {
   if (actor.fx > part.sx) return part.sy - (part.ax - 1) * HALF_H > actor.fy;
   if (actor.fx < part.sx) return part.sy - (part.ay - 1) * HALF_H > actor.fy;
   return part.sy > actor.fy;
+}
+
+// Styled unit frames are 4x pixel density but keep original logical offsets
+// and display size.  Every unit-frame draw goes through these two helpers so
+// xBRZ4x/Soft Focus assets do not become four times larger on screen.
+function unitFrameW(fr) { return (fr && fr.w) || (fr && fr.im && fr.im.width) || 0; }
+function unitFrameH(fr) { return (fr && fr.h) || (fr && fr.im && fr.im.height) || 0; }
+function unitFrameSrc(f, fallback) {
+  return f.unitStyle === 'soft-focus' ? ('/api/play/unit-image/' + f.image + '.png?v=856') : fallback;
+}
+function blitUnitFrame(fr, dx, dy, scale) {
+  const sc = scale == null ? 1 : scale;
+  const w = Math.round(unitFrameW(fr) * sc), h = Math.round(unitFrameH(fr) * sc);
+  if (!fr.soft4x) { blit(fr.im, dx, dy, w, h); return; }
+  // Downsample the 4x source with bilinear/high-quality filtering so Soft
+  // Focus edges survive instead of nearest-neighbour dropping 3 of 4 pixels.
+  const prevSmooth = ctx.imageSmoothingEnabled, prevQuality = ctx.imageSmoothingQuality;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  blit(fr.im, dx, dy, w, h);
+  ctx.imageSmoothingEnabled = prevSmooth; ctx.imageSmoothingQuality = prevQuality;
 }
 
 function draw() {
@@ -2583,7 +2603,7 @@ function draw() {
     }
     if (f) {
       const px2 = p.px - camX + f.ox, py2 = p.py - camY + f.oy;
-      S.playerRect = { x: px2, y: py2, w: f.im.width, h: f.im.height };
+      S.playerRect = { x: px2, y: py2, w: unitFrameW(f), h: unitFrameH(f) };
       let ge = p.e, gs = p.s;
       if (p.moving) {
         ge = p.moving.from.e + (p.moving.to.e - p.moving.from.e) * p.t;
@@ -2591,7 +2611,7 @@ function draw() {
       }
       actors.push({
         layer: 3, e: ge, s: gs, fx: p.px, fy: p.py, img: f.im,
-        x: px2, y: py2, w: f.im.width, h: f.im.height
+        x: px2, y: py2, w: unitFrameW(f), h: unitFrameH(f), soft4x: !!f.soft4x
       });
     }
   }
@@ -2630,7 +2650,12 @@ function draw() {
   }
   for (let i = 0; i < actors.length; i++) {
     const a = actors[i];
-    blit(a.img, Math.round(a.x), Math.round(a.y));
+    if (a.soft4x) {
+      const prevSmooth = ctx.imageSmoothingEnabled, prevQuality = ctx.imageSmoothingQuality;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      blit(a.img, Math.round(a.x), Math.round(a.y), Math.round(a.w), Math.round(a.h));
+      ctx.imageSmoothingEnabled = prevSmooth; ctx.imageSmoothingQuality = prevQuality;
+    } else blit(a.img, Math.round(a.x), Math.round(a.y), Math.round(a.w), Math.round(a.h));
     const bucket = attached[i];
     for (let j = 0; j < bucket.length; j++) {
       const d = bucket[j];
@@ -3207,10 +3232,10 @@ async function loadBattleSet(anim, dir) {
       try { atkData = await loadFrames(anim, dir, 0); } catch (e) {}
       const hit = (atkData && atkData.meta.hits && atkData.meta.hits[0]) || 4;
       const load = async f => {
-        const im = await loadImage('/api/play/image/' + f.image + '.png?v=7');
+        const im = await loadImage(unitFrameSrc(f, '/api/play/image/' + f.image + '.png?v=7'));
         if (!im) return null;
         if (im.decode) { try { await im.decode(); } catch (e) {} }
-        return { im: im, ox: f.ox, oy: f.oy };
+        return { im: im, ox: f.ox, oy: f.oy, w: Number(f.w) || im.width, h: Number(f.h) || im.height, soft4x: f.unitStyle === 'soft-focus' };
       };
       let idle = await load(idleData.list[0]);
       if (!idle) throw new Error('idle image failed');
@@ -3408,7 +3433,7 @@ async function startBattle(data) {
       e.set = set;
       e.dir = 7;
       e.sprite = set.idle.im; e.spriteInfo = set.idle;
-      e.scale = Math.min(1, 116 / set.idle.im.height, 150 / set.idle.im.width);
+      e.scale = Math.min(1, 116 / unitFrameH(set.idle), 150 / unitFrameW(set.idle));
       BATTLE_SET_CACHE.set(e.anim + ':7', set);
     }
   }
@@ -3422,7 +3447,7 @@ async function startBattle(data) {
       B.playerSet = set;
       B.playerSprite = set.idle;
       B.playerAnim = playerAnim;
-      B.playerScale = Math.min(1, 120 / set.idle.im.height, 110 / set.idle.im.width);
+    B.playerScale = Math.min(1, 120 / unitFrameH(set.idle), 110 / unitFrameW(set.idle));
     }
   }
   if (B.playerSet) BATTLE_SET_CACHE.set(playerAnim + ':3', B.playerSet);
@@ -3436,7 +3461,7 @@ async function startBattle(data) {
       B.petSet = set;
       B.petSprite = set.idle;
       B.petAnim = petAnim;
-      B.petScale = Math.min(1, 100 / set.idle.im.height, 100 / set.idle.im.width);
+    B.petScale = Math.min(1, 100 / unitFrameH(set.idle), 100 / unitFrameW(set.idle));
     }
   }
   if (B.petSet) BATTLE_SET_CACHE.set((B.petAnim || petAnim) + ':3', B.petSet);
@@ -5370,7 +5395,7 @@ function drawBattle() {
     if (fr) {
       dx = Math.round(ax + fr.ox * sc + pose.dx + sh) + (tshift ? tshift.x : 0);
       dy = Math.round(ay + fr.oy * sc + pose.dy) + (tshift ? tshift.y : 0);
-      base = dy + fr.im.height * sc;
+      base = dy + unitFrameH(fr) * sc;
     } else {
       dx = Math.round(ax - 26); dy = Math.round(ay - 74); base = dy + 74;
     }
@@ -5392,7 +5417,7 @@ function drawBattle() {
     const sh = shakeOff(P);
     const dx = Math.round(px + pfr.ox * sc + pose.dx + sh);
     const dy = Math.round(py + pfr.oy * sc + pose.dy);
-    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + pfr.im.height * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt });
+    units.push({ kind: 'player', fr: pfr, dx: dx, dy: dy, base: dy + unitFrameH(pfr) * sc, ax: px, ay: py, sc: sc, cx: px + pose.dx + sh, down: !!P.downAt });
   }
 
   const pet = P.pets[0];
@@ -5414,7 +5439,7 @@ function drawBattle() {
     if (fr) {
       dx = Math.round(ax + fr.ox * sc + ppose.dx) + (tshift ? tshift.x : 0);
       dy = Math.round(ay + fr.oy * sc + ppose.dy) + (tshift ? tshift.y : 0);
-      base = dy + fr.im.height * sc;
+      base = dy + unitFrameH(fr) * sc;
     } else {
       dx = Math.round(ax - 20); dy = Math.round(ay - 52); base = dy + 52;
     }
@@ -5427,7 +5452,7 @@ function drawBattle() {
   for (const u of units) {
     if (u.kind === 'enemy') {
       const e = u.e;
-      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(120,90,70,.85)';
         ctx.fillRect(u.dx, u.dy, 52, 74);
@@ -5445,12 +5470,12 @@ function drawBattle() {
         }
       }
     } else if (u.kind === 'player') {
-      blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       const plate = drawUnitPlate(u, '你', P.level, P.hp, P.maxhp, { tone: 'player', player: true, mp: P.mp, maxmp: P.maxmp });
       if (plate) drawUnitStatusText(P, u.cx, plate.y - 10);
     } else {
       const pt = P.pets[0];
-      if (u.fr) blit(u.fr.im, u.dx, u.dy, Math.round(u.fr.im.width * u.sc), Math.round(u.fr.im.height * u.sc));
+      if (u.fr) blitUnitFrame(u.fr, u.dx, u.dy, u.sc);
       else {
         ctx.fillStyle = 'rgba(130,100,70,.85)';
         ctx.fillRect(u.dx, u.dy, 40, 52);
@@ -5461,8 +5486,8 @@ function drawBattle() {
   }
 
   B.hoverBoxes = units.map(u => {
-    const w = u.fr ? u.fr.im.width * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
-    const h = u.fr ? u.fr.im.height * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
+    const w = u.fr ? unitFrameW(u.fr) * u.sc : (u.kind === "enemy" ? 52 : (u.kind === "pet" ? 40 : 48));
+    const h = u.fr ? unitFrameH(u.fr) * u.sc : (u.kind === "enemy" ? 74 : (u.kind === "pet" ? 52 : 64));
     const unit = u.kind === "enemy" ? u.e : (u.kind === "player" ? P : P.pets[0]);
     return { kind: u.kind, unit: unit, x: u.dx, y: u.dy, w: w, h: h };
   });
