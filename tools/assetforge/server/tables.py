@@ -403,6 +403,36 @@ def _set_stat_text(description: str, regex: re.Pattern[str], value: int) -> str:
     return regex.sub(repl, description)
 
 
+_CHARM_TEXT_RE = re.compile(r"\s*魅(?:力)?\s*[+-]?\s*\d+\??")
+
+
+def _strip_charm_text(description: str) -> str:
+    """Remove the charm text from a hand-ring description."""
+    return _CHARM_TEXT_RE.sub("", description or "")
+
+
+# Low-tier original hand rings sold in the demo shops.  Their original price
+# groups mirror the synthesized hand-ring tiers; colour identifies the branch.
+_ORIGINAL_BRACER_SERIES = (("双重", 1), ("皮的手环", 1), ("玉", 2), ("石", 2), ("牙", 3))
+
+
+def _original_bracer_tier(name: str) -> int | None:
+    for marker, tier in _ORIGINAL_BRACER_SERIES:
+        if marker in name:
+            return tier
+    return None
+
+
+def _original_bracer_branch(name: str) -> int | None:
+    if "红" in name or "黄" in name:
+        return 0
+    if "绿" in name or "碧" in name:
+        return 1
+    if "青" in name or "苍" in name or "蓝" in name:
+        return 2
+    return None
+
+
 # Shop equipment uses the same 20-tier standard as crafted gear.  Original
 # weapons/armour do not carry a tier in their name, so their original required
 # level identifies the tier (0 -> 1, 10 -> 2, 15 -> 3, 20 -> 4, 25 -> 5, ...).
@@ -467,6 +497,20 @@ def standardize_shop_item(item: Item) -> bool:
         item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, defence)
         item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, agility)
         item.attack, item.defence, item.agility = 0, defence, agility
+        return True
+    if item.type == 8:
+        if item.name.startswith(_CRAFT_BRACER_PREFIX):
+            return False
+        tier = _original_bracer_tier(item.name)
+        branch = _original_bracer_branch(item.name)
+        if tier is None or branch is None:
+            return False
+        stats = _CRAFT_BRACER_TEMPLATES[tier][branch]
+        item.description = _set_stat_text(item.description, _ATTACK_TEXT_RE, stats[0])
+        item.description = _set_stat_text(item.description, _DEFENCE_TEXT_RE, stats[1])
+        item.description = _set_stat_text(item.description, _AGILITY_TEXT_RE, stats[2])
+        item.description = _strip_charm_text(item.description)
+        item.attack, item.defence, item.agility = stats
         return True
     return False
 
@@ -577,6 +621,7 @@ def _parse_items(rows: list[list[str]]) -> dict[int, Item]:
                 description = _set_stat_text(description, _ATTACK_TEXT_RE, attack)
                 description = _set_stat_text(description, _DEFENCE_TEXT_RE, defence)
                 description = _set_stat_text(description, _AGILITY_TEXT_RE, agility)
+            description = _strip_charm_text(description)
         out[iid] = Item(
             id=iid,
             name=name,

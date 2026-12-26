@@ -6,6 +6,7 @@ from assetforge.server.tables import (
     Item,
     NpcSpawn,
     _collect_shop_equipment_ids,
+    _strip_charm_text,
     _standard_tier_for_level,
     is_spirit_equipment,
     standardize_shop_item,
@@ -56,11 +57,31 @@ class ShopStandardItemTests(unittest.TestCase):
         potion = item(1500, "耐久力回复药", "耐久力100前后回复", 0, 0, 0, 20, 0)
         self.assertFalse(is_spirit_equipment(potion))
 
-    def test_accessories_and_non_equipment_are_not_mapped(self):
-        ring = item(1202, "青色双重手环", "攻 -1 防 +1 敏 +1 魅 +1", -1, 1, 1, 8, 0)
-        self.assertFalse(standardize_shop_item(ring))
-        self.assertEqual((ring.attack, ring.defence, ring.agility), (-1, 1, 1))
-        self.assertEqual(ring.description, "攻 -1 防 +1 敏 +1 魅 +1")
+    def test_original_shop_hand_rings_map_to_10_tier_branches(self):
+        cases = [
+            ("黄色双重手环", 1000, "攻 +1 防 +1 敏 -1 魅 +1", 1, 1, 0, 0),
+            ("青色双重手环", 1000, "攻 -1 防 +1 敏 +1 魅 +1", 1, 0, 0, 1),
+            ("皮的手环(绿)", 5000, "攻 -2 防 +2 敏 +2 魅 +1", 1, 0, 1, 0),
+            ("红玉的手环", 10000, "攻 +2 防 +2 敏 -2 魅 +1", 2, 4, 0, 0),
+            ("碧玉的手环", 10000, "攻 +3 防 -3 敏 +3 魅 +2", 2, 0, 4, 0),
+            ("苍玉的手环", 10000, "攻 -3 防 +3 敏 +3 魅 +2", 2, 0, 0, 4),
+            ("牙的手环(绿)", 30000, "攻 +5 防 -5 敏 +5 魅 +3", 3, 0, 7, 0),
+            ("牙的手环(青)", 30000, "攻 -5 防 +5 敏 +5 魅 +3", 3, 0, 0, 7),
+        ]
+        for name, price, desc, expected_tier, a, d, g in cases:
+            ring = item(0, name, desc, 0, 0, 0, 8, 0, price=price)
+            self.assertTrue(standardize_shop_item(ring), name)
+            self.assertEqual((ring.attack, ring.defence, ring.agility), (a, d, g), name)
+            self.assertNotIn("魅", ring.description, name)
+
+    def test_charm_text_is_removed_from_synthetic_rings(self):
+        self.assertEqual(_strip_charm_text("攻+1? 防0? 敏0? 魅+1?"), "攻+1? 防0? 敏0?")
+        self.assertEqual(_strip_charm_text("攻击 -1 防御 +1 魅力 +1     滋润的精灵 Lv3"), "攻击 -1 防御 +1     滋润的精灵 Lv3")
+
+    def test_other_accessories_and_non_equipment_are_not_mapped(self):
+        necklace = item(1250, "阿萨Lv1贝铃", "魅 +1 大地的精灵 Lv1", 0, 0, 0, 9, 0)
+        self.assertFalse(standardize_shop_item(necklace))
+        self.assertEqual((necklace.attack, necklace.defence, necklace.agility), (0, 0, 0))
 
         potion = item(1500, "耐久力回复药", "耐久力100前后回复", 0, 0, 0, 20, 0)
         self.assertFalse(standardize_shop_item(potion))
