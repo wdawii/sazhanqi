@@ -705,6 +705,109 @@ class BrowserApp:
         spawn = self._play_spawn(map_id, data)
         return {"map": map_id, "e": spawn["e"], "s": spawn["s"]}
 
+    # Original mammoth bus scripts are plain argument files.  Most are GBK,
+    # bus2.arg is Big5 (the other encoding decodes to private-use mojibake).
+    _BUS_ENCODINGS = {"bus2.arg": "big5"}
+    _BUS_NAMES = {
+        "bus": "萨姆吉尔～玛丽那丝",
+        "bus2": "加加～卡鲁它那",
+        "bus3": "萨姆吉尔～柯奥",
+        "bus4": "玛丽那丝～柯奥",
+        "bus5": "加加～塔姆塔姆",
+        "bus6": "卡鲁它那～塔姆塔姆",
+    }
+
+    def _play_buses(self) -> list[dict]:
+        """Parse original chatroom/bus*.arg into rideable round-trip routes."""
+        cached = getattr(self, "_bus_routes_cache", None)
+        if cached is not None:
+            return cached
+        routes: list[dict] = []
+        for n in self.data.npcs:
+            enemy = n.enemy_file or ""
+            if not enemy.startswith("bus|file:") or n.graphic != 100355:
+                continue
+            rel = enemy.split("file:", 1)[1].strip().replace("/", os.sep)
+            path = config.SERVER_DATA / "npc" / rel
+            if not path.exists():
+                continue
+            stem = path.stem
+            enc = self._BUS_ENCODINGS.get(path.name, "gb18030")
+            try:
+                text = path.read_bytes().decode(enc, errors="replace")
+            except (OSError, UnicodeDecodeError):
+                continue
+
+            def val(key: str) -> str:
+                m = re.search(r"^" + re.escape(key) + r":(.*)$", text, re.M)
+                return m.group(1).strip() if m else ""
+
+            pts: list[dict] = []
+            for part in val("routeto1").split(";"):
+                bits = part.split(",")
+                if len(bits) == 2 and bits[0].strip().isdigit() and bits[1].strip().isdigit():
+                    pts.append({"e": int(bits[0]), "s": int(bits[1])})
+            if len(pts) < 2:
+                continue
+            mdir = re.match(r"\s*(\d+)", str((n.raw or {}).get("dir", "")))
+            facing = int(mdir.group(1)) if mdir else 0
+            facing = facing if 0 <= facing <= 7 else 0
+            try:
+                fare = int(val("needstone"))
+            except ValueError:
+                fare = 0
+            try:
+                waittime = int(val("waittime"))
+            except ValueError:
+                waittime = 180
+            routes.append({
+                "id": stem, "map": n.floor, "name": self._BUS_NAMES.get(stem, val("routename1")),
+                "fare": fare, "wait": waittime,
+                "npcE": n.x, "npcS": n.y, "dir": facing, "reverseDir": (facing + 4) % 8,
+                "points": pts,
+                "msgGettingOn": val("msg_gettingon"), "msgNotParty": val("msg_notparty"),
+                "msgOverParty": val("msg_overparty"), "msgDeniedItem": val("msg_denieditem"),
+                "msgStone": val("msg_stone"), "msgStart": val("msg_start"), "msgEnd": val("msg_end"),
+                "deniedItems": [2402, 2403, 2404, 2405, 2406, 2407, 2408, 2409, 2410, 2411, 2412, 2413],
+            })
+        # A parked mammoth and its rider need distinct cells.  Reserve every
+        # original NPC and every synthetic return-stop endpoint while finding
+        # the arrival tile for each direction.
+        occupied: dict[int, set[tuple[int, int]]] = {}
+        for n in self.data.npcs:
+            occupied.setdefault(n.floor, set()).add((n.x, n.y))
+        for r in routes:
+            occupied.setdefault(r["map"], set()).add((r["points"][-1]["e"], r["points"][-1]["s"]))
+        maps: dict[int, object] = {}
+
+        def nearby(map_id: int, pt: dict) -> dict | None:
+            data = maps.get(map_id)
+            if data is None:
+                data = self.map_data(map_id)
+                maps[map_id] = data
+            if data is None:
+                return None
+            for radius in range(1, 7):
+                for ds in range(-radius, radius + 1):
+                    for de in range(-radius, radius + 1):
+                        if max(abs(de), abs(ds)) != radius:
+                            continue
+                        e, s = pt["e"] + de, pt["s"] + ds
+                        if (e, s) in occupied.get(map_id, set()):
+                            continue
+                        if self._play_walkable(data, e, s):
+                            return {"e": e, "s": s, "dir": 0}
+            return None
+
+        for r in routes:
+            r["arrivalForward"] = nearby(r["map"], r["points"][-1]) or dict(r["points"][-1], dir=0)
+            r["arrivalReverse"] = nearby(r["map"], r["points"][0]) or dict(r["points"][0], dir=0)
+        self._bus_routes_cache = routes
+        return routes
+
+    def _play_buses_for_map(self, map_id: int) -> list[dict]:
+        return [r for r in self._play_buses() if r["map"] == map_id]
+
     def play_map(self, map_id: int) -> dict | None:
         if map_id not in self.valid_maps:
             return None
@@ -739,7 +842,7 @@ class BrowserApp:
             if not 0 <= facing <= 7:
                 facing = 0
             npcs.append({"e": n.x, "s": n.y, "graphic": n.graphic,
-                         "name": n.name, "kind": script.get("kind", "talk"),
+                         "name": "长毛象公交" if script.get("kind") == "bus" else n.name, "kind": script.get("kind", "talk"),
                          "dir": facing,
                          "warp": bool(script.get("warp")),
                          # Original no-graphic npcgen_warp markers are doors /
@@ -765,6 +868,7 @@ class BrowserApp:
             "region": self._wild_by_map.get(map_id, {}).get("region", ""),
             "island": self._wild_by_map.get(map_id, {}).get("island", ""),
             "wild": self._wild_by_map.get(map_id, {}).get("wild", []),
+            "buses": self._play_buses_for_map(map_id),
         }
 
     def _play_spawn(self, map_id: int, data, occupied: set[tuple[int, int]] | None = None) -> dict:
@@ -1243,8 +1347,17 @@ class BrowserApp:
         shop: list[dict] = []
         warp = None
         trade = None
+        bus_route = None
 
-        if enemy.startswith("npcgen_warp"):
+        if enemy.startswith("bus|file:"):
+            # Original NPC_Bus: pay needstone, carry no delivery luggage,
+            # follow routeto1 and show the scripted boarding/departure lines.
+            stem = os.path.basename(os.path.splitext(enemy.split("file:", 1)[1].strip().replace("/", os.sep))[0])
+            bus_route = next((r for r in self._play_buses() if r["id"] == stem), None)
+            if bus_route:
+                kind = "bus"
+                text = bus_route["msgGettingOn"] + "\n" + bus_route["name"] + "｜票价 " + str(bus_route["fare"]) + " G"
+        elif enemy.startswith("npcgen_warp"):
             kind = "warp"
             parts = enemy.split("|")
             if len(parts) >= 4 and parts[1].isdigit():
@@ -1264,7 +1377,7 @@ class BrowserApp:
             kind = "sign"
 
         script_text = ""
-        if "file:" in enemy:
+        if "file:" in enemy and not enemy.startswith("bus|"):
             rel = enemy.split("file:", 1)[1].strip().replace("/", os.sep)
             path = config.SERVER_DATA / "npc" / rel
             if path.exists():
@@ -1321,13 +1434,14 @@ class BrowserApp:
         for token in ("%s", "%4d", "%d"):
             text = text.replace(token, "")
         return {
-            "name": npc.name or "？",
+            "name": "长毛象公交" if bus_route else (npc.name or "？"),
             "kind": kind,
             "text": text.strip(),
             "shop": shop,
             "test_gold": test_gold,
             "trade": trade,
             "warp": warp,
+            "bus": bus_route,
             "graphic": npc.graphic,
         }
 

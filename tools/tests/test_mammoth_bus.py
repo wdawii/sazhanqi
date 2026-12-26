@@ -1,0 +1,67 @@
+import unittest
+
+from assetforge.webapp import BrowserApp
+
+
+class MammothBusTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = BrowserApp()
+
+    def test_six_original_mammoth_routes_and_fares(self):
+        routes = self.app._play_buses()
+        self.assertEqual({r["id"] for r in routes}, {"bus", "bus2", "bus3", "bus4", "bus5", "bus6"})
+        expected = {
+            "bus": (100, 50, 66, "萨姆吉尔～玛丽那丝"),
+            "bus2": (200, 50, 45, "加加～卡鲁它那"),
+            "bus3": (100, 25, 10, "萨姆吉尔～柯奥"),
+            "bus4": (100, 30, 15, "玛丽那丝～柯奥"),
+            "bus5": (200, 20, 55, "加加～塔姆塔姆"),
+            "bus6": (200, 40, 109, "卡鲁它那～塔姆塔姆"),
+        }
+        for r in routes:
+            mid, fare, n, name = expected[r["id"]]
+            self.assertEqual((r["map"], r["fare"], len(r["points"]), r["name"]), (mid, fare, n, name))
+            self.assertEqual(r["wait"], 180)
+            self.assertIn(r["dir"], (4, 6))
+            self.assertEqual(r["reverseDir"], (r["dir"] + 4) % 8)
+            # Arrival cells must not be the parked bus/terminal cell, so the
+            # rider and the synthetic return mammoth never overlap.
+            self.assertNotEqual((r["arrivalForward"]["e"], r["arrivalForward"]["s"]), (r["points"][-1]["e"], r["points"][-1]["s"]))
+            self.assertNotEqual((r["arrivalReverse"]["e"], r["arrivalReverse"]["s"]), (r["points"][0]["e"], r["points"][0]["s"]))
+            self.assertNotEqual((r["arrivalForward"]["e"], r["arrivalForward"]["s"]), (r["arrivalReverse"]["e"], r["arrivalReverse"]["s"]))
+            self.assertTrue(r["msgGettingOn"])
+            self.assertTrue(r["msgStone"])
+            self.assertTrue(r["msgStart"])
+            self.assertTrue(r["msgEnd"])
+            self.assertEqual(len(r["deniedItems"]), 12)
+
+    def test_original_bus_npcs_now_resolve_as_bus_kind(self):
+        for r in self.app._play_buses():
+            d = self.app.play_npc(r["map"], r["npcE"], r["npcS"])
+            self.assertIsNotNone(d)
+            self.assertEqual(d["kind"], "bus")
+            self.assertEqual(d["name"], "长毛象公交")
+            self.assertEqual(d["graphic"], 100355)
+            self.assertEqual(d["bus"]["id"], r["id"])
+            self.assertIn(r["name"], d["text"])
+            self.assertIn(str(r["fare"]) + " G", d["text"])
+            self.assertFalse(d["warp"])
+            self.assertFalse(d["shop"])
+
+    def test_map_payload_exposes_all_routes_for_client_ride(self):
+        self.assertEqual([r["id"] for r in self.app.play_map(100)["buses"]], ["bus", "bus3", "bus4"])
+        self.assertEqual({r["id"] for r in self.app.play_map(200)["buses"]}, {"bus2", "bus5", "bus6"})
+        all_routes = self.app._play_buses()
+        self.assertEqual(len({(r["map"], r["points"][-1]["e"], r["points"][-1]["s"]) for r in all_routes}), 6)
+        # Every route has at least one original NPC facing attachment match.
+        for mid in (100, 200):
+            m = self.app.play_map(mid)
+            for r in m["buses"]:
+                npc = next(n for n in m["npcs"] if n["e"] == r["npcE"] and n["s"] == r["npcS"])
+                self.assertEqual(npc["kind"], "bus")
+                self.assertEqual(npc["name"], "长毛象公交")
+
+
+if __name__ == "__main__":
+    unittest.main()

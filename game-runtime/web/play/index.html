@@ -1515,7 +1515,8 @@ const S = {
   anims: {},
   zoom: 1.1, zoomLevel: 1.1, dpr: 1, vw: 0, vh: 0,
   keys: {}, last: 0, ready: false, mapName: '', encCooldown: 0, dt: 16.7,
-  path: [], camX: 0, camY: 0, walkPhase: 0, idlePhase: 0
+  path: [], camX: 0, camY: 0, walkPhase: 0, idlePhase: 0,
+  buses: [], busRide: null, busWalk: {}
 };
 
 function resize() {
@@ -1776,6 +1777,7 @@ async function loadMap(id, spawn) {
   }
   S.mapId = id; S.W = w; S.H = h; S.layers = layers;
   S.map = info; S.npcs = info.npcs || []; S.warps = info.warps || [];
+  S.buses = info.buses || []; S.busRide = null; S.busWalk = {};
   S.mapName = info.name || ('地图 ' + id);
   document.getElementById('hudMap').textContent = S.mapName;
   document.getElementById('encTest').hidden = !info.has_encounters;
@@ -1795,6 +1797,18 @@ async function loadMap(id, spawn) {
   const nearIds = Array.from(near);
   await pool(nearIds, 24, tid => ensureTile(tid), (d, t) => progress(d, t, '图块'));
 
+  // v8.68: the original server moves each mammoth between the two ends of its
+  // route.  In this single-player world keep a parked bus at both terminal
+  // cells: the original forward NPC plus a return-stop copy at the end point.
+  for (const route of S.buses) {
+    const parked = S.npcs.find(n => n.e === route.npcE && n.s === route.npcS && Number(n.graphic) === 100355);
+    if (parked) { parked.busRoute = route.id; parked.busDir = 'forward'; parked.busKey = route.id + ':forward'; }
+    const end = route.points[route.points.length - 1];
+    if (end && !S.npcs.some(n => n.e === end.e && n.s === end.s)) {
+      S.npcs.push({e:end.e, s:end.s, graphic:100355, name:'长毛象公交', kind:'bus', dir:route.reverseDir,
+        warp:false, portal:false, busRoute:route.id, busDir:'reverse', busKey:route.id + ':reverse', virtual:true});
+    }
+  }
   S.npcs = S.npcs.map(x => Object.assign({}, x, { sprite: null }));
   await pool(S.npcs.filter(x => x.graphic), 12, async x => {
     try {
@@ -1826,6 +1840,103 @@ async function loadMap(id, spawn) {
   // Persist the mapped position immediately: this also freezes a newly rolled
   // starter pet on a first-ever launch instead of waiting for the first battle.
   scheduleAutoSave(250);
+}
+
+/* ---------------- v8.68 mammoth bus: original routes/fares, visible ride ---------------- */
+const MAMMOTH_ANIM = 100355;
+const MAMMOTH_RIDE_STEP_MS = 72;
+const MAMMOTH_RIDER_LIFT = 18;
+
+function mammothRouteForNpc(npc) {
+  if (!npc || npc.kind !== 'bus' || !npc.busRoute) return null;
+  const route = (S.buses || []).find(r => r.id === npc.busRoute);
+  return route ? {route, reversed: npc.busDir === 'reverse'} : null;
+}
+function mammothDialogData(npc) {
+  const hit = mammothRouteForNpc(npc);
+  if (!hit) return null;
+  const r = hit.route, reversed = hit.reversed;
+  return {
+    name: '长毛象公交', kind: 'bus', graphic: MAMMOTH_ANIM,
+    text: (r.msgGettingOn || '叭～（在途中乘车非常的危险请小心）') + '\n' +
+      (reversed ? '返程：' : '去程：') + r.name + '｜票价 ' + r.fare + ' G\n' +
+      '本作按需发车，购票后沿原版路线驶向终点。',
+    bus: Object.assign({}, r, {reverse: reversed})
+  };
+}
+async function ensureMammothWalk(dir) {
+  const old = S.busWalk[dir];
+  if (old && old.frames) return old;
+  if (old && old.then) return old;
+  const job = (async () => {
+    try {
+      const meta = await getJSON('/api/play/anim/' + MAMMOTH_ANIM + '/' + dir + '/4.json');
+      const frames = [];
+      for (const f of (meta.frames || [])) {
+        const im = await loadImage(unitFrameSrc(f, '/api/play/image/' + f.image + '.png'));
+        if (im) frames.push({im, ox:f.ox, oy:f.oy, w:Number(f.w) || im.width, h:Number(f.h) || im.height, soft4x:f.unitStyle === 'soft-focus'});
+      }
+      return {frames, ms:Math.max(40, Number(meta.time) / Math.max(1, frames.length))};
+    } catch (e) { return {frames:[], ms:166}; }
+  })();
+  S.busWalk[dir] = job;
+  const out = await job;
+  S.busWalk[dir] = out;
+  return out;
+}
+function mammothRidePosition(ride, now) {
+  const total = Math.max(1, ride.points.length - 1);
+  const u = Math.max(0, Math.min(total, (now - ride.started) / ride.stepMs));
+  const i = Math.min(total - 1, Math.floor(u)), t = u - i;
+  const a = ride.points[i], b = ride.points[Math.min(total, i + 1)] || a;
+  const e = a.e + (b.e - a.e) * t, s = a.s + (b.s - a.s) * t;
+  return {e, s, fx:(e + s) * HALF_W, fy:(s - e) * HALF_H, u, total};
+}
+function boardMammothBus(bus) {
+  if (!bus || S.busRide || B.active) return;
+  const route = (S.buses || []).find(r => r.id === bus.id);
+  const body = document.getElementById('dlgBody');
+  if (!route) return;
+  if ((P.gold || 0) < route.fare) {
+    if (body) body.textContent = route.msgStone || '叭叭～～（钱不够）';
+    return;
+  }
+  const denied = (P.inventory || []).some(it => it && it.count > 0 && (route.deniedItems || []).indexOf(Number(it.id)) >= 0);
+  if (denied) {
+    if (body) body.textContent = route.msgDeniedItem || '叭叭叭叭叭！（请不要拿那个道具上车）';
+    return;
+  }
+  P.gold -= route.fare;
+  updateHudState();
+  saveGame(true);
+  closeDialog();
+  const reversed = bus.reverse === true;
+  const points = (reversed ? route.points.slice().reverse() : route.points).map(p => ({e:p.e, s:p.s}));
+  const dir = reversed ? route.reverseDir : route.dir;
+  const key = route.id + ':' + (reversed ? 'reverse' : 'forward');
+  S.path = []; S.keys = {};
+  S.player.moving = null; S.player.t = 0; S.player.dir = dir; S.dir = dir;
+  ensureAnim(dir);
+  S.walkPhase = 0;
+  const ride = {routeId:route.id, reversed, points, key, dir, started:performance.now(), stepMs:MAMMOTH_RIDE_STEP_MS};
+  S.busRide = ride;
+  ensureMammothWalk(dir);
+  const pos = mammothRidePosition(ride, performance.now());
+  S.player.e = Math.round(pos.e); S.player.s = Math.round(pos.s);
+  S.player.px = pos.fx; S.player.py = pos.fy - MAMMOTH_RIDER_LIFT;
+  const state = document.getElementById('hudState');
+  if (state) state.textContent = route.msgStart || '叭叭叭～～～（出发～～～啰）';
+}
+function finishMammothRide(ride) {
+  if (!ride || S.busRide !== ride) return;
+  const route = (S.buses || []).find(r => r.id === ride.routeId);
+  const dest = route && (ride.reversed ? route.arrivalReverse : route.arrivalForward);
+  const dir = S.dir;
+  S.busRide = null; S.path = []; S.keys = {};
+  if (!route || !dest) return;
+  const state = document.getElementById('hudState');
+  if (state) state.textContent = route.msgEnd || '叭（到～～～～达了）';
+  loadMap(S.mapId, {e:dest.e, s:dest.s, dir}).catch(e => fail('公交到站失败：' + e.message));
 }
 
 function ensureTile(tid) {
@@ -2623,6 +2734,7 @@ function draw() {
   }
   for (let i = 0; i < S.npcs.length; i++) {
     const n = S.npcs[i];
+    if (S.busRide && n.busKey === S.busRide.key) continue; // this mammoth is on the road
     if (!n.sprite) continue;
     const fx = (n.e + n.s) * HALF_W, fy = (n.s - n.e) * HALF_H;
     const x = fx - camX + n.sprite.ox;
@@ -2634,6 +2746,25 @@ function draw() {
         layer: 2, e: n.e, s: n.s, fx: fx, fy: fy, img: n.sprite.im,
         x: x, y: y, w: n.sprite.im.width, h: n.sprite.im.height
       });
+  }
+  if (S.busRide) {
+    const ride = S.busRide;
+    const pos = mammothRidePosition(ride, performance.now());
+    const parked = S.npcs.find(n => n.busKey === ride.key);
+    const wv = S.busWalk[ride.dir];
+    let rideFrame = null;
+    if (wv && wv.frames && wv.frames.length) {
+      rideFrame = wv.frames[Math.floor(S.walkPhase / (wv.ms || 166)) % wv.frames.length];
+    } else if (parked && parked.sprite) {
+      const s = parked.sprite;
+      rideFrame = {im:s.im, ox:s.ox, oy:s.oy, w:s.im.width, h:s.im.height};
+    }
+    if (rideFrame) {
+      const fx = pos.fx, fy = pos.fy;
+      actors.push({layer:2, e:pos.e, s:pos.s, fx:fx, fy:fy, img:rideFrame.im,
+        x:fx - camX + rideFrame.ox, y:fy - camY + rideFrame.oy,
+        w:unitFrameW(rideFrame), h:unitFrameH(rideFrame), soft4x:!!rideFrame.soft4x});
+    }
   }
   const anim = S.anims[p.dir] || S.anims[0];
   if (anim && (anim.idle || anim.walk.length)) {
@@ -6080,7 +6211,7 @@ function battleUnitDrawOrder(a, b) {
 
 // v8.64: let the down animation play at full opacity briefly, then fade the
 // fallen sprite to a more noticeably translucent state.
-const DOWNED_FADE_DELAY_MS = 420;
+const DOWNED_FADE_DELAY_MS = 500;
 const DOWNED_FADE_MS = 280;
 const DOWNED_FINAL_ALPHA = 0.28;
 function downedUnitAlpha(downAt, now) {
@@ -6419,6 +6550,7 @@ cv.addEventListener('click', ev => {
     return;
   }
   if (!S.ready) return;
+  if (S.busRide) return; // passenger locked in until the mammoth reaches its stop
   const wx = ev.clientX / S.zoom + S.camX;
   const wy = ev.clientY / S.zoom + S.camY;
   const e = Math.round((wx / HALF_W - wy / HALF_H) / 2);
@@ -7680,7 +7812,13 @@ async function enterNpcWarp(npc) {
 }
 
 async function openNpc(npc) {
-  if (B.active) return;  try {
+  if (B.active || S.busRide) return;
+  if (npc && npc.kind === 'bus' && npc.busRoute) {
+    const d = mammothDialogData(npc);
+    if (d) showDialog(d);
+    return;
+  }
+  try {
     const data = await getJSON('/api/play/npc/' + S.mapId + '/' + npc.e + '/' + npc.s);
     showDialog(data);
   } catch (e) { /* no script at this cell */ }
@@ -7858,6 +7996,13 @@ function showDialog(data) {
     renderNpcTrade();
     return;
   }
+  if (data.kind === 'bus' && data.bus) {
+    const b = document.createElement('button');
+    b.textContent = (data.bus.reverse ? '购买返程票 · ' : '购买车票 · ') + data.bus.fare + ' G';
+    b.title = data.bus.name + '（' + data.bus.fare + ' G）';
+    b.onclick = () => boardMammothBus(data.bus);
+    actions.appendChild(b);
+  }
   if (data.warp) {
     const b = document.createElement('button');
     b.textContent = '进入';
@@ -7933,6 +8078,24 @@ function tick(now) {
   }
   if (S.ready) {
     const p = S.player;
+    if (S.busRide) {
+      const ride = S.busRide;
+      const pos = mammothRidePosition(ride, now);
+      if (pos.u >= pos.total) {
+        finishMammothRide(ride);
+        requestAnimationFrame(tick);
+        return;
+      }
+      S.walkPhase += dt;
+      p.e = Math.round(pos.e); p.s = Math.round(pos.s);
+      p.px = pos.fx; p.py = pos.fy - MAMMOTH_RIDER_LIFT;
+      const hp = document.getElementById('hudPos');
+      if (hp) hp.textContent = p.e + ',' + p.s;
+      draw();
+      try { applyENB(); } catch (e) { if (window.console) console.warn('ENB frame:', e); }
+      requestAnimationFrame(tick);
+      return;
+    }
     if (p.moving) S.walkPhase += dt;
     else { S.walkPhase = 0; S.idlePhase += dt; }
     if (p.moving) {
