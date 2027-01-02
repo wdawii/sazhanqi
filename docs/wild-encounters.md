@@ -13,7 +13,7 @@ v8.91 曾把 8.0 客户端的 207 个 `101xxx` 怪物动画补进 2.5 运行时�
 
 ## 数据库是游戏内容本体
 
-数据库文件为 `assets-build/game-content.db`（SQLite），游戏运行时使用 `clean-game/content.db`。两者同版本。基础玩法内容由 `tools/build_game_content.py` 生成，地图、NPC、技能、动画、图形、城镇等运行内容和媒体登记由 `tools/import_game_runtime.py` 写入。
+数据库文件为 `assets-build/game-content.db`（SQLite），游戏运行时使用 `clean-game/content.db`。两者同版本。基础玩法内容由 `tools/build_game_content.py` 生成，地图、NPC、动画、图形、城镇等运行内容和媒体登记由 `tools/import_game_runtime.py` 写入。
 
 当前数据库内容：
 
@@ -28,7 +28,7 @@ v8.91 曾把 8.0 客户端的 207 个 `101xxx` 怪物动画补进 2.5 运行时�
 | `monster_drop_categories` | 95 只怪物的掉落素材关系 |
 | `encounter_zones` / `encounter_zone_groups` / `encounter_groups` / `encounter_group_members` | 42 个区域 / 82 条区域组引用 / 48 个分组 / 59 条成员槽 |
 | `items` | 1,186 件游戏物品 |
-| `runtime_maps` / `runtime_npcs` / `runtime_skills` / `runtime_animations` / `runtime_graphics` / `runtime_townspawns` | 187 张地图 / 1701 个 NPC / 30 级技能 / 17000 个动画定义 / 158 个图形 / 187 个出生点 |
+| `runtime_maps` / `runtime_npcs` / `runtime_animations` / `runtime_graphics` / `runtime_townspawns` | 187 张地图 / 1701 个 NPC / 17000 个动画定义 / 158 个图形 / 187 个出生点 |
 | `runtime_assets` | 69869 个页面与媒体文件登记 |
 
 没有放入：原始 `itemset`/`enemybase` 全表、268 条事件/NPC 家族变体、未上架装备、未引入的料理配方和食材、原始配方/材料总表。这里的含义是**游戏只有这份数据库的内容**，不是“完整游戏外面再套一层过滤”。
@@ -84,7 +84,7 @@ clean-game/
 └─ README.md
 ```
 
-`clean-game/web/api/play` 中已经没有 `map`、`npc`、`skills`、`anim`、`graphic`、`items`、`world`、`weapon-shop` 等静态内容目录/文件。页面没有静态改写 shim；`server.py` 从 `content.db` 提供这些接口，并且只允许访问 `runtime_assets` 中登记的页面/媒体路径。
+`clean-game/web/api/play` 中已经没有 `map`、`npc`、`anim`、`graphic`、`items`、`world`、`weapon-shop` 等静态内容目录/文件。页面没有静态改写 shim；`server.py` 从 `content.db` 提供这些接口，并且只允许访问 `runtime_assets` 中登记的页面/媒体路径。
 
 启动：
 
@@ -96,6 +96,6 @@ python clean-game/server.py --port 8790
 ## 验证
 
 - `tools/tests/test_game_content.py`：数据库表/记录数、运行内容表、内外键、人物、装备、掉落、素材、配方、图鉴全部来自数据库。
-- `tools/tests/test_clean_runtime.py`：媒体清单与数据库登记完全一致；静态内容目录已删除；数据库提供地图/NPC/技能/动画/商店/物品接口；页面无静态改写。
+- `tools/tests/test_clean_runtime.py`：媒体清单与数据库登记完全一致；静态内容目录已删除；数据库提供地图/NPC/动画/商店/物品接口；页面无静态改写。
 - `tools/tests/test_wild_encounters_original.py`：8.0 怪不在游戏内容；萨姆吉尔村外的昆伊/凯比特、龟之盾/绿龟和布比/布伊等级段与分组权重；zone49/75/383 的组权重、等级段、只数、多变体和掉落/商店数据库边界。
 - `tools/tests/play_smoke.mjs`：完整地图载入、传送、战斗、捕捉、逃跑、商店、公交、存档与真实棋盘；随机遇敌只返回数据库怪物。

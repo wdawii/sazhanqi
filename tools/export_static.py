@@ -2,7 +2,7 @@
 
 This is a development/export step, not the game runtime. It fetches the current
 player page and media from a running development server and stages content JSON
-under ``--out``. ``tools/import_game_runtime.py`` then moves map/NPC/skill/
+under ``--out``. ``tools/import_game_runtime.py`` then moves map/NPC/
 animation/graphics/town payloads into SQLite, removes those content files, and
 registers every remaining page/media file in ``runtime_assets``. The page gets
 no static URL rewrite shim: the shipped runtime answers content requests from
@@ -291,12 +291,6 @@ def main() -> int:
     put("/api/play/items/all.json", json.dumps({"items": merged}, ensure_ascii=False).encode(), "application/json")
     for item_id in ids:
         put(f"/api/play/item/{item_id}.png", fetch(base, f"/api/play/item/{item_id}.png"), "image/png")
-
-    # skills for every level the player can reach in the demo
-    for lv in range(1, 31):
-        raw = fetch(base, f"/api/play/skills?lv={lv}")
-        if raw:
-            put(f"/api/play/skills/{lv}.json", raw, "application/json")
 
     put("/api/play/towns", fetch(base, "/api/play/towns"), "application/json")
     # World atlas / wild-pet directory.  Dynamic has all 703 maps; a static

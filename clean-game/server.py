@@ -1,6 +1,6 @@
 """Standalone game runtime backed by the game-content SQLite database.
 
-Every content response (maps, NPCs, skills, animations, items, encounters,
+Every content response (maps, NPCs, animations, items, encounters,
 towns, drops and shops) comes from content.db.  The web directory holds only
 code and media files registered in the database's runtime_assets manifest.
 """
@@ -265,15 +265,6 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/api/play/items/all.json", "/api/play/items/all"):
             self._json({"items": APP.db.all_items()})
             return
-        if path == "/api/play/skills":
-            lv = max(1, min(30, int(query.get("lv", 1) or 1)))
-            text = APP.db.runtime_skill(lv)
-            if text is None:
-                self._not_found()
-            else:
-                self._json_text(text)
-            return
-
         m = re.fullmatch(r"/api/play/anim/(\d+)/(\d+)/(\d+)\.json", path)
         if m:
             text = APP.db.runtime_animation(int(m.group(1)), int(m.group(2)), int(m.group(3)))

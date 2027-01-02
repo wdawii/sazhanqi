@@ -1455,20 +1455,6 @@ class BrowserApp:
         self._cache(key, value)
         return value
 
-    def play_skills(self, level: int) -> list[dict]:
-        out = []
-        for skill in self.data.skills.values():
-            if skill.level > level:
-                continue
-            out.append({
-                "id": skill.id, "name": skill.name, "description": skill.description,
-                "power": skill.power, "level": skill.level, "code": getattr(skill, "code", ""),
-                "mp": max(3, min(30, skill.power // 8 or 3)),
-            })
-            if len(out) >= 8:
-                break
-        return out
-
     def _spell_payload(self, item) -> dict | None:
         """Client-facing active spirit metadata for an equipped item."""
         if item.magic_id < 0:
@@ -2035,15 +2021,6 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(payload)
                 else:
                     self._not_found()
-                return
-            m = re.fullmatch(r"/api/play/skills", path)
-            if m:
-                q = {k: v[0] for k, v in parse_qs(parsed.query).items()}
-                try:
-                    lv = int(q.get("lv", 1))
-                except ValueError:
-                    lv = 1
-                self._json({"skills": self.app.play_skills(lv)})
                 return
             m = re.fullmatch(r"/api/play/items", path)
             if m:

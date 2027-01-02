@@ -1,6 +1,6 @@
 """Assemble the self-contained database-backed game runtime.
 
-- imports maps/NPCs/skills/animations/graphics/towns into SQLite
+- imports maps/NPCs/animations/graphics/towns into SQLite
 - removes those content files from web/ and registers remaining assets
 - copies the final DB and stdlib-only access module into clean-game/
 - verifies the page has no static-content shim

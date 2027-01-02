@@ -208,7 +208,7 @@ class GameContent:
                 "counts": counts,
                 "encounters": self.blob("encounter_zones") or []}
 
-    # -- game runtime content (maps, NPCs, skills, animation data) ----------
+    # -- game runtime content (maps, NPCs, animation data) ------------------
     # These tables are part of the same SQLite file.  The clean server has no
     # static copies of these payloads to fall back to.
     def runtime_map(self, map_id: int) -> tuple[str, bytes, str] | None:
@@ -247,10 +247,6 @@ class GameContent:
     def runtime_npc(self, map_id: int, e: int, s: int) -> str | None:
         row = self._one("SELECT payload_json FROM runtime_npcs WHERE map_id=? AND e=? AND s=?",
                         (int(map_id), int(e), int(s)))
-        return row["payload_json"] if row else None
-
-    def runtime_skill(self, level: int) -> str | None:
-        row = self._one("SELECT payload_json FROM runtime_skills WHERE level=?", (int(level),))
         return row["payload_json"] if row else None
 
     def runtime_animation(self, anim_id: int, direction: int, action: int) -> str | None:

@@ -121,17 +121,19 @@ class GameContentDatabaseTests(unittest.TestCase):
     def test_runtime_content_is_stored_in_the_database(self):
         counts = json.loads(self.db.meta("runtime_counts"))
         self.assertEqual(
-            (counts["maps"], counts["npcs"], counts["skills"], counts["animations"],
+            (counts["maps"], counts["npcs"], counts["animations"],
              counts["graphics"], counts["townspawns"], counts["blobs"]),
-            (187, 1701, 30, 22264, 158, 187, 4),
+            (187, 1701, 22264, 158, 187, 4),
         )
+        self.assertNotIn("skills", counts)
         self.assertGreater(counts["assets"], 60000)
         map_payload, layers, theme = self.db.runtime_map(100)
         self.assertEqual(json.loads(map_payload)["id"], 100)
         self.assertTrue(layers)
         self.assertTrue(theme)
         self.assertIn('"name"', self.db.runtime_npc(1004, 17, 13))
-        self.assertIn("skills", self.db.runtime_skill(1))
+        self.assertEqual(self.conn.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='runtime_skills'").fetchone()[0], 0)
         self.assertIn("frames", self.db.runtime_animation(100355, 6, 0))
         self.assertTrue(self.db.runtime_blob("world"))
         self.assertTrue(self.db.runtime_blob("weapon-shop"))

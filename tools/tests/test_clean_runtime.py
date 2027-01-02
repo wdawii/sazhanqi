@@ -59,8 +59,9 @@ class CleanRuntimeTests(unittest.TestCase):
             registered = {row[0] for row in con.execute("SELECT path FROM runtime_assets")}
         finally:
             con.close()
-        self.assertEqual((counts["maps"], counts["npcs"], counts["skills"], counts["animations"]),
-                         (187, 1701, 30, 22264))
+        self.assertEqual((counts["maps"], counts["npcs"], counts["animations"]),
+                         (187, 1701, 22264))
+        self.assertNotIn("skills", counts)
         files = {p.relative_to(CLEAN / "web").as_posix()
                  for p in (CLEAN / "web").rglob("*") if p.is_file()}
         self.assertEqual(files, registered)
@@ -79,7 +80,7 @@ class CleanRuntimeTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest, rel)
         # The database is now the only content store; these static payloads
         # are intentionally gone and cannot be used as a fallback.
-        for rel in ("map", "layers", "npc", "skills", "anim", "graphic",
+        for rel in ("map", "layers", "npc", "anim", "graphic",
                     "townspawn", "items", "test-encounter", "encounter"):
             self.assertFalse((CLEAN / "web" / "api" / "play" / rel).exists(), rel)
         for rel in ("world", "towns", "weapon-shop.json"):
@@ -88,7 +89,7 @@ class CleanRuntimeTests(unittest.TestCase):
     def test_clean_server_serves_content_from_database(self):
         checks = [
             ("/api/play/map/100", 200), ("/api/play/map/100/layers.bin", 200),
-            ("/api/play/npc/1004/17/13", 200), ("/api/play/skills?lv=1", 200),
+            ("/api/play/npc/1004/17/13", 200),
             ("/api/play/anim/100355/6/0.json", 200), ("/api/play/graphic/100355?dir=6", 200),
             ("/api/play/world", 200), ("/api/play/weapon-shop", 200),
             ("/api/play/items?ids=0,2080", 200), ("/api/play/items/all.json", 200),
@@ -97,6 +98,8 @@ class CleanRuntimeTests(unittest.TestCase):
             status, raw = self.get(path)
             self.assertEqual(status, expected, path)
             self.assertTrue(raw, path)
+        status, _ = self.get("/api/play/skills?lv=1")
+        self.assertEqual(status, 404)
         # A media path not registered in runtime_assets is not served.
         status, _raw = self.get("/api/play/not-registered.png")
         self.assertEqual(status, 404)
@@ -139,6 +142,10 @@ class CleanRuntimeTests(unittest.TestCase):
         self.assertNotIn("window.__STATIC__ = true", html)
         self.assertNotIn("function rewrite(u)", html)
         self.assertIn("const MONSTER_DROPS", html)
+        self.assertNotIn('data-a="skill"', html)
+        self.assertNotIn('data-p="skill"', html)
+        self.assertNotIn('/api/play/skills', html)
+        self.assertIn('data-t="spirit"', html)
         # The embedded drop data is generated from the game-content DB.
         marker = "const MONSTER_DROPS = "
         start = html.index(marker) + len(marker)

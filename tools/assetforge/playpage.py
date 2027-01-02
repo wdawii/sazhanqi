@@ -1399,7 +1399,7 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
 </div>
 <div class="hint">WASD / 方向键移动 · 点击寻路 · 滚轮或 ± 缩放 · E 打开面板 · 走到传送点换图 · <a href="/">资产浏览器</a></div>
 <div id="skillPanel"><div class="skcard">
-  <h3><span id="skTitleText">选择技能</span> <small id="skMp"></small></h3>
+  <h3><span id="skTitleText">装备精灵</span> <small id="skMp"></small></h3>
   <div id="skList"></div>
   <button id="skClose" class="close">关闭</button>
 </div></div>
@@ -1440,7 +1440,6 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
   <div class="hint2" id="bHint"></div>
   <div class="cmd" id="bCmd">
     <button data-a="attack">攻击</button>
-    <button data-a="skill">技能</button>
     <button data-a="capture">捕捉</button>
     <button data-a="defend">防御</button>
     <button data-a="item">道具</button>
@@ -1463,7 +1462,6 @@ body.ui-panels-open #actionBar { backdrop-filter:none !important; -webkit-backdr
     <div class="pc-sub" id="bPetSub">选择本回合宠物的行动</div>
     <div class="pc-btns">
       <button data-p="attack">攻击</button>
-      <button data-p="skill" disabled title="宠物尚未学习技能">技能</button>
       <button data-p="defend">防御</button>
       <button data-p="standby">待机</button>
     </div>
@@ -4240,12 +4238,12 @@ async function tryCapture(target) {
   return false;
 }
 
-function enterTargetSelect(action, skill) {
-  B.pendingPlayer = { action: action, skill: skill || null, targetIndex: null };
+function enterTargetSelect(action) {
+  B.pendingPlayer = { action: action, targetIndex: null };
   B.playerAiming = true;
   B.phase = 'target';
   document.getElementById('battle').classList.add('targeting');
-  const labels = { attack: '请选择攻击目标：点击一个敌人', skill: '请选择技能目标：点击一个敌人', capture: '请选择捕捉目标：点击一个敌人' };
+  const labels = { attack: '请选择攻击目标：点击一个敌人', capture: '请选择捕捉目标：点击一个敌人' };
   document.getElementById('bTargetText').textContent = labels[action] || '请选择目标：点击一个敌人';
   updateHint();
 }
@@ -4264,18 +4262,14 @@ function confirmPlayerTarget(i) {
   const p = B.pendingPlayer;
   if (!p) { B.phase = 'command'; return; }
   updateHint();
-  if (petAlive()) showPetPhase(p.action, p.skill, i);
-  else { B.pendingPlayer = null; runTurn(p.action, p.skill, null, null, i); }
-}
-
-function isHealSkill(sk) {
-  return !!(sk && (sk.code === 'MAGIC_Recovery' || sk.code === 'MAGIC_OtherRecovery' || /耐久力回复/.test(sk.description || '')));
+  if (petAlive()) showPetPhase(p.action, i);
+  else { B.pendingPlayer = null; runTurn(p.action, null, null, i); }
 }
 
 function petAlive() { return activeBattlePets().some(pet => pet && pet.hp > 0); }
 
-function showPetPhase(action, skill, targetIndex) {
-  B.pendingPlayer = { action: action, skill: skill || null, targetIndex: (targetIndex == null ? null : targetIndex) };
+function showPetPhase(action, targetIndex) {
+  B.pendingPlayer = { action: action, targetIndex: (targetIndex == null ? null : targetIndex) };
   B.petAiming = false;
   B.phase = 'pet';
   const pet = activeBattlePets().find(p => p && p.hp > 0) || activeBattlePets()[0];
@@ -4284,24 +4278,17 @@ function showPetPhase(action, skill, targetIndex) {
   document.getElementById('bPetHp').textContent = pet ? ('HP ' + Math.max(0, pet.hp) + ' / ' + pet.max_hp) : '';
   document.getElementById('bPetSub').textContent = '选择本回合宠物的行动';
   document.querySelectorAll('#bPet button[data-p]').forEach(b => {
-    b.disabled = b.dataset.p === 'skill';
     b.classList.remove('armed');
   });
   document.getElementById('bPetCancel').style.display = '';
   updateHint();
 }
 
-async function battleCommand(action, skill) {
+async function battleCommand(action) {
   if (B.phase !== 'command' || !B.active) return;
-  if (action === 'skill' && skill && isHealSkill(skill)) {
-    if (P.mp < skill.mp) { blog('MP 不足，无法施放 ' + skill.name); return; }
-    if (petAlive()) showPetPhase(action, skill);
-    else runTurn(action, skill, null, null);
-    return;
-  }
-  if (action === 'attack' || action === 'skill' || action === 'capture') { enterTargetSelect(action, skill); return; }
-  if (action === 'flee' || !petAlive()) return runTurn(action, skill, null, null);
-  showPetPhase(action, skill);
+  if (action === 'attack' || action === 'capture') { enterTargetSelect(action); return; }
+  if (action === 'flee' || !petAlive()) return runTurn(action, null, null, null);
+  showPetPhase(action);
 }
 
 async function choosePetAction(cmd) {
@@ -4321,7 +4308,7 @@ async function finishPetCommand(cmd, targetIndex) {
   B.pendingPlayer = null;
   B.petAiming = false;
   document.getElementById('battle').classList.remove('petphase');
-  await runTurn(pending.action, pending.skill, cmd, targetIndex, pending.targetIndex == null ? null : pending.targetIndex);
+  await runTurn(pending.action, cmd, targetIndex, pending.targetIndex == null ? null : pending.targetIndex);
 }
 
 function cancelPetPhase() {
@@ -4332,7 +4319,7 @@ function cancelPetPhase() {
   updateHint();
 }
 
-async function runTurn(action, skill, petCmd, petTargetIndex, playerTargetIndex) {
+async function runTurn(action, petCmd, petTargetIndex, playerTargetIndex) {
   if (!B.active) return;
   setBusy(true);
   B.defending = false; B.petDefending = false;
@@ -4342,24 +4329,6 @@ async function runTurn(action, skill, petCmd, petTargetIndex, playerTargetIndex)
   if (!target || target.dead) target = currentTarget();
   if (action === 'attack') {
     await hitEnemy(P, target, '你', 1, isPlayerThrowAxe() ? { throwAxe: true } : undefined);
-  } else if (action === 'skill') {
-    const cost = skill ? skill.mp : 5;
-    if (isHealSkill(skill)) {
-      if (P.mp >= cost) {
-        P.mp -= cost;
-        const before = P.hp;
-        P.hp = Math.min(P.maxhp, P.hp + Math.max(0, skill.power || 0));
-        const healed = P.hp - before;
-        blog('你施放 ' + skill.name + '，回复 ' + healed + ' HP');
-        addFloat(P.pos.x, P.pos.y - 60, '+' + healed);
-        await sleep(450);
-      } else blog('MP 不足，无法施放 ' + (skill ? skill.name : '技能'));
-    } else {
-      const mult = skill ? (1.4 + Math.min(1.2, skill.power / 60)) : 1.8;
-      const name = skill ? skill.name : '技能';
-      if (P.mp >= cost) { P.mp -= cost; blog('你施放 ' + name); await hitEnemy(P, target, '你·' + name, mult); }
-      else { blog('MP 不足，只能普通攻击'); await hitEnemy(P, target, '你', 1, isPlayerThrowAxe() ? { throwAxe: true } : undefined); }
-    }
   } else if (action === 'item') {
     if (P.potions > 0) { P.potions--; P.hp = Math.min(P.maxhp, P.hp + 25); blog('使用药草，回复 25 HP'); }
     else blog('没有药草了');
@@ -7395,8 +7364,7 @@ window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && B.active) 
 document.getElementById('bCmd').addEventListener('click', ev => {
   const a = ev.target && ev.target.dataset ? ev.target.dataset.a : null;
   if (!a) return;
-  if (a === 'skill') openSkills();
-  else battleCommand(a);
+  battleCommand(a);
 });
 document.getElementById('tacCmd').addEventListener('click', ev => {
   const t = ev.target && ev.target.dataset ? ev.target.dataset.t : null;
@@ -7913,35 +7881,6 @@ function closeTowns() {
   if (p) p.classList.remove('on');
 }
 
-/* ---------------- battle skills ---------------- */
-async function openSkills() {
-  if (!B.active || B.phase !== 'command') return;
-  const panel = document.getElementById('skillPanel');
-  const list = document.getElementById('skList');
-  if (!panel || !list) return;
-  const title = document.getElementById('skTitleText'); if (title) title.textContent = '选择技能';
-  document.getElementById('skClose').textContent = '关闭';
-  list.innerHTML = '<div style="color:#8f7c5c;padding:6px 0">载入技能…</div>';
-  panel.classList.add('on');
-  document.getElementById('skMp').textContent = 'MP ' + P.mp + ' / ' + P.maxmp;
-  try {
-    const d = await getJSON('/api/play/skills?lv=' + P.level);
-    list.innerHTML = '';
-    (d.skills || []).forEach(sk => {
-      const b = document.createElement('button');
-      const poor = P.mp < sk.mp;
-      b.innerHTML = '<span><b>' + sk.name + '</b><br><small>' + (sk.description || '') + '</small></span>' +
-        '<span class="mp' + (poor ? ' poor' : '') + '">' + sk.mp + ' MP' + (poor ? ' · 不足' : '') + '</span>';
-      b.disabled = poor;
-      if (poor) b.title = 'MP 不足';
-      b.onclick = () => { closeSkills(); battleCommand('skill', sk); };
-      list.appendChild(b);
-    });
-    if (!list.children.length) list.innerHTML = '<div class="sk-empty">还没有可用技能</div>';
-  } catch (e) {
-    list.innerHTML = '<div class="sk-empty" style="color:#ffad8a">技能载入失败</div>';
-  }
-}
 function closeSkills() {
   const panel = document.getElementById('skillPanel');
   if (panel) panel.classList.remove('on');

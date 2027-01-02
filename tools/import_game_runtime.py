@@ -1,7 +1,7 @@
 """Import the game's runtime content into the SQLite game-content database.
 
 After the static/asset export has produced clean-game/web, this moves maps,
-layers, NPCs, skills, animations, graphics, world/town/weapon-shop payloads into
+layers, NPCs, animations, graphics, world/town/weapon-shop payloads into
 the database and removes those content files from web/.  Only runtime code and
 media files remain on disk, and every remaining file is registered in the
 database's ``runtime_assets`` manifest.  The clean server then serves content
@@ -28,9 +28,6 @@ CREATE TABLE IF NOT EXISTS runtime_npcs (
     map_id INTEGER, e INTEGER, s INTEGER, payload_json TEXT NOT NULL,
     PRIMARY KEY (map_id, e, s)
 );
-CREATE TABLE IF NOT EXISTS runtime_skills (
-    level INTEGER PRIMARY KEY, payload_json TEXT NOT NULL
-);
 CREATE TABLE IF NOT EXISTS runtime_animations (
     anim_id INTEGER, direction INTEGER, action INTEGER, payload_json TEXT NOT NULL,
     PRIMARY KEY (anim_id, direction, action)
@@ -50,7 +47,7 @@ CREATE TABLE IF NOT EXISTS runtime_assets (
 """
 
 CONTENT_DIRS = (
-    "api/play/map", "api/play/layers", "api/play/npc", "api/play/skills",
+    "api/play/map", "api/play/layers", "api/play/npc",
     "api/play/anim", "api/play/graphic", "api/play/townspawn",
     "api/play/items", "api/play/test-encounter", "api/play/encounter",
 )
@@ -88,7 +85,8 @@ def _register_assets(con: sqlite3.Connection, web_root: Path) -> int:
 def import_runtime(db_path: Path, web_root: Path) -> dict:
     con = sqlite3.connect(db_path)
     con.executescript(SCHEMA)
-    for table in ("runtime_maps", "runtime_npcs", "runtime_skills",
+    con.execute("DROP TABLE IF EXISTS runtime_skills")
+    for table in ("runtime_maps", "runtime_npcs",
                   "runtime_animations", "runtime_graphics", "runtime_townspawns",
                   "runtime_blobs", "runtime_assets"):
         con.execute(f"DELETE FROM {table}")
@@ -116,12 +114,6 @@ def import_runtime(db_path: Path, web_root: Path) -> dict:
         con.execute("INSERT INTO runtime_npcs VALUES (?,?,?,?)",
                     (map_id, e, s, f.read_text(encoding="utf-8")))
         npcs += 1
-
-    skills = 0
-    for f in (web_root / "api" / "play" / "skills").glob("*.json"):
-        con.execute("INSERT INTO runtime_skills VALUES (?,?)",
-                    (int(f.stem), f.read_text(encoding="utf-8")))
-        skills += 1
 
     anims = 0
     for d in (web_root / "api" / "play" / "anim").iterdir():
@@ -184,14 +176,14 @@ def import_runtime(db_path: Path, web_root: Path) -> dict:
     con.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", [
         ("runtime_content_format", "game-runtime-v1"),
         ("runtime_counts", json.dumps({
-            "maps": maps, "npcs": npcs, "skills": skills, "animations": anims,
+            "maps": maps, "npcs": npcs, "animations": anims,
             "graphics": graphics, "townspawns": townspawns, "blobs": blobs,
             "assets": assets,
         }, ensure_ascii=False, separators=(",", ":"))),
     ])
     con.commit()
     con.close()
-    return {"maps": maps, "npcs": npcs, "skills": skills, "animations": anims,
+    return {"maps": maps, "npcs": npcs, "animations": anims,
             "graphics": graphics, "townspawns": townspawns, "blobs": blobs,
             "assets": assets}
 
@@ -205,6 +197,7 @@ def refresh_runtime_assets(db_path: Path, web_root: Path) -> dict:
         if row is None:
             raise RuntimeError("runtime content is not imported in this database")
         counts = json.loads(row[0])
+        counts.pop("skills", None)
         counts["assets"] = _register_assets(con, web_root)
         con.execute("INSERT OR REPLACE INTO meta VALUES ('runtime_counts',?)",
                     (json.dumps(counts, ensure_ascii=False, separators=(",", ":")),))
