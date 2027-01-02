@@ -21,13 +21,13 @@ v8.91 曾把 8.0 客户端的 207 个 `101xxx` 怪物动画补进 2.5 运行时�
 |---|---:|
 | `families` / `monsters` | 28 族 / 140 只普通宠物 |
 | `player_appearances` / `player_poses` | 48 套人物形象 / 每套 5 个武器姿态 |
-| `equipment_types` / `equipment_items` | 15 种装备类型 / 652 件装备 |
+| `equipment_types` / `equipment_items` | 15 种装备类型 / 656 件装备 |
 | `material_categories` / `material_items` | 14 类基础素材 / 154 件素材 |
 | `shop_npcs` / `shop_inventory` | 216 个商店 NPC / 库存 |
 | `equipment_recipes` / `recipe_outputs` | 11 类装备合成配方，1～10 档 |
 | `monster_drop_categories` | 95 只怪物的掉落素材关系 |
 | `encounter_zones` / `encounter_zone_groups` / `encounter_groups` / `encounter_group_members` | 42 个区域 / 82 条区域组引用 / 48 个分组 / 59 条成员槽 |
-| `items` | 1,186 件游戏物品 |
+| `items` | 1,190 件游戏物品 |
 | `runtime_maps` / `runtime_npcs` / `runtime_animations` / `runtime_graphics` / `runtime_townspawns` | 187 张地图 / 1701 个 NPC / 17000 个动画定义 / 158 个图形 / 187 个出生点 |
 | `runtime_assets` | 69869 个页面与媒体文件登记 |
 

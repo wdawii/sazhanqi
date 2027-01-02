@@ -31,8 +31,8 @@ class GameContentDatabaseTests(unittest.TestCase):
         counts = self.db.client_summary()["counts"]
         expected = {
             "families": 28, "monsters": 140, "player_appearances": 48,
-            "player_poses": 240, "equipment_types": 15, "equipment_items": 652,
-            "items": 1186, "material_categories": 14, "material_items": 154,
+            "player_poses": 240, "equipment_types": 15, "equipment_items": 656,
+            "items": 1190, "material_categories": 14, "material_items": 154,
             "equipment_recipes": 11, "recipe_outputs": 110, "shop_npcs": 216,
             "monster_drop_categories": 349, "encounter_zones": 42,
             "encounter_zone_groups": 54, "encounter_groups": 48,

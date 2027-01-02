@@ -14,8 +14,8 @@
 |---|---|---:|
 | `families` / `monsters` | 普通宠物及家族 | 28 / 140 |
 | `player_appearances` / `player_poses` | 人物形象与 5 个武器姿态 | 48 / 240 |
-| `equipment_types` / `equipment_items` | 装备类型与装备物品 | 15 / 652 |
-| `items` | 游戏物品 | 1,186 |
+| `equipment_types` / `equipment_items` | 装备类型与装备物品 | 15 / 656 |
+| `items` | 游戏物品 | 1,190 |
 | `material_categories` / `material_items` | 基础素材类别与物品 | 14 / 154 |
 | `shop_npcs` / `shop_inventory` | 商店 NPC 与库存 | 216 |
 | `equipment_recipes` / `recipe_outputs` | 当前装备合成配方 | 11 / 110 |

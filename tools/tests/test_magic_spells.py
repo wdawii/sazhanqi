@@ -44,6 +44,24 @@ class MagicSpellTests(unittest.TestCase):
         self.assertEqual(items[1113]["spell"]["mp"], 20)
         self.assertEqual(items[1257]["spell"]["mp"], 4)
 
+    def test_missing_confusion_and_fire_levels_are_filled(self):
+        with GameContent(config.GAME_CONTENT_DB) as db:
+            items = {it["id"]: it for it in db.all_items()}
+            self.assertEqual(items[3]["name"], "迪所斯之斧一")
+            self.assertEqual((items[3]["spell"]["kind"], items[3]["spell"]["status"],
+                              items[3]["spell"]["chance"], items[3]["spell"]["duration"],
+                              items[3]["spell"]["mp"]), ("status", "confusion", 20, 3, 0))
+            self.assertEqual((items[23]["spell"]["chance"], items[23]["spell"]["mp"]), (25, 2))
+            self.assertEqual((items[13]["spell"]["target"], items[13]["spell"]["aoe"],
+                              items[13]["spell"]["chance"], items[13]["spell"]["mp"]), (8, True, 20, 4))
+            self.assertEqual((items[1252]["spell"]["kind"], items[1252]["spell"]["element"],
+                              items[1252]["spell"]["power"], items[1252]["spell"]["duration"],
+                              items[1252]["spell"]["mp"]), ("field", "fire", 60, 3, 2))
+            shop = json.loads(db.runtime_npc(1001, 17, 13))
+            self.assertTrue({3, 23, 13} <= {row["id"] for row in shop["shop"]})
+            item_shop = json.loads(db.runtime_npc(1002, 18, 15))
+            self.assertIn(1252, {row["id"] for row in item_shop["shop"]})
+
     def test_standard_mp_cost_table(self):
         def skill(name, kind):
             return Skill(id=0, name=name, description="", code="", power=0, level=0, effect_kind=kind)
