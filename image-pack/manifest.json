@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "name": "sazhanqi-image-pack",
+  "version": "v9.00",
+  "archive": "sazhanqi-v9.00-images.zip",
+  "archive_bytes": 2194068407,
+  "archive_sha256": "d93c7f678fb96e86dd17420d6843070c9c245bc277c7d780ff5981ed43fc2f59",
+  "files": 91783,
+  "image_bytes": 2179007095,
+  "chunk_bytes": 94371840,
+  "parts": [
+    {
+      "name": "sazhanqi-v9.00-images.zip.001",
+      "bytes": 94371840,
+      "sha256": "3369d723e700e3bd68793d7752e4cb0f24763595fe42e1933fcfb8ad412614c8"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.002",
+      "bytes": 94371840,
+      "sha256": "d749e54f73a7589a32b0f52467e804dc21c9aff1de709cbb077e3fedb7ac6e8c"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.003",
+      "bytes": 94371840,
+      "sha256": "a155b15a408b893052dd00c6f37c2b06b8e01a73e5c6aa1f97aa51a426846582"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.004",
+      "bytes": 94371840,
+      "sha256": "d444c4efa83f90a3bc303fef3144b050e52ea8e3db2f2bbb46654feae936526b"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.005",
+      "bytes": 94371840,
+      "sha256": "f43fac1908e696fd4bc8e725c5610845dcf90854ec5624c945860d9df4911e36"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.006",
+      "bytes": 94371840,
+      "sha256": "b4bc88fd5e3d7948e422cf534fef1b9a3e766df0f601e56c896548e87eb0cc0c"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.007",
+      "bytes": 94371840,
+      "sha256": "ee0254e639d881ac8a17265a588973d63d08f88951794aa24de05ecbba46d56b"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.008",
+      "bytes": 94371840,
+      "sha256": "9514459b4188c699ee707d3886cbe06b9e56c8fed0e6eea797d5140f16674bff"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.009",
+      "bytes": 94371840,
+      "sha256": "e5bf0226edf23382525870603b0698e5ac2335c6838595159f0c35413e049e9e"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.010",
+      "bytes": 94371840,
+      "sha256": "ee3eb305c5805df15bbf6845f2060694ceac9c9c716ec5b8ac74feffdccfc468"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.011",
+      "bytes": 94371840,
+      "sha256": "4cc55dfe5b215b5cc5fc5f27a2e0bc9d705ce1233cfaf78477579e87658f0213"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.012",
+      "bytes": 94371840,
+      "sha256": "2e4c1c0ba6eb5a297e4cc3838032ac2984bb39fd48ff3a42f34c204bd1030f40"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.013",
+      "bytes": 94371840,
+      "sha256": "441931d130c57fb1308359503d8b5efd1ab5333547fe05e7b49211ad19bbf709"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.014",
+      "bytes": 94371840,
+      "sha256": "00287cd9eda65e3f87de29f9c825e2764278da6a0c9188707b20e8427183f75b"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.015",
+      "bytes": 94371840,
+      "sha256": "23610b9300ad69eb41d4034af1c3ed8e107422927deb2cc7cd92caf252d6805d"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.016",
+      "bytes": 94371840,
+      "sha256": "ea6fd2aff1ee7ac8866f710df212af282f77c06edf1e96308de834a376bb66bd"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.017",
+      "bytes": 94371840,
+      "sha256": "ed59f465d4565e0a4a52fdd385093211d397522cabee8b9e550668ff3d0f03a0"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.018",
+      "bytes": 94371840,
+      "sha256": "3dd423f00378dd1e8095fe8e26a8e0d39ba9892f13353852db4352816fd01da8"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.019",
+      "bytes": 94371840,
+      "sha256": "958ea2fef4b1d8f8456b82a241f802d7ef80affa2b43ef34ea5ac91ef32ad925"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.020",
+      "bytes": 94371840,
+      "sha256": "b4c84768a78655be263e3a556e7476b032f5704ecec47ea924d318dad2abe709"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.021",
+      "bytes": 94371840,
+      "sha256": "50560f795b628f8597dd59c828e924b4584627130c7dae28d6302734474a7c33"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.022",
+      "bytes": 94371840,
+      "sha256": "0171cf9dbb02508f92a55bbda601c2c36c74eca7538dd34102cedb6954e7d597"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.023",
+      "bytes": 94371840,
+      "sha256": "84e1e0cdac78a9c1ec552819d7f73455fa8237b65f108168b501f98c9674690b"
+    },
+    {
+      "name": "sazhanqi-v9.00-images.zip.024",
+      "bytes": 23516087,
+      "sha256": "b2ed35b5a987492d45036ade2308ebd818d1e021b9e759f7485df2b376b043e6"
+    }
+  ],
+  "restore": "python tools/extract_image_pack.py",
+  "target_root": ".",
+  "content_root": "clean-game/web/api/play",
+  "created_utc": "2027-01-02T02:55:59+00:00"
+}

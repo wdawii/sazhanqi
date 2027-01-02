@@ -1,0 +1,32 @@
+# Local-only, large or copyrighted data — copy from the old machine / original release instead.
+/stoneage2.5/
+/research/
+/dist/
+/_probe/
+/rea-main.zip
+/artifacts/
+/ark-examples/
+
+# Old one-off audit outputs; the assetforge audit command regenerates them on demand.
+/assets-build/audit.json
+/assets-build/P0-audit.md
+
+# Runtime images are stored as the split pack in image-pack/.
+# Restore with: python tools/extract_image_pack.py
+/clean-game/web/api/play/unit-image/
+/clean-game/web/api/play/tile/
+/clean-game/web/api/play/item/
+/clean-game/web/api/play/battle/
+/clean-game/web/api/play/minimap/
+/clean-game/web/api/play/uiart/
+
+# Secrets and local tooling
+/.ark_key.txt
+/.tools/
+/.ptc-repl-*
+
+# Python / OS junk
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

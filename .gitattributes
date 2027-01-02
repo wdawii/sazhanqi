@@ -1,0 +1,18 @@
+# Keep text assets normalized; binary game art stays byte-for-byte.
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary
+# Split image-pack volumes are a single logical zip; never normalize them.
+*.zip.* binary

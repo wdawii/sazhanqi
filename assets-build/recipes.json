@@ -1,0 +1,1831 @@
+{
+  "version": 1,
+  "scope": "weapons_armor_1_10",
+  "maxTier": 10,
+  "successRate": 100,
+  "note": "首版只处理 1～10 档武器/防具；11～20 档与随机波动后续接入。",
+  "materials": {
+    "木": {
+      "key": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11810,
+          "name": "腐烂的木",
+          "icon": 24117,
+          "price": 22
+        },
+        {
+          "level": 2,
+          "itemId": 11811,
+          "name": "小枝",
+          "icon": 24117,
+          "price": 98
+        },
+        {
+          "level": 3,
+          "itemId": 11812,
+          "name": "枝干",
+          "icon": 24115,
+          "price": 390
+        },
+        {
+          "level": 4,
+          "itemId": 11813,
+          "name": "潮湿的木",
+          "icon": 24115,
+          "price": 1140
+        },
+        {
+          "level": 5,
+          "itemId": 11814,
+          "name": "新木",
+          "icon": 24115,
+          "price": 2250
+        },
+        {
+          "level": 6,
+          "itemId": 11815,
+          "name": "晒乾的木",
+          "icon": 24116,
+          "price": 4200
+        },
+        {
+          "level": 7,
+          "itemId": 11816,
+          "name": "光滑的木",
+          "icon": 24116,
+          "price": 6450
+        },
+        {
+          "level": 8,
+          "itemId": 11817,
+          "name": "古代木",
+          "icon": 24114,
+          "price": 9900
+        },
+        {
+          "level": 9,
+          "itemId": 11818,
+          "name": "灵木",
+          "icon": 24113,
+          "price": 15900
+        },
+        {
+          "level": 10,
+          "itemId": 11819,
+          "name": "神木",
+          "icon": 24182,
+          "price": 22500
+        }
+      ]
+    },
+    "牙": {
+      "key": "tooth",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11830,
+          "name": "牙的碎片",
+          "icon": 24109,
+          "price": 24
+        },
+        {
+          "level": 2,
+          "itemId": 11831,
+          "name": "小牙",
+          "icon": 24109,
+          "price": 108
+        },
+        {
+          "level": 3,
+          "itemId": 11832,
+          "name": "折断的牙",
+          "icon": 24109,
+          "price": 430
+        },
+        {
+          "level": 4,
+          "itemId": 11833,
+          "name": "硬的牙",
+          "icon": 24109,
+          "price": 1254
+        },
+        {
+          "level": 5,
+          "itemId": 11834,
+          "name": "大牙",
+          "icon": 24109,
+          "price": 2476
+        },
+        {
+          "level": 6,
+          "itemId": 11835,
+          "name": "锐利的牙",
+          "icon": 24110,
+          "price": 4620
+        },
+        {
+          "level": 7,
+          "itemId": 11836,
+          "name": "猛兽的牙",
+          "icon": 24110,
+          "price": 7096
+        },
+        {
+          "level": 8,
+          "itemId": 11837,
+          "name": "龙之牙",
+          "icon": 24110,
+          "price": 10890
+        },
+        {
+          "level": 9,
+          "itemId": 11838,
+          "name": "月之牙",
+          "icon": 24110,
+          "price": 17490
+        },
+        {
+          "level": 10,
+          "itemId": 11839,
+          "name": "太阳之牙",
+          "icon": 24110,
+          "price": 24750
+        }
+      ]
+    },
+    "皮": {
+      "key": "leather",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11840,
+          "name": "破烂的皮",
+          "icon": 24124,
+          "price": 22
+        },
+        {
+          "level": 2,
+          "itemId": 11841,
+          "name": "易破的皮",
+          "icon": 24124,
+          "price": 98
+        },
+        {
+          "level": 3,
+          "itemId": 11842,
+          "name": "薄的皮",
+          "icon": 24125,
+          "price": 390
+        },
+        {
+          "level": 4,
+          "itemId": 11843,
+          "name": "光滑的皮",
+          "icon": 24125,
+          "price": 1140
+        },
+        {
+          "level": 5,
+          "itemId": 11844,
+          "name": "厚的皮",
+          "icon": 24126,
+          "price": 2250
+        },
+        {
+          "level": 6,
+          "itemId": 11845,
+          "name": "熟皮",
+          "icon": 24126,
+          "price": 4200
+        },
+        {
+          "level": 7,
+          "itemId": 11846,
+          "name": "有光泽的皮",
+          "icon": 24127,
+          "price": 6450
+        },
+        {
+          "level": 8,
+          "itemId": 11847,
+          "name": "硬的皮",
+          "icon": 24127,
+          "price": 9900
+        },
+        {
+          "level": 9,
+          "itemId": 11848,
+          "name": "点不燃的皮",
+          "icon": 24128,
+          "price": 15900
+        },
+        {
+          "level": 10,
+          "itemId": 11849,
+          "name": "耐用的皮",
+          "icon": 24129,
+          "price": 22500
+        }
+      ]
+    },
+    "石": {
+      "key": "stone",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11800,
+          "name": "长青苔的石",
+          "icon": 24056,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11801,
+          "name": "光滑的石",
+          "icon": 24062,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11802,
+          "name": "球石",
+          "icon": 24058,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11803,
+          "name": "凹凸不平的石",
+          "icon": 24062,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11804,
+          "name": "洗涤石",
+          "icon": 24063,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11805,
+          "name": "坏石",
+          "icon": 24054,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11806,
+          "name": "酸石",
+          "icon": 24057,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11807,
+          "name": "好石",
+          "icon": 24059,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11808,
+          "name": "发光的钝石",
+          "icon": 24053,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11809,
+          "name": "发红光的石",
+          "icon": 24061,
+          "price": 27000
+        }
+      ]
+    },
+    "线": {
+      "key": "thread",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11880,
+          "name": "蜘蛛的丝",
+          "icon": 24105,
+          "price": 18
+        },
+        {
+          "level": 2,
+          "itemId": 11881,
+          "name": "草的蔓",
+          "icon": 24107,
+          "price": 78
+        },
+        {
+          "level": 3,
+          "itemId": 11882,
+          "name": "木的蔓",
+          "icon": 24107,
+          "price": 312
+        },
+        {
+          "level": 4,
+          "itemId": 11883,
+          "name": "毛编的绳",
+          "icon": 24104,
+          "price": 912
+        },
+        {
+          "level": 5,
+          "itemId": 11884,
+          "name": "皮的绳",
+          "icon": 24104,
+          "price": 1800
+        },
+        {
+          "level": 6,
+          "itemId": 11885,
+          "name": "耐用的蔓",
+          "icon": 24106,
+          "price": 3360
+        },
+        {
+          "level": 7,
+          "itemId": 11886,
+          "name": "粗糙的绳",
+          "icon": 24104,
+          "price": 5160
+        },
+        {
+          "level": 8,
+          "itemId": 11887,
+          "name": "强的绳",
+          "icon": 24104,
+          "price": 7920
+        },
+        {
+          "level": 9,
+          "itemId": 11888,
+          "name": "粗的绳",
+          "icon": 24106,
+          "price": 12720
+        },
+        {
+          "level": 10,
+          "itemId": 11889,
+          "name": "切不断的绳",
+          "icon": 24106,
+          "price": 18000
+        }
+      ]
+    },
+    "骨": {
+      "key": "bone",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11820,
+          "name": "骨的碎片",
+          "icon": 24108,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11821,
+          "name": "有裂痕的骨",
+          "icon": 24108,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11822,
+          "name": "弱的骨",
+          "icon": 24108,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11823,
+          "name": "变色的骨",
+          "icon": 24111,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11824,
+          "name": "珍贵的骨",
+          "icon": 24111,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11825,
+          "name": "硬的骨",
+          "icon": 24112,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11826,
+          "name": "兽之骨",
+          "icon": 24112,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11827,
+          "name": "古老的骨",
+          "icon": 20036,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11828,
+          "name": "骨的化石",
+          "icon": 20036,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11829,
+          "name": "龙骨的化石",
+          "icon": 20036,
+          "price": 27000
+        }
+      ]
+    },
+    "黏土": {
+      "key": "clay",
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11900,
+          "name": "乾涸的黏土",
+          "icon": 24062,
+          "price": 6
+        },
+        {
+          "level": 2,
+          "itemId": 11901,
+          "name": "黏黏的黏土",
+          "icon": 24062,
+          "price": 25
+        },
+        {
+          "level": 3,
+          "itemId": 11902,
+          "name": "水分多的黏土",
+          "icon": 24062,
+          "price": 98
+        },
+        {
+          "level": 4,
+          "itemId": 11903,
+          "name": "柔软的黏土",
+          "icon": 24062,
+          "price": 285
+        },
+        {
+          "level": 5,
+          "itemId": 11904,
+          "name": "硬的黏土",
+          "icon": 24062,
+          "price": 563
+        },
+        {
+          "level": 6,
+          "itemId": 11905,
+          "name": "不可思议的黏土",
+          "icon": 24062,
+          "price": 1050
+        },
+        {
+          "level": 7,
+          "itemId": 11906,
+          "name": "化石的黏土",
+          "icon": 24062,
+          "price": 1613
+        },
+        {
+          "level": 8,
+          "itemId": 11907,
+          "name": "上等的黏土",
+          "icon": 24062,
+          "price": 2475
+        },
+        {
+          "level": 9,
+          "itemId": 11908,
+          "name": "古代的黏土",
+          "icon": 24062,
+          "price": 3975
+        },
+        {
+          "level": 10,
+          "itemId": 11909,
+          "name": "创造的黏土",
+          "icon": 24062,
+          "price": 5625
+        }
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "key": "claw",
+      "name": "合成爪",
+      "type": 0,
+      "ingredients": [
+        {
+          "category": "牙",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 4800,
+          "name": "合成爪一",
+          "attack": 2,
+          "defence": 0,
+          "agility": 1,
+          "price": 55,
+          "icon": 20201
+        },
+        {
+          "tier": 2,
+          "itemId": 4830,
+          "name": "合成爪二",
+          "attack": 5,
+          "defence": 0,
+          "agility": 2,
+          "price": 220,
+          "icon": 20200
+        },
+        {
+          "tier": 3,
+          "itemId": 4860,
+          "name": "合成爪三",
+          "attack": 7,
+          "defence": 0,
+          "agility": 2,
+          "price": 1000,
+          "icon": 20220
+        },
+        {
+          "tier": 4,
+          "itemId": 4890,
+          "name": "合成爪四",
+          "attack": 10,
+          "defence": 0,
+          "agility": 3,
+          "price": 1000,
+          "icon": 20217
+        },
+        {
+          "tier": 5,
+          "itemId": 4920,
+          "name": "合成爪五",
+          "attack": 12,
+          "defence": 0,
+          "agility": 4,
+          "price": 1000,
+          "icon": 20235
+        },
+        {
+          "tier": 6,
+          "itemId": 4950,
+          "name": "合成爪六",
+          "attack": 15,
+          "defence": 0,
+          "agility": 5,
+          "price": 1000,
+          "icon": 20236
+        },
+        {
+          "tier": 7,
+          "itemId": 4980,
+          "name": "合成爪七",
+          "attack": 17,
+          "defence": 0,
+          "agility": 5,
+          "price": 1000,
+          "icon": 20231
+        },
+        {
+          "tier": 8,
+          "itemId": 5010,
+          "name": "合成爪八",
+          "attack": 20,
+          "defence": 0,
+          "agility": 6,
+          "price": 1000,
+          "icon": 20232
+        },
+        {
+          "tier": 9,
+          "itemId": 5040,
+          "name": "合成爪九",
+          "attack": 22,
+          "defence": 0,
+          "agility": 7,
+          "price": 1000,
+          "icon": 20208
+        },
+        {
+          "tier": 10,
+          "itemId": 5070,
+          "name": "合成爪十",
+          "attack": 25,
+          "defence": 0,
+          "agility": 8,
+          "price": 1000,
+          "icon": 20209
+        }
+      ]
+    },
+    {
+      "key": "axe",
+      "name": "合成斧头",
+      "type": 1,
+      "ingredients": [
+        {
+          "category": "石",
+          "count": 1
+        },
+        {
+          "category": "骨",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 3000,
+          "name": "合成斧头一",
+          "attack": 5,
+          "defence": -2,
+          "agility": -2,
+          "price": 65,
+          "icon": 20013
+        },
+        {
+          "tier": 2,
+          "itemId": 3030,
+          "name": "合成斧头二",
+          "attack": 10,
+          "defence": -3,
+          "agility": -3,
+          "price": 260,
+          "icon": 20003
+        },
+        {
+          "tier": 3,
+          "itemId": 3060,
+          "name": "合成斧头三",
+          "attack": 15,
+          "defence": -5,
+          "agility": -5,
+          "price": 1000,
+          "icon": 20016
+        },
+        {
+          "tier": 4,
+          "itemId": 3090,
+          "name": "合成斧头四",
+          "attack": 20,
+          "defence": -6,
+          "agility": -6,
+          "price": 1000,
+          "icon": 20021
+        },
+        {
+          "tier": 5,
+          "itemId": 3120,
+          "name": "合成斧头五",
+          "attack": 25,
+          "defence": -8,
+          "agility": -8,
+          "price": 1000,
+          "icon": 20018
+        },
+        {
+          "tier": 6,
+          "itemId": 3150,
+          "name": "合成斧头六",
+          "attack": 30,
+          "defence": -9,
+          "agility": -9,
+          "price": 1000,
+          "icon": 20001
+        },
+        {
+          "tier": 7,
+          "itemId": 3180,
+          "name": "合成斧头七",
+          "attack": 35,
+          "defence": -11,
+          "agility": -11,
+          "price": 1000,
+          "icon": 20041
+        },
+        {
+          "tier": 8,
+          "itemId": 3210,
+          "name": "合成斧头八",
+          "attack": 40,
+          "defence": -12,
+          "agility": -12,
+          "price": 1000,
+          "icon": 20042
+        },
+        {
+          "tier": 9,
+          "itemId": 3240,
+          "name": "合成斧头九",
+          "attack": 45,
+          "defence": -14,
+          "agility": -14,
+          "price": 1000,
+          "icon": 20040
+        },
+        {
+          "tier": 10,
+          "itemId": 3270,
+          "name": "合成斧头十",
+          "attack": 50,
+          "defence": -15,
+          "agility": -15,
+          "price": 1000,
+          "icon": 20039
+        }
+      ]
+    },
+    {
+      "key": "club",
+      "name": "合成棍棒",
+      "type": 2,
+      "ingredients": [
+        {
+          "category": "木",
+          "count": 1
+        },
+        {
+          "category": "线",
+          "count": 1
+        },
+        {
+          "category": "骨",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 3600,
+          "name": "合成棍棒一",
+          "attack": 3,
+          "defence": 0,
+          "agility": 0,
+          "price": 50,
+          "icon": 20124
+        },
+        {
+          "tier": 2,
+          "itemId": 3630,
+          "name": "合成棍棒二",
+          "attack": 6,
+          "defence": 0,
+          "agility": 0,
+          "price": 200,
+          "icon": 20035
+        },
+        {
+          "tier": 3,
+          "itemId": 3660,
+          "name": "合成棍棒三",
+          "attack": 9,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20100
+        },
+        {
+          "tier": 4,
+          "itemId": 3690,
+          "name": "合成棍棒四",
+          "attack": 12,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20104
+        },
+        {
+          "tier": 5,
+          "itemId": 3720,
+          "name": "合成棍棒五",
+          "attack": 15,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20152
+        },
+        {
+          "tier": 6,
+          "itemId": 3750,
+          "name": "合成棍棒六",
+          "attack": 18,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20153
+        },
+        {
+          "tier": 7,
+          "itemId": 3780,
+          "name": "合成棍棒七",
+          "attack": 21,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20038
+        },
+        {
+          "tier": 8,
+          "itemId": 3810,
+          "name": "合成棍棒八",
+          "attack": 24,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20048
+        },
+        {
+          "tier": 9,
+          "itemId": 3840,
+          "name": "合成棍棒九",
+          "attack": 27,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20122
+        },
+        {
+          "tier": 10,
+          "itemId": 3870,
+          "name": "合成棍棒十",
+          "attack": 30,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20160
+        }
+      ]
+    },
+    {
+      "key": "spear",
+      "name": "合成枪",
+      "type": 3,
+      "ingredients": [
+        {
+          "category": "石",
+          "count": 1
+        },
+        {
+          "category": "木",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 4200,
+          "name": "合成枪一",
+          "attack": 4,
+          "defence": 0,
+          "agility": -2,
+          "price": 60,
+          "icon": 20407
+        },
+        {
+          "tier": 2,
+          "itemId": 4230,
+          "name": "合成枪二",
+          "attack": 8,
+          "defence": 0,
+          "agility": -3,
+          "price": 240,
+          "icon": 20422
+        },
+        {
+          "tier": 3,
+          "itemId": 4260,
+          "name": "合成枪三",
+          "attack": 12,
+          "defence": 0,
+          "agility": -5,
+          "price": 1000,
+          "icon": 20431
+        },
+        {
+          "tier": 4,
+          "itemId": 4290,
+          "name": "合成枪四",
+          "attack": 16,
+          "defence": 0,
+          "agility": -6,
+          "price": 1000,
+          "icon": 20419
+        },
+        {
+          "tier": 5,
+          "itemId": 4320,
+          "name": "合成枪五",
+          "attack": 20,
+          "defence": 0,
+          "agility": -8,
+          "price": 1000,
+          "icon": 20512
+        },
+        {
+          "tier": 6,
+          "itemId": 4350,
+          "name": "合成枪六",
+          "attack": 24,
+          "defence": 0,
+          "agility": -9,
+          "price": 1000,
+          "icon": 20509
+        },
+        {
+          "tier": 7,
+          "itemId": 4380,
+          "name": "合成枪七",
+          "attack": 28,
+          "defence": 0,
+          "agility": -11,
+          "price": 1000,
+          "icon": 20439
+        },
+        {
+          "tier": 8,
+          "itemId": 4410,
+          "name": "合成枪八",
+          "attack": 32,
+          "defence": 0,
+          "agility": -12,
+          "price": 1000,
+          "icon": 20443
+        },
+        {
+          "tier": 9,
+          "itemId": 4440,
+          "name": "合成枪九",
+          "attack": 36,
+          "defence": 0,
+          "agility": -14,
+          "price": 1000,
+          "icon": 20451
+        },
+        {
+          "tier": 10,
+          "itemId": 4470,
+          "name": "合成枪十",
+          "attack": 40,
+          "defence": 0,
+          "agility": -15,
+          "price": 1000,
+          "icon": 20453
+        }
+      ]
+    },
+    {
+      "key": "bow",
+      "name": "合成弓箭",
+      "type": 4,
+      "ingredients": [
+        {
+          "category": "木",
+          "count": 1
+        },
+        {
+          "category": "线",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 5400,
+          "name": "合成弓箭一",
+          "attack": 3,
+          "defence": -1,
+          "agility": 0,
+          "price": 65,
+          "icon": 20353
+        },
+        {
+          "tier": 2,
+          "itemId": 5430,
+          "name": "合成弓箭二",
+          "attack": 7,
+          "defence": -2,
+          "agility": 0,
+          "price": 260,
+          "icon": 20305
+        },
+        {
+          "tier": 3,
+          "itemId": 5460,
+          "name": "合成弓箭三",
+          "attack": 10,
+          "defence": -3,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20310
+        },
+        {
+          "tier": 4,
+          "itemId": 5490,
+          "name": "合成弓箭四",
+          "attack": 14,
+          "defence": -4,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20309
+        },
+        {
+          "tier": 5,
+          "itemId": 5520,
+          "name": "合成弓箭五",
+          "attack": 17,
+          "defence": -5,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20320
+        },
+        {
+          "tier": 6,
+          "itemId": 5550,
+          "name": "合成弓箭六",
+          "attack": 21,
+          "defence": -6,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20321
+        },
+        {
+          "tier": 7,
+          "itemId": 5580,
+          "name": "合成弓箭七",
+          "attack": 24,
+          "defence": -7,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20338
+        },
+        {
+          "tier": 8,
+          "itemId": 5610,
+          "name": "合成弓箭八",
+          "attack": 28,
+          "defence": -8,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20337
+        },
+        {
+          "tier": 9,
+          "itemId": 5640,
+          "name": "合成弓箭九",
+          "attack": 31,
+          "defence": -9,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20348
+        },
+        {
+          "tier": 10,
+          "itemId": 5670,
+          "name": "合成弓箭十",
+          "attack": 35,
+          "defence": -10,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20350
+        }
+      ]
+    },
+    {
+      "key": "boomerang",
+      "name": "合成回旋标",
+      "type": 17,
+      "ingredients": [
+        {
+          "category": "木",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 6000,
+          "name": "合成回旋标一",
+          "attack": 3,
+          "defence": 0,
+          "agility": 0,
+          "price": 60,
+          "icon": 20523
+        },
+        {
+          "tier": 2,
+          "itemId": 6030,
+          "name": "合成回旋标二",
+          "attack": 6,
+          "defence": 0,
+          "agility": 0,
+          "price": 240,
+          "icon": 20519
+        },
+        {
+          "tier": 3,
+          "itemId": 6060,
+          "name": "合成回旋标三",
+          "attack": 9,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20520
+        },
+        {
+          "tier": 4,
+          "itemId": 6090,
+          "name": "合成回旋标四",
+          "attack": 12,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20516
+        },
+        {
+          "tier": 5,
+          "itemId": 6120,
+          "name": "合成回旋标五",
+          "attack": 15,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20543
+        },
+        {
+          "tier": 6,
+          "itemId": 6150,
+          "name": "合成回旋标六",
+          "attack": 18,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20546
+        },
+        {
+          "tier": 7,
+          "itemId": 6180,
+          "name": "合成回旋标七",
+          "attack": 21,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20525
+        },
+        {
+          "tier": 8,
+          "itemId": 6210,
+          "name": "合成回旋标八",
+          "attack": 24,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20524
+        },
+        {
+          "tier": 9,
+          "itemId": 6240,
+          "name": "合成回旋标九",
+          "attack": 27,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20538
+        },
+        {
+          "tier": 10,
+          "itemId": 6270,
+          "name": "合成回旋标十",
+          "attack": 30,
+          "defence": 0,
+          "agility": 0,
+          "price": 1000,
+          "icon": 20544
+        }
+      ]
+    },
+    {
+      "key": "throwaxe",
+      "name": "合成投掷斧头",
+      "type": 18,
+      "ingredients": [
+        {
+          "category": "石",
+          "count": 1
+        },
+        {
+          "category": "线",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 6600,
+          "name": "合成投掷斧头一",
+          "attack": 3,
+          "defence": 0,
+          "agility": -1,
+          "price": 50,
+          "icon": 20031
+        },
+        {
+          "tier": 2,
+          "itemId": 6630,
+          "name": "合成投掷斧头二",
+          "attack": 6,
+          "defence": 0,
+          "agility": -1,
+          "price": 200,
+          "icon": 20026
+        },
+        {
+          "tier": 3,
+          "itemId": 6660,
+          "name": "合成投掷斧头三",
+          "attack": 9,
+          "defence": 0,
+          "agility": -2,
+          "price": 1000,
+          "icon": 20507
+        },
+        {
+          "tier": 4,
+          "itemId": 6690,
+          "name": "合成投掷斧头四",
+          "attack": 12,
+          "defence": 0,
+          "agility": -2,
+          "price": 1000,
+          "icon": 20534
+        },
+        {
+          "tier": 5,
+          "itemId": 6720,
+          "name": "合成投掷斧头五",
+          "attack": 15,
+          "defence": 0,
+          "agility": -3,
+          "price": 1000,
+          "icon": 20030
+        },
+        {
+          "tier": 6,
+          "itemId": 6750,
+          "name": "合成投掷斧头六",
+          "attack": 18,
+          "defence": 0,
+          "agility": -3,
+          "price": 1000,
+          "icon": 20025
+        },
+        {
+          "tier": 7,
+          "itemId": 6780,
+          "name": "合成投掷斧头七",
+          "attack": 21,
+          "defence": 0,
+          "agility": -4,
+          "price": 1000,
+          "icon": 20504
+        },
+        {
+          "tier": 8,
+          "itemId": 6810,
+          "name": "合成投掷斧头八",
+          "attack": 24,
+          "defence": 0,
+          "agility": -4,
+          "price": 1000,
+          "icon": 20532
+        },
+        {
+          "tier": 9,
+          "itemId": 6840,
+          "name": "合成投掷斧头九",
+          "attack": 27,
+          "defence": 0,
+          "agility": -5,
+          "price": 1000,
+          "icon": 20042
+        },
+        {
+          "tier": 10,
+          "itemId": 6870,
+          "name": "合成投掷斧头十",
+          "attack": 30,
+          "defence": 0,
+          "agility": -5,
+          "price": 1000,
+          "icon": 20043
+        }
+      ]
+    },
+    {
+      "key": "helm",
+      "name": "合成兜",
+      "type": 6,
+      "ingredients": [
+        {
+          "category": "骨",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 7800,
+          "name": "合成兜一",
+          "attack": 0,
+          "defence": 2,
+          "agility": -1,
+          "price": 50,
+          "icon": 21520
+        },
+        {
+          "tier": 2,
+          "itemId": 7830,
+          "name": "合成兜二",
+          "attack": 0,
+          "defence": 4,
+          "agility": -1,
+          "price": 200,
+          "icon": 21520
+        },
+        {
+          "tier": 3,
+          "itemId": 7860,
+          "name": "合成兜三",
+          "attack": 0,
+          "defence": 6,
+          "agility": -2,
+          "price": 1000,
+          "icon": 21519
+        },
+        {
+          "tier": 4,
+          "itemId": 7890,
+          "name": "合成兜四",
+          "attack": 0,
+          "defence": 7,
+          "agility": -2,
+          "price": 1000,
+          "icon": 21519
+        },
+        {
+          "tier": 5,
+          "itemId": 7920,
+          "name": "合成兜五",
+          "attack": 0,
+          "defence": 9,
+          "agility": -3,
+          "price": 1000,
+          "icon": 21521
+        },
+        {
+          "tier": 6,
+          "itemId": 7950,
+          "name": "合成兜六",
+          "attack": 0,
+          "defence": 11,
+          "agility": -3,
+          "price": 1000,
+          "icon": 21518
+        },
+        {
+          "tier": 7,
+          "itemId": 7980,
+          "name": "合成兜七",
+          "attack": 0,
+          "defence": 13,
+          "agility": -4,
+          "price": 1000,
+          "icon": 21515
+        },
+        {
+          "tier": 8,
+          "itemId": 8010,
+          "name": "合成兜八",
+          "attack": 0,
+          "defence": 15,
+          "agility": -4,
+          "price": 1000,
+          "icon": 21513
+        },
+        {
+          "tier": 9,
+          "itemId": 8040,
+          "name": "合成兜九",
+          "attack": 0,
+          "defence": 16,
+          "agility": -4,
+          "price": 1000,
+          "icon": 21517
+        },
+        {
+          "tier": 10,
+          "itemId": 8070,
+          "name": "合成兜十",
+          "attack": 0,
+          "defence": 18,
+          "agility": -5,
+          "price": 1000,
+          "icon": 21516
+        }
+      ]
+    },
+    {
+      "key": "hat",
+      "name": "合成帽",
+      "type": 6,
+      "ingredients": [
+        {
+          "category": "线",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        },
+        {
+          "category": "黏土",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 8200,
+          "name": "合成帽一",
+          "attack": 0,
+          "defence": 1,
+          "agility": 0,
+          "price": 40,
+          "icon": 21528
+        },
+        {
+          "tier": 2,
+          "itemId": 8230,
+          "name": "合成帽二",
+          "attack": 0,
+          "defence": 2,
+          "agility": 0,
+          "price": 160,
+          "icon": 21529
+        },
+        {
+          "tier": 3,
+          "itemId": 8260,
+          "name": "合成帽三",
+          "attack": 0,
+          "defence": 4,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21527
+        },
+        {
+          "tier": 4,
+          "itemId": 8290,
+          "name": "合成帽四",
+          "attack": 0,
+          "defence": 5,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21522
+        },
+        {
+          "tier": 5,
+          "itemId": 8320,
+          "name": "合成帽五",
+          "attack": 0,
+          "defence": 6,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21525
+        },
+        {
+          "tier": 6,
+          "itemId": 8350,
+          "name": "合成帽六",
+          "attack": 0,
+          "defence": 8,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21526
+        },
+        {
+          "tier": 7,
+          "itemId": 8380,
+          "name": "合成帽七",
+          "attack": 0,
+          "defence": 9,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21523
+        },
+        {
+          "tier": 8,
+          "itemId": 8410,
+          "name": "合成帽八",
+          "attack": 0,
+          "defence": 11,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21524
+        },
+        {
+          "tier": 9,
+          "itemId": 8440,
+          "name": "合成帽九",
+          "attack": 0,
+          "defence": 12,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21550
+        },
+        {
+          "tier": 10,
+          "itemId": 8470,
+          "name": "合成帽十",
+          "attack": 0,
+          "defence": 13,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21548
+        }
+      ]
+    },
+    {
+      "key": "armor",
+      "name": "合成铠",
+      "type": 7,
+      "ingredients": [
+        {
+          "category": "石",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 8600,
+          "name": "合成铠一",
+          "attack": 0,
+          "defence": 3,
+          "agility": -2,
+          "price": 75,
+          "icon": 21026
+        },
+        {
+          "tier": 2,
+          "itemId": 8635,
+          "name": "合成铠二",
+          "attack": 0,
+          "defence": 7,
+          "agility": -3,
+          "price": 300,
+          "icon": 21026
+        },
+        {
+          "tier": 3,
+          "itemId": 8670,
+          "name": "合成铠三",
+          "attack": 0,
+          "defence": 10,
+          "agility": -4,
+          "price": 1000,
+          "icon": 21046
+        },
+        {
+          "tier": 4,
+          "itemId": 8705,
+          "name": "合成铠四",
+          "attack": 0,
+          "defence": 14,
+          "agility": -5,
+          "price": 1000,
+          "icon": 21049
+        },
+        {
+          "tier": 5,
+          "itemId": 8740,
+          "name": "合成铠五",
+          "attack": 0,
+          "defence": 18,
+          "agility": -6,
+          "price": 1000,
+          "icon": 21023
+        },
+        {
+          "tier": 6,
+          "itemId": 8790,
+          "name": "合成铠六",
+          "attack": 0,
+          "defence": 21,
+          "agility": -7,
+          "price": 1000,
+          "icon": 21023
+        },
+        {
+          "tier": 7,
+          "itemId": 8840,
+          "name": "合成铠七",
+          "attack": 0,
+          "defence": 25,
+          "agility": -8,
+          "price": 1000,
+          "icon": 21059
+        },
+        {
+          "tier": 8,
+          "itemId": 8890,
+          "name": "合成铠八",
+          "attack": 0,
+          "defence": 28,
+          "agility": -9,
+          "price": 1000,
+          "icon": 21059
+        },
+        {
+          "tier": 9,
+          "itemId": 8940,
+          "name": "合成铠九",
+          "attack": 0,
+          "defence": 32,
+          "agility": -10,
+          "price": 1000,
+          "icon": 21054
+        },
+        {
+          "tier": 10,
+          "itemId": 8990,
+          "name": "合成铠十",
+          "attack": 0,
+          "defence": 36,
+          "agility": -11,
+          "price": 1000,
+          "icon": 21054
+        }
+      ]
+    },
+    {
+      "key": "clothes",
+      "name": "合成服",
+      "type": 7,
+      "ingredients": [
+        {
+          "category": "线",
+          "count": 1
+        },
+        {
+          "category": "皮",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "tier": 1,
+          "itemId": 9100,
+          "name": "合成服一",
+          "attack": 0,
+          "defence": 2,
+          "agility": 0,
+          "price": 60,
+          "icon": 21008
+        },
+        {
+          "tier": 2,
+          "itemId": 9135,
+          "name": "合成服二",
+          "attack": 0,
+          "defence": 5,
+          "agility": 0,
+          "price": 240,
+          "icon": 21008
+        },
+        {
+          "tier": 3,
+          "itemId": 9170,
+          "name": "合成服三",
+          "attack": 0,
+          "defence": 7,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21033
+        },
+        {
+          "tier": 4,
+          "itemId": 9205,
+          "name": "合成服四",
+          "attack": 0,
+          "defence": 10,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21033
+        },
+        {
+          "tier": 5,
+          "itemId": 9240,
+          "name": "合成服五",
+          "attack": 0,
+          "defence": 12,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21004
+        },
+        {
+          "tier": 6,
+          "itemId": 9290,
+          "name": "合成服六",
+          "attack": 0,
+          "defence": 15,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21004
+        },
+        {
+          "tier": 7,
+          "itemId": 9340,
+          "name": "合成服七",
+          "attack": 0,
+          "defence": 17,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21029
+        },
+        {
+          "tier": 8,
+          "itemId": 9390,
+          "name": "合成服八",
+          "attack": 0,
+          "defence": 20,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21029
+        },
+        {
+          "tier": 9,
+          "itemId": 9440,
+          "name": "合成服九",
+          "attack": 0,
+          "defence": 22,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21001
+        },
+        {
+          "tier": 10,
+          "itemId": 9490,
+          "name": "合成服十",
+          "attack": 0,
+          "defence": 25,
+          "agility": 0,
+          "price": 1000,
+          "icon": 21001
+        }
+      ]
+    }
+  ]
+}

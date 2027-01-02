@@ -1,0 +1,1370 @@
+{
+  "version": 1,
+  "source": "itemset.txt: type=16, description matches \"<category>的成分 <level>\"",
+  "categoryCount": 14,
+  "levelCount": 11,
+  "totalItems": 154,
+  "note": "原版普通装备素材14类；线上资料中的“土”在本数据中名为“黏土”。",
+  "categories": [
+    {
+      "name": "石",
+      "key": "stone",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11800,
+          "itemName": "长青苔的石",
+          "description": "石的成分 1",
+          "icon": 24056,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11801,
+          "itemName": "光滑的石",
+          "description": "石的成分 2",
+          "icon": 24062,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11802,
+          "itemName": "球石",
+          "description": "石的成分 3",
+          "icon": 24058,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11803,
+          "itemName": "凹凸不平的石",
+          "description": "石的成分 4",
+          "icon": 24062,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11804,
+          "itemName": "洗涤石",
+          "description": "石的成分 5",
+          "icon": 24063,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11805,
+          "itemName": "坏石",
+          "description": "石的成分 6",
+          "icon": 24054,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11806,
+          "itemName": "酸石",
+          "description": "石的成分 7",
+          "icon": 24057,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11807,
+          "itemName": "好石",
+          "description": "石的成分 8",
+          "icon": 24059,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11808,
+          "itemName": "发光的钝石",
+          "description": "石的成分 9",
+          "icon": 24053,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11809,
+          "itemName": "发红光的石",
+          "description": "石的成分 10",
+          "icon": 24061,
+          "price": 27000
+        },
+        {
+          "level": 11,
+          "itemId": 13074,
+          "itemName": "有光晕的红石",
+          "description": "石的成分 11",
+          "icon": 23900,
+          "price": 34000
+        }
+      ]
+    },
+    {
+      "name": "木",
+      "key": "wood",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11810,
+          "itemName": "腐烂的木",
+          "description": "木的成分 1",
+          "icon": 24117,
+          "price": 22
+        },
+        {
+          "level": 2,
+          "itemId": 11811,
+          "itemName": "小枝",
+          "description": "木的成分 2",
+          "icon": 24117,
+          "price": 98
+        },
+        {
+          "level": 3,
+          "itemId": 11812,
+          "itemName": "枝干",
+          "description": "木的成分 3",
+          "icon": 24115,
+          "price": 390
+        },
+        {
+          "level": 4,
+          "itemId": 11813,
+          "itemName": "潮湿的木",
+          "description": "木的成分 4",
+          "icon": 24115,
+          "price": 1140
+        },
+        {
+          "level": 5,
+          "itemId": 11814,
+          "itemName": "新木",
+          "description": "木的成分 5",
+          "icon": 24115,
+          "price": 2250
+        },
+        {
+          "level": 6,
+          "itemId": 11815,
+          "itemName": "晒乾的木",
+          "description": "木的成分 6",
+          "icon": 24116,
+          "price": 4200
+        },
+        {
+          "level": 7,
+          "itemId": 11816,
+          "itemName": "光滑的木",
+          "description": "木的成分 7",
+          "icon": 24116,
+          "price": 6450
+        },
+        {
+          "level": 8,
+          "itemId": 11817,
+          "itemName": "古代木",
+          "description": "木的成分 8",
+          "icon": 24114,
+          "price": 9900
+        },
+        {
+          "level": 9,
+          "itemId": 11818,
+          "itemName": "灵木",
+          "description": "木的成分 9",
+          "icon": 24113,
+          "price": 15900
+        },
+        {
+          "level": 10,
+          "itemId": 11819,
+          "itemName": "神木",
+          "description": "木的成分 10",
+          "icon": 24182,
+          "price": 22500
+        },
+        {
+          "level": 11,
+          "itemId": 13075,
+          "itemName": "特选神木",
+          "description": "木的成分 11",
+          "icon": 23901,
+          "price": 30000
+        }
+      ]
+    },
+    {
+      "name": "骨",
+      "key": "bone",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11820,
+          "itemName": "骨的碎片",
+          "description": "骨的成分 1",
+          "icon": 24108,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11821,
+          "itemName": "有裂痕的骨",
+          "description": "骨的成分 2",
+          "icon": 24108,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11822,
+          "itemName": "弱的骨",
+          "description": "骨的成分 3",
+          "icon": 24108,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11823,
+          "itemName": "变色的骨",
+          "description": "骨的成分 4",
+          "icon": 24111,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11824,
+          "itemName": "珍贵的骨",
+          "description": "骨的成分 5",
+          "icon": 24111,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11825,
+          "itemName": "硬的骨",
+          "description": "骨的成分 6",
+          "icon": 24112,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11826,
+          "itemName": "兽之骨",
+          "description": "骨的成分 7",
+          "icon": 24112,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11827,
+          "itemName": "古老的骨",
+          "description": "骨的成分 8",
+          "icon": 20036,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11828,
+          "itemName": "骨的化石",
+          "description": "骨的成分 9",
+          "icon": 20036,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11829,
+          "itemName": "龙骨的化石",
+          "description": "骨的成分 10",
+          "icon": 20036,
+          "price": 27000
+        },
+        {
+          "level": 11,
+          "itemId": 13076,
+          "itemName": "稀少的龙骨",
+          "description": "骨的成分 11",
+          "icon": 23902,
+          "price": 34000
+        }
+      ]
+    },
+    {
+      "name": "牙",
+      "key": "tooth",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11830,
+          "itemName": "牙的碎片",
+          "description": "牙的成分 1",
+          "icon": 24109,
+          "price": 24
+        },
+        {
+          "level": 2,
+          "itemId": 11831,
+          "itemName": "小牙",
+          "description": "牙的成分 2",
+          "icon": 24109,
+          "price": 108
+        },
+        {
+          "level": 3,
+          "itemId": 11832,
+          "itemName": "折断的牙",
+          "description": "牙的成分 3",
+          "icon": 24109,
+          "price": 430
+        },
+        {
+          "level": 4,
+          "itemId": 11833,
+          "itemName": "硬的牙",
+          "description": "牙的成分 4",
+          "icon": 24109,
+          "price": 1254
+        },
+        {
+          "level": 5,
+          "itemId": 11834,
+          "itemName": "大牙",
+          "description": "牙的成分 5",
+          "icon": 24109,
+          "price": 2476
+        },
+        {
+          "level": 6,
+          "itemId": 11835,
+          "itemName": "锐利的牙",
+          "description": "牙的成分 6",
+          "icon": 24110,
+          "price": 4620
+        },
+        {
+          "level": 7,
+          "itemId": 11836,
+          "itemName": "猛兽的牙",
+          "description": "牙的成分 7",
+          "icon": 24110,
+          "price": 7096
+        },
+        {
+          "level": 8,
+          "itemId": 11837,
+          "itemName": "龙之牙",
+          "description": "牙的成分 8",
+          "icon": 24110,
+          "price": 10890
+        },
+        {
+          "level": 9,
+          "itemId": 11838,
+          "itemName": "月之牙",
+          "description": "牙的成分 9",
+          "icon": 24110,
+          "price": 17490
+        },
+        {
+          "level": 10,
+          "itemId": 11839,
+          "itemName": "太阳之牙",
+          "description": "牙的成分 10",
+          "icon": 24110,
+          "price": 24750
+        },
+        {
+          "level": 11,
+          "itemId": 13077,
+          "itemName": "光之牙",
+          "description": "牙的成分 11",
+          "icon": 23903,
+          "price": 31000
+        }
+      ]
+    },
+    {
+      "name": "皮",
+      "key": "leather",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11840,
+          "itemName": "破烂的皮",
+          "description": "皮的成分 1",
+          "icon": 24124,
+          "price": 22
+        },
+        {
+          "level": 2,
+          "itemId": 11841,
+          "itemName": "易破的皮",
+          "description": "皮的成分 2",
+          "icon": 24124,
+          "price": 98
+        },
+        {
+          "level": 3,
+          "itemId": 11842,
+          "itemName": "薄的皮",
+          "description": "皮的成分 3",
+          "icon": 24125,
+          "price": 390
+        },
+        {
+          "level": 4,
+          "itemId": 11843,
+          "itemName": "光滑的皮",
+          "description": "皮的成分 4",
+          "icon": 24125,
+          "price": 1140
+        },
+        {
+          "level": 5,
+          "itemId": 11844,
+          "itemName": "厚的皮",
+          "description": "皮的成分 5",
+          "icon": 24126,
+          "price": 2250
+        },
+        {
+          "level": 6,
+          "itemId": 11845,
+          "itemName": "熟皮",
+          "description": "皮的成分 6",
+          "icon": 24126,
+          "price": 4200
+        },
+        {
+          "level": 7,
+          "itemId": 11846,
+          "itemName": "有光泽的皮",
+          "description": "皮的成分 7",
+          "icon": 24127,
+          "price": 6450
+        },
+        {
+          "level": 8,
+          "itemId": 11847,
+          "itemName": "硬的皮",
+          "description": "皮的成分 8",
+          "icon": 24127,
+          "price": 9900
+        },
+        {
+          "level": 9,
+          "itemId": 11848,
+          "itemName": "点不燃的皮",
+          "description": "皮的成分 9",
+          "icon": 24128,
+          "price": 15900
+        },
+        {
+          "level": 10,
+          "itemId": 11849,
+          "itemName": "耐用的皮",
+          "description": "皮的成分 10",
+          "icon": 24129,
+          "price": 22500
+        },
+        {
+          "level": 11,
+          "itemId": 13078,
+          "itemName": "最好的皮",
+          "description": "皮的成分 11",
+          "icon": 23904,
+          "price": 30000
+        }
+      ]
+    },
+    {
+      "name": "爪",
+      "key": "claw",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11850,
+          "itemName": "爪的碎片",
+          "description": "爪的成分 1",
+          "icon": 24110,
+          "price": 24
+        },
+        {
+          "level": 2,
+          "itemId": 11851,
+          "itemName": "裂开的爪",
+          "description": "爪的成分 2",
+          "icon": 24110,
+          "price": 108
+        },
+        {
+          "level": 3,
+          "itemId": 11852,
+          "itemName": "小的爪",
+          "description": "爪的成分 3",
+          "icon": 24110,
+          "price": 430
+        },
+        {
+          "level": 4,
+          "itemId": 11853,
+          "itemName": "钩爪",
+          "description": "爪的成分 4",
+          "icon": 24110,
+          "price": 1254
+        },
+        {
+          "level": 5,
+          "itemId": 11854,
+          "itemName": "珍贵的爪",
+          "description": "爪的成分 5",
+          "icon": 24110,
+          "price": 2476
+        },
+        {
+          "level": 6,
+          "itemId": 11855,
+          "itemName": "大的爪",
+          "description": "爪的成分 6",
+          "icon": 24109,
+          "price": 4620
+        },
+        {
+          "level": 7,
+          "itemId": 11856,
+          "itemName": "硬的爪",
+          "description": "爪的成分 7",
+          "icon": 24109,
+          "price": 7096
+        },
+        {
+          "level": 8,
+          "itemId": 11857,
+          "itemName": "锐利的爪",
+          "description": "爪的成分 8",
+          "icon": 24109,
+          "price": 10890
+        },
+        {
+          "level": 9,
+          "itemId": 11858,
+          "itemName": "猛兽的爪",
+          "description": "爪的成分 9",
+          "icon": 24109,
+          "price": 17490
+        },
+        {
+          "level": 10,
+          "itemId": 11859,
+          "itemName": "龙之爪",
+          "description": "爪的成分 10",
+          "icon": 24109,
+          "price": 24750
+        },
+        {
+          "level": 11,
+          "itemId": 13079,
+          "itemName": "最强之爪",
+          "description": "爪的成分 11",
+          "icon": 23905,
+          "price": 31000
+        }
+      ]
+    },
+    {
+      "name": "贝壳",
+      "key": "shell",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": false,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11860,
+          "itemName": "砂色的贝壳",
+          "description": "贝壳的成分 1",
+          "icon": 24130,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11861,
+          "itemName": "土色的贝壳",
+          "description": "贝壳的成分 2",
+          "icon": 24130,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11862,
+          "itemName": "樱色的贝壳",
+          "description": "贝壳的成分 3",
+          "icon": 24131,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11863,
+          "itemName": "红色的贝壳",
+          "description": "贝壳的成分 4",
+          "icon": 24131,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11864,
+          "itemName": "苍色的贝壳",
+          "description": "贝壳的成分 5",
+          "icon": 24132,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11865,
+          "itemName": "海色的贝壳",
+          "description": "贝壳的成分 6",
+          "icon": 24132,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11866,
+          "itemName": "水色的贝壳",
+          "description": "贝壳的成分 7",
+          "icon": 24133,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11867,
+          "itemName": "天空色的贝壳",
+          "description": "贝壳的成分 8",
+          "icon": 24133,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11868,
+          "itemName": "海的叁连贝",
+          "description": "贝壳的成分 9",
+          "icon": 24181,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11869,
+          "itemName": "天空的叁连贝",
+          "description": "贝壳的成分 10",
+          "icon": 24181,
+          "price": 27000
+        },
+        {
+          "level": 11,
+          "itemId": 13080,
+          "itemName": "神秘的叁连贝",
+          "description": "贝壳的成分 11",
+          "icon": 23906,
+          "price": 34000
+        }
+      ]
+    },
+    {
+      "name": "壳",
+      "key": "carapace",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": false,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11870,
+          "itemName": "裂开的壳",
+          "description": "壳的成分 1",
+          "icon": 24150,
+          "price": 26
+        },
+        {
+          "level": 2,
+          "itemId": 11871,
+          "itemName": "小的壳",
+          "description": "壳的成分 2",
+          "icon": 24150,
+          "price": 118
+        },
+        {
+          "level": 3,
+          "itemId": 11872,
+          "itemName": "有裂痕的壳",
+          "description": "壳的成分 3",
+          "icon": 24150,
+          "price": 468
+        },
+        {
+          "level": 4,
+          "itemId": 11873,
+          "itemName": "薄的壳",
+          "description": "壳的成分 4",
+          "icon": 24149,
+          "price": 1368
+        },
+        {
+          "level": 5,
+          "itemId": 11874,
+          "itemName": "褪色的壳",
+          "description": "壳的成分 5",
+          "icon": 24149,
+          "price": 2700
+        },
+        {
+          "level": 6,
+          "itemId": 11875,
+          "itemName": "大的壳",
+          "description": "壳的成分 6",
+          "icon": 24149,
+          "price": 5040
+        },
+        {
+          "level": 7,
+          "itemId": 11876,
+          "itemName": "硬的壳",
+          "description": "壳的成分 7",
+          "icon": 24148,
+          "price": 7740
+        },
+        {
+          "level": 8,
+          "itemId": 11877,
+          "itemName": "珍贵的壳",
+          "description": "壳的成分 8",
+          "icon": 24148,
+          "price": 11880
+        },
+        {
+          "level": 9,
+          "itemId": 11878,
+          "itemName": "年代久远的壳",
+          "description": "壳的成分 9",
+          "icon": 24148,
+          "price": 19080
+        },
+        {
+          "level": 10,
+          "itemId": 11879,
+          "itemName": "千年龟的壳",
+          "description": "壳的成分 10",
+          "icon": 24148,
+          "price": 27000
+        },
+        {
+          "level": 11,
+          "itemId": 13081,
+          "itemName": "未知的壳",
+          "description": "壳的成分 11",
+          "icon": 23907,
+          "price": 34000
+        }
+      ]
+    },
+    {
+      "name": "线",
+      "key": "thread",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11880,
+          "itemName": "蜘蛛的丝",
+          "description": "线的成分 1",
+          "icon": 24105,
+          "price": 18
+        },
+        {
+          "level": 2,
+          "itemId": 11881,
+          "itemName": "草的蔓",
+          "description": "线的成分 2",
+          "icon": 24107,
+          "price": 78
+        },
+        {
+          "level": 3,
+          "itemId": 11882,
+          "itemName": "木的蔓",
+          "description": "线的成分 3",
+          "icon": 24107,
+          "price": 312
+        },
+        {
+          "level": 4,
+          "itemId": 11883,
+          "itemName": "毛编的绳",
+          "description": "线的成分 4",
+          "icon": 24104,
+          "price": 912
+        },
+        {
+          "level": 5,
+          "itemId": 11884,
+          "itemName": "皮的绳",
+          "description": "线的成分 5",
+          "icon": 24104,
+          "price": 1800
+        },
+        {
+          "level": 6,
+          "itemId": 11885,
+          "itemName": "耐用的蔓",
+          "description": "线的成分 6",
+          "icon": 24106,
+          "price": 3360
+        },
+        {
+          "level": 7,
+          "itemId": 11886,
+          "itemName": "粗糙的绳",
+          "description": "线的成分 7",
+          "icon": 24104,
+          "price": 5160
+        },
+        {
+          "level": 8,
+          "itemId": 11887,
+          "itemName": "强的绳",
+          "description": "线的成分 8",
+          "icon": 24104,
+          "price": 7920
+        },
+        {
+          "level": 9,
+          "itemId": 11888,
+          "itemName": "粗的绳",
+          "description": "线的成分 9",
+          "icon": 24106,
+          "price": 12720
+        },
+        {
+          "level": 10,
+          "itemId": 11889,
+          "itemName": "切不断的绳",
+          "description": "线的成分 10",
+          "icon": 24106,
+          "price": 18000
+        },
+        {
+          "level": 11,
+          "itemId": 13082,
+          "itemName": "最坚实的绳",
+          "description": "线的成分 11",
+          "icon": 23908,
+          "price": 25000
+        }
+      ]
+    },
+    {
+      "name": "花",
+      "key": "flower",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": false,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11890,
+          "itemName": "小的花",
+          "description": "花的成分 1",
+          "icon": 24173,
+          "price": 6
+        },
+        {
+          "level": 2,
+          "itemId": 11891,
+          "itemName": "短暂的花",
+          "description": "花的成分 2",
+          "icon": 24174,
+          "price": 25
+        },
+        {
+          "level": 3,
+          "itemId": 11892,
+          "itemName": "朝露的花",
+          "description": "花的成分 3",
+          "icon": 24173,
+          "price": 98
+        },
+        {
+          "level": 4,
+          "itemId": 11893,
+          "itemName": "香的花",
+          "description": "花的成分 4",
+          "icon": 24174,
+          "price": 285
+        },
+        {
+          "level": 5,
+          "itemId": 11894,
+          "itemName": "大的花",
+          "description": "花的成分 5",
+          "icon": 24173,
+          "price": 563
+        },
+        {
+          "level": 6,
+          "itemId": 11895,
+          "itemName": "美丽的花",
+          "description": "花的成分 6",
+          "icon": 24174,
+          "price": 1050
+        },
+        {
+          "level": 7,
+          "itemId": 11896,
+          "itemName": "不可思议的花",
+          "description": "花的成分 7",
+          "icon": 24173,
+          "price": 1613
+        },
+        {
+          "level": 8,
+          "itemId": 11897,
+          "itemName": "珍贵的花",
+          "description": "花的成分 8",
+          "icon": 24174,
+          "price": 2475
+        },
+        {
+          "level": 9,
+          "itemId": 11898,
+          "itemName": "古代花",
+          "description": "花的成分 9",
+          "icon": 24173,
+          "price": 3975
+        },
+        {
+          "level": 10,
+          "itemId": 11899,
+          "itemName": "千年花",
+          "description": "花的成分 10",
+          "icon": 24174,
+          "price": 5625
+        },
+        {
+          "level": 11,
+          "itemId": 13083,
+          "itemName": "不知名的花",
+          "description": "花的成分 11",
+          "icon": 23909,
+          "price": 8000
+        }
+      ]
+    },
+    {
+      "name": "黏土",
+      "key": "clay",
+      "aliases": [
+        "土"
+      ],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11900,
+          "itemName": "乾涸的黏土",
+          "description": "黏土的成分 1",
+          "icon": 24062,
+          "price": 6
+        },
+        {
+          "level": 2,
+          "itemId": 11901,
+          "itemName": "黏黏的黏土",
+          "description": "黏土的成分 2",
+          "icon": 24062,
+          "price": 25
+        },
+        {
+          "level": 3,
+          "itemId": 11902,
+          "itemName": "水分多的黏土",
+          "description": "黏土的成分 3",
+          "icon": 24062,
+          "price": 98
+        },
+        {
+          "level": 4,
+          "itemId": 11903,
+          "itemName": "柔软的黏土",
+          "description": "黏土的成分 4",
+          "icon": 24062,
+          "price": 285
+        },
+        {
+          "level": 5,
+          "itemId": 11904,
+          "itemName": "硬的黏土",
+          "description": "黏土的成分 5",
+          "icon": 24062,
+          "price": 563
+        },
+        {
+          "level": 6,
+          "itemId": 11905,
+          "itemName": "不可思议的黏土",
+          "description": "黏土的成分 6",
+          "icon": 24062,
+          "price": 1050
+        },
+        {
+          "level": 7,
+          "itemId": 11906,
+          "itemName": "化石的黏土",
+          "description": "黏土的成分 7",
+          "icon": 24062,
+          "price": 1613
+        },
+        {
+          "level": 8,
+          "itemId": 11907,
+          "itemName": "上等的黏土",
+          "description": "黏土的成分 8",
+          "icon": 24062,
+          "price": 2475
+        },
+        {
+          "level": 9,
+          "itemId": 11908,
+          "itemName": "古代的黏土",
+          "description": "黏土的成分 9",
+          "icon": 24062,
+          "price": 3975
+        },
+        {
+          "level": 10,
+          "itemId": 11909,
+          "itemName": "创造的黏土",
+          "description": "黏土的成分 10",
+          "icon": 24062,
+          "price": 5625
+        },
+        {
+          "level": 11,
+          "itemId": 13084,
+          "itemName": "梦幻的黏土",
+          "description": "黏土的成分 11",
+          "icon": 23910,
+          "price": 8000
+        }
+      ]
+    },
+    {
+      "name": "鳞",
+      "key": "scale",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11910,
+          "itemName": "鳞的碎片",
+          "description": "鳞的成分 1",
+          "icon": 22034,
+          "price": 7
+        },
+        {
+          "level": 2,
+          "itemId": 11911,
+          "itemName": "小鱼的鳞",
+          "description": "鳞的成分 2",
+          "icon": 22034,
+          "price": 30
+        },
+        {
+          "level": 3,
+          "itemId": 11912,
+          "itemName": "小的鳞",
+          "description": "鳞的成分 3",
+          "icon": 22035,
+          "price": 117
+        },
+        {
+          "level": 4,
+          "itemId": 11913,
+          "itemName": "清澈的鳞",
+          "description": "鳞的成分 4",
+          "icon": 22035,
+          "price": 342
+        },
+        {
+          "level": 5,
+          "itemId": 11914,
+          "itemName": "轻的鳞",
+          "description": "鳞的成分 5",
+          "icon": 22033,
+          "price": 675
+        },
+        {
+          "level": 6,
+          "itemId": 11915,
+          "itemName": "大的鳞",
+          "description": "鳞的成分 6",
+          "icon": 22033,
+          "price": 1260
+        },
+        {
+          "level": 7,
+          "itemId": 11916,
+          "itemName": "重的鳞",
+          "description": "鳞的成分 7",
+          "icon": 22037,
+          "price": 1935
+        },
+        {
+          "level": 8,
+          "itemId": 11917,
+          "itemName": "硬的鳞",
+          "description": "鳞的成分 8",
+          "icon": 22037,
+          "price": 2970
+        },
+        {
+          "level": 9,
+          "itemId": 11918,
+          "itemName": "不可思议的鳞",
+          "description": "鳞的成分 9",
+          "icon": 22036,
+          "price": 4770
+        },
+        {
+          "level": 10,
+          "itemId": 11919,
+          "itemName": "龙之鳞",
+          "description": "鳞的成分 10",
+          "icon": 22036,
+          "price": 6750
+        },
+        {
+          "level": 11,
+          "itemId": 13085,
+          "itemName": "圣兽之鳞",
+          "description": "鳞的成分 11",
+          "icon": 23911,
+          "price": 10000
+        }
+      ]
+    },
+    {
+      "name": "叶",
+      "key": "leaf",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 11920,
+          "itemName": "腐烂的叶",
+          "description": "叶的成分 1",
+          "icon": 24180,
+          "price": 5
+        },
+        {
+          "level": 2,
+          "itemId": 11921,
+          "itemName": "枯萎的叶",
+          "description": "叶的成分 2",
+          "icon": 24180,
+          "price": 22
+        },
+        {
+          "level": 3,
+          "itemId": 11922,
+          "itemName": "小的叶",
+          "description": "叶的成分 3",
+          "icon": 24179,
+          "price": 88
+        },
+        {
+          "level": 4,
+          "itemId": 11923,
+          "itemName": "新叶",
+          "description": "叶的成分 4",
+          "icon": 24179,
+          "price": 257
+        },
+        {
+          "level": 5,
+          "itemId": 11924,
+          "itemName": "珍贵的叶",
+          "description": "叶的成分 5",
+          "icon": 24179,
+          "price": 507
+        },
+        {
+          "level": 6,
+          "itemId": 11925,
+          "itemName": "大的叶",
+          "description": "叶的成分 6",
+          "icon": 24178,
+          "price": 945
+        },
+        {
+          "level": 7,
+          "itemId": 11926,
+          "itemName": "不可思议的叶",
+          "description": "叶的成分 7",
+          "icon": 24179,
+          "price": 1452
+        },
+        {
+          "level": 8,
+          "itemId": 11927,
+          "itemName": "灵木的叶",
+          "description": "叶的成分 8",
+          "icon": 24178,
+          "price": 2228
+        },
+        {
+          "level": 9,
+          "itemId": 11928,
+          "itemName": "千年树的叶",
+          "description": "叶的成分 9",
+          "icon": 24179,
+          "price": 3578
+        },
+        {
+          "level": 10,
+          "itemId": 11929,
+          "itemName": "世界树的叶",
+          "description": "叶的成分 10",
+          "icon": 24178,
+          "price": 5063
+        },
+        {
+          "level": 11,
+          "itemId": 13086,
+          "itemName": "梦之树的叶",
+          "description": "叶的成分 11",
+          "icon": 23912,
+          "price": 9000
+        }
+      ]
+    },
+    {
+      "name": "水晶",
+      "key": "crystal",
+      "aliases": [],
+      "itemType": 16,
+      "inMonsterDrops": true,
+      "levels": [
+        {
+          "level": 1,
+          "itemId": 12000,
+          "itemName": "有缺陷的水晶",
+          "description": "水晶的成分 1",
+          "icon": 24170,
+          "price": 50
+        },
+        {
+          "level": 2,
+          "itemId": 12001,
+          "itemName": "尚未琢磨的水晶",
+          "description": "水晶的成分 2",
+          "icon": 24170,
+          "price": 200
+        },
+        {
+          "level": 3,
+          "itemId": 12002,
+          "itemName": "光滑光滑的水晶",
+          "description": "水晶的成分 3",
+          "icon": 24170,
+          "price": 450
+        },
+        {
+          "level": 4,
+          "itemId": 12003,
+          "itemName": "普通普通的水晶",
+          "description": "水晶的成分 4",
+          "icon": 24170,
+          "price": 800
+        },
+        {
+          "level": 5,
+          "itemId": 12004,
+          "itemName": "相当不错的水晶",
+          "description": "水晶的成分 5",
+          "icon": 24170,
+          "price": 1500
+        },
+        {
+          "level": 6,
+          "itemId": 12005,
+          "itemName": "美丽的水晶",
+          "description": "水晶的成分 6",
+          "icon": 24170,
+          "price": 2400
+        },
+        {
+          "level": 7,
+          "itemId": 12006,
+          "itemName": "漂亮的水晶",
+          "description": "水晶的成分 7",
+          "icon": 24170,
+          "price": 3500
+        },
+        {
+          "level": 8,
+          "itemId": 12007,
+          "itemName": "非常棒的水晶",
+          "description": "水晶的成分 8",
+          "icon": 24170,
+          "price": 4800
+        },
+        {
+          "level": 9,
+          "itemId": 12008,
+          "itemName": "神秘的水晶",
+          "description": "水晶的成分 9",
+          "icon": 24170,
+          "price": 7200
+        },
+        {
+          "level": 10,
+          "itemId": 12009,
+          "itemName": "最上级的水晶",
+          "description": "水晶的成分 10",
+          "icon": 24170,
+          "price": 10000
+        },
+        {
+          "level": 11,
+          "itemId": 13087,
+          "itemName": "梦幻级的水晶",
+          "description": "水晶的成分 11",
+          "icon": 23913,
+          "price": 15000
+        }
+      ]
+    }
+  ]
+}
